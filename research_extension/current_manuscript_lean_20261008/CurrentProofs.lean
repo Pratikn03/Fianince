@@ -160,3 +160,4 @@ import CurrentProofs.Paper1EquilibriumCut
 import CurrentProofs.Paper1ResetBudget
 import CurrentProofs.Paper1EquilibriumAndMinimalityClosure
 import CurrentProofs.Paper1QuadratureAndStatisticalClosure
+import CurrentProofs.Paper1ChoiceTargetK

@@ -1,0 +1,117 @@
+"""Collect the exact Lean statements of every declaration the Paper 1 JEDC main text and supplement cite.
+
+Run from the repository root after a build:  python3 ceiling_suite/papers/paper1_jedc_short/lean_statements.py
+
+* Declarations of the Lean project (research_extension/current_manuscript_lean_20261008): the elaborated statement
+  and axioms are read from its receipt, checked_theorem_types.json, written by verify_formalization.py.
+* Declarations in the standalone files research_extension/paper1_publication_revision/PublicationRevision*.lean
+  (compiled by CI against the same pinned Mathlib): each file is compiled once more with `#check @Name` and
+  `#print axioms Name` appended for its cited declarations, and the printed statement and axioms are recorded.
+
+Writes lean_statements.json (every cited name) and lean_statements_all.md (the same, readable). A cited name with no
+declaration anywhere is recorded as missing; the build fails if any is missing.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+LEAN = ROOT / 'research_extension/current_manuscript_lean_20261008'
+PUB = ROOT / 'research_extension/paper1_publication_revision'
+DOCS = ('Paper1_JEDC_main.tex', 'Paper1_JEDC_online_supplement.tex')
+
+
+def cited_names():
+    names = set()
+    for d in DOCS:
+        t = (HERE / d).read_text()
+        for raw in re.findall(r'\\(?:texttt|nolinkurl)\{([^}]*)\}', t.replace('\\allowbreak{}', '')):
+            n = raw.replace('\\_', '_')
+            if re.fullmatch(r"[A-Za-z][\w']*", n) and '_' in n:
+                names.add(n)
+    return sorted(names)
+
+
+def pub_declarations():
+    out = {}
+    for f in sorted(PUB.glob('PublicationRevision*.lean')):
+        text = f.read_text()
+        ns = re.findall(r'^namespace\s+(\S+)', text, re.M)
+        for m in re.finditer(r'^(?:theorem|lemma)\s+([A-Za-z_][\w\']*)', text, re.M):
+            out.setdefault(m.group(1), []).append((f, ns[0] if ns else ''))
+    return out
+
+
+def elaborate(f, ns, names):
+    src = f.read_text() + '\n\nset_option pp.proofs false\n' + ''.join(
+        f'#check @{ns + "." if ns else ""}{n}\n#print axioms {ns + "." if ns else ""}{n}\n' for n in names)
+    with tempfile.NamedTemporaryFile('w', suffix='.lean', delete=False, dir=os.environ.get('TMPDIR')) as tf:
+        tf.write(src)
+        path = tf.name
+    env = dict(os.environ, PATH=str(Path.home() / '.elan/bin') + ':' + os.environ['PATH'])
+    r = subprocess.run(['lake', 'env', 'lean', path], cwd=LEAN, capture_output=True, text=True, timeout=1800, env=env)
+    os.unlink(path)
+    out = r.stdout
+    res = {}
+    for n in names:
+        full = (ns + '.' if ns else '') + n
+        m = re.search(r'^' + re.escape(full) + r' : (.*?)\n(?=\S)', out, re.M | re.S)
+        a = re.search(r"^'" + re.escape(full) + r"' (?:depends on axioms: \[(.*?)\]|does not depend on any axioms)", out, re.M)
+        res[n] = {'name': full, 'type': m.group(1).rstrip() if m else None,
+                  'axioms': ([x.strip() for x in a.group(1).split(',')] if a and a.group(1) else []) if a else None,
+                  'source': str(f.relative_to(ROOT)), 'kind': 'standalone file compiled by CI'}
+    errors = [l for l in out.splitlines() if ': error' in l]
+    return res, errors
+
+
+def main():
+    names = cited_names()
+    receipt = {x['name'].split('.')[-1]: x for x in json.loads((LEAN / 'checked_theorem_types.json').read_text())}
+    srcs = {x['name'].split('.')[-1]: x['source'] for x in json.loads((LEAN / 'named_declarations.json').read_text())}
+    pub = pub_declarations()
+    out, todo, missing = {}, {}, []
+    for n in names:
+        if n in receipt:
+            x = receipt[n]
+            out[n] = {'name': x['name'], 'type': x['type'], 'axioms': x['axioms'],
+                      'source': 'research_extension/current_manuscript_lean_20261008/' + srcs.get(n, ''),
+                      'kind': 'Lean project (receipt)'}
+        elif n in pub:
+            f, ns = pub[n][0]
+            todo.setdefault((f, ns), []).append(n)
+        else:
+            missing.append(n)
+    all_errors = {}
+    for (f, ns), ns_names in sorted(todo.items()):
+        print('elaborating', f.name, len(ns_names), flush=True)
+        res, errs = elaborate(f, ns, ns_names)
+        out.update(res)
+        if errs:
+            all_errors[f.name] = errs
+    bad = [n for n, v in out.items() if v['type'] is None or v['axioms'] is None]
+    nonstd = {n: v['axioms'] for n, v in out.items()
+              if v['axioms'] and not set(v['axioms']) <= {'propext', 'Classical.choice', 'Quot.sound'}}
+    rec = {'cited': len(names), 'missing': missing, 'not_elaborated': bad, 'nonstandard_axioms': nonstd,
+           'compile_errors': all_errors, 'statements': out}
+    (HERE / 'lean_statements.json').write_text(json.dumps(rec, indent=1, ensure_ascii=False))
+    md = ['# Lean statements cited by the Paper 1 JEDC version', '',
+          f'Generated by `lean_statements.py`. {len(names)} cited names; missing: {missing or "none"}; '
+          f'not elaborated: {bad or "none"}; non-standard axioms: {nonstd or "none"}.', '']
+    for n in names:
+        if n in out:
+            v = out[n]
+            md += [f'## `{v["name"]}`', '', f'{v["kind"]}: `{v["source"]}`; axioms: {", ".join(v["axioms"] or []) or "none"}',
+                   '', '```lean', v['type'] or '(not elaborated)', '```', '']
+    (HERE / 'lean_statements_all.md').write_text('\n'.join(md))
+    print(f'{len(names)} cited; {len(out)} found; missing {missing}; not elaborated {bad}; nonstandard {nonstd}')
+    if all_errors:
+        print('compile errors:', json.dumps(all_errors, indent=1)[:3000])
+
+
+if __name__ == '__main__':
+    sys.exit(main())
