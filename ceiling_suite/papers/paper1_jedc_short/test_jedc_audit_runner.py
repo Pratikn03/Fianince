@@ -136,10 +136,10 @@ def run_audit_checks():
           "endogenous" in supp_text.lower(),
           "Verified Section S14 calibration sensitivity terminology")
 
-    # Check 19: Table S2 Lean declaration sync
-    check(19, "Table S2 Lean declaration sync",
-          "1,306" in supp_text and "eighteen" in supp_text.lower(),
-          "Found sync to 18 Lean files and 1,306 declarations in Table S2")
+    # Check 19: Table S2 & S21 Lean declaration sync
+    check(19, "Table S2 & S21 Lean declaration sync",
+          "1,360" in supp_text and "152" in supp_text and "eighteen" in supp_text.lower(),
+          "Found sync to 18 revision files, 152 CurrentProofs modules, and 1,360 declarations")
 
     # Check 20: Table S24 notation table update
     check(20, "Table S24 notation table update",
@@ -346,10 +346,29 @@ def run_audit_checks():
           r"a + \sum_d \max(0, u_d)" in main_text and r"\kappa q_{\max}^{(2)} < 1 - \bar{s}" in main_text and "23~March~2020" in main_text and "23~March~2020" in supp_text and "first-differenced checks appear in Supplement" not in main_text,
           "Confirmed Main & Supplement structural, minimax, and TWSE provenance repairs")
 
-    # Check 55: Extended Lean Revision 15 & 17 new theorem names synced with Table S2
+    # Check 55: Extended Lean Revision 15/17 & Closure module theorem names synced with Table S2 / S21
     new_rev_thms = ("supervisor_effort_collapse_general", "simultaneous_no_pure_ne", "apc_stressed_lookback_floor", "class_removal_kernel_did")
-    missing_new_lean = [nm for nm in new_rev_thms if f"theorem {nm}" not in rev_src or nm.replace("_", r"\_") not in supp_text]
-    check(55, "Round-3 new Lean 4 declarations (Rev 15/17) synced with Table S2",
+    closure_dir = REPO_ROOT / "research_extension" / "current_manuscript_lean_20261008" / "CurrentProofs"
+    closure_src = (
+        (closure_dir / "Paper1EquilibriumAndMinimalityClosure.lean").read_text()
+        + "\n"
+        + (closure_dir / "Paper1QuadratureAndStatisticalClosure.lean").read_text()
+    )
+    closure_thms = (
+        "p1_causal_path_is_eqMarketPath", "p1_eq_nash_and_solution_equivalence", "p1_kalman_mcmillan_minimal_dimension",
+        "p1_inventory_small_feedback_uniform", "p1_fragility_FDD_pos_all_K", "p1_fragility_sqrt_fold_asymptotics",
+        "p1_eqreduced_minimax_lower_bound_uniform", "p1_gauss_radau_general_K_exists", "p1_thm_kcohort_gauss_radau_every_K",
+        "p1_question_modulus_strong_duality_finite", "p1_question_affine_gaussian_coverage", "p1_parametric_converse_l2",
+        "p1_quasi_orthog_quadrature_exact", "p1_rational_level_set_finite",
+        "p1_instrument_reset_and_passive_truncation_bound", "p1_instrument_exit_and_cap_kink_lower_bound",
+        "p1_thm_tagged_rate_two_point_lower_bound", "p1_micro_sign_condition_from_primitives",
+        "p1_kalman_minimizer_exists_unique", "p1_kalman_profit_loss_taylor_cubic_bound",
+    )
+    missing_new_lean = (
+        [nm for nm in new_rev_thms if f"theorem {nm}" not in rev_src or (nm not in supp_text and nm.replace("_", r"\_") not in supp_text)]
+        + [nm for nm in closure_thms if f"theorem {nm}" not in closure_src or (nm not in supp_text and nm.replace("_", r"\_") not in supp_text)]
+    )
+    check(55, "Lean 4 Revision 15/17 & Closure theorems synced with Supplement S2/S21",
           len(missing_new_lean) == 0,
           f"Missing new Lean declarations: {missing_new_lean}")
 
