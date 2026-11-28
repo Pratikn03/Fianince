@@ -26,6 +26,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / 'research_extension/paper1_publication_revision/t6'))
 import round10  # noqa: E402  (P1M-A1 passages, applied only once the result files exist)
+sys.path.insert(0, str(HERE))
+import sharpen_1127  # noqa: E402  (revision of 27 November 2026)
+import final_cut_1127  # noqa: E402  (final restructuring, 27 November 2026)
+import revision_1128  # noqa: E402  (revision of 28 November 2026: responses to the AI referee reports)
+import revision_1128_supp  # noqa: E402
+
+MOVED = {}  # blocks moved to the supplement by sharpen_1127
 SRC = HERE / 'received' / 'Paper1_JEDC_final.tex'
 OUT = HERE / 'Paper1_JEDC_main.tex'
 
@@ -724,6 +731,12 @@ $K = 3$ & $0.5 \pm 0.1$   & $0.8\text{--}1.4$  & $2.0 \times 10^8$ & $1.3 \times
                   r'\noindent Extended derivations and the exact mapping between deterministic proof steps and Lean~4 formalizations appear in the Online Supplement (Sections~\ref{S-app:proofs} and~\ref{S-app:verification} and Table~\ref{S-tab:newlean}).')
     t = t.replace(' — ', '---').replace('—', '---').replace(' ---or', '---or')
 
+    t, moved = sharpen_1127.main_text(t)
+    t = final_cut_1127.main_text(t, moved)
+    t = revision_1128.main_text(t)
+    MOVED.clear()
+    MOVED.update(moved)
+    MOVED['_main_tex'] = t
     return t
 
 
@@ -760,6 +773,7 @@ NEW_REFS = [
     r"Hendershott, T., Menkveld, A.J., 2014. Price pressures. \emph{Journal of Financial Economics} 114(3), 405--423.",
     r"Ho, T., Stoll, H.R., 1981. Optimal dealer pricing under transactions and return uncertainty. \emph{Journal of Financial Economics} 9(1), 47--73.",
     r"Khandani, A.E., Lo, A.W., 2011. What happened to the quants in August 2007? Evidence from factors and transactions data. \emph{Journal of Financial Markets} 14(1), 1--46.",
+    r"Berk, K.N., 1974. Consistent autoregressive spectral estimates. \emph{Annals of Statistics} 2(3), 489--502.",
     r"Lehmann, E.L., Romano, J.P., 2005. \emph{Testing Statistical Hypotheses}, 3rd ed. Springer, New York.",
     r"Marschak, J., 1953. Economic measurements for policy and prediction. In: Hood, W.C., Koopmans, T.C.\ (Eds.), \emph{Studies in Econometric Method}. Cowles Commission Monograph 14. Wiley, New York, pp.\ 1--26.",
     r"Perez-Richet, E., Skreta, V., 2022. Test design under falsification. \emph{Econometrica} 90(3), 1109--1142.",
