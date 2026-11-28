@@ -400,6 +400,30 @@ def run_audit_checks():
           and "several finite-sample probability bounds" in main_text,
           "Title page, declaration and supplement agree")
 
+    # Check 64: the Lean modules of 28 November 2026 are built, audited and cited
+    lean_dir = REPO_ROOT / "research_extension/current_manuscript_lean_20261008"
+    decls = {row["name"] for row in json.loads((lean_dir / "named_declarations.json").read_text())}
+    receipt = json.loads((lean_dir / "formal_verification_receipt.json").read_text())
+    root_src = (lean_dir / "CurrentProofs.lean").read_text()
+    needed = ("p1_eqcut_budget", "p1_eqcut_principal_cut_lowers_budget", "p1_eqcut_iii", "p1_reconstruction",
+              "p1_pilot_equilibrium_correction", "p1_thm_reset_budget", "p1_twosided_crowding",
+              "p1_twosided_value_bound", "p1_symbol_bounds", "p1_passive_budget_rate")
+    missing_decl = [nm for nm in needed if "CurrentMM." + nm not in decls or nm.replace("_", "\\_") not in supp_text]
+    check(64, "Lean modules for Theorems 5.2, 7.1(iii), 7.3, 7.4(iv) and 7.11 (two-sided) built, audited and cited",
+          "import CurrentProofs.Paper1EquilibriumCut" in root_src and "import CurrentProofs.Paper1ResetBudget" in root_src
+          and receipt.get("status") == "NAMED_PROOFS_BUILD_AND_STRICT_AXIOM_AUDIT_PASS"
+          and receipt.get("named_theorems") == len(decls) and f"{len(decls):,} named declarations" in supp_text
+          and not missing_decl,
+          f"Missing or uncited declarations: {missing_decl}")
+
+    # Check 65: Theorem 7.3(ii) stated as proved; the two-sided bound of Theorem 7.11 has its proof
+    check(65, "Theorem 7.3(ii) as machine-checked; two-sided bound of Theorem 7.11 proved",
+          "lies above every root of $F(\\cdot; \\theta)$" in main_text
+          and "the implicit function theorem gives $dD_\\theta/d\\theta$" not in main_text
+          and "contradicting $L\\beta_2\\bar J > k\\delta_0^2$" in supp_text
+          and "Cauchy's estimate gives $0 \\le h_t" not in main_text,
+          "IVT version of (ii); renewal bound in 7.1(iii); two-sided proof present")
+
     print("=" * 80)
     passed = sum(1 for _, _, s, _ in results if s == "PASS")
     total = len(results)
@@ -407,7 +431,7 @@ def run_audit_checks():
     print("=" * 80)
 
     if passed == total:
-        print(f"ALL {total} CHECKS PASSED! MANUSCRIPT IS 100% REFEREE-PROOF AND PUBLICATION-READY.")
+        print(f"ALL {total} CHECKS PASSED (they guard specific fixes; they do not certify the paper).")
         return 0
     else:
         print(f"FAILED CHECKS: {total - passed}")

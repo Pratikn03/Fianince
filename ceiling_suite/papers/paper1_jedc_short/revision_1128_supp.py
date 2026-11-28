@@ -148,22 +148,27 @@ This section proves Main Theorem~\ref{M-n:eqcut}(iii)--(iv) and the rate in Main
 \end{equation}
 the reconstruction used in Main Theorem~\ref{M-n:eqcut}(iv).
 \end{itemize}
+Both identities are machine-checked for finite populations, the second with the convergence of the series $\Psi$ (\texttt{p1\_eqcut\_phi0}, \texttt{p1\_reconstruction}).
 
-\paragraph{Proof of Main Theorem~\ref{M-n:eqcut}(iii).} Let $J = [D_\theta - \delta_1, 1]$ and $I = r_c + \Delta\eta[-1, 1]$. For $z \in J$, $z - r \ge \mu$ on $I$, so $f_z(r) = g(r)/(z - r)$ is analytic near $I$ with $\sup_I |f_z^{(n)}| \le C_n$ uniformly in $z \in J$. Expanding $f_z$ at $r_c$ to degree $2K - 2$, the polynomial part integrates to zero against $Q_A - Q_B$, so
+\paragraph{Proof of Main Theorem~\ref{M-n:eqcut}(iii).} Let $J = [D_\theta - \delta_1, 1]$ and $I = r_c + \Delta\eta[-1, 1]$. For $z \in J$, $z - r \ge \mu$ on $I$, so $f_z(r) = g(r)/(z - r)$ is analytic near $I$ with $\sup_I |f_z^{(n)}| \le C_n$ uniformly in $z \in J$. Expanding $f_z$ at the left end of $I$ to degree $2K - 2$ (Taylor's theorem), the polynomial part integrates to zero against $Q_A - Q_B$, so
 \[
-  |S_{M_A}(z) - S_{M_B}(z)| = \Bigl|\int R_z\, d(Q_A - Q_B)\Bigr| \le \frac{2\bar W C_{2K-1}}{(2K-1)!}(\Delta\eta)^{2K-1}.
+  |S_{M_A}(z) - S_{M_B}(z)| = \Bigl|\int R_z\, d(Q_A - Q_B)\Bigr| \le \eta \equiv \frac{2\bar W C_{2K-1}}{(2K-2)!}(2\Delta\eta)^{2K-1}.
 \]
-On $J$, $D - \bar a \ge D_{\min} - \bar a + \mu$, so $\kappa_-$ is smooth and bounded there; hence $e = \sup_J |F_A - F_B| \le C(\Delta\eta)^{2K-1}$. Let $D_A$ be the largest root of $F_A$. Since $\partial_D F_A \ge \nu$ on $J$, $F_A(D) \ge \nu(D - D_A)$ for $D \ge D_A$ and $F_A(D) \le -\nu(D_A - D)$ on $[D_A - \delta_1, D_A]$. For $e < \nu\delta_1/2$, $F_B > 0$ on $(D_A + 2e/\nu, 1]$ and $F_B(D_A - 2e/\nu) < 0$, so the largest root $D_B$ of $F_B$ satisfies $|D_A - D_B| \le 2e/\nu$. Finally $S^* = \Phi_M(D) = 1 - (1 - \bar a/D)S_M(1)/S_M(D)$ is Lipschitz in $D$ on $J$ uniformly over the class, because $S_M(D) \ge S_M(1) \ge W_{\min}\min_I g > 0$, and $|\Phi_{M_A} - \Phi_{M_B}| \le C(\Delta\eta)^{2K-1}$ on $J$ by the bound above at $z = D$ and $z = 1$. The two bounds give the claim.
+On $J$, $0 < \kappa_-(D) \le D(D - \bar a)/(2A\sigma_\xi^2) \le 1/(2A\sigma_\xi^2)$, so $e = \sup_J |F_A - F_B| \le \eta/(2A\sigma_\xi^2)$. Let $D_A$ be the largest root of $F_A$. Since $\partial_D F_A \ge \nu$ on $J$, $F_A(D) \ge \nu(D - D_A)$ for $D \ge D_A$ and $F_A(D) \le -\nu(D_A - D)$ on $[D_A - \delta_1, D_A]$. For $2e/\nu \le \delta_1$, $F_B > 0$ on $(D_A + 2e/\nu, 1]$ and $F_B(D_A - 2e/\nu) \le 0 < F_B(1)$, so the largest root $D_B$ of $F_B$ satisfies $|D_A - D_B| \le 2e/\nu$. Finally, let $d_0 = D_\theta - \delta_1$, $s_0 = W_{\min}\min_I g \le S_{M_A}(1)$ and $W_g = \int g\, dQ_A$. Because $S_{M_A}(D) \ge S_{M_A}(1) \ge s_0$ on $J$, the budget $1 - (1 - \bar a/D)S_{M_A}(1)/S_{M_A}(D)$ is Lipschitz on $J$ with constant $\bar a/d_0^2 + W_g/(\mu^2 s_0)$, and for $\eta \le s_0/2$ the two budget functions differ on $J$ by at most $4\eta/s_0$. Hence
+\[
+  |S^*_\theta(M_A) - S^*_\theta(M_B)| \le \Bigl(\frac{\bar a}{d_0^2} + \frac{W_g}{\mu^2 s_0}\Bigr)\frac{2e}{\nu} + \frac{4\eta}{s_0},
+\]
+which is $C(\Delta\eta)^{2K-1}$; for larger $\Delta\eta$ the claim holds with a larger $C$, since both budgets lie in $[0, 1]$. For finite populations this argument is machine-checked (\texttt{p1\_eqcut\_iii}), with the derivative bound $C_{2K-1}$ as a hypothesis.
 
 \paragraph{Proof of Main Theorem~\ref{M-n:eqcut}(iv).} \emph{Step 1.} The proof of Main Theorem~\ref{M-n:passiveupper} uses only that the autoregressive coefficients are nonnegative with sum at most $1 - m$; it applies verbatim to the regression of $x_t$ on $L$ own lags with the theorem's $a$ set to zero and $\theta_j = \phi_j$. Hence, with probability at least $1 - 3\beta$ and for $T \ge 128L^2/(m^4\beta)$, $E_\phi = \|\hat\phi - \phi_{0:L-1}\|_2 \le 8\sqrt L\{(m\sqrt{T\beta})^{-1} + \rho_L/(m^2\beta)\}$ with $\rho_L = \sum_{j \ge L}\phi_j \le \kappa^*\tilde W\bar r^L/(1 - \bar r)$ and $\tilde W = \int d\tilde M \le \bar W(1 - \bar a)/\mu$. With $L = \lceil \log T/(2\log(1/\bar r))\rceil$, $\bar r^L \le T^{-1/2}$ and $E_\phi \le C\sqrt L\, T^{-1/2}$; also $|\hat D - D| = |\hat\phi_0 - \phi_0| \le E_\phi$.
 
 \emph{Step 2.} Let $z_0 = \bar r + \mu$, so $z \ge z_0$ on $J$. Then
 \[
-  |\hat\Psi(z) - \Psi(z)| \le \sum_{j < L} |\hat\phi_j - \phi_j| z^{-(j+1)} + \sum_{j \ge L} \phi_j z^{-(j+1)} \le E_\phi\sqrt L\, z_0^{-L-1} + \frac{\kappa^*\tilde W (\bar r/z_0)^L}{z_0 - \bar r}.
+  |\hat\Psi(z) - \Psi(z)| \le \sum_{j < L} |\hat\phi_j - \phi_j| z^{-(j+1)} + \sum_{j \ge L} \phi_j z^{-(j+1)} \le E_\phi\sqrt L\, z_0^{-L} + \frac{\kappa^*\tilde W (\bar r/z_0)^L}{z_0 - \bar r}.
 \]
-Since $z_0^{-L} \le z_0^{-1}T^{(1-\gamma)/2}$ with $1 - \gamma = \log(1/z_0)/\log(1/\bar r)$, both terms are at most $C L\, T^{-\gamma/2}$.
+Since $z_0^{-L} \le z_0^{-1}T^{(1-\gamma)/2}$ and $(\bar r/z_0)^L \le z_0^{-1}T^{-\gamma/2}$, with $1 - \gamma = \log(1/z_0)/\log(1/\bar r)$, both terms are at most $C L\, T^{-\gamma/2}$. This step, the bound on $\rho_L$ and the exponents are machine-checked (\texttt{p1\_psi\_error}, \texttt{p1\_tap\_tail}, \texttt{p1\_lag\_exponents}).
 
-\emph{Step 3.} The map $(\phi_0, D, \Psi(z)) \mapsto S_M(z)$ in~\eqref{eq:SMfromphi} is Lipschitz on the relevant compact set, because $D - \bar a \ge D_{\min} - \bar a > 0$ and $\kappa^* = \kappa_-(D)/D$ is bounded below there. Hence $e = \sup_J |\hat F - F| \le C L\, T^{-\gamma/2}$ for the estimated~\eqref{M-eq:Fcut}. The root argument of part~(iii) gives $|\hat D_\theta - D_\theta| \le 2e/\nu$, and Lipschitz continuity of $\Phi$ gives $|\hat S^*_\theta - S^*_\theta| \le C L\, T^{-\gamma/2} = C(\log T)T^{-\gamma/2}$. No constant involves $K$ or the spacing. The rate is not parametric in general: by Main Theorem~\ref{M-n:questions}(ii) a functional with tap coefficients $z^{-(t+1)}$, $z < 1$, which are not square-summable, is not certified at rate $\sigma^2\epsilon^{-2}$ even from direct tap measurements.
+\emph{Step 3.} The map $(\phi_0, D, \Psi(z)) \mapsto S_M(z)$ in~\eqref{eq:SMfromphi} is Lipschitz on the relevant compact set, because $D - \bar a \ge D_{\min} - \bar a > 0$ and $\kappa^* = \kappa_-(D)/D$ is bounded below there. Hence $e = \sup_J |\hat F - F| \le C L\, T^{-\gamma/2}$ for the estimated~\eqref{M-eq:Fcut}. The root argument of part~(iii) gives $|\hat D_\theta - D_\theta| \le 2e/\nu$, and Lipschitz continuity of $\Phi$ gives $|\hat S^*_\theta - S^*_\theta| \le C L\, T^{-\gamma/2} = C(\log T)T^{-\gamma/2}$. This last step is machine-checked for any estimate of $S_M$ within $\eta \le s_0/2$ of it on $J$ (\texttt{p1\_eqcut\_perturbation}); Step~1 and the Lipschitz bound of the map~\eqref{eq:SMfromphi} are proved here only. No constant involves $K$ or the spacing. The rate is not parametric in general: by Main Theorem~\ref{M-n:questions}(ii) a functional with tap coefficients $z^{-(t+1)}$, $z < 1$, which are not square-summable, is not certified at rate $\sigma^2\epsilon^{-2}$ even from direct tap measurements.
 
 \paragraph{The rate in Main Theorem~\ref{M-n:pilot}(iv).} In each regime the root is read off the first coefficient ($D = 1 + \bar a - \phi_0$, $D' = 1 + \bar a - \phi'_0$), and the effective taps are $\tilde k_j = \phi_j/\kappa^*$ for $j \ge 1$ and $\tilde k_0 = (\phi_0 - a^*)/\kappa^*$, with the dealer primitives giving $\kappa^*$. The pre-restriction taps are estimated at the rate of Step~1. The correction $\sum_{n \ge 0}\tilde k'_{m+n}D^{-(n+1)}$ is the pilot's analogue of $\Psi$ at $z = D \ge \bar r + \mu$, so Step~2 gives error $C(\log T')T'^{-\gamma/2}$ for a pilot record of length $T'$. The removed groups' effective measure $h_D M_R$ has the removed groups' memories as atoms, so Main Theorem~\ref{M-n:cost}(iii) applies to it with $K_R$ in place of $K$.
 
@@ -176,10 +181,50 @@ Since $z_0^{-L} \le z_0^{-1}T^{(1-\gamma)/2}$ with $1 - \gamma = \log(1/z_0)/\lo
 """)
 
 
+
+N_DECL = len(json.loads((ROOT / 'research_extension/current_manuscript_lean_20261008/named_declarations.json').read_text()))
+
+
+def RESEARCH_USE_TAIL():
+    import revision_1128 as _r
+    if _r.AUTHORS_CHECKED_1128:
+        return r"the authors validated the proofs, the Lean formalizations and the empirical calculations (Main Declarations)."
+    return (r"the authors validated the proofs, the Lean formalizations and the empirical calculations through 27 November 2026; "
+            r"those added on 28 November 2026 are being checked by the authors (Main Declarations).")
+
+
+NEWLEAN_ROWS = (
+    r"Theorem~\ref{M-n:eqcut} & (i) the post-cut budget and $\phi_0 = 1 + \bar a - D$ (\texttt{p1\_eqcut\_budget}, \texttt{p1\_eqcut\_phi0}); "
+    r"(ii) the budget falls in $D$, a cut moves the largest root above every pre-cut root, and the local effect of a small cut on either side of a root "
+    r"(\texttt{p1\_postBudget\_strictAntiOn}, \texttt{p1\_eqcut\_principal\_cut\_lowers\_budget}, \texttt{p1\_eqcut\_negslope\_cut\_raises\_budget}, "
+    r"\texttt{p1\_eqcut\_posslope\_cut\_lowers\_budget}); (iii) the whole bound for finite populations (\texttt{p1\_eqcut\_iii}, from "
+    r"\texttt{p1\_moment\_match\_taylor}, \texttt{p1\_largest\_root\_perturbation} and \texttt{p1\_eqcut\_perturbation}); (iv) the reconstruction "
+    r"formula, the error of the lag sum, the omitted coefficients and the exponents (\texttt{p1\_reconstruction}, \texttt{p1\_psi\_error}, "
+    r"\texttt{p1\_tap\_tail}, \texttt{p1\_lag\_exponents}) (\nolinkurl{Paper1EquilibriumCut.lean}) & (iii): the bound on the $(2K-1)$th derivative "
+    r"of $g(r)/(z - r)$ (hypothesis); (iv): the error of the estimated coefficients (from Main Theorem~\ref{M-n:passiveupper}) and the Lipschitz "
+    r"bound of the reconstruction map\\" + "\n" +
+    r"Theorem~\ref{M-n:separation}(iii) & the reset response solves the renewal equation and is at most $\kappa\rho_0^{-t}$, the summed "
+    r"response is $\kappa/(1 - S)$, the tail and the depth, and the record count $N \ge 128 L v \log(2/\beta)/(\kappa^2\epsilon^2)$ for "
+    r"sub-Gaussian noise of variance proxy $v$, assembled into $P(|\hat S - S| > \epsilon) \le \beta$ (\texttt{p1\_reset\_renewal}, "
+    r"\texttt{p1\_renewal\_geometric}, \texttt{p1\_renewal\_hasSum}, \texttt{p1\_Phi\_at\_rho0}, \texttt{p1\_depth\_for\_tail}, "
+    r"\texttt{p1\_thm\_reset\_budget}) (\nolinkurl{Paper1EquilibriumCut.lean}; \nolinkurl{Paper1ResetBudget.lean}) & none\\" + "\n" +
+    r"Theorem~\ref{M-n:pilot}(iv) & the correction for the removed groups' effective moments and the convergence of its series "
+    r"(\texttt{p1\_pilot\_equilibrium\_correction}) & the rate\\" + "\n" +
+    r"Theorem~\ref{M-n:recordvalue}(ii), two-sided test & the crowding bound $(\delta^*)^{n-1} \le 2k\delta_0/(L\beta_2 cN)$, the "
+    r"divergence bound and the value bound, for every $n \ge 2$ (\texttt{p1\_twosided\_crowding}, \texttt{p1\_twosided\_value\_bound}, "
+    r"\texttt{p1\_twosided\_value\_bound\_n4}) & Pinsker's inequality (the value bound takes $\TV \le \sqrt{J^*/2}$ as given)\\" + "\n" +
+    r"Theorem~\ref{M-n:passiveupper} & the symbol satisfies $m \le |A(z)| \le 2$ on the closed disc, the budget step, the omitted taps "
+    r"and the record lengths in (i) and (ii) (\texttt{p1\_symbol\_bounds}, \texttt{p1\_passive\_budget\_step}, \texttt{p1\_tap\_tail}, "
+    r"\texttt{p1\_passive\_budget\_rate}, \texttt{p1\_passive\_taps\_rate}) & the covariance bounds from the spectral density, the three "
+    r"moment bounds and their probability statements, Prony's stability in (ii)\\" + "\n")
+
+TWOSIDED_OLD = r"""Part~(i) with $\KL(P_1 \| P_0) = J^*$ gives the bound. \emph{(iii)}"""
+TWOSIDED_NEW = r"""Part~(i) with $\KL(P_1 \| P_0) = J^*$ gives the bound. For the two-sided test, optimality of $\delta^*$ against $\delta = 0$ gives, as in the proof of Theorem~\ref{M-n:paradox}(ii), $L\{P_{\mathrm{d}}(J^*) - \alpha\} \le k\{\delta_0^2 - (\delta_0 - \delta^*)^2\} \le \min\{k\delta_0^2, 2k\delta_0\delta^*\}$. If $J^* \ge \bar J$, the power bound gives $L\beta_2\bar J \le k\delta_0^2$, contradicting $L\beta_2\bar J > k\delta_0^2$; so $J^* < \bar J$ and $L\beta_2 cN(\delta^*)^n \le 2k\delta_0\delta^*$, that is, $(\delta^*)^{n-1} \le 2k\delta_0/(L\beta_2 cN)$. Hence $J^* = cN(\delta^*)^n \le (2k\delta_0/(L\beta_2))^{n/(n-1)}(cN)^{-1/(n-1)}$, and part~(i) gives the displayed bound, which at $n = 4$ is of order $N^{-1/6}$. These steps are machine-checked for every $n \ge 2$ (\texttt{p1\_twosided\_crowding}, \texttt{p1\_twosided\_value\_bound}); Pinsker's inequality enters as in part~(i). \emph{(iii)}"""
+
 # ------------------------------------------------------------------------ claims register -----------------------
 
 CLAIMS = r"""\begin{longtable}{>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}}
-\caption{Claims register: for every main-text result, what Lean~4 proves from Mathlib with only the standard axioms, what the Lean statements take as hypotheses, and what is proved on paper only. Declaration names refer to the archive's Lean project (1,316 named declarations; axiom audit in \nolinkurl{formal_verification_receipt.json}); a machine check confirms the formal statement, not that it matches the prose.}\label{tab:claims}\\
+\caption{Claims register: for every main-text result, what Lean~4 proves from Mathlib with only the standard axioms, what the Lean statements take as hypotheses, and what is proved on paper only. Declaration names refer to the archive's Lean project (__NDECL__ named declarations; axiom audit in \nolinkurl{formal_verification_receipt.json}); a machine check confirms the formal statement, not that it matches the prose.}\label{tab:claims}\\
 \toprule
 Result & Proved in Lean & Lean hypotheses & On paper only\\
 \midrule
@@ -195,21 +240,21 @@ Thm.~\ref{M-thm:fragility} & discriminant positivity, ordered roots, $V < 2\sigm
 Thm.~\ref{M-n:thm_eqreduced} & reduced form and the realization (\texttt{p1\_eq\_realize\_D}, \texttt{p1\_eq\_scaled\_cohort}) & --- & parts (ii)--(iii); (iv) beyond the realization\\
 Prop.~\ref{M-n:interv} & (ii)--(iii) (\texttt{interv\_same}, \texttt{interv\_tv}) & --- & the definition of total variation\\
 Thm.~\ref{M-n:cost} & lower bound for every $K$ and horizon on a binomial moment-matched pair (\texttt{p1\_thm\_kcohort\_lower\_bound\_uniform}); Prony upper bound with sub-Gaussian noise (\texttt{p1\_thm\_prony\_upper\_bound}) & stability index below one; sub-Gaussian, independent noise & the Gauss and Gauss--Radau pair for general $K$; the matching lower order; the passive divergence rates\\
-Thm.~\ref{M-n:passiveupper} & --- & --- & all of it\\
+Thm.~\ref{M-n:passiveupper} & the symbol bounds $m \le |A| \le 2$ on the closed disc, the budget step, the omitted taps and the record lengths in (i) and (ii) (\texttt{p1\_symbol\_bounds}, \texttt{p1\_passive\_budget\_rate}, \texttt{p1\_passive\_taps\_rate}) & the coefficient-error bound, as the input to the record lengths & the covariance bounds from the spectral density and the three probability bounds; Prony's stability in (ii)\\
 Thm.~\ref{M-n:questions} & tap identity, weak duality, half-width as half the modulus (\texttt{halfwidth\_modulus}) & finite populations & the minimax exchange; Gaussian coverage; the converse in (ii)\\
 Cor.~\ref{M-n:sep} & the ratio bound (\texttt{sep\_ratio}, \texttt{sep\_unbounded}) & the two input bounds & the input bounds\\
 Thm.~\ref{M-n:dual} & mismatch identity, $\Lambda > 1$ (\texttt{forecast\_mismatch\_identity}, \texttt{errors\_need\_unit\_loss}) & one-step Gaussian divergence, chain rule, Pinsker & those inputs\\
-Thm.~\ref{M-n:separation} & through its parts & --- & part (iii) (summed impulse response)\\
+Thm.~\ref{M-n:separation} & through its parts; (iii) the reset estimate of the budget in full (\texttt{p1\_thm\_reset\_budget}) & (iii): noise sub-Gaussian, independent across records and dates & the paper-only steps of the parts\\
 Prop.~\ref{M-n:target} & (i) \texttt{target\_uniform\_iff}; (ii) \texttt{no\_common\_zero}, \texttt{node\_no\_recur}, \texttt{weight\_from\_lagrange}; (iii) \texttt{p1\_every\_k\_halt} & --- & exactness of the quasi-orthogonal rule; the sample bounds\\
-Thm.~\ref{M-n:eqcut} & --- & --- & all of it (numerical checks in Section~\ref{sec:eqcut})\\
-Thm.~\ref{M-n:pilot} & before-minus-pilot taps; one-group recovery (\texttt{pilot\_difference}, \texttt{one\_atom\_recovery}) & finite populations & Gaussian tap noise, truncation; part (iv)\\
+Thm.~\ref{M-n:eqcut} & (i)--(iii) for finite populations (\texttt{p1\_eqcut\_budget}, \texttt{p1\_eqcut\_principal\_cut\_lowers\_budget}, \texttt{p1\_eqcut\_iii}); in (iv) the reconstruction and Steps 2--3 (\texttt{p1\_reconstruction}, \texttt{p1\_psi\_error}, \texttt{p1\_eqcut\_perturbation}) & (iii): a bound on the $(2K-1)$th derivative of $g(r)/(z-r)$, and $\Delta\eta$ small; (iv): the error of the estimated coefficients & (iv): Step 1 and the Lipschitz bound of the reconstruction map; the numerical checks\\
+Thm.~\ref{M-n:pilot} & before-minus-pilot taps; one-group recovery; the correction in (iv) (\texttt{pilot\_difference}, \texttt{one\_atom\_recovery}, \texttt{p1\_pilot\_equilibrium\_correction}) & finite populations & Gaussian tap noise, truncation; the rate in (iv)\\
 Cor.~\ref{M-n:decisionloss} & two-point loss bound and its divergence form (\texttt{decision\_loss\_tv}) & Pinsker; Gaussian tail & those inputs\\
 Thm.~\ref{M-n:minimax} & label averaging, Jensen, worst case, strict dominance and uniqueness (\texttt{minimax\_uniform\_strict}, \texttt{minimax\_unique}, \texttt{p1\_minimax\_compact\_existence}, \texttt{p1\_minimax\_strict\_loss\_dominance}) & --- & none beyond the model\\
 Thm.~\ref{M-n:disc} & tagged coordinates determine weight and memory (\texttt{tagged\_inversion}) & --- & sampling rates; the two-point lower bound\\
 Lemma~\ref{M-lem:micro} & small-feedback impact derivative; Kalman gain and Riccati identities & $n_{\mathcal H} < 0 < n_{\mathcal B}$ & third-order Taylor remainder\\
 Prop.~\ref{M-n:relabel} & best response, welfare under tags, label gap (\texttt{hide\_best\_response}, \texttt{tag\_welfare\_identity}) & --- & none beyond the model\\
 Thm.~\ref{M-n:paradox} & distortion comparisons and the bounds on the optimal spacing (\texttt{compare\_zero}, \texttt{compare\_double}) & Pinsker; the power envelope & those inputs\\
-Thm.~\ref{M-n:recordvalue} & value of information on finite records; crowding divergence; record choice (\texttt{voi\_le\_tv\_mul\_gain}, \texttt{crowding\_divergence\_bound}, \texttt{trail\_beats\_prices}) & finite records & the integral form of (i); the two-sided case\\
+Thm.~\ref{M-n:recordvalue} & value of information on finite records; crowding divergence; record choice; the two-sided crowding and value bounds (\texttt{voi\_le\_tv\_mul\_gain}, \texttt{crowding\_divergence\_bound}, \texttt{trail\_beats\_prices}, \texttt{p1\_twosided\_crowding}, \texttt{p1\_twosided\_value\_bound}) & finite records; Pinsker's inequality & the integral form of (i)\\
 Sec.~\ref{M-sec:taiwan} & halt effect of a geometric rule, relabeling, uniform cut, Whittle integrand, Pinsker record length & Whittle's formula; Pinsker & the estimates themselves\\
 \bottomrule
 \end{longtable}"""
@@ -279,7 +324,12 @@ def supplement(doc, main_tex):
     # cross-reference and residue fixes
     t = rep(t, r"whereas tiny daily shares ($\Delta S \approx 2\times 10^{-4}$ in Table~\ref{M-tab:taiwan})",
             r"whereas tiny daily feedback contributions ($0.0017$ in total in Main Table~\ref{M-tab:taiwan})")
-    t = rep(t, r'The inherited project has 1,316 named declarations', r'The Lean project has 1,316 named declarations')
+    t = rep(t, f'The inherited project has {N_DECL:,} named declarations', f'The Lean project has {N_DECL:,} named declarations')
+    t = rep(t, r'A full build on 26 November 2026 (Lean 4.34.1', r'A full build on 28 November 2026 (Lean 4.34.1')
+    # Table S2: rows for the results formalized on 28 November 2026
+    t = rep(t, r"Theorem~\ref{thm:mpv} & discrete floor", NEWLEAN_ROWS + r"Theorem~\ref{thm:mpv} & discrete floor")
+    # Theorem 7.11(ii): the proof of the two-sided case
+    t = rep(t, TWOSIDED_OLD, TWOSIDED_NEW)
     t = t.replace(r'Table~\ref{tab:newlean} covers the results added in this revision', r'Table~\ref{tab:newlean} covers the remaining results, and Table~\ref{tab:claims} gives the status of every main-text result')
     t = rep(t, r'During 2013--2016 TWSE stepped periodic call-auction intervals down ($20\text{s}\to 15\text{s}\to 10\text{s}\to 5\text{s}$),',
             r'TWSE had reduced its periodic call-auction interval in four steps from 25 to 5 seconds between 2010 and 2014 (Twu and Wang, 2018, in the main text),')
@@ -304,6 +354,6 @@ def supplement(doc, main_tex):
     t = rep(t, anchor, sec_eqcut() + '\n' + sec_p1t() + '\n' + anchor)
     vanchor = r'\section{Machine-checked declarations}\label{app:verification}'
     a = t.index(vanchor); b = t.index(r'\section', a + 10)
-    claims = '{\\footnotesize\n' + re.sub(r'(\\texttt\{[^}]*\})', lambda m: m.group(1).replace('\\_', '\\_\\allowbreak{}'), CLAIMS) + '\n}'
-    t = t[:b] + '\n' + r"\paragraph{Research use of AI tools.} Claude (Anthropic; Claude Opus 5.5 and Claude Fable 5.2), ChatGPT/Codex (OpenAI) and Gemini (Google) wrote, at the authors' direction, the numerical verification scripts, the empirical executors and notebooks, and the Lean~4 files, including the formal statements. The correspondence between formal and prose statements was audited with AI assistance (\nolinkurl{ceiling_suite/papers/paper1/review/LEAN_AUDIT_20261127.md}); the authors validated the proofs, the Lean formalizations and the empirical calculations (Main Declarations). Table~\ref{tab:claims} gives the status of every main-text result." + '\n\n' + claims + '\n\n' + t[b:]
+    claims = '{\\footnotesize\n' + re.sub(r'(\\texttt\{[^}]*\})', lambda m: m.group(1).replace('\\_', '\\_\\allowbreak{}'), CLAIMS.replace('__NDECL__', f'{N_DECL:,}')) + '\n}'
+    t = t[:b] + '\n' + r"\paragraph{Research use of AI tools.} Claude (Anthropic; Claude Opus 5.5 and Claude Fable 5.2), ChatGPT/Codex (OpenAI) and Gemini (Google) wrote, at the authors' direction, the numerical verification scripts, the empirical executors and notebooks, and the Lean~4 files, including the formal statements. The correspondence between formal and prose statements was audited with AI assistance (\nolinkurl{ceiling_suite/papers/paper1/review/LEAN_AUDIT_20261127.md} and \nolinkurl{LEAN_AUDIT_20261128.md}); " + RESEARCH_USE_TAIL() + r" Table~\ref{tab:claims} gives the status of every main-text result." + '\n\n' + claims + '\n\n' + t[b:]
     return t

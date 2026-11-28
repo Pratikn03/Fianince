@@ -319,7 +319,8 @@ def supplement(doc, moved, main_labels):
     from pathlib import Path as _Path
     _nd = _Path(__file__).resolve().parents[3] / 'research_extension/current_manuscript_lean_20261008/named_declarations.json'
     n_decl = len(_json.loads(_nd.read_text()))
-    doc = record_value_supplement(doc, n_decl if n_decl != 1310 else None, 146)  # one module added (Paper1RecordValue)
+    n_mod = len({row['source'] for row in _json.loads(_nd.read_text())})  # modules with named declarations
+    doc = record_value_supplement(doc, n_decl if n_decl != 1310 else None, n_mod)
     doc = pilot_supplement(doc)
     return doc
 
