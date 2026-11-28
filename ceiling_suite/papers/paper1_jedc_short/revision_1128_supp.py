@@ -218,6 +218,35 @@ NEWLEAN_ROWS = (
     r"\texttt{p1\_passive\_budget\_rate}, \texttt{p1\_passive\_taps\_rate}) & the covariance bounds from the spectral density, the three "
     r"moment bounds and their probability statements, Prony's stability in (ii)\\" + "\n")
 
+
+POWER = json.loads((ROOT / 'ceiling_suite/p1_empirics/power/p1t_detectable_feedback_results.json').read_text())
+
+
+def power_supp():
+    pw = POWER
+    g = {r["lambda"]: r for r in pw["grid"]}
+    pe = pw["power_at_estimate"]
+    lam = (0.0, 1.0, 2.0, 3.0, 5.0)
+    mc = max(r["sd_D_rc_across_reps"] for r in pw["grid"]) / 2
+    return (r"\paragraph{What the registered statistics could detect (post hoc simulation, not registered).} Run on 28 November 2026 after the holdout had been opened (\nolinkurl{ceiling_suite/p1_empirics/power/p1t_detectable_feedback.py}; results in \nolinkurl{p1t_detectable_feedback_results.json}); no market data are read. Each simulated panel has "
+            + f"{pw['n_stocks']} stocks, {pw['n_fit']:,} fit origins and {pw['n_eval']:,} evaluation days"
+            + r", as in the holdout, and is drawn from the development-period closed loop of Main Table~\ref{M-tab:taiwan}: $x_t = \sum_{j \le 5} a_j x_{t-j} + \kappa U_{t-1} + e_t$ and $u_{c,t} = r_c u_{c,t-1} + w_c x_{t-1} + \eta_{c,t}$, with Gaussian shocks at the estimated residual variances and the foreign response scaled to $\lambda w_F$. The registered statistic $D$ and the reverse-causality check $D_{\mathrm{rc}}$ are computed with the executor's own functions, "
+            + f"{pw['reps']} panels for each $\\lambda$. At $\\lambda = 0, 1, 2, 3, 5$ the expected statistic is "
+            + ", ".join(f"${g[l]['E_D']:.4f}$" for l in lam) + " and the expected check "
+            + ", ".join(f"${g[l]['E_D_rc']:.4f}$" for l in lam)
+            + f"; the check levels off near ${max(r['E_D_rc'] for r in pw['grid']):.3f}$ beyond $\\lambda = 8$ (Monte Carlo standard errors below ${mc:.4f}$). "
+            + r"With the standard errors implied by the registered intervals ("
+            + f"${pe['D_se_from_ci']:.4f}$ for $D$, ${pw['observed']['D_rc_se_from_ci']:.4f}$ for $D_{{\\mathrm{{rc}}}}$"
+            + r"), the two had one-sided $5\%$ power of "
+            + f"${pe['primary_power_one_sided_5pct']:.2f}$ and ${pe['check_power_one_sided_5pct']:.2f}$"
+            + r" against feedback of the estimated size ($\lambda = 1$). The check's expected value equals its observed upper bound, "
+            + f"${pw['observed']['D_rc_ci95'][1]:.4f}$, at $\\lambda = {pw['lambda_at_upper95']:.1f}$, a foreign contribution $\\kappa\\lambda w_F/(1 - r_F) = {pw['H_F_at_upper95']:.4f}$ against ${pw['H_F_dev']:.4f}$ at the estimate"
+            + r", and stays below its $80\%$-power level, "
+            + f"${pw['observed']['D_rc_mde80']:.4f}$"
+            + r", for every $\lambda \le 10$. The observed $D$ equals the expected statistic at $\lambda = "
+            + f"{pe['lambda_matching_observed_D']:.1f}$"
+            + r". The realized standard error of $D$ is about ten times the one the sizing study implied for $20$ effectively independent stocks (about $0.001$; \nolinkurl{power/POWER_ANALYSIS.md}), so the registered minimum effect $D^* = 0.0035$ was detectable with power of about $9\%$ rather than the anticipated $98\%$. Two limits apply: the simulated $x$ is an autoregression with the estimated coefficients rather than a trailing-demeaned price, and the simulated stocks are independent and identical, which is why the standard errors are taken from the registered intervals rather than from the simulation.")
+
 TWOSIDED_OLD = r"""Part~(i) with $\KL(P_1 \| P_0) = J^*$ gives the bound. \emph{(iii)}"""
 TWOSIDED_NEW = r"""Part~(i) with $\KL(P_1 \| P_0) = J^*$ gives the bound. For the two-sided test, optimality of $\delta^*$ against $\delta = 0$ gives, as in the proof of Theorem~\ref{M-n:paradox}(ii), $L\{P_{\mathrm{d}}(J^*) - \alpha\} \le k\{\delta_0^2 - (\delta_0 - \delta^*)^2\} \le \min\{k\delta_0^2, 2k\delta_0\delta^*\}$. If $J^* \ge \bar J$, the power bound gives $L\beta_2\bar J \le k\delta_0^2$, contradicting $L\beta_2\bar J > k\delta_0^2$; so $J^* < \bar J$ and $L\beta_2 cN(\delta^*)^n \le 2k\delta_0\delta^*$, that is, $(\delta^*)^{n-1} \le 2k\delta_0/(L\beta_2 cN)$. Hence $J^* = cN(\delta^*)^n \le (2k\delta_0/(L\beta_2))^{n/(n-1)}(cN)^{-1/(n-1)}$, and part~(i) gives the displayed bound, which at $n = 4$ is of order $N^{-1/6}$. These steps are machine-checked for every $n \ge 2$ (\texttt{p1\_twosided\_crowding}, \texttt{p1\_twosided\_value\_bound}); Pinsker's inequality enters as in part~(i). \emph{(iii)}"""
 
@@ -352,6 +381,9 @@ def supplement(doc, main_tex):
     # new sections before the machine checks; claims register in the verification section
     anchor = r'\section{Machine checks in detail}\label{app:mc}'
     t = rep(t, anchor, sec_eqcut() + '\n' + sec_p1t() + '\n' + anchor)
+    # what the registered statistics could detect (post hoc simulation)
+    t = rep(t, r"because it splices suspensions differently; Table~\ref{tab:p1m_sensitivity} uses it.",
+            r"because it splices suspensions differently; Table~\ref{tab:p1m_sensitivity} uses it." + "\n\n" + power_supp())
     vanchor = r'\section{Machine-checked declarations}\label{app:verification}'
     a = t.index(vanchor); b = t.index(r'\section', a + 10)
     claims = '{\\footnotesize\n' + re.sub(r'(\\texttt\{[^}]*\})', lambda m: m.group(1).replace('\\_', '\\_\\allowbreak{}'), CLAIMS.replace('__NDECL__', f'{N_DECL:,}')) + '\n}'

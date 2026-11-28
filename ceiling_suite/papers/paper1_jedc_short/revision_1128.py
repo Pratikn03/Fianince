@@ -14,6 +14,7 @@ AUTHORS_CHECKED_1128 = False
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 HOLDOUT = json.loads((ROOT / 'ceiling_suite/p1_empirics/results/p1t_holdout_results_full_A4.json').read_text())
+POWER = json.loads((ROOT / 'ceiling_suite/p1_empirics/power/p1t_detectable_feedback_results.json').read_text())
 
 
 def rep(t, old, new, count=1):
@@ -326,8 +327,21 @@ def taiwan_holdout_paragraph():
         r"The reported $p = 0.000$ is rounded: no centred bootstrap resample out of $9{,}999$ reached $D$, so $p < 10^{-4}$. The check replaces $x_t$ by its residual from a fit-period regression on $x_{t-1}$ and lagged reported flows. "
         r"Supplement Table~\ref{S-tab:p1t_all} reports every registered outcome. Among them, the price deviation worsens out-of-sample forecasts of investment-trust flow ($D = " + _f(g['S1']['by_class']['Trust']['D']) + r"$, $[" + _f(g['S1']['by_class']['Trust']['ci95'][0]) + r", " + _f(g['S1']['by_class']['Trust']['ci95'][1]) + r"]$) and does not improve those of dealers' own flow ($D = " + _f(g['S1']['by_class']['DealerOwn']['D']) + r"$), so the trust response in Table~\ref{tab:taiwan} has no out-of-sample support; and the per-stock tagged instrumental-variable estimates of the foreign flow memory lie outside $(-1, 1)$ for " + str(g['S3']['n_excluded_abs_r_ge_1']) + r" of " + str(g['S2']['Foreign']['eval']['n_stocks']) + r" stocks (median $" + _f(g['S2']['Foreign']['fit']['r_median'], 2) + r"$ in the fit period), so they do not measure memory stock by stock. "
         r"Two later analyses were not registered: masking price-limit and post-halt days gives $0.0410$ $[0.0197, 0.0623]$ with reverse-causality check $-0.0083$ $[-0.0332, 0.0150]$, and splitting at the 23~March~2020 switch to continuous matching, which coincided with the COVID-19 sell-off, gives $0.0319$ before and $0.0421$ after. "
-        r"In the words fixed before the holdout was opened: ``We do not claim that tagged flow in Taiwan responds to price deviations. The registered test is supportive, but its pre-specified diagnostic attributes the gain to reverse causality.''"
+        r"In the words fixed before the holdout was opened: ``We do not claim that tagged flow in Taiwan responds to price deviations. The registered test is supportive, but its pre-specified diagnostic attributes the gain to reverse causality.''" + power_main()
     )
+
+
+def power_main():
+    pw = POWER
+    pe = pw["power_at_estimate"]
+    return (r" A post hoc simulation, not registered (Supplement Section~\ref{S-sec:p1t}), draws panels of the holdout's size from the estimates of Table~\ref{tab:taiwan} and applies the registered statistic and check: against foreign feedback of the estimated size their expected values are "
+            + f"${pe['E_D']:.4f}$ and ${pe['E_D_rc']:.4f}$, so at the realized standard errors (${pe['D_se_from_ci']:.3f}$ and ${pw['observed']['D_rc_se_from_ci']:.3f}$) their power was about "
+            + f"${100 * pe['primary_power_one_sided_5pct']:.0f}\\%$ and ${100 * pe['check_power_one_sided_5pct']:.0f}\\%$"
+            + r". The check's expected value reaches its observed upper bound, "
+            + f"${pw['observed']['D_rc_ci95'][1]:.4f}$, only when the foreign response is ${pw['lambda_at_upper95']:.1f}$ times its estimate, a foreign contribution of ${pw['H_F_at_upper95']:.3f}$ to a budget of ${pw['budget_S_dev']:.2f}$"
+            + r", and does not reach its $80\%$-power level ("
+            + f"${pw['observed']['D_rc_mde80']:.3f}$"
+            + r") at any scaling up to ten times.")
 
 
 TAIWAN_HOLDOUT_OLD_START = r"Second, in the registered 2019--2023 out-of-sample holdout (Figure~\ref{fig:twse_sensitivity}; Supplement Sections~\ref{S-sec:scope} and~\ref{S-app:barrier}),"
