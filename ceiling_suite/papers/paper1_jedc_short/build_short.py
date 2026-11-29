@@ -154,13 +154,14 @@ def supplement_tex():
                       r"total variation\\" + "\n")
     doc = doc.replace(old_cor_loss_2, "")
 
-    s23_old = (r"Section~\ref{app:passiveincidence} & "
-               r"Fourier first-moment budget (\texttt{fourier\_first\_moment\_budget}, \texttt{fourier\_first\_moment\_disk}), "
-               r"truncation tail (\texttt{fourier\_truncation\_tail}), spectral floor Lipschitz (\texttt{spectral\_floor\_lipschitz}), "
-               r"quadrature error (\texttt{quadrature\_fourier\_error}), transfer factor and "
-               r"function errors (\texttt{transfer\_factor\_error}, \texttt{transfer\_function\_error}), incidence estimator bound "
-               r"(\texttt{incidence\_estimator\_bound}) (\nolinkurl{PublicationRevision14.lean}) & "
-               r"stationary Gaussian likelihood, spectral estimation, uniform central limit theorem, and Parseval isometry\\")
+    # the row as round9.LEAN13_ROWS writes it into the journal version (since 23 November 2026)
+    s23_old = (r"Section~\ref{app:passiveincidence} & Fourier first-moment budget (\texttt{p1\_fourier\_first\_moment\_bound}, \texttt{sum\_j\_logCoeff\_le}, \texttt{sum\_j\_logCoeff\_disk\_le}, \texttt{fourier\_first\_moment\_budget}, \texttt{fourier\_first\_moment\_disk}), "
+               r"truncation tail (\texttt{fourier\_truncation\_tail}), "
+               r"spectral floor log-Lipschitz (\texttt{p1\_spectral\_floor\_log\_lipschitz}, \texttt{spectral\_floor\_lipschitz}), "
+               r"quadrature error (\texttt{quadrature\_fourier\_error}), "
+               r"transfer factor and function errors (\texttt{transfer\_factor\_error}, \texttt{transfer\_function\_error}), "
+               r"incidence estimator bound (\texttt{incidence\_estimator\_bound}), "
+               r"end-to-end passive incidence assembly (\texttt{p1\_passive\_incidence\_end\_to\_end}) (\nolinkurl{PublicationRevision14.lean}; \nolinkurl{Paper1PassiveIncidenceUpper.lean}) & stationary Gaussian likelihood, spectral estimation, uniform central limit theorem, and Parseval isometry\\")
     s23_new = (r"Section~\ref{app:passiveincidence} (Proposition~\ref{M-thm:instruments}) & "
                r"Fourier first-moment budget (\texttt{p1\_fourier\_first\_moment\_bound}, \texttt{p1\_sum\_j\_logCoeff\_le}, "
                r"\texttt{p1\_sum\_j\_logCoeff\_disk\_le}, \texttt{p1\_fourier\_first\_moment\_budget}, \texttt{p1\_fourier\_first\_moment\_disk}), "
@@ -334,7 +335,7 @@ def supplement_tex():
     doc = doc.replace("For EVERY $\\Delta_{\\mathrm{tick}} > 0$", "For every $\\Delta_{\\mathrm{tick}} > 0$")
     doc = _rep_supp(
         doc,
-        r"\paragraph{Synthetic verification.} The script \nolinkurl{passive_incidence.py} simulates the stationary feedback model and uses a single record per estimate. Across 96 draws at each size, the RMSE of the quadratic-cost budget estimate falls from 0.0353 at 512 prices to 0.0035 at 32,768 prices. This finite-design calculation shows the size of the errors. The rate in the theorem follows from the proof rather than the simulation.",
+        r"\paragraph{Synthetic verification.} The script \nolinkurl{passive_incidence.py} simulates the stationary feedback model and uses a single record per estimate. Across 96 draws at each size, the RMSE of the quadratic-cost budget estimate falls from 0.0125 at 512 prices to 0.0023 at 32,768 prices. This finite-design calculation shows the size of the errors. The rate in the theorem follows from the proof rather than the simulation.",
         r"\paragraph{Monte Carlo performance of adaptive truncation.} Across 96 independent stationary draws per sample size (Figure~\ref{fig:supp_surveillance_mpv}B), adaptive truncation (setting lag and polynomial depth $L_n = \lceil c_{\mathrm{log}}(\hat\rho)\log n\rceil$ with a Bartlett-smoothed PSD floor and two-fold split-sample cross-validated pilot norm bound, without oracle spectral bounds) lowers the quadratic-cost budget RMSE monotonically from $0.01255$ ($n=512$) and $0.00768$ ($n=2{,}048$) to $0.00458$ ($n=8{,}192$) and $0.00232$ ($n=32{,}768$)---a $1.97\times$ reduction across the final $4\times$ sample increase matching the theoretical $n^{-1/2}$ rate (whereas an unadapted $2\log n$ baseline slows near $0.0031$)." + "\n\n" +
         r"\begin{figure}[!htbp]\centering\includegraphics[width=.94\linewidth]{fig_supp_surveillance_mpv.pdf}" + "\n" +
         r"\caption{Surveillance paradox crowding rates under one-sided vs.\ composite GLRT tests (Panel~A, Proposition~\ref{M-prop:endogenous_supervisor}) and adaptive vs.\ unadapted passive-incidence RMSE across sample sizes (Panel~B).}\label{fig:supp_surveillance_mpv}\end{figure}",
