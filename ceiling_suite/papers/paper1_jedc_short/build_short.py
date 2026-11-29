@@ -27,6 +27,7 @@ import round9  # noqa: E402
 
 MAIN, SUPP = 'Paper1_JEDC_main', 'Paper1_JEDC_online_supplement'
 LEAN = 'Paper1_Lean_Statements'
+TECH = 'Paper1_Technical_Appendix'
 SUPP_START = '\\singlespacing\\small\\sloppy\n'
 
 
@@ -396,11 +397,18 @@ def main():
     doc = make_short.cut_1129.supplement(doc)
     doc = make_short.stage1_1129.supplement(doc)
     print('cut_1129 dropped bib entries:', make_short.cut_1129.DROPPED_BIB)
+    import stage3_1129
+    main_tex = (HERE / (MAIN + '.tex')).read_text()
+    doc, tech_doc, main_tex = stage3_1129.split(doc, main_tex)
+    print('stage3 split:', stage3_1129.STATS)
+    (HERE / (MAIN + '.tex')).write_text(main_tex)
+    (HERE / (TECH + '.tex')).write_text(tech_doc)
     (HERE / (SUPP + '.tex')).write_text(doc)
     print(f'supplement: {n} references to the main text rewritten; {len(dropped)} uncited references dropped')
     for _ in range(3):
         pdflatex(MAIN)
         pdflatex(SUPP)
+        pdflatex(TECH)
     pdflatex(MAIN)
     # companion document: the exact Lean statements of the claims register
     aux = (HERE / (SUPP + '.aux')).read_text()
@@ -421,7 +429,7 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
     (HERE / (LEAN + '.tex')).write_text(lean_doc)
     pdflatex(LEAN)
     pdflatex(LEAN)
-    bad = {s: check(s) for s in (MAIN, SUPP, LEAN)}
+    bad = {s: check(s) for s in (MAIN, SUPP, TECH, LEAN)}
     for s, p in bad.items():
         print(s, 'problems:', len(p))
         for x in p[:20]:
@@ -429,7 +437,7 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
     if any(bad.values()):
         raise SystemExit('validation failed')
     pages = {}
-    for s in (MAIN, SUPP):
+    for s in (MAIN, SUPP, TECH):
         out = subprocess.run(['pdfinfo', str(HERE / (s + '.pdf'))], capture_output=True, text=True).stdout
         pages[s] = int(re.search(r'Pages:\s+(\d+)', out).group(1))
     combined = HERE / 'Paper1_JEDC_main_and_supplement.pdf'
@@ -449,9 +457,28 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
     combined_files = (combined.name, ssrn.name)
     for dest in (ROOT / 'pdf_delivered', ROOT / 'ceiling_suite/papers/pdf_delivered'):
         dest.mkdir(exist_ok=True)
-        for f in (MAIN + '.pdf', SUPP + '.pdf', LEAN + '.pdf') + combined_files:
+        for f in (MAIN + '.pdf', SUPP + '.pdf', TECH + '.pdf', LEAN + '.pdf') + combined_files:
             shutil.copy(HERE / f, dest / f)
-    print(f'delivered: main {pages[MAIN]} pages, supplement {pages[SUPP]} pages')
+    # double-blind copies for submission
+    import anonymize_1129
+    (HERE / (MAIN + '_anon.tex')).write_text(anonymize_1129.main_text((HERE / (MAIN + '.tex')).read_text()))
+    (HERE / (SUPP + '_anon.tex')).write_text(anonymize_1129.supplement((HERE / (SUPP + '.tex')).read_text()))
+    for _ in range(2):
+        pdflatex(MAIN + '_anon')
+        pdflatex(SUPP + '_anon')
+    anon_bad = {s: check(s) for s in (MAIN + '_anon', SUPP + '_anon')}
+    if any(anon_bad.values()):
+        raise SystemExit(f'anonymous copies failed validation: {anon_bad}')
+    anon = HERE / 'Paper1_JEDC_anonymous_submission.pdf'
+    w = pypdf.PdfWriter()
+    w.append(str(HERE / (MAIN + '_anon.pdf')), outline_item='Main text')
+    w.append(str(HERE / (SUPP + '_anon.pdf')), outline_item='Online Supplement')
+    w.add_metadata({'/Title': 'Observationally Equivalent Algorithms: What Prices Reveal About Trader Populations, and What Supervisors Need', '/Author': ''})
+    with open(anon, 'wb') as fh:
+        w.write(fh)
+    for dest in (ROOT / 'pdf_delivered', ROOT / 'ceiling_suite/papers/pdf_delivered'):
+        shutil.copy(anon, dest / anon.name)
+    print(f'delivered: main {pages[MAIN]} pages, supplement {pages[SUPP]} pages, technical appendix {pages[TECH]} pages; anonymous copy written')
 
 
 if __name__ == '__main__':

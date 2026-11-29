@@ -1,0 +1,1179 @@
+\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,threeparttable,graphicx,setspace,enumitem,longtable,array,tabularx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{etoolbox,needspace}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\usepackage[authoryear,round]{natbib}
+\usepackage{xr-hyper}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{fancyhdr}
+\onehalfspacing
+\emergencystretch=2em
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Niroula, Niroula and Khatiwada}
+\fancyhead[R]{\small Observationally Equivalent Algorithms}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\lab}[1]{}
+\title{Observationally Equivalent Algorithms:\\ What Prices Reveal About Trader Populations,\\ and What Supervisors Need}
+\author{Pratik Niroula\thanks{Department of Computer Information Science, Minnesota State University, Mankato, MN 56001, USA. \texttt{pratik.niroula@mnsu.edu}.}
+\and Prashant Niroula\,\thanks{Faculty of Management, Tribhuvan University, Kirtipur, Nepal. \texttt{prashantniroula20@gmail.com}.}
+\and Sujan Khatiwada\thanks{Department of Electrical, Computer and Robotics Engineering, Minnesota State University, Mankato, MN 56001, USA. \texttt{sujan.khatiwada@mnsu.edu}.}}
+\date{November 2026}
+
+\usepackage{array}
+\makeatletter\g@addto@macro\UrlBreaks{\do\_}\makeatother
+\graphicspath{{../paper1_core/}{../paper1_note/}}
+\externaldocument[][nocite]{../paper1_note/paper1b_companion}
+\externaldocument[M-]{Paper1_JEDC_main}
+\externaldocument[S-]{Paper1_JEDC_online_supplement}
+\providecommand{\TV}{\mathrm{TV}}\providecommand{\Var}{\mathrm{Var}}\providecommand{\supp}{\mathrm{supp}}
+\begin{document}
+\singlespacing\small\sloppy
+\setcounter{page}{1}\renewcommand{\thepage}{T-\arabic{page}}\renewcommand{\thesection}{T\arabic{section}}\setcounter{table}{0}\renewcommand{\thetable}{T\arabic{table}}\setcounter{figure}{0}\renewcommand{\thefigure}{T\arabic{figure}}\renewcommand{\theequation}{T\arabic{equation}}
+\begin{center}{\Large Technical Appendix}\\[4pt]{\large Observationally Equivalent Algorithms}\\[2pt]{\normalsize Niroula, Niroula and Khatiwada, November 2026}\end{center}
+
+\noindent This appendix is part of the replication archive. It collects extensions that no argument of the main text needs, the declaration-by-declaration Lean~4 tables and the dated log of pre-specified tests. Numbers beginning with S refer to the Online Supplement and numbers prefixed Main to the main text.
+
+\section{The supervisory decision in detail}\label{app:decisionfull}
+
+The next result is an immediate corollary of Blackwell (1953) and Le Cam (1964).
+
+\begin{proposition}[What an intervention requires]\label{n:interv}
+Suppose supervisory observations depend on the trader population only through its aggregate flow map.
+\begin{enumerate}
+  \item[(i)] If the observation law identifies the flow map and the loss depends on the population only through that map, the set of safe actions is identified in that experiment.
+  \item[(ii)] If two populations share the same flow map and an action is safe in one but unsafe in the other, every observation-based rule takes that action with identical probability in both.
+  \item[(iii)] If the observation laws of two populations lie within total-variation distance $\delta$, any rule that takes the action with probability $p$ where it is safe takes it with probability at least $p - \delta$ where it is unsafe.
+\end{enumerate}
+\end{proposition}
+
+
+
+\begin{corollary}[Expected loss from weakly identified targeting]\label{n:decisionloss}\label{thm:decisionloss}
+In the hard pair of Proposition~\ref{M-n:target}, let economy~$0$ be the case where halting the largest class breaches $\bar{s}$ (incurring loss $b > 0$) while a uniform cut meets it, and economy~$1$ the case where both meet $\bar{s}$ (with unnecessary uniform restriction incurring loss $c > 0$). Under equal priors and observation laws $P_0, P_1$, every decision rule has average loss
+\[
+  R \ge \frac{\min(b, c)}{2}\bigl\{1 - \TV(P_0, P_1)\bigr\} \ge \frac{\min(b, c)}{2}\Bigl[1 - \sqrt{\KL(P_0 \| P_1)/2}\Bigr]_+.
+\]
+Under prices with $\KL(P_0 \| P_1) \le C T \Delta^{4K-2}$, achieving $R \le \epsilon \min(b, c)$ ($\epsilon < 1/2$) requires $T \ge 2(1 - 2\epsilon)^2 / (C \Delta^{4K-2})$. Under $N$ independent Gaussian class-tagged flow measurements with covariance $\tau^2 I$ and mean separation $d \neq 0$, the likelihood-ratio rule achieves $R_{\mathrm{tag}} \le \frac{1}{2}\max(b, c)\exp\{-N \|d\|^2 / (8\tau^2)\}$.
+\end{corollary}
+
+
+
+
+\begin{corollary}[Guarantee of a single halt]\label{cor:robustuniform}
+In the setting of Theorem~\ref{S-n:minimax}:
+\begin{enumerate}
+  \item[(i)] Halting any single label $c \in \{1,\dots,K\}$ leaves worst-case post-halt budget $\max_\pi (S - u_{\pi(c)}) = S - \min_d u_d$, attained whenever $\pi(c) \in \arg\min_d u_d$ (reducing $S$ by at most $\min_d u_d$ when $u_d \ge 0$, and raising $S$ when $\min_d u_d < 0$).
+  \item[(ii)] Holding dealer capacity and impact parameters $(a, \kappa)$ fixed, if $S>a$ and $a\le\bar{s}\le S$, a uniform cut to $\theta = (\bar{s} - a)/(S - a)$ achieves the ceiling $\bar{s}$ exactly in every population with budget $S$, and no policy meeting the ceiling removes less aggregate feedback than $S - \bar{s}$.
+\end{enumerate}
+\end{corollary}
+
+Verified partial tags break permutation symmetry across tagged groups while preserving it within each group:
+
+\begin{theorem}[Minimax value of partial tags]\label{n:minimaxtags}
+Suppose verified tags partition the classes into groups $g = 1, \dots, G$, so the record identifies each class's group membership but cannot distinguish relabelings within any group. With the same continuous cost and convex loss in both regimes, suppose $C$ is convex and invariant to within-group permutations. Then replacing $\theta$ by the group-average policy $\bar{\theta}_g = |g|^{-1} \sum_{c \in g} \theta_c$ yields budget $a + \sum_{g=1}^G \bar{\theta}_g U_g$ ($U_g = \sum_{d \in g} u_d$) under every consistent labeling and weakly dominates $\theta$ in minimax loss. The minimax value of tags is
+\[
+  V_{\mathrm{tag}} = \min_{\bar{\theta}} \max_{\pi} \{\ell(S'_\pi) + C\} - \min_{(\bar{\theta}_g)_g} \max_{\pi} \{\ell(S'_\pi) + C\} \ge 0,
+\]
+the exact gain from tailoring policy intensities across verified groups. As in Theorem~\ref{S-n:minimax}(ii), if $C$ is strictly convex on $[0, 1]^K$, the group-uniform minimizer is unique.
+\end{theorem}
+
+
+This section completes Section~\ref{S-sec:supervision}.
+
+\paragraph{Proof of Proposition~\ref{S-prop:target}.}
+\begin{proof}[Proof of Proposition~\ref{S-prop:target}]
+Part (i) follows by scaling the intensities. For (ii), expand $(1-r_c-\Delta\eta s)^{-1}$: the first three moments agree, so aggregate budgets differ by order $(\Delta\eta)^3$. Each intensity converges to $W\omega_i/(1-r_c)$, giving the stated dominant-weight gap. This exceeds the aggregate discrepancy at sufficiently small spacing. A ceiling between the two post-halt budgets reduces the action problem to testing two Gaussian mean vectors. Their common-covariance testing error is $\Phi(-\sqrt N\|h^G-h^R\|_2/(2\sigma))$; the response bound in Theorem~\ref{S-thm:kcohort} gives the lower bound. Part (iii) follows from continuity of $w/(1-r)$ on the declared compact parameter set and the fixed margin.
+\end{proof}
+
+\paragraph{General-$K$ scope.} The same reduction gives exponent $4K-2$ for a pair whose price responses have that moment-matching order \emph{and} whose dominant intensities have a fixed gap. Moment matching alone does not supply the gap: the symmetric odd/even binomial pair has equal maximal normalized weights. Lemma~\ref{lem:everyK} and Proposition~\ref{prop:targetK} below supply a pair with a gap for every $K$. The $K=3$ rows below are numerical examples for the Gauss and Gauss--Radau pair.
+
+\paragraph{Explicit robustness condition.} Smooth best responses alone do not preserve separation: the constant smooth map $\Phi(M)=0$ sends both post-halt budgets to $a$. Instead assume that, over the stated action and holding horizon, $|\widetilde R_j-R_j|\le\varepsilon$ for $j\in\{G,R\}$, with $R_R<R_G$. Then
+\begin{equation}\label{eq:reopt_gap}
+ R_R+\varepsilon\le\bar s<R_G-\varepsilon
+ \quad\Longrightarrow\quad \widetilde R_R\le\bar s<\widetilde R_G.
+\end{equation}
+Indeed, $\widetilde R_R\le R_R+\varepsilon$ and $\widetilde R_G\ge R_G-\varepsilon$. A nonempty robust window exists if $2\varepsilon<R_G-R_R$. This is a maintained response bound, not an equilibrium result. The same allowance must cover the alternative uniform action. At the $K=2$, $\Delta\eta=0.10$ calibration, $R_R=0.532$, $R_G=0.569909$, and $\bar s=0.55$ has margin $0.018$; an allowance $0.005$ fits within it.
+
+\subsection{The targeted halt for every \texorpdfstring{$K$}{K}}\label{app:everyK}
+
+Proposition~\ref{S-prop:target}(ii) is stated for two groups. Its argument needs two populations whose kernels agree to order $(\Delta\eta)^{2K-2}$ and whose largest groups differ at order one. This subsection supplies such a pair for every $K$.
+
+Let $\mu$ be the uniform probability measure on $[-1,1]$, let $p_0,p_1,\ldots$ be its orthonormal polynomials, and put $\lambda_K(s)=1/\sum_{j<K}p_j(s)^2$. Call a rule \emph{admissible} if it has $K$ distinct nodes in $[-1,1]$ and integrates every polynomial of degree at most $2K-2$ exactly against $\mu$. The Gauss rule and the Gauss--Radau rule of Theorem~\ref{S-thm:kcohort} are admissible.
+
+\begin{lemma}[Largest weights in the family]\label{lem:everyK}
+Fix $K\ge2$.
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item An admissible rule with nodes $t_1,\ldots,t_K$ has weights $\omega_i=\lambda_K(t_i)$. In particular its weights are positive.
+\item There is $c_0>0$ such that, for every $|c|\le c_0$, the zeros of $p_K-c\,p_{K-1}$ are the nodes of an admissible rule $R_c$. A point is a node of $R_c$ for at most one $c$.
+\item There are $c_1\ne c_2$ in $[-c_0,c_0]$ for which $R_{c_1}$ and $R_{c_2}$ have different largest weights. Their moments of degree $2K-1$ differ.
+\end{enumerate}
+\end{lemma}
+
+Parts (i) and (ii) are classical: the weights are the Christoffel numbers of $\mu$, and $p_K-c\,p_{K-1}$ is a quasi-orthogonal polynomial \citep{szego1975,gautschi2004}. We include the short proofs.
+
+\begin{proof}
+(i) Let $\ell_i$ be the Lagrange polynomials of the nodes. Each product $\ell_i\ell_j$ has degree $2K-2$, so the rule integrates it exactly: $\int\ell_i\ell_j\,d\mu=\sum_m\omega_m\ell_i(t_m)\ell_j(t_m)=\omega_i\mathbf 1\{i=j\}$. Taking $i=j$ gives $\omega_i=\int\ell_i^2d\mu>0$. So $\ell_i/\sqrt{\omega_i}$, $i=1,\ldots,K$, is an orthonormal basis of the polynomials of degree at most $K-1$, as is $p_0,\ldots,p_{K-1}$. The sum of squares of an orthonormal basis at a point does not depend on the basis, so $\sum_{j<K}p_j(s)^2=\sum_i\ell_i(s)^2/\omega_i$. At $s=t_i$ the right side is $1/\omega_i$.
+
+(ii) The zeros of $p_K$ are real, simple and inside $(-1,1)$. Simple real zeros move continuously with the coefficients, so for $|c|\le c_0$, with $c_0$ small, $q_c=p_K-c\,p_{K-1}$ has $K$ simple zeros in $(-1,1)$. Give these nodes the interpolatory weights. Let $f$ have degree at most $2K-2$ and write $f=q_cg+\rho$ with $\deg g\le K-2$ and $\deg\rho\le K-1$. Both $p_K$ and $p_{K-1}$ are orthogonal to polynomials of degree at most $K-2$, so $\int q_cg\,d\mu=0$, and the rule integrates $\rho$ exactly and gives $q_cg$ the value zero. Hence the rule is exact for $f$. If $s$ is a zero of $q_c$ and of $q_{c'}$ with $c\ne c'$, then $p_{K-1}(s)=0$ and so $p_K(s)=0$. By the three-term recurrence a common zero of $p_K$ and $p_{K-1}$ is a zero of $p_{K-2}$, and so on down to $p_0=1$, which has none.
+
+(iii) The reciprocal $1/\lambda_K$ is a polynomial of degree $2K-2\ge2$, so every level set of $\lambda_K$ is finite. Suppose all the rules $R_c$, $|c|\le c_0$, had the same largest weight $v$. By (i) each $R_c$ would have a node in the finite set $\{\lambda_K=v\}$, and by (ii) different values of $c$ would give different nodes. There are infinitely many $c$, so this is impossible. For the last statement, let $\nu$ be the difference of the two rules. It is supported on at most $2K$ points. If the two rules also agreed at degree $2K-1$, $\nu$ would vanish on every polynomial of degree at most $2K-1$, including the one that equals $1$ at one support point and $0$ at the others. So $\nu$ would be zero, which contradicts (ii) and the positivity of the weights.
+\end{proof}
+
+\begin{proposition}[Supervisory separation for every $K$]\label{prop:targetK}
+Fix $K\ge2$ and let $R_{c_1}$ and $R_{c_2}$ be the rules of Lemma~\ref{lem:everyK}(iii), with nodes $s^j_i$, weights $\omega^j_i$ and largest weights $v_1<v_2$. Under the hypotheses of Theorem~\ref{S-thm:kcohort}, let economy $j\in\{1,2\}$ have $K$ groups with rates $r_c+\Delta\eta\,s^j_i$ and merged weights $W\omega^j_i$, and write $q^j_i=W\omega^j_i/(1-r_c-\Delta\eta\,s^j_i)$.
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item The response bounds of Theorem~\ref{S-thm:kcohort} hold for this pair: $\|h^1-h^2\|_2\le C_U(\Delta\eta)^{2K-1}$ for every horizon, and $\|h^1-h^2\|_2\ge\kappa^2W|g|(\Delta\eta)^{2K-1}$ when at least $2K+1$ taps are observed, where $g\ne0$ is the difference of the two rules at degree $2K-1$.
+\item The feedback budgets satisfy $|S^1-S^2|=O((\Delta\eta)^{2K-1})$, and the largest groups satisfy $\max_iq^2_i-\max_iq^1_i=W(v_2-v_1)/(1-r_c)+O(\Delta\eta)$.
+\item For sufficiently small spacing there is a nonempty interval of ceilings at which halting the largest group meets the ceiling in economy 2 and not in economy 1. For $N$ independent reset records with Gaussian noise $\sigma^2I$, a rule that makes this decision with both errors at most $1/4$ needs
+\[
+N\ \ge\ \bigl(2\Phi^{-1}(0.75)\,\sigma/\|h^1-h^2\|_2\bigr)^2\ \ge\ c\,\sigma^2(\Delta\eta)^{-(4K-2)} .
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) The proof of Theorem~\ref{S-thm:kcohort} uses four properties of its pair: nodes in $[-1,1]$, positive weights of unit mass, equal moments up to degree $2K-2$, and a nonzero difference at degree $2K-1$. Lemma~\ref{lem:everyK} gives all four. (ii) Expanding $(1-r_c-\Delta\eta\,s)^{-1}$ in powers of $\Delta\eta$, the sum $\sum_iq^j_i$ is $W\sum_{m\ge0}(\Delta\eta)^m\mu^j_m/(1-r_c)^{m+1}$, where $\mu^j_m$ is the moment of degree $m$ of rule $j$. The moments agree for $m\le2K-2$, which gives the first statement. Each $q^j_i$ equals $W\omega^j_i/(1-r_c)+O(\Delta\eta)$, and the maximum is continuous, which gives the second. (iii) The post-halt budgets are $R^j=S^j-\kappa\max_iq^j_i$, so $R^1-R^2=\kappa W(v_2-v_1)/(1-r_c)+O(\Delta\eta)>0$ for small spacing, and any ceiling strictly between $R^2$ and $R^1$ separates the two decisions. The decision is then a test between two Gaussian mean vectors, as in the proof of Proposition~\ref{S-prop:target}, and (i) gives the bound.
+\end{proof}
+
+\paragraph{What is and is not shown.} The pair in Proposition~\ref{prop:targetK} is two members of the family $R_c$, not the Gauss and Gauss--Radau pair itself. For that pair Supplement Proposition~\ref{prop:maxweight} proves that the largest weights differ for every $K\ge2$, with difference $\pi/(4K^2)+O(K^{-3})$. Lemma~\ref{lem:everyK}(ii) proves admissibility only for $c$ near zero. Numerically, for $K=2,\ldots,14$ the rules $R_c$ are admissible on the whole range between the two Gauss--Radau rules, their weights equal $\lambda_K$ at the nodes to $7\times10^{-13}$, and on a grid of 41 values of $c$ the largest weight is smallest at the Gauss rule and largest at the Gauss--Radau rules. The counting step in part~(iii) of the lemma is machine-checked, with its parts (i) and (ii) and the finiteness of the level sets as hypotheses. Parts (ii) and (iii) of Proposition~\ref{prop:targetK} are machine-checked for any two rules with unit mass, nodes in $[-1, 1]$ and equal moments below degree $n$: the budget gap $|S^1 - S^2| \le 2\kappa W(\Delta\eta)^n/\{d^n(d - \Delta\eta)\}$ with $d = 1 - r_c$, from the exact remainder of $1/(d - \Delta\eta\,s)$; the largest groups within $W\Delta\eta/\{d(d - \Delta\eta)\}$ of $Wv_j/d$; the post-halt budgets separated by $\kappa W$ times an explicit margin that is positive for all small enough spacings when $v_1 < v_2$, so that every ceiling between them separates the decisions; and the step from $N \ge (2\Phi^{-1}(0.75)\sigma/\|h^1 - h^2\|_2)^2$ to $c\sigma^2(\Delta\eta)^{-(4K-2)}$. On paper only: parts (i) and (ii) of Lemma~\ref{lem:everyK} (the weights are Christoffel numbers, and the quasi-orthogonal rules are exact), part (i) of the proposition, and the Gaussian testing bound itself.
+
+
+\subsection{Proof of Proposition~\ref{S-prop:nearcrit}}\label{app:nearcrit}
+
+Write $D_X(z)=z-a-\kappa G_X(z)$ for economy $X$, so that $H_X=\kappa z/D_X$ and the stationary price spectrum is $f_X(\omega)=\sigma^2\kappa^2/|D_X(e^{i\omega})|^2$. Because both economies have budget $1-\epsilon$ and the same persistence, $D_A(1)=D_B(1)=\epsilon$ and $G_A(1)=G_B(1)$.
+
+\emph{Step 1: the difference vanishes at zero frequency.} With $E=G_B-G_A$, $\Delta(z)\equiv D_B(z)-D_A(z)=-\kappa E(z)=-\kappa\,(E(z)-E(1))$, because the common budget gives $E(1)=0$; $\Delta$ does not depend on $\epsilon$. Write $E(z)=\sum_me_mz^{-m}$ with $e_m=k^B_m-k^A_m$. Then $|E(e^{i\omega})-E(1)|\le|\omega|\sum_mm|e_m|$. The rates are $r_c+\Delta\eta\,s$. Expanding $(r_c+\Delta\eta\,s)^m$ and $(1-r_c-\Delta\eta\,s)^{-1}$ in powers of $\Delta\eta$, the moments of order up to $2K-2$ of the two normalized rules cancel, so the rescaling factor satisfies $|c|\le C_0(\Delta\eta)^{2K-1}$ and $|e_m|\le2W\sum_{j\ge2K-1}\binom mj r_c^{m-j}(\Delta\eta)^j+|c|W(r_c+\Delta\eta)^m$. Summing, $\sum_mm|e_m|\le C_1(\Delta\eta)^{2K-1}$, with $C_1$ depending on $K,W,r_c$ and a bound on $\Delta\eta$. Hence $|\Delta(e^{i\omega})|\le\kappa C_1(\Delta\eta)^{2K-1}|\omega|$.
+
+\emph{Step 2: the denominator is bounded below by $\epsilon+|\omega|$.} Let $a^*=\lim_{\epsilon\to0}a(\epsilon)$ and $D^*=D_A-\epsilon$, the denominator of economy $A$ at budget one; $D_A=D^*+\epsilon$. At budget one the closed-loop matrix $J$ of the price and the groups is entrywise nonnegative with a positive diagonal and positive first row and column (since $a^*>0$ and all weights are positive), so it is primitive. Its Perron root is $1$, it is simple, and no other eigenvalue lies on the unit circle. The zeros of $D^*$ in $|z|\ge1$ are eigenvalues of $J$, so $D^*$ has no zero on the unit circle except $z=1$, and there $D^{*\prime}(1)=1+\kappa\sum_iw_ir_i/(1-r_i)^2>0$. Hence there are $\delta,c_1,C_2,m>0$ with $|\mathrm{Im}\,D^*(e^{i\omega})|\ge c_1|\omega|$ and $\mathrm{Re}\,D^*(e^{i\omega})\ge-C_2\omega^2$ for $|\omega|\le\delta$, and $|D^*(e^{i\omega})|\ge m$ for $\delta\le|\omega|\le\pi$. For $|\omega|\le\delta$: if $\epsilon\ge2C_2\omega^2$ then $\mathrm{Re}\,D_A\ge\epsilon/2$ and $|D_A|\ge\max(\epsilon/2,c_1|\omega|)$; if $\epsilon<2C_2\omega^2$ then $|D_A|\ge c_1|\omega|$ and $\epsilon<2C_2\delta|\omega|$. In both cases $|D_A(e^{i\omega})|\ge c_2(\epsilon+|\omega|)$. For $|\omega|\ge\delta$ and $\epsilon\le m/2$, $|D_A|\ge m/2$. So $|D_A(e^{i\omega})|\ge c_3(\epsilon+|\omega|)$ on $[-\pi,\pi]$ for all $\epsilon\le\epsilon_1$. These constants can be taken uniform in $\Delta\eta\in(0,\Delta\eta_0]$. As $\Delta\eta\to0$ the kernel of $A$ converges to that of the one-group economy at rate $r_c$ in the norm $\sum_m(1+m^2)|k_m|$, so $D^*$ and its first two derivatives converge uniformly on the circle. The limit has the same properties: its closed-loop matrix is primitive with Perron root $1$, and its derivative at $1$ is at least $1$. Hence $c_1$, $C_2$, $\delta$ and $m$ can be chosen for the limit and kept, after halving $c_1$ and $m$ and doubling $C_2$, for all small $\Delta\eta$.
+
+\emph{Step 3: the bound.} By Steps 1 and 2, $\rho(\omega)=|\Delta/D_A|\le\kappa C_1(\Delta\eta)^{2K-1}|\omega|/(c_3(\epsilon+|\omega|))\le C_3(\Delta\eta)^{2K-1}$, uniformly in $\epsilon$ and $\omega$. The ratio of spectra is $u=f_B/f_A=|D_A/D_B|^2=|1+\Delta/D_A|^{-2}$, so for $\rho\le1/8$, $|u-1|\le4\rho$. The divergence rate of stationary Gaussian processes is $I_\epsilon(B\|A)=\frac1{4\pi}\int_{-\pi}^{\pi}(u-1-\log u)\,d\omega$, and $u-1-\log u\le2(u-1)^2$ for $|u-1|\le1/2$. Hence $I_\epsilon(B\|A)\le16C_3^2(\Delta\eta)^{4K-2}$ for all $\epsilon\le\min(\epsilon_0,\epsilon_1)$ and all $\Delta\eta$ small enough that $C_3(\Delta\eta)^{2K-1}\le1/8$. For $\epsilon_1<\epsilon\le\epsilon_0$ both economies are uniformly stable, so $|D_A|$ is bounded below by a constant on the circle, while $|\Delta|=\kappa|E(e^{i\omega})|=O((\Delta\eta)^{2K-1})$; Step~3 then applies with this lower bound in place of Step~2. Steps 2 and 3 are machine-checked, with Whittle's formula, Step 1 and the local properties of $D^*$ as hypotheses. \qed
+
+\paragraph{Numerical check.} For $K=2,3$, $\Delta\eta\in\{0.1,0.05,0.025\}$ and margins from $10^{-1}$ to $10^{-6}$, the ratio $I_\epsilon(B\|A)/(\Delta\eta)^{4K-2}$ increases to a finite limit as $\epsilon\to0$ ($0.27$ to $0.33$ for $K=2$, $0.51$ to $0.57$ for $K=3$). At $\Delta\eta=0.1$ the rescaling factor is $1+c$ with $c=1.6\times10^{-3}$ for $K=2$ and $c=1.6\times10^{-5}$ for $K=3$. Without the rescaling the budgets differ by $4.8\times10^{-4}$ and $4.8\times10^{-6}$; the divergence rate then grows roughly like $\epsilon^{-1}$ until $\epsilon$ reaches that gap, and levels off, which is the budget difference becoming visible.
+
+
+\paragraph{Finite samples.} The proposition bounds the information per observation; the same bound holds for every record length.
+
+\begin{proposition}[Near instability, finite samples]\label{prop:nearcritn}
+Under the conditions of Proposition~\ref{S-prop:nearcrit}, with $C_3(\Delta\eta)^{2K-1}\le1/8$, the divergence between the laws of $n$ consecutive stationary observations of the two economies is at most $16nC_3^2(\Delta\eta)^{4K-2}$, for every $n$ and uniformly in the margin $\epsilon$.
+\end{proposition}
+
+\begin{proof}
+The covariance of $n$ consecutive observations is the Toeplitz matrix $T_n(f)$ of the spectral density, and $x^\top T_n(f)x=\frac1{2\pi}\int|\hat x(\omega)|^2f(\omega)\,d\omega$. Step~3 gives $|u-1|\le4\rho$ for $u=f_B/f_A$ at every frequency, so $(1-4\rho)T_n(f_A)\preceq T_n(f_B)\preceq(1+4\rho)T_n(f_A)$, and every eigenvalue $\lambda_k$ of $T_n(f_A)^{-1}T_n(f_B)$ lies within $4\rho$ of one. The divergence is $\frac12\sum_k(\lambda_k-1-\log\lambda_k)\le\frac12n\cdot2(4\rho)^2=16n\rho^2$, using $u-1-\log u\le2(u-1)^2$ for $|u-1|\le1/2$.
+\end{proof}
+
+The eigenvalue step is machine-checked; the Toeplitz sandwich is on paper. Numerically, the exact divergence of $n$ consecutive stationary observations lies between $98.0\%$ and $99.8\%$ of $n$ times the per-observation rate for $K=2$, $\Delta\eta\in\{0.1,0.2\}$, $\epsilon\in\{10^{-1},10^{-2},10^{-3}\}$ and $n\in\{250,1000,4000\}$. In every such case all eigenvalues lie in the band of the proof, and the divergence is below the bound.
+
+\section{Which questions prices answer cheaply}\label{app:questions}
+
+The cost results of Section~\ref{S-sec:cost} concern composition. This section asks the same question of every linear question about the population, and finds a dichotomy: some questions are answered at the usual statistical rate whatever the number of groups and the spacing of their memories, some cannot be answered at all without a bound on memory, and the cost of each is the value of a problem of polynomial approximation. The results also appear in the first author's thesis (in preparation); the proofs below are complete.
+
+\paragraph{Setting.} Write $M=\sum_iw_i\delta_{r_i}$ for the merged measure, so that $k_m=\int r^m\,dM$, and $\mathcal M(\bar r,\bar W)$ for the positive measures on $[0,\bar r]$ of total mass at most $\bar W$, with $\bar r<1$ a memory bound. A \emph{linear question} is $F_g(M)=\int g\,dM$ with $g$ continuous on $[0,\bar r]$; examples are a single tap ($g(r)=r^m$), the discounted feedback ($g(r)=(1-\beta r)^{-1}$, $\beta<1$), and the total feedback weight $\Phi=\int dM/(1-r)=\sum_m k_m$, which with $a$ and $\kappa$ fixes the feedback budget $S=a+\kappa\Phi$. The observer runs $N$ independent experiments, each returning the first $L$ kernel taps with independent $N(0,\sigma^2)$ noise. One way to obtain them is a steering probe that holds the price at a unit impulse, with aggregate feedback flow observed: the flow at date $t+1$ is then $k_t$. Price records are discussed at the end of the section. For accuracy $\epsilon>0$ and level $1-\alpha$, $N_{\rm cert}(\epsilon;F_g)$ is the least $N$ for which some interval built from the data has half-width at most $\epsilon$ and covers $F_g(M)$ with probability at least $1-\alpha$ for every $M\in\mathcal M(\bar r,\bar W)$.
+
+For $g(r)=\sum_ta_tr^t$ write $\tau_g(T)=\bar W\sup_{r\le\bar r}|\sum_{t\ge T}a_tr^t|$, $A_g(T)=\sum_{t<T}a_t^2$, $T_g(\epsilon)=\min\{T\ge1:\tau_g(T)\le\epsilon/2\}$, and $E_T(g)=\min_{\deg p<T}\max_{[0,\bar r]}|g-p|$. For $c\in\mathbb R^L$ put $p_c(r)=\sum_{t<L}c_tr^t$, and for a function $h$ on $[0,\bar r]$ put $\mathcal R(h)=(\sup h)_++(-\inf h)_+$, which is at least $\|h\|_\infty$. The modulus of the question is
+\[
+ \omega_L(\delta)=\sup\bigl\{F_g(M_1)-F_g(M_0):\ M_0,M_1\in\mathcal M(\bar r,\bar W),\ \|k_{0:L}(M_1)-k_{0:L}(M_0)\|_2\le\delta\bigr\},
+\]
+the largest difference in the answer between two populations whose observed taps differ by at most $\delta$.
+
+\begin{theorem}[The cost of a linear question]\label{thm:questions}
+Let $z_\beta$ be the standard normal $\beta$-quantile and $\alpha\in(0,1/2)$.
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Upper bound.} If $L\ge T_g(\epsilon)$, then $N_{\rm cert}(\epsilon;F_g)\le\lceil4z_{1-\alpha/2}^2\sigma^2A_g(T_g(\epsilon))\epsilon^{-2}\rceil$.
+\item \emph{Truncation is necessary.} For every $T$ there are $M,M'\in\mathcal M(\bar r,\bar W)$ whose first $T$ taps coincide and with $|F_g(M)-F_g(M')|\ge2\bar WE_T(g)$; any certificate that uses only the first $T$ taps has worst-case half-width at least $\bar WE_T(g)$.
+\item \emph{Long memory makes some questions impossible.} On the positive measures on $[0,1)$ of mass at most $\bar W$, with no memory bound, if $\limsup_{r\uparrow1}|g(r)|\sqrt{1-r}=\infty$, then no finite $N$ certifies $F_g$ to any finite accuracy.
+\item \emph{Exact cost.} For every depth $L$ and $\delta>0$,
+\[
+ \omega_L(\delta)=\min_{c\in\mathbb R^L}\bigl\{\delta\|c\|_2+\bar W\,\mathcal R(g-p_c)\bigr\},
+\]
+and $\omega_L(0)=2\bar WE_L(g)$. If $N$ experiments certify $F_g$ to half-width $\epsilon$ at level $1-\alpha$, then $\omega_L(2z_{1-\alpha}\sigma/\sqrt N)\le2\epsilon$; conversely, if $\omega_L(2z_{1-\alpha/2}\sigma/\sqrt N)\le2\epsilon$, an affine interval $\sum_tc_t\bar k_t+b\pm\epsilon$ certifies $F_g$ with $N$ experiments. With $N_\omega(\epsilon)=\min\{N:\omega_L(2z_{1-\alpha}\sigma/\sqrt N)\le2\epsilon\}$ and $\lambda_\alpha=z_{1-\alpha/2}/z_{1-\alpha}$,
+\[
+ N_\omega(\epsilon)\le N_{\rm cert}(\epsilon;F_g)\le N_\omega(\epsilon/\lambda_\alpha).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Let $\bar k_t$ be the average of the $N$ replicates of tap $t$, and $T=T_g(\epsilon)$. The estimator $\hat F=\sum_{t<T}a_t\bar k_t$ has mean $\sum_{t<T}a_tk_t$ and variance $\sigma^2A_g(T)/N$. Its bias is $|\sum_{t\ge T}a_tk_t|=|\int\sum_{t\ge T}a_tr^t\,dM|\le\tau_g(T)\le\epsilon/2$ for every $M$ in the class. So $\hat F\pm(\epsilon/2+z_{1-\alpha/2}\sigma\sqrt{A_g(T)/N})$ covers $F_g(M)$ with probability at least $1-\alpha$, and its half-width is at most $\epsilon$ once $z_{1-\alpha/2}\sigma\sqrt{A_g(T)/N}\le\epsilon/2$.
+
+(ii) If $E_T(g)=0$, take $M=M'=0$. Otherwise, by duality for best uniform approximation, $E_T(g)=\max\int g\,d\nu$ over signed measures $\nu$ on $[0,\bar r]$ of total variation at most one that annihilate every polynomial of degree below $T$. Take a maximizer and write $\nu=\nu^+-\nu^-$. Orthogonality to constants gives $\nu^+([0,\bar r])=\nu^-([0,\bar r])=:c\le1/2$. The measures $M=(\bar W/c)\nu^+$ and $M'=(\bar W/c)\nu^-$ lie in the class, their first $T$ moments, which are their first $T$ taps, coincide, and $F_g(M)-F_g(M')=(\bar W/c)E_T(g)\ge2\bar WE_T(g)$. Two populations that produce identically distributed data cannot both be covered by an interval of half-width below half the difference of their answers.
+
+(iii) Compare $M_0=0$ with $M_1=c\delta_r$ for $c=d\sigma\sqrt{(1-r^2)/N}$ and $0<d<1-2\alpha$. For $r$ near one the mass is at most $\bar W$, and the KL even using all taps is bounded by $Nc^2/[2\sigma^2(1-r^2)]=d^2/2$. Pinsker gives total variation at most $d/2$. The answers differ by $c|g(r)|$, which is unbounded along a sequence $r\uparrow1$. For separation greater than $2\epsilon$, the event that the certificate contains $F_g(M_0)$ would force total variation at least $1-2\alpha$.
+
+(iv) \emph{Duality.} For any $c\in\mathbb R^L$ and any admissible pair, with $h=g-p_c$,
+\[
+ F_g(M_1)-F_g(M_0)=\int h\,dM_1-\int h\,dM_0+\langle c,k_{0:L}(M_1)-k_{0:L}(M_0)\rangle\le\bar W\mathcal R(h)+\delta\|c\|_2,
+\]
+because $\int h\,dM_1\le\bar W(\sup h)_+$ and $-\int h\,dM_0\le\bar W(-\inf h)_+$ for measures of mass at most $\bar W$. So $\omega_L(\delta)$ is at most the minimum. For the reverse inequality let $\mu=(M_0,M_1)$ and $\Lambda(\mu,c)=\int h\,d(M_1-M_0)+\delta\|c\|_2$. Since $\inf_c\{\delta\|c\|_2-\langle c,v\rangle\}$ is $0$ if $\|v\|_2\le\delta$ and $-\infty$ otherwise, $\omega_L(\delta)=\sup_\mu\inf_c\Lambda(\mu,c)$. The set $\mathcal M(\bar r,\bar W)^2$ is convex and weak-$*$ compact, $\Lambda$ is affine and weak-$*$ continuous in $\mu$ (as $h$ is continuous) and convex and continuous in $c$, so Sion's minimax theorem gives $\omega_L(\delta)=\inf_c\sup_\mu\Lambda(\mu,c)$. The inner supremum is $\bar W\mathcal R(g-p_c)+\delta\|c\|_2$, attained by mass $\bar W$ at a maximizer of $h$ if $\sup h>0$ and at a minimizer if $\inf h<0$. For $\delta>0$ the objective is convex, continuous and coercive in $c$, so the infimum is attained. At $\delta=0$ the same argument gives $\omega_L(0)=\inf_c\bar W\mathcal R(g-p_c)$; adding a constant to $p_c$ makes $g-p_c$ change sign, where $\mathcal R$ is the oscillation, so the infimum is $\bar W$ times the least oscillation of $g-p$ over polynomials of degree below $L$, which is $2\bar WE_L(g)$.
+
+\emph{Lower bound.} The averages $\bar k=(\bar k_0,\ldots,\bar k_{L-1})$ are sufficient and distributed as $N(k_{0:L}(M),(\sigma^2/N)I_L)$, so the total variation distance between the data laws of two populations is $2\Phi_{\mathcal N}(\sqrt N\|\Delta k\|_2/(2\sigma))-1$, with $\Phi_{\mathcal N}$ the standard normal distribution function. For an admissible pair with $\|\Delta k\|_2<2z_{1-\alpha}\sigma/\sqrt N$ this is below $1-2\alpha$. If their answers differed by more than $2\epsilon$, an interval of half-width $\epsilon$ covering each with probability $1-\alpha$ would separate the two laws with total variation at least $1-2\alpha$, as in (iii). Hence $\omega_L(t)\le2\epsilon$ for every $t<2z_{1-\alpha}\sigma/\sqrt N$. The modulus is concave (the admissible pairs form a convex set and the constraint is a norm), finite and nondecreasing, hence continuous on $(0,\infty)$, so $\omega_L(2z_{1-\alpha}\sigma/\sqrt N)\le2\epsilon$.
+
+\emph{Upper bound.} Put $\delta=2z_{1-\alpha/2}\sigma/\sqrt N$, let $c$ attain the minimum in the dual form and $h=g-p_c$. The interval $\sum_tc_t\bar k_t+b\pm\epsilon$ with $b=\bar W[(\sup h)_+-(-\inf h)_+]/2$ has bias at most $\bar W\mathcal R(h)/2$ for every population, by the bounds in the duality step, and normal noise with standard deviation $\sigma\|c\|_2/\sqrt N$. It covers $F_g$ with probability at least $1-\alpha$ whenever $\epsilon\ge\bar W\mathcal R(h)/2+z_{1-\alpha/2}\sigma\|c\|_2/\sqrt N=\omega_L(\delta)/2$.
+
+\emph{Sandwich.} The left inequality restates the lower bound. Concavity and $\omega_L(0)\ge0$ give $\omega_L(\lambda t)\le\lambda\omega_L(t)$ for $\lambda\ge1$. If $\omega_L(2z_{1-\alpha}\sigma/\sqrt N)\le2\epsilon/\lambda_\alpha$, then $\omega_L(2z_{1-\alpha/2}\sigma/\sqrt N)\le2\epsilon$, and the upper bound applies.
+\end{proof}
+
+Part~(iv) has the structure of the classical theory of estimating a linear functional over a convex class \citep{donoho1994}: one modulus governs both the lower bound and an affine interval. What is specific to this market is the dual form. The cost of a question about the traders is the value of a problem of polynomial approximation of $g$ on the memory range, in which the coefficients are penalized because each multiplies a noisy tap. The number of groups and the spacing of their memories do not enter.
+
+\begin{proposition}[Which questions are parametric]\label{prop:parametric}
+Let $\omega_\infty(\delta)=\inf_L\omega_L(\delta)$. Then $\sup_{0<\delta\le1}\omega_\infty(\delta)/\delta<\infty$, so that $N_{\rm cert}(\epsilon;F_g)=O(\sigma^2\epsilon^{-2})$ with observation depth $L$ of order $\log(1/\epsilon)$, if and only if $g$ agrees on $[0,\bar r]$ with a power series $\sum_ta_tr^t$ whose coefficients are square summable. When $g$ is a power series on $[0,\bar r]$ with $\bar r>0$, this is the condition $\sum_ta_t^2<\infty$ on its Taylor coefficients.
+\end{proposition}
+
+\begin{proof}
+If $a\in\ell^2$, take $c=(a_0,\ldots,a_{L-1})$. By Cauchy--Schwarz, $\mathcal R(g-p_c)\le2\sup_{r\le\bar r}|\sum_{t\ge L}a_tr^t|\le2\|a\|_2\bar r^L/\sqrt{1-\bar r^2}$, so $\omega_L(\delta)\le\delta\|a\|_2+2\bar W\|a\|_2\bar r^L/\sqrt{1-\bar r^2}$, which is at most $C\delta$ once $L\ge\log(1/\delta)/\log(1/\bar r)$; Theorem~\ref{thm:questions}(iv) then gives the parametric cost. Conversely, suppose $\omega_\infty(\delta)\le C\delta$ for $\delta\in(0,1]$. For $\delta_n=1/n$ choose $L_n$ and $c^{(n)}\in\mathbb R^{L_n}$ with $\delta_n\|c^{(n)}\|_2+\bar W\mathcal R(g-p_{c^{(n)}})\le2C\delta_n$. Then $\|c^{(n)}\|_2\le2C$ and $\|g-p_{c^{(n)}}\|_\infty\le2C\delta_n/\bar W\to0$. Padded with zeros, the $c^{(n)}$ are bounded in $\ell^2$, so a subsequence converges weakly to some $a\in\ell^2$. For each $r\in[0,\bar r]$ the sequence $(r^t)_t$ lies in $\ell^2$, so $p_{c^{(n)}}(r)=\langle c^{(n)},(r^t)\rangle\to\sum_ta_tr^t$ along the subsequence, while $p_{c^{(n)}}(r)\to g(r)$. Power series that agree on an interval are equal, which gives the last sentence.
+\end{proof}
+
+\paragraph{Where the questions of this paper sit.} A single tap and the discounted feedback have square-summable coefficients and are parametric: they cost of order $\sigma^2\epsilon^{-2}$ experiments however many groups there are and however close their memories. Square-summable power series are the restrictions of the Hardy space $H^2$ of the unit disc, whose functions grow at most like $(1-r)^{-1/2}$ as $r\uparrow1$; that is exactly the growth beyond which part~(iii) rules out certification without a memory bound. The total feedback weight $\Phi$, which fixes the feedback budget and with it stability and worst-case transient loss, has $a_t\equiv1$ and sits on the boundary: \citet{niroula2026b} show that it costs $\sigma^2\epsilon^{-2}\log(1/\epsilon)$ experiments and that the logarithm cannot be removed. Composition sits at the far end. The weight of a group is not a linear functional of $M$ at all, and by Theorem~\ref{S-thm:kcohort} its cost grows like $(\Delta\eta)^{-(4K-2)}$. Market-wide questions are cheap; questions about who trades are not.
+
+\paragraph{Price records.} The first $T+1$ impulse price taps are determined by the first $T$ kernel taps, so exact-equality counterexamples transfer to that depth. With known $(a,\kappa)$ and a fixed depth the triangular inverse is smooth, giving a fixed-dimensional plug-in estimate from repeated noisy price responses. This estimate has dependent, generally non-Gaussian errors. The modulus and confidence intervals here apply to direct kernel-tap measurements. For a single passive record, least-squares autoregression on logarithmically many lags gives such growing-depth guarantees (Main Theorem~\ref{M-n:passiveupper}).
+
+\paragraph{Machine check.} For finite populations, the weak-duality half of (iv), the affine estimate of (i), the earlier narrower algebraic impossibility comparison and the parametric direction of Proposition~\ref{prop:parametric} correspond to declarations. For finite populations the minimax exchange in (iv), the Gaussian coverage in (ii) and the $\ell^2$ converse are machine-checked as well (Table~\ref{S-tab:claims}); the exchange over infinite sets of measures rests on Sion's minimax theorem and is proved on paper. The extended confidence range in (iii) is proved on paper.
+
+\paragraph{Numerical check.} With two groups at memories $0.5\pm\Delta\eta$, the error of the truncated estimator of the discounted feedback ($\beta=0.9$) from noisy taps does not depend on $\Delta\eta$, while the error of the weights by Prony's method grows like $(\Delta\eta)^{-3}$: fitted slopes $-0.02$ and $-3.02$ over $\Delta\eta\in\{0.2,0.1,0.05\}$, 2,000 replications each.
+
+
+\subsection{Non-Gaussian identification and bispectral polyspectra}\label{sec:bispectrum}
+Second-order power spectra $f(\omega) = \sigma^2 |B(e^{-i\omega})|^2$ depend only on $|B(e^{-i\omega})|$ and therefore cannot distinguish minimum-phase from non-minimum-phase transmission-zero reflections ($z_0$ versus $1/\bar{z}_0$) in the innovation representation. When innovations have non-zero third cumulant ($\E[\varepsilon_t^3] = \gamma_3 \neq 0$), the bispectrum
+\[
+  f_3(\omega_1, \omega_2) = \frac{\gamma_3}{(2\pi)^2} B(e^{-i\omega_1}) B(e^{-i\omega_2}) B(e^{i(\omega_1 + \omega_2)})
+\]
+recovers the bispectral phase $\psi(\omega_1, \omega_2) = \arg B(e^{-i\omega_1}) + \arg B(e^{-i\omega_2}) - \arg B(e^{-i(\omega_1 + \omega_2)})$ \citep{brillinger1965,hinich1982}, resolving transmission-zero reflections. However, for minimum-phase populations whose feedback memory poles $r_i \in r_c + \Delta\eta[-1, 1]$ collide while matching moments $0, \dots, 2K-2$, Taylor expansion of $f_3$ retains leading discrepancy $O((\Delta\eta)^{2K-1})$, so under non-Gaussian innovation laws satisfying sequential quadratic location-KL regularity ($\mathrm{KL}(p(\cdot - \delta)\|p) \le C_{\mathrm{loc}}\delta^2$) replacing the Gaussian KL step of Section~\ref{app:univirr} (Theorem~\ref{n:univ}), we expect the local $(\Delta\eta)^{-(4K-2)}$ sample-complexity barrier to continue to hold; we have not proved it.
+
+\begin{corollary}[Separation of market-wide and compositional inference]\label{n:sep}
+Fix $K \ge 2$, accuracy $\epsilon > 0$, and any cheap functional $F_g$ satisfying Proposition~\ref{prop:parametric}. In the tap-measurement experiment of Theorem~\ref{thm:questions}, over $K$-group populations with memory spacing $\Delta\eta$, the ratio of experiments needed to recover group weights within a fixed fraction of total weight to the experiments needed to certify $F_g$ within $\epsilon$ is at least $c \epsilon^2 (\Delta\eta)^{-(4K-2)}$, diverging as $\Delta\eta \to 0$. Both counts are for the same experiment: the hard pair's taps differ by $O((\Delta\eta)^{2K-1})$ in $\ell^2$ (proof of Theorem~\ref{M-n:cost}), and Proposition~\ref{prop:parametric} gives $O(\sigma^2\epsilon^{-2})$ for $F_g$.
+\end{corollary}
+
+
+\section{The hard pair: moment gap and largest weights}\label{app:openres}
+
+This section gives the exact size of the moment gap behind the constants of Theorem~\ref{S-thm:kcohort} and compares the largest weights of the hard pair.
+
+\subsection{The moment gap of the hard pair}
+
+\begin{proposition}[The moment gap]\label{prop:gap}
+Normalize the $K$-point Gauss and Gauss--Radau rules for the uniform probability on $[-1,1]$. Their moments agree up to order $2K-2$, and their moments of order $2K-1$ differ by exactly
+\[
+g_K=\frac{4^K}{K\binom{2K}{K}^2},\qquad \frac{\pi}{4^K}\Bigl(1+\frac1{4K}\Bigr)<g_K<\frac{\pi}{4^K}\Bigl(1+\frac1{2K}\Bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+The Gauss rule integrates polynomials of degree $2K-1$ exactly, so its moment of order $2K-1$ is the true one. For the Gauss--Radau rule with a fixed endpoint and weight one on $[-1,1]$, the error for a function with continuous derivative of order $2K-1$ is $2^{2K-1}K[(K-1)!]^4f^{(2K-1)}(\xi)/[(2K-1)!]^3$ for some $\xi$ \citep[25.4.31]{abramowitz1964}. For $f(x)=x^{2K-1}$ the derivative is the constant $(2K-1)!$, so the error is exact, and halving it for the uniform probability gives $2^{2K-2}K[(K-1)!]^4/[(2K-1)!]^2=4^K/(K\binom{2K}{K}^2)$. The bounds follow from $4^K/\sqrt{\pi(K+1/2)}<\binom{2K}{K}<4^K/\sqrt{\pi(K+1/4)}$.
+\end{proof}
+
+The gaps $0.222$, $0.0533$ and $0.0131$ for $K=2,3,4$ reported with Theorem~\ref{S-thm:kcohort} are $g_2$, $g_3$ and $g_4$. The first tap at which the two price responses differ is $h_{2K}$, with $h^A_{2K}-h^B_{2K}=\pm\kappa^2Wg_K(\Delta\eta)^{2K-1}$. At leading order in $\Delta\eta$ the whole response difference is $g_K(\Delta\eta)^{2K-1}$ times a closed-loop response that depends on $K$ but not on $\Delta\eta$. So the divergence in the proof of Theorem~\ref{S-thm:kcohort} carries the factor $g_K^2$, and the data requirement the factor $g_K^{-2}\approx16^K/\pi^2$. This is one reason the constants grow so fast with $K$; the closed-loop factor adds more. The formula agrees with Gauss--Radau rules computed in 60-digit arithmetic to $3\times10^{-46}$ for $K\le30$, and the bounds hold for every $K\le2{,}000$.
+
+\subsection{The largest weights of the hard pair}
+
+\begin{proposition}[Largest weights]\label{prop:maxweight}
+For every $K\ge2$, the largest weight of the normalized $K$-point Gauss--Radau rule exceeds the largest weight of the $K$-point Gauss rule. The difference is $\pi/(4K^2)+O(K^{-3})$.
+\end{proposition}
+
+\begin{proof}
+Work with weights summing to $2$; normalization halves both. Write $\beta_m=\binom{2m}m4^{-m}$, so $P_{2m}(0)^2=\beta_m^2$ and $P_{2m+1}'(0)=(2m+1)P_{2m}(0)$.
+
+\emph{Step 1: central binomial bounds.} Since $\beta_{m+1}/\beta_m=(2m+1)/(2m+2)$, the sequence $q_m=\beta_m^2(m+\frac14)$ increases, with $q_{m+1}/q_m-1=1/(4(m+1)^2(4m+1))$, and $r_m=\beta_m^2(m+\frac14+\frac1{32m})$ decreases, with $r_{m+1}/r_m-1=-(3m+4)/(4(m+1)^3(32m^2+8m+1))$. Both tend to $1/\pi$ by Wallis' formula, so $1/(\pi(m+\frac14+\frac1{32m}))\le\beta_m^2\le1/(\pi(m+\frac14))$ for $m\ge1$.
+
+\emph{Step 2: two Sonin functions.} With $x=\cos\theta$, $u(\theta)=\sqrt{\sin\theta}\,P_K(\cos\theta)$ solves $u''+Q u=0$ with $Q(\theta)=(K+\frac12)^2+1/(4\sin^2\theta)$ \citep{szego1975}, which follows from Legendre's equation. $Q$ is symmetric about $\pi/2$ and nonincreasing on $(0,\pi/2]$. Then $S_1=u^2+u'^2/Q$ has $S_1'=-Q'u'^2/Q^2\ge0$ there, and $S_2=Qu^2+u'^2$ has $S_2'=Q'u^2\le0$. Hence on $(0,\pi)$, $S_1\le S_1(\pi/2)=P_K(0)^2+P_K'(0)^2/Q_0$ and $S_2\ge S_2(\pi/2)=Q_0P_K(0)^2+P_K'(0)^2$, with $Q_0=K^2+K+\frac12$.
+
+\emph{Step 3: the Gauss weights from above.} At a Gauss node $u=0$ and $u'^2=\sin^3\theta\,P_K'(x)^2$, so the weight $2/((1-x^2)P_K'(x)^2)=2\sin\theta/S_2(\theta)\le2/S_2(\pi/2)$. By Step 1, the largest Gauss weight is at most $\pi G_K$, with $G_K=(K+\frac12+\frac1{8K})/Q_0$ for even $K$ and $G_K=(K-\frac12+\frac1{8(K-1)})/K^2$ for odd $K$.
+
+\emph{Step 4: a Radau weight from below.} The interior Radau nodes are the zeros of $P_{K-1}+P_K$, with weights $(1-x)/(K^2P_{K-1}(x)^2)$ \citep[25.4.31]{abramowitz1964}. The zeros $\theta_\nu$ of $P_K$ satisfy $(\nu-\frac12)\pi/(K+\frac12)<\theta_\nu<\nu\pi/(K+\frac12)$ \citep[Theorem~6.21.2]{szego1975}, and $P_{K-1}$ changes sign between consecutive zeros of $P_K$, so some Radau node has $|x|\le\sin(5\pi/(4K+2))<d:=5/(K-\frac12)$. At that node $P_{K-1}=-P_K$, and $(1-x^2)P_K'=K(P_{K-1}-xP_K)$ gives $P_K'(x)=-KP_K(x)/(1-x)$. Substituting into $S_1$,
+\[
+\frac{1-x}{K^2P_{K-1}(x)^2}=\frac{\sin\theta}{K^2S_1(\theta)}\Bigl[(1-x)+\frac{K^2(1+x)+Kx+x^2/(4(1+x))}{Q(\theta)}\Bigr].
+\]
+With $\sin\theta\ge1-d^2$, $Q_0\le Q\le\Phi:=(K+\frac12)^2+1/(4(1-d^2))$ and $a=K^2/\Phi$, the bracket times $\sin\theta$ is at least $T_K=(1-d^2)+a(1-d^2-d^3)-d\,|1-d^2-a|-dK/Q_0$. By Step 1, $S_1(\pi/2)\le F_K/\pi$, with $F_K=2/(K+\frac12)$ for even $K$ and $F_K=2K^2/((K-\frac12)Q_0)$ for odd $K$. So the largest Radau weight is at least $\pi T_K/(K^2F_K)$.
+
+\emph{Step 5: comparison.} For each parity, $T_K/(K^2F_K)-G_K$ is a rational function of $K$; the sign of $1-d^2-a$ is constant for $K\ge62$. Exact computation shows that its numerator and denominator have no real zero above $61.1$ and that it is positive at $K=62$. So the largest Radau weight exceeds the largest Gauss weight for every $K\ge62$. For $2\le K\le61$ the difference of the largest weights, computed in 30-digit arithmetic, is positive, the smallest being $4.2\times10^{-4}$ before normalization; a 60-digit computation confirms it up to $K=200$.
+
+\emph{The asymptotic difference.} The interior Gauss--Radau nodes and weights are those of the $(K-1)$-point Gauss--Jacobi rule for the weight $1+x$, divided by $1+x$. Uniformly over nodes in any compact subinterval of $(-1,1)$, Gauss--Jacobi weights for the weight $(1-x)^\alpha(1+x)^\beta$ satisfy $w=\frac{\pi}{n+(\alpha+\beta+1)/2}(1-x)^{\alpha+1/2}(1+x)^{\beta+1/2}(1+O(n^{-2}))$ \citep{hale2013}. So the interior Radau weights are $\frac\pi K\sqrt{1-x^2}(1+O(K^{-2}))$, and the Gauss weights are $\frac\pi{K+1/2}\sqrt{1-x^2}(1+O(K^{-2}))$. The largest weights sit at the nodes nearest zero, where $\sqrt{1-x^2}=1-O(K^{-2})$, and the endpoint weight $2/K^2$ is smaller. Halving, the difference is $\frac\pi2(\frac1K-\frac1{K+1/2})+O(K^{-3})=\frac\pi{4K^2}+O(K^{-3})$.
+\end{proof}
+
+This explains the constant $0.79\approx\pi/4$ reported with Theorem~\ref{S-thm:kcohort}. The scaled gap $K^2\times$(difference) is $0.903$, $0.851$, $0.831$, $0.820$, $0.813$ and $0.809$ at $K=10,20,\ldots,60$, approaching $\pi/4=0.785$. The explicit bounds of Steps 3 and 4 also hold against the exact weights for every $K$ from 8 to 60, and the Radau node nearest zero is within $0.79/(K-\frac12)$ of it for $K\le300$, well inside $d$. The two polynomial inequalities behind Step 1 are machine-checked; the rest is on paper and in the exact computation. Proposition~\ref{prop:targetK} does not need the comparison: it covers every $K$ through the family $R_c$.
+
+\section{Pricing, evasion and the choice of an audit trail}\label{app:restored_policy}
+
+\begin{proposition}[Conditional endogenous-pricing invariance]\label{prop:endogenous_kappa}
+Let $\kappa=\mathcal K(\Gamma_M(\kappa))$ on a common admissible interval, with identical innovation laws, initial-state conventions and other primitives across economies. Here $\Gamma_M(\kappa)$ is the specified covariance record at a fixed impact and $\mathcal K$ is a maintained dealer rule, not a derived general equilibrium.
+\begin{enumerate}[label=(\roman*)]
+\item If equal merged measures imply the same map $\Gamma_M$ and the fixed point is unique (or a common selection rule depends only on that map), equal merged measures give equal selected impacts.
+\item Suppose $\mathcal K$ is $L_K$-Lipschitz, each covariance map is $L_\Gamma$-Lipschitz in impact, $L_KL_\Gamma<1$, and $\sup_\kappa\|\Gamma_A(\kappa)-\Gamma_B(\kappa)\|\le\epsilon$. For existing fixed points,
+\begin{equation}\label{eq:kappa_closeness}
+ |\kappa_A-\kappa_B|\le\frac{L_K\epsilon}{1-L_KL_\Gamma}.
+\end{equation}
+Thus a covariance discrepancy of order $(\Delta\eta)^{2K-1}$ preserves that order only under these uniform conditions.
+\end{enumerate}
+\end{proposition}
+
+\paragraph{Limits of the pricing extension.} Anonymous flow alone implies neither a covariance-only dealer objective nor uniqueness or continuity of its equilibrium. Multiple equilibria, threshold quote changes, private information and inventory-dependent rules are outside this proposition; for the question of invariance, Theorem~\ref{S-thm:eqinv} below covers them. Preserving a price-record testing bound additionally requires a uniformly Lipschitz observation law with the same nondegenerate noise; adding anonymous flow is a different statistical experiment and requires its own divergence bound. We therefore make no unconditional claim that endogenous pricing or additional aggregate-flow observations preserve the price-only lower bound.
+\paragraph{Proof of Proposition~\ref{prop:endogenous_kappa}.}
+ Equal maps have the same fixed-point set; uniqueness or the declared common selection yields (i). For (ii), put $d=|\kappa_A-\kappa_B|$. The fixed-point equations and the two Lipschitz bounds give $d\le L_K(L_\Gamma d+\epsilon)$. Since $1-L_KL_\Gamma>0$, rearrangement proves the displayed bound. The scalar inequality is machine checked in \nolinkurl{p1_endogenous_contraction_sensitivity}; the economic derivation and uniformity of the covariance map are assumptions, not consequences of that algebra. A discontinuous threshold pricing rule need not preserve a small discrepancy. $\square$
+
+
+\begin{proposition}[Conditional limits of three evasion arguments]\label{prop:strategic}
+Maintain the exogenous reporting-noise and valid-instrument assumptions of Proposition~\ref{S-prop:tagged}; fix the finite number of linked class labels and a uniformly stable model family.
+\begin{enumerate}[label=(\roman*)]
+\item For a fixed split $u_{i,m}=\alpha_{i,m}u_i$ with known common ownership, independent mean-zero reporting errors and $\alpha_{i,m}\ge\underline\alpha>0$, only the lagged-flow column of the population IV matrix scales. Thus $\Sigma_{i,m}=\Sigma_i\operatorname{diag}(\alpha_{i,m},1)$ and $\det\Sigma_{i,m}=\alpha_{i,m}\det\Sigma_i$. Subject to the remaining uniform moment and excitation conditions, fixed finitely many consistent sub-account estimates can be summed: the true identity is $w_i=\sum_m w_{i,m}$, and the estimated sum has sampling error. The share restriction implies $M_i\underline\alpha\le1$. This is not robustness to arbitrarily many vanishing accounts; a common estimated rate does not identify ownership.
+\item Assume separately an execution cost lower bound $\mathbb E C_\zeta\ge c_\zeta\sigma_\zeta^2$ with $c_\zeta>0$ and a gross profit upper bound $\mathbb E\Pi\le\overline\Pi$ uniform in the spacing. Camouflage is unprofitable when $c_\zeta\sigma_\zeta^2>\overline\Pi$. A variance requirement of order $(\Delta\eta)^{-(4K-2)}$ requires an additional additive exogenous-noise estimation model with uniformly controlled instruments. Neither this variance requirement nor the execution bound is established for arbitrary strategic orders.
+\item If intensity is scaled to $\gamma_iw_i$ while $1-r_i\ge\eta_{\min}>0$, then $q_i\le\gamma_iw_i/\eta_{\min}\to0$ as $\gamma_i\to0$. The other groups remain in the aggregate budget; reducing one contribution does not itself establish that the ceiling is met.
+\end{enumerate}
+\end{proposition}
+
+\paragraph{Economic scope.} These are conditional calculations about fixed linked accounts, bounded execution costs and a persistence class. They do not solve a general equilibrium game of evasion; Proposition~\ref{S-n:relabel} solves a stylized one. In particular, endogenous orders can affect prices and invalidate the reporting-error instrument, and a persistence change can offset a reduction in weight. Adversarial account creation and response adaptation require further modeling.
+
+\paragraph{Proof of Proposition~\ref{prop:strategic}.}
+ (i) The current-price regressor column is unchanged, whereas the lagged true flow column scales by $\alpha_{i,m}$; valid independent reporting noise has zero population covariance with the instruments. Multiplicativity of determinants gives the stated factor. Summing shares at least $\underline\alpha$ gives $M_i\underline\alpha\le1$, checked in \nolinkurl{p1_sybil_share_count_bound}. For a fixed finite collection the summed estimation errors remain of order $T^{-1/2}$ under the maintained joint central limit assumptions; this asymptotic step is not newly formalized here. (ii) Subtract the cost lower bound from the uniform gross-profit upper bound. Once the former exceeds the latter, expected net profit is negative, as checked in \nolinkurl{p1_camouflage_unprofitable}. The cost coercivity and variance-to-difficulty link are explicit hypotheses, not consequences of fairness alone. (iii) Divide the scaled weight by $1-r_i\ge\eta_{\min}$; without that bound, taking $1-r_i=\gamma_i$ can keep $q_i=w_i$ constant. $\square$
+
+\section{The disclosure game with relabeling}\label{app:relabel}
+
+The proof of Proposition~\ref{S-n:relabel} is in Section~\ref{S-app:proofs}; this section records its checks and scope and extends it.
+
+\paragraph{Checks.} Lean~4 checks the steps of that proof with only Lean's three standard axioms. Lean~4 checks the case analysis: the bound in each of the four cases and the dominance of complete pooling. The closed forms are also checked numerically: on 400 random economies, maximizing welfare over a grid of $(\theta_{\mathcal B},\theta_{\mathcal H})$ never exceeds the closed form, the closed-form policy attains it, and on three economies $V_C$ rises strictly over $\gamma\in[10^{-4},10^4]$ from near zero to within $0.1\%$ of $V_A$.
+
+\paragraph{Scope.} The proposition takes the classes' net values as given and lets only the restricted class relabel; we restrict attention to policies with $\theta_{\mathcal H}\le\theta_{\mathcal B}$, under which benign traders have no reason to adopt the harmful label. A uniform cut is implementable from prices (Proposition~\ref{M-n:target}); we take it to be the only restriction available without class identity. Relabeling here is account routing, as in Proposition~\ref{prop:strategic}(i); an audit trail that links sub-accounts to owners removes it. If classes are defined by measured behavior and disguise also changes harm, the model needs a joint cost of disguise and harm; Corollary~\ref{cor:relabelspacing} treats the case in which the measured statistic can be shifted without changing harm. Repeated cycles, learning about $\chi$ and enforcement costs are outside the model. (In institutional US equity trails, offshore total-return swaps $\gamma_{\mathrm{TRS}}$ and net-zero multi-desk pods inside one LEI create synthetic routing channels analogous to cheap labels in Proposition~\ref{prop:relabelK}.)
+
+\begin{corollary}[Comparative statics]\label{cor:relabelstatics}
+At the interior optima of Proposition~\ref{S-n:relabel}:
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item when $m\ge0$, the optimal label gap $a\gamma/\{b_H(2a+b_H)\}$ rises with the relabeling cost and falls with the restricted traders' private gain $b_H$;
+\item the equilibrium hiding share does not depend on $\gamma$: it is $a/(2a+b_H)$ when $m\ge0$ and $s/\{\chi(2a+b_H)\}$ when $m<0$, and it falls with $b_H$; when $m\ge0$ it rises with the harm $a$;
+\item the gain from class tags, $\chi a^2\gamma/\{2b_H(2a+b_H)\}$ when $m\ge0$ and $s^2\gamma/\{2\chi b_H(2a+b_H)\}$ when $m<0$, rises with $\gamma$ and falls with $b_H$; when $m\ge0$ it rises with the harm $a$.
+\end{enumerate}
+\end{corollary}
+
+\paragraph{Proof of Corollary~\ref{cor:relabelstatics}.} Substitute $g=\gamma/\{b_H(2a+b_H)\}$ in the closed forms of Proposition~\ref{S-n:relabel}(ii) and in the hiding share $b_Hd/\gamma$ at the optimal gap ($d=ag$ when $m\ge0$, $d=sg/\chi$ when $m<0$); the factor $\gamma$ cancels from the share. The monotonicity statements compare ratios of positive quantities. $\square$
+
+The share of the restricted activity that hides is therefore set by the harm and the private gain, not by the cost of hiding: a cheaper channel leads the supervisor to narrow the gap until the same share hides. The more profitable the restricted activity, the milder the optimal restriction and the less class tags are worth.
+
+\paragraph{Many classes.} Let classes $j=1,\ldots,K$ have shares $\chi_j$, net values $n_j$ and private gains $b_j>0$, and let the supervisor set label retentions $x\in[0,1]^K$. Class $j$ may route a share $z\in[0,1]$ of its activity through one label $k$ in a channel set $E_j$, at resource cost $c_{jk}z^2/2$ per unit of its activity. Assume each channel set is nonempty and each routing cost is positive. For a fixed selection among private best responses, write $W_C(c)$ for the supremum of welfare under class tags, $W_N=\max\{0,\sum_j\chi_jn_j\}$ for the uniform cut and $W_A=\sum_j\chi_j\max\{n_j,0\}$ for an audit trail before its cost.
+
+\begin{proposition}[Disclosure with many classes]\label{prop:relabelK}
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item Class $j$ routes through a label $k\in E_j$ that maximizes $\psi_j(x_k-x_j,c_{jk})$, where $\psi_j(d,c)=\max_{0\le z\le1}(b_jdz-cz^2/2)$, with share $\min\{1,b_j(x_k-x_j)^+/c_{jk}\}$.
+\item $W_N\le W_C(c)\le W_A$ for every cost profile.
+\item \emph{Cheap channels.} If $c_{jk}=\epsilon\bar c_{jk}$ for $k\in E_j$, then
+\[
+\Big|W_C(c)-\max_{x\in[0,1]^K}\sum_j\chi_jn_j\max_{k\in E_j\cup\{j\}}x_k\Big|\ \le\ \epsilon\sum_j\chi_j\Big(\frac{|n_j|}{2b_j}+\frac12\Big)\max_{k\in E_j}\bar c_{jk}.
+\]
+As $\epsilon\to0$, class tags are worth only the value of the coarser problem in which each class receives the best retention among the labels it can reach.
+\item \emph{Expensive channels.} With the same scaling, $|W_C(c)-W_A|\le\epsilon^{-1}\sum_j\chi_j(|n_j|b_j+b_j^2)/\min_{k\in E_j}\bar c_{jk}$, so $W_C(c)\to W_A$ as $\epsilon\to\infty$.
+\end{enumerate}
+\end{proposition}
+
+\begin{corollary}[Behavior-based labels and memory spacing]\label{cor:relabelspacing}
+Suppose labels are assigned from measured memory rates, class $j$ has rate $r_c+\Delta\eta\,s_j$, and shifting the measured rate of a unit of activity into a neighboring class's band costs $c_0(\Delta\eta)^2(s_k-s_j)^2$ without changing its economic effect. Then Proposition~\ref{prop:relabelK}(iii) applies with $\epsilon=(\Delta\eta)^2$ and $E_j$ the neighboring classes: the value of behavior-based class tags is within $O((\Delta\eta)^2)$ of the coarse value. With two classes the coarse value is the uniform cut's, so behavior-based tags lose their value as the memories approach each other, the same limit in which Theorem~\ref{M-n:cost} makes composition costly to learn from prices. Owner-linked audit trails are unaffected.
+\end{corollary}
+
+\paragraph{Proof of Proposition~\ref{prop:relabelK} and Corollary~\ref{cor:relabelspacing}.} (i) For a given channel the payoff $b_jdz-cz^2/2$ is strictly concave in $z$; its maximizer on $[0,1]$ is $\min\{1,b_jd^+/c\}$, and the class picks the channel with the largest maximum. (ii) The uniform policy $x_j\equiv x$ gives no class a reason to route and attains $x\sum_j\chi_jn_j$, so $W_C\ge W_N$. For any policy, welfare is $\sum_j\chi_j(n_je_j-\text{cost}_j)$ with effective retention $e_j\in[0,1]$ and nonnegative cost, so it is at most $W_A$. (iii) Fix $x$ and a class $j$, let $D=\max_{k\in E_j}(x_k-x_j)^+$, attained at $k^*$, and write $c^*=c_{jk^*}$. The chosen channel, with gap $d\le D$ and share $z$, pays at least what routing everything through $k^*$ would: $b_jdz-c_{jk}z^2/2\ge b_jD-c^*/2$. Since $dz\le D$, this gives $D-c^*/(2b_j)\le dz\le D$ and $c_{jk}z^2/2\le c^*/2$. The effective retention $x_j+dz$ is therefore within $c^*/(2b_j)$ of $x_j+D=\max_{k\in E_j\cup\{j\}}x_k$ and the cost is at most $c^*/2$, so welfare at $x$ is within the stated bound of the coarse objective at $x$, uniformly in $x$; the suprema are within the same bound. (iv) The chosen share is at most $b_j/c_{jk}$, so the effective retention is within $b_j/c_{jk}$ of $x_j$; the cost is at most the gross gain $b_jdz\le b_j^2/c_{jk}$. Welfare at $x$ is therefore within the stated bound of $\sum_j\chi_jn_jx_j$, whose maximum is $W_A$. For the corollary, substitute $c_{jk}=c_0(\Delta\eta)^2(s_k-s_j)^2$ into (iii); with two classes routing both ways the coarse objective is $(\chi_1n_1+\chi_2n_2)\max\{x_1,x_2\}$, whose maximum is $W_N$. $\square$
+
+\paragraph{Checks.} A numerical check also verifies (iii) and (iv) on random three-class economies with nearest-neighbor channels: over a grid of policies, the best welfare stays within the stated bounds of the coarse and audit values.
+
+\paragraph{General primitives.} The limits in Proposition~\ref{prop:relabelK} do not need linear values or quadratic costs. Let class $j$ have share $\chi_j$ and an increasing private payoff $\pi_j$ of its effective retention with slopes in $[\beta_j,B_j]$, $0<\beta_j\le B_j$; let routing a share $z$ through label $k\in E_j$ cost $c_{jk}C(z)$ per unit, with $C$ continuous, $C(0)=0$, $C$ strictly increasing and $C(z)\ge\kappa_Cz^2$ for some $\kappa_C>0$. Let social welfare be $U(e)-\sum_j\chi_j\,\mathrm{cost}_j$ for any function $U$ of the effective retentions $e\in[0,1]^K$ with $|U(e)-U(e')|\le\sum_jL_j|e_j-e'_j|$. This covers a stability externality that depends on aggregate feedback, $U(e)=\sum_j\chi_jb_je_j-\tfrac\lambda2(\sum_j\chi_jw_je_j)^2$, with $L_j=\chi_j(|b_j|+\lambda w_j\sum_i\chi_iw_i)$. Write $m_j(x)=\max_{k\in E_j\cup\{j\}}x_k$, $W_N=\max_{x\in[0,1]}U(x\mathbf 1)$ and $W_A=\max_{e\in[0,1]^K}U(e)$.
+
+\begin{theorem}[The disclosure game with general primitives]\label{thm:relabelgeneral}
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item $W_N\le W_C(c)\le W_A$ for every cost profile.
+\item If $c_{jk}=\epsilon\bar c_{jk}$, then $\big|W_C(c)-\max_xU(m(x))\big|\le\epsilon\,C(1)\sum_j\max_{k\in E_j}\bar c_{jk}\,(L_j/\beta_j+\chi_j)$.
+\item With the same scaling, $|W_C(c)-W_A|\le\epsilon^{-1}\kappa_C^{-1}\sum_j(L_jB_j+\chi_jB_j^2)/\min_{k\in E_j}\bar c_{jk}$.
+\item If every class can route through every label ($E_j\supseteq\{1,\ldots,K\}\setminus\{j\}$), the coarse value in (ii) is $W_N$: as relabeling becomes cheap, class tags are worth nothing.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Proof of Theorem~\ref{thm:relabelgeneral}.} (i) Under a uniform policy no class gains from routing and $C(z)>0$ for $z>0$, so no class routes and welfare is $U(x\mathbf 1)$; hence $W_C\ge W_N$. Costs are nonnegative and $e\in[0,1]^K$, so $W_C\le W_A$. (ii) Fix $x$ and a class $j$; let $D=m_j(x)-x_j$, attained through $k^*$ at cost $c^*=c_{jk^*}$. The chosen channel, with gain $g=zd\le D$ and cost $c\,C(z)$, pays at least what routing everything through $k^*$ would, $\pi_j(x_j+g)-c\,C(z)\ge\pi_j(x_j+D)-c^*C(1)$. With slope at least $\beta_j$ this gives $D-g\le c^*C(1)/\beta_j$ and $c\,C(z)\le c^*C(1)$. Each effective retention is therefore within $\epsilon\bar c\,C(1)/\beta_j$ of $m_j(x)$ and each cost at most $\epsilon\bar c\,C(1)$; the Lipschitz property of $U$ bounds the welfare difference at every $x$, and so the difference of suprema. (iii) The chosen share pays at least the no-routing option, so $c\,C(z)\le\pi_j(x_j+zd)-\pi_j(x_j)\le B_jzd$; with $C(z)\ge\kappa_Cz^2$ this gives $z\le B_j/(c\kappa_C)$ and cost at most $B_j^2/(c\kappa_C)$. Effective retentions are within $B_j/(c\kappa_C)$ of $x$, and $\max_xU(x)=W_A$. (iv) With every label reachable, $m_j(x)=\max_kx_k$ for every $j$, so $U(m(x))=U(\max_kx_k\mathbf 1)$, whose maximum is $W_N$. $\square$
+
+\paragraph{Checks.} Lean~4 checks the three per-class steps. A numerical check checks (ii) and (iii) on random three-class economies with concave payoffs, the concealment cost $z^2/2+z^4$ and the aggregate-feedback externality above, solving each class's best response numerically.
+
+
+Consider $M$ markets, a supervisory cycle of $\bar T$ periods, and in each market one algorithm whose conduct does harm $\ell>0$ per period until it is attributed. With prices alone, attribution at the required error level takes $T_p(\Delta\eta)=c_p(\Delta\eta)^{-(4K-2)}$ periods; with class-tagged records it takes $T_t(\Delta\eta)=c_t(\Delta\eta)^{-2}$ periods, the orders of Theorems~\ref{S-prop:passive} and~\ref{S-thm:discvalue} with constants $c_p,c_t>0$. We take the attribution times to be of exactly these orders, which is a modeling assumption: Theorem~\ref{S-prop:passive} gives only a lower bound for prices, and if price-only attribution is slower, $G$ below is larger and disclosure is chosen at least on the band the proposition describes. $T_t\propto(\Delta\eta)^{-2}$ is the rate target; for weights at fixed accuracy $T_t$ does not grow as $\Delta\eta$ shrinks, and the lower edge of the band disappears. Attribution that would take longer than the cycle does not happen within it. An audit trail costs $F$ per cycle to operate and $c$ per market to comply with, including any information leakage. The supervisor's expected loss is therefore $\mathcal L_{\rm price}=M\ell\min\{\bar T,T_p\}$ without disclosure and $\mathcal L_{\rm disc}=F+Mc+M\ell\min\{\bar T,T_t\}$ with it. Write $\Delta\eta_t=(c_t/\bar T)^{1/2}$ and $\Delta\eta_p=(c_p/\bar T)^{1/(4K-2)}$ for the spacings at which tagged and price-only attribution just fit within the cycle.
+
+\begin{proposition}[When an audit trail is chosen]\label{prop:choice}
+Let $K\ge2$ and $\Delta\eta_t<\Delta\eta_p$, and let $G(\Delta\eta)=\min\{\bar T,T_p(\Delta\eta)\}-\min\{\bar T,T_t(\Delta\eta)\}$ be the attribution delay that disclosure saves.
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item The supervisor strictly prefers disclosure if and only if $F/M+c<\ell\,G(\Delta\eta)$.
+\item $G$ vanishes for $\Delta\eta\le\Delta\eta_t$, increases on $(\Delta\eta_t,\Delta\eta_p]$ to its maximum $G^*=\bar T-T_t(\Delta\eta_p)>0$, decreases wherever it is positive beyond $\Delta\eta_p$, and is negative for $\Delta\eta>(c_p/c_t)^{1/(4K-4)}$, where it returns toward zero from below. Hence the spacings at which disclosure is chosen form an interval around $\Delta\eta_p$, possibly empty: disclosure is never chosen for algorithms so similar that even tagged records cannot attribute them within the cycle, nor for algorithms so different that prices attribute them quickly.
+\item The interval is non-empty if and only if the audit trail covers more than $M^*=F/(\ell G^*-c)$ markets (with $M^*=\infty$ if $\ell G^*\le c$), and it widens as $M$ grows.
+\end{enumerate}
+\end{proposition}
+
+Part (i) restates the comparison of losses. Part (ii) says that disclosure is valuable in a middle band, where algorithms are close enough that prices cannot attribute them within the cycle but far enough apart that tagged records can; the polynomial gap between the two delays, $(\Delta\eta)^{-(4K-2)}$ against $(\Delta\eta)^{-2}$, is what makes the band wide. Part (iii) is an economies-of-scale result: an audit trail with a fixed operating cost pays only when it spans enough markets. This illustrates a possible economy of scale for market-wide reporting; the cost function is stylized, not estimated from CAT, and the result neither explains CAT's legal architecture nor shows that it is optimal. A supervisor that can trade has a second option, active probing, whose cost is the barrier of Main Theorem~\ref{M-n:cost}; because that cost grows at the same polynomial order, it shortens price-only attribution only for well-separated algorithms and leaves the comparison for close ones unchanged. The model takes the harm $\ell$ as given and holds the algorithms' behavior fixed across regimes. Proposition~\ref{S-n:relabel} lets behavior respond to the regime; the harm remains a primitive.
+
+\paragraph{Proof of Proposition~\ref{prop:choice}.}
+ (i) $\mathcal L_{\rm disc}<\mathcal L_{\rm price}$ is $F+Mc<M\ell G$. (ii) $T_p$ and $T_t$ are decreasing in $\Delta\eta$, with $T_t\ge\bar T$ exactly when $\Delta\eta\le\Delta\eta_t$ and $T_p\ge\bar T$ exactly when $\Delta\eta\le\Delta\eta_p$. On $\Delta\eta\le\Delta\eta_t$ both minima equal $\bar T$ and $G=0$. On $(\Delta\eta_t,\Delta\eta_p]$, $G=\bar T-c_t(\Delta\eta)^{-2}$, which increases to $G^*=\bar T-T_t(\Delta\eta_p)>0$. On $\Delta\eta>\Delta\eta_p$, $G=c_p(\Delta\eta)^{-(4K-2)}-c_t(\Delta\eta)^{-2}=(\Delta\eta)^{-2}\bigl[c_p(\Delta\eta)^{-(4K-4)}-c_t\bigr]$; the bracket is positive exactly when $\Delta\eta<\Delta\eta_0=(c_p/c_t)^{1/(4K-4)}$, and $G'(\Delta\eta)=(\Delta\eta)^{-3}\bigl[2c_t-(4K-2)c_p(\Delta\eta)^{-(4K-4)}\bigr]<0$ whenever $c_p(\Delta\eta)^{-(4K-4)}>c_t$, because $4K-2>2$. So $G$ decreases wherever it is positive beyond $\Delta\eta_p$, and is non-positive beyond $\Delta\eta_0$. Every superlevel set of $G$ at a positive level is therefore an interval (the negative tail, where $G$ rises back toward zero from below, never reaches a positive level), and the level $(F/M+c)/\ell>0$ lies above $G=0$, so the set where (i) holds is an interval contained in $(\Delta\eta_t,\Delta\eta_0)$ that contains $\Delta\eta_p$ whenever it is non-empty. (iii) The interval is non-empty if and only if the level is below the maximum, $F/M+c<\ell G^*$, that is $M>M^*$; the level decreases in $M$, so the superlevel set grows. All three parts are machine-checked for every $n = 4K - 2 \ge 2$, with $c_t = \bar T(\Delta\eta_t)^2$ and $c_p = \bar T(\Delta\eta_p)^{4K-2}$: the loss comparison; $G = 0$ up to $\Delta\eta_t$, $G = \bar T - T_t$ and increasing on $(\Delta\eta_t, \Delta\eta_p]$, decreasing wherever positive beyond $\Delta\eta_p$, negative exactly when $c_p < c_t(\Delta\eta)^{4K-4}$; the maximum $G^* = G(\Delta\eta_p) > 0$; superlevel sets at positive levels are intervals in $(\Delta\eta_t, \infty)$; and (iii). The step $u_w^n - u_y^n \ge u_y^{n-2}(u_w^2 - u_y^2)$ for $u_w > u_y > 0$ replaces the derivative argument above. $\square$
+
+
+\section{Smooth-family lower bounds and forecast comparisons}\label{app:univirr}
+
+
+
+The exponent $4K-2$ does not rely on exponential memory or linear trading rules. Index trader types by $\theta \in \Theta \subset \R$ with arbitrary causal rules $f_\theta(h)$ mapping public history $h = (x_t, x_{t-1}, \dots)$ to order flow, such as power-law memory, hump-shaped lags, fixed lookback windows, or saturating nonlinear rules. A population is a finite measure $\nu$ on $\Theta$ generating aggregate flow $F_\nu(h) = \int f_\theta(h)\, \nu(d\theta)$, entering prices via~\eqref{M-eq:baseline} with $\kappa F_\nu(h_{t-1})$ in place of the linear feedback term.
+
+\begin{theorem}[Lower bound for smooth families]\label{n:univ}
+Fix $K \ge 2$, center $\theta_c$, total weight $W > 0$, and spread $\Delta > 0$ with $[\theta_c - \Delta, \theta_c + \Delta] \subset \Theta$. Suppose $\theta \mapsto f_\theta(h)$ has $2K-1$ continuous derivatives at every history with $|\partial_\theta^{2K-1} f_\theta(h)| \le B(h)$, and conditional on past observations and probes, price innovations are independent $N(0, \sigma^2)$. Compare records from a common observed initial history under any predictable probe policy.
+\begin{enumerate}
+  \item[(i)] \emph{Flow gap.} There exist two $K$-type populations $\nu, \nu'$ supported on $[\theta_c - \Delta, \theta_c + \Delta]$ with positive weights summing to $W$ and Wasserstein distance $W_1(\nu, \nu') = d_K W \Delta$ ($d_K > 0$) such that, at every history $h$,
+  \[
+    |F_\nu(h) - F_{\nu'}(h)| \le \frac{2W}{(2K-1)!}\, B(h)\, \Delta^{2K-1}.
+  \]
+  \item[(ii)] \emph{Lower bound.} If $\E_\nu[B(h_t)^2] \le \bar{B}^2 < \infty$ uniformly across dates (and, for asymptotic claims, uniformly over spreads and policies), distinguishing $\nu$ from $\nu'$ with both error probabilities below $1/4$ requires at least
+  \[
+    T \ge \frac{((2K-1)!)^2}{4 \kappa^2 W^2 \bar{B}^2}\, \sigma^2 \Delta^{-(4K-2)}
+  \]
+  periods.
+\end{enumerate}
+\end{theorem}
+
+The self-contained proof in Appendix~\ref{S-app:proofs} applies Taylor's remainder theorem to the Gauss--Legendre and Gauss--Radau quadrature pair and invokes the sequential Gaussian KL chain rule, establishing the paper's headline $\Delta^{-(4K-2)}$ sample-complexity lower bound directly. For general linear memory kernels satisfying a local derivative rank condition, a matching upper bound holds within a shrinking cluster:
+
+\begin{theorem}[Recovery within a shrinking cluster of linear rules]\label{n:shape}
+Fix known $K \ge 2$, $a$, $\kappa > 0$, $\theta_c$, $L \ge 2K$, and the compact separated class
+\[
+  \mathcal{Z} = \{(s, w) : -1 \le s_1 < \dots < s_K \le 1,\; s_{i+1} - s_i \ge \gamma,\; \omega_{\min} \le w_i \le \omega_{\max}\},
+\]
+with $\gamma > 0$ and $0 < \omega_{\min} \le \omega_{\max} < \infty$. Let $g = (g_0, \dots, g_{L-1})$ be $C^{2K}$ near $\theta_c$ with derivative vectors of orders $0, \dots, 2K-1$ linearly independent at $\theta_c$, and let $k_m = \sum_i w_i g_m(\theta_c + \Delta s_i)$ with known $\Delta > 0$. From $N$ independent copies of the deterministic unit-impulse response $(h_0, \dots, h_L)$ plus independent $N(0, \sigma^2 I_{L+1})$ noise, there exist $\Delta_0 > 0$ and $C < \infty$ such that for all $0 < \Delta \le \Delta_0$, every exact minimum-distance estimator $\hat{z}$ over $\mathcal{Z}$ satisfies, with probability at least $1 - \delta$,
+\[
+  \|\hat{z} - z\| \le C \sigma \bigl(\sqrt{L+1} + \sqrt{2\log(1/\delta)}\bigr)\, N^{-1/2} \Delta^{-(2K-1)}.
+\]
+\end{theorem}
+
+The rank condition holds for both exponential memory $g_m(\theta) = (1-\theta)\theta^m$ ($\theta_c \in (0,1)$) and power-law memory $g_m(\theta) = (m+1)^{-\theta}$ ($\theta_c > 1$), matching the $\Delta^{-(4K-2)}$ sample order of Theorem~\ref{n:univ} (Section~\ref{app:incoming}), though computing the global minimum over the non-convex set $\mathcal{Z}$ may be computationally costly.
+
+
+This section supplies the proof of Theorem~\ref{n:univ} and lists machine-checked steps. The deterministic steps of these results are machine-checked in Lean~4 against the same pinned Mathlib, with only Lean's three standard axioms. The probabilistic steps are on paper. Table~\ref{tab:newlean} gives the division.
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}}
+\caption{Machine-checked steps of the results listed.}\label{tab:newlean}\\
+\toprule
+Result & Machine-checked (Lean declaration) & On paper only\\\midrule
+\endfirsthead
+\toprule
+Result & Machine-checked (Lean declaration) & On paper only\\\midrule
+\endhead
+
+Theorem~\ref{n:univ} & moment cancellation and flow gap (\texttt{matched\_polynomial}, \texttt{flow\_gap}); errors below $1/4$ need $\Lambda>1$ (\texttt{errors\_need\_unit\_loss}); sample-size inversion (\texttt{sample\_size\_lower\_bound}) & Gaussian KL chain rule; Pinsker's inequality; existence of the Gauss and Gauss--Radau rules\\
+Theorem~\ref{n:shape} & signed atomic measures with vanishing moments are zero (\texttt{vandermonde\_signed\_zero}); remainder absorption (\texttt{inverse\_remainder\_absorption}); absorption of the Taylor remainder (\nolinkurl{absorption}) & Lipschitz inverse on the compact class; Lipschitz bounds of the response map; injectivity and the Jacobian of the moment map, compactness, the Gaussian norm bound\\
+Theorem~\ref{n:dual} & squared-error mismatch (\texttt{forecast\_mismatch\_identity}); $\Lambda>1$ (\texttt{errors\_need\_unit\_loss}); Bayesian-mixture regret (\texttt{bayes\_mixture\_regret}); the whole theorem assembled from its three probability inputs (\texttt{dual\_end\_to\_end}) & the three inputs: one-step Gaussian KL, chain rule, Pinsker's inequality\\
+Theorem~\ref{n:irr} & positions are kernel convolutions of past prices (\texttt{pos\_closed}, \texttt{positions\_kernel}); initial-state residual (\texttt{initial\_state\_residual}) & the Ing--Wei expansion\\
+Proposition~\ref{S-n:relabel} & best response (\texttt{hide\_best\_response}); welfare under tags (\texttt{tag\_welfare\_identity}); label-gap value (\texttt{label\_gap\_value}, \texttt{label\_gap\_attained}); tags below the audit trail (\texttt{tags\_below\_audit\_mnonneg}, \texttt{tags\_below\_audit\_mneg}); monotonicity (\texttt{tag\_value\_mono}, \texttt{outer\_branch\_mono}); hiding share below one (\texttt{hiding\_share\_lt\_one}); many classes (\texttt{routing\_near\_best}, \texttt{routing\_expensive}) ; the four cases and dominance of pooling (\texttt{case\_*}, \texttt{pooling\_dominated}); comparative statics (\texttt{gap\_antitone\_gain} and four others); general primitives (\texttt{general\_cheap}, \texttt{general\_expensive}, \texttt{lipschitz\_transfer}) & none beyond the stated model\\
+Theorem~\ref{S-n:paradox} & distortion comparisons (\texttt{compare\_zero}, \texttt{compare\_double}); two-sided bound on the optimal spacing (\texttt{paradox\_upper}, \texttt{paradox\_lower}) & Pinsker's inequality, unbiasedness and the power envelope (hypotheses)\\
+The barrier in a real market & halt effect of a geometric rule, relabeling, uniform cut, Whittle integrand, Pinsker record length (\texttt{halt\_geometric} and twelve others) & Whittle's formula and Pinsker's inequality (hypotheses)\\
+Prop.~\ref{n:interv} & (ii) and (iii): \texttt{interv\_same}, \texttt{interv\_tv} & the definition of total variation\\
+Prop.~\ref{M-n:target}(i) & \texttt{target\_uniform\_iff}, \texttt{target\_uniform\_same} & none\\
+Cor.~\ref{n:decisionloss} & two-point loss bound, its divergence form, the record length and the tagged loss (\texttt{decision\_loss\_tv}, \texttt{decision\_loss\_kl}, \texttt{decision\_record\_length}, \texttt{decision\_tag\_loss}); loss at least $\min(b,c)$ times the mean error (\nolinkurl{decision_loss_min}) & Pinsker's inequality and the Gaussian tail (hypotheses); total variation\\
+Cor.~\ref{n:sep} & the ratio bound and its divergence (\texttt{sep\_ratio}, \texttt{sep\_unbounded}) & the two input bounds, both in the tap-measurement experiment (the tap gap in the proof of Theorem~\ref{M-n:cost} and Proposition~\ref{prop:parametric})\\
+Theorem~\ref{S-n:minimax} & equal label frequencies, the average budget and policy, Jensen for the loss and the cost, worst case (\texttt{perm\_sum\_const}, \texttt{perm\_average\_budget}, \texttt{perm\_average\_policy}, \texttt{minimax\_uniform}, \nolinkurl{uniform_budget_label_free}), also for a cost convex only on $[0,1]^K$ (\nolinkurl{minimax_uniform_on}); for a strictly convex cost, strict dominance and at most one minimizer (\nolinkurl{minimax_uniform_strict}, \nolinkurl{minimax_unique}) & none (compact existence and strict-loss dominance are machine-checked: \nolinkurl{p1_minimax_compact_existence}, \nolinkurl{p1_minimax_strict_loss_dominance}) (\nolinkurl{PublicationRevision18.lean}); exchangeable-prior integration\\
+Theorem~\ref{n:minimaxtags} & consistent relabelings form a group, group sums are invariant, the counting identity, the group-average budget is label-free, Jensen for loss and cost, worst case, $V\ge0$ (\texttt{tag\_count}, \texttt{group\_policy\_budget}, \texttt{tag\_minimax}, \texttt{value\_of\_tags\_nonneg}), also for a cost convex only on $[0,1]^K$ (\nolinkurl{tag_minimax_on}) & none (group-uniform strict-cost uniqueness is machine-checked: \nolinkurl{p1_minimax_partial_tags_strict_unique}); compact existence via \nolinkurl{minimax_compact_existence}\\
+Cor.~\ref{cor:robustuniform} & \texttt{halt\_guarantee}, \texttt{halt\_guarantee\_attained}, \texttt{uniform\_exact}, \texttt{uniform\_minimal\_removal}; relabeling leaves the kernel unchanged (\texttt{relabel\_kernel}) & none\\
+Theorem~\ref{n:uniformlog} & omitted coefficients at most $S\bar r^{L}$ (\texttt{geometric\_tail}, \texttt{tail\_budget}); $T\bar r^{2L}\le1$ (\texttt{order\_choice}); log-determinant Jensen step (\texttt{sum\_log\_le}) & Gaussian integral; trace bound; diagonalization\\
+Theorem~\ref{thm:questions} & half-width of the affine certificate as half the modulus objective (\nolinkurl{halfwidth_modulus}); divergence $d^2/2$ of the point-mass comparison in (iii) (\nolinkurl{impossible_divergence}) & Gaussian coverage, total variation, Pinsker's inequality, the minimax exchange, the converse in (ii)\\
+Prop.~\ref{M-n:target}(ii) & consecutive orthogonal polynomials have no common zero (\nolinkurl{no_common_zero}); a node cannot recur (\nolinkurl{node_no_recur}); weights from Lagrange polynomials (\nolinkurl{weight_from_lagrange}) & exactness of the quasi-orthogonal rule, the three-term recurrence of the Legendre polynomials, finiteness of weight level sets\\
+Theorem~\ref{S-thm:discvalue} & tagged coordinates determine weight and memory (\nolinkurl{tagged_inversion}) & sampling rates, the two-point lower bound\\
+Section~\ref{app:passiveincidence} (Proposition~\ref{thm:instruments}) & Fourier first-moment budget (\texttt{p1\_fourier\_first\_moment\_bound}, \texttt{p1\_sum\_j\_logCoeff\_le}, \texttt{p1\_sum\_j\_logCoeff\_disk\_le}, \texttt{p1\_fourier\_first\_moment\_budget}, \texttt{p1\_fourier\_first\_moment\_disk}), truncation tail (\texttt{p1\_fourier\_truncation\_tail}), spectral floor log-Lipschitz (\texttt{p1\_spectral\_floor\_log\_lipschitz}, \texttt{p1\_spectral\_floor\_lipschitz}), cell-average equidistant quadrature error (\texttt{p1\_quadrature\_fourier\_error}), transfer factor and function errors, the factor bound with its exponential Lipschitz step proved (\texttt{p1\_transfer\_factor\_error}, \texttt{p1\_exp\_lipschitz\_below}, \texttt{p1\_transfer\_factor\_error\_unconditional}, \texttt{p1\_transfer\_function\_error}), Cauchy coefficient incidence estimator bound (\texttt{p1\_incidence\_estimator\_bound}), deterministic end-to-end error assembly conditional on sample-covariance and floor bounds (\texttt{p1\_passive\_incidence\_end\_to\_end}) and constrained desk quadratic optimum (\texttt{instrument\_desk\_constrained\_opt}) (\nolinkurl{PublicationRevision14.lean}, \nolinkurl{PublicationRevision18.lean}; \nolinkurl{Paper1PassiveIncidenceUpper.lean}, \nolinkurl{Paper1FragilityAndDesign.lean}) & fourth-moment covariance convergence, uniform spectral floor probability, central limit theorem, and Parseval isometry\\
+Theorem~\ref{S-thm:fragility} \& Cor.~\ref{S-cor:posthaltflip}(i) & discriminant positivity, ordered roots, Vieta variance bound $V<2\sigma_F^2$, $S^*(\lambda_{\mathrm{crit}})<1$, $\lambda_{\mathrm{crit}}$ upper bound, and post-halt capacity-withdrawal flip (\texttt{fragility\_discriminant\_pos\_iff}, \texttt{fragility\_quadratic\_roots\_ordered}, \texttt{fragility\_vieta\_variance\_bound}, \texttt{fragility\_effective\_budget\_lt\_one}, \texttt{fragility\_lambda\_crit\_upper\_bound}, \texttt{post\_halt\_capacity\_withdrawal\_flip}, \nolinkurl{p1_fragility_kappaMinus_deriv_signs}, \nolinkurl{p1_fragility_FDD_pos_all_K}, \nolinkurl{p1_fragility_sqrt_fold_asymptotics}) (\nolinkurl{PublicationRevision18.lean}; \nolinkurl{Paper1FragilityAndDesign.lean}, \nolinkurl{Paper1EquilibriumAndMinimalityClosure.lean}) & the step from $F_{DD}>0$ to the quadratic bounds the Lean fold statement assumes\\
+Cor.~\ref{S-cor:posthaltflip}(ii) & see Prop.~\ref{M-n:target}(ii) (\texttt{no\_common\_zero}, \texttt{node\_no\_recur}, \texttt{weight\_from\_lagrange}) & window feasibility $\kappa q_{\max}^{(2)} < 1 - \bar s$ and $(\Delta\eta)^{-(4K-2)}$ sample bound\\
+Prop.~\ref{M-n:target}(iii) & the largest weights cannot agree on a whole family (\texttt{p1\_largest\_weight\_not\_constant}, \nolinkurl{Paper1EveryKHalt.lean}); budget gap $O((\Delta\eta)^{2K-1})$, largest groups, separated post-halt budgets and the record-length step (\texttt{p1\_targetK\_budget\_gap}, \texttt{p1\_targetK\_largest\_group}, \texttt{p1\_targetK\_separation}, \texttt{p1\_targetK\_record\_length}, \nolinkurl{Paper1ChoiceTargetK.lean}) & the Gaussian testing bound\\
+Supp.\ Prop.~\ref{prop:choice} & all three parts for every $n\ge2$ (\texttt{p1\_choice\_prefers\_iff}, \texttt{p1\_gap\_max}, \texttt{p1\_gap\_superlevel\_interval}, \texttt{p1\_choice\_nonempty\_iff}, \texttt{p1\_choice\_Mstar\_iff}, \nolinkurl{Paper1ChoiceTargetK.lean}) & none beyond the model\\
+Lemma~\ref{S-lem:payoffs} & small-feedback impact derivative (and primitive sign separation $n_{\mathcal{H}}<0<n_{\mathcal{B}}$, unique Kalman minimizer $r_0$, and cubic Taylor remainder are now checked in \nolinkurl{Paper1QuadratureAndStatisticalClosure.lean}), Kalman variance identity, the formulas for $P'$ and $P''$ as the derivatives of $P$, strict convexity $P''(r)>0$, and monotone $P'(r)$ (\texttt{micro\_welfare\_weight\_separation}, \texttt{kalman\_stationary\_var\_identity}, \texttt{kalmanP\_hasDerivAt}, \texttt{kalmanPderiv\_hasDerivAt}, \texttt{kalman\_stationary\_var\_strict\_convex}, \texttt{kalman\_deriv\_strict\_mono}, \nolinkurl{p1_micro_sign_condition_from_primitives}, \nolinkurl{p1_kalman_minimizer_exists_unique}, \nolinkurl{p1_kalman_profit_loss_taylor_cubic_bound}) (\nolinkurl{PublicationRevision18.lean}; \nolinkurl{Paper1FragilityAndDesign.lean}, \nolinkurl{Paper1QuadratureAndStatisticalClosure.lean}) & ---\\
+Proposition~\ref{S-prop:endogenous_supervisor} & exact $4/(n \beta L)$ FOC crowding envelope, high-/low-stakes regime boundaries, composite GLRT envelope, the final inequality of the Stackelberg collapse, the two payoff inequalities behind non-existence of a pure NE (the best-response argument is on paper), and tag decoupling (\texttt{supervisor\_no\_test}, \texttt{supervisor\_no\_test\_unique}, \texttt{trader\_crowding\_envelope}, \texttt{high\_stakes\_regime\_gap}, \texttt{low\_stakes\_regime\_dominance}, \texttt{composite\_glrt\_envelope}, \texttt{divergence\_collapse\_n4}, \texttt{divergence\_collapse\_general}, \texttt{tagging\_decoupling}, \texttt{supervisor\_effort\_collapse}, \texttt{supervisor\_effort\_collapse\_general}, \texttt{simultaneous\_no\_pure\_ne}) (\nolinkurl{PublicationRevision15.lean}; \nolinkurl{Paper1EndogenousSupervisor.lean}) & Neyman--Pearson lemma and Gaussian shift experiment power envelope\\
+Theorem~\ref{M-n:pilot} & before-minus-pilot taps equal the removed groups' moments, and the one-group recovery bound $|\hat k_1/\hat k_0 - r| \le 2(|e_1| + r|e_0|)/w$ (\texttt{pilot\_difference}, \texttt{one\_atom\_recovery}) (\nolinkurl{PublicationRevision19.lean}; \nolinkurl{Paper1RecordValue.lean}) & Gaussian tap noise, truncation at logarithmic depth, and Theorem~\ref{M-n:cost}(iii) on each side\\
+Theorem~\ref{S-n:recordvalue} & value of information at most total variation times the full-information gain on finite records, the $n=4$ crowding-to-divergence bound, its closed-form Pinsker step, and the record-length threshold (\texttt{voi\_le\_tv\_mul\_gain}, \texttt{crowding\_divergence\_bound}, \texttt{tv\_bound\_from\_divergence}, \texttt{trail\_beats\_prices}) (\nolinkurl{PublicationRevision19.lean}; \nolinkurl{Paper1RecordValue.lean}) & the integral form of~(i), Pinsker's inequality, and the crowding bound of Theorem~\ref{S-n:paradox}(ii)\\
+Theorem~\ref{M-n:eqcut} & (i) the post-cut budget and $\phi_0 = 1 + \bar a - D$ (\texttt{p1\_eqcut\_budget}, \texttt{p1\_eqcut\_phi0}); (ii) the budget falls in $D$, a cut moves the largest root above every pre-cut root, and the local effect of a small cut on either side of a root (\texttt{p1\_postBudget\_strictAntiOn}, \texttt{p1\_eqcut\_principal\_cut\_lowers\_budget}, \texttt{p1\_eqcut\_negslope\_cut\_raises\_budget}, \texttt{p1\_eqcut\_posslope\_cut\_lowers\_budget}); (iii) the whole bound for finite populations (\texttt{p1\_eqcut\_iii}, from \texttt{p1\_moment\_match\_taylor}, \texttt{p1\_largest\_root\_perturbation} and \texttt{p1\_eqcut\_perturbation}); (iv) the reconstruction formula, the error of the lag sum, the omitted coefficients and the exponents (\texttt{p1\_reconstruction}, \texttt{p1\_psi\_error}, \texttt{p1\_tap\_tail}, \texttt{p1\_lag\_exponents}) (\nolinkurl{Paper1EquilibriumCut.lean}) & (iii): the bound on the $(2K-1)$th derivative of $g(r)/(z - r)$ (hypothesis); (iv): the error of the estimated coefficients (from Main Theorem~\ref{M-n:passiveupper}) and the Lipschitz bound of the reconstruction map\\
+Theorem~\ref{M-n:separation}(iii) & the reset response solves the renewal equation and is at most $\kappa\rho_0^{-t}$, the summed response is $\kappa/(1 - S)$, the tail and the depth, and the record count $N \ge 128 L v \log(2/\beta)/(\kappa^2\epsilon^2)$ for sub-Gaussian noise of variance proxy $v$, assembled into $P(|\hat S - S| > \epsilon) \le \beta$ (\texttt{p1\_reset\_renewal}, \texttt{p1\_renewal\_geometric}, \texttt{p1\_renewal\_hasSum}, \texttt{p1\_Phi\_at\_rho0}, \texttt{p1\_depth\_for\_tail}, \texttt{p1\_thm\_reset\_budget}) (\nolinkurl{Paper1EquilibriumCut.lean}; \nolinkurl{Paper1ResetBudget.lean}) & none\\
+Theorem~\ref{M-n:pilot}(iv) & the correction for the removed groups' effective moments and the convergence of its series (\texttt{p1\_pilot\_equilibrium\_correction}) & the rate\\
+Theorem~\ref{S-n:recordvalue}(ii), two-sided test & the crowding bound $(\delta^*)^{n-1} \le 2k\delta_0/(L\beta_2 cN)$, the divergence bound and the value bound, for every $n \ge 2$ (\texttt{p1\_twosided\_crowding}, \texttt{p1\_twosided\_value\_bound}, \texttt{p1\_twosided\_value\_bound\_n4}) & Pinsker's inequality (the value bound takes $\TV \le \sqrt{J^*/2}$ as given)\\
+Theorem~\ref{M-n:passiveupper} & the symbol satisfies $m \le |A(z)| \le 2$ on the closed disc, the budget step, the omitted taps and the record lengths in (i) and (ii) (\texttt{p1\_symbol\_bounds}, \texttt{p1\_passive\_budget\_step}, \texttt{p1\_tap\_tail}, \texttt{p1\_passive\_budget\_rate}, \texttt{p1\_passive\_taps\_rate}) & the covariance bounds from the spectral density, the three moment bounds and their probability statements, Prony's stability in (ii)\\
+Thms.~\ref{M-n:suff}, \ref{M-n:ident}, \ref{M-n:thm_inventory}, \ref{S-thm:fragility}, \ref{M-n:thm_eqreduced} & pathwise-to-Nash equilibrium invariance and unbounded merged moments (\nolinkurl{p1_causal_path_is_eqMarketPath}, \nolinkurl{p1_eq_nash_and_solution_equivalence}, \nolinkurl{p1_eq_unbounded_horizon_merged}); coprime polynomial transfer and $(1+K)$ McMillan minimality (\nolinkurl{p1_tfBottomRev_tfTopRev_isCoprime}, \nolinkurl{p1_kalman_mcmillan_minimal_dimension}); Stieltjes invariance and uniform $C^1$ small-feedback expansion (\nolinkurl{p1_inventory_stieltjes_invariance}, \nolinkurl{p1_inventory_small_feedback_uniform}); unconditional $F_{DD}>0$ for all $K\ge 1$ and $\sqrt{\lambda_{\mathrm{crit}}-\lambda}$ fold asymptotics (\nolinkurl{p1_fragility_FDD_pos_all_K}, \nolinkurl{p1_fragility_sqrt_fold_asymptotics}); reduced-form transmission zeros, bijection, and uniform minimax lower bound (\nolinkurl{p1_eqreduced_transmission_zeros}, \nolinkurl{p1_eqreduced_measure_bijection}, \nolinkurl{p1_eqreduced_minimax_lower_bound_uniform}) (\nolinkurl{Paper1EquilibriumAndMinimalityClosure.lean}) & stationary ergodic Whittle integral limit (Thm.~\ref{M-n:cost}) for reduced-form passive records\\
+Thms.~\ref{M-n:cost}, \ref{thm:questions}, \ref{S-thm:discvalue}, Props.~\ref{M-n:target}, \ref{thm:instruments}, Lemma~\ref{S-lem:payoffs} & general-$K$ Rodrigues/Rolle Gauss/Radau existence, $(\Delta\eta)^{2K-1}$ response gap, finite-$T$ reset and passive $(\Delta\eta)^{-(4K-2)}$ rates, and Whittle integrand sandwich (\nolinkurl{p1_gauss_radau_general_K_exists}, \nolinkurl{p1_kcohort_response_l2_lower_bound}, \nolinkurl{p1_thm_kcohort_gauss_radau_every_K}, \nolinkurl{p1_thm_passive_cost_gauss_radau_every_K}, \nolinkurl{p1_whittle_kl_integrand_sandwich}); finite-support Hahn--Banach strong duality, affine Gaussian coverage, and $\ell^2$ converse (\nolinkurl{p1_question_modulus_strong_duality_finite}, \nolinkurl{p1_question_affine_gaussian_coverage}, \nolinkurl{p1_parametric_converse_l2}); quasi-orthogonal exactness and rational level-set finiteness (\nolinkurl{p1_quasi_orthog_quadrature_exact}, \nolinkurl{p1_rational_level_set_finite}); instrument scheduled-revision, reset/passive truncation, and kink lower bound (\nolinkurl{p1_instrument_scheduled_revision_decomp}, \nolinkurl{p1_instrument_reset_and_passive_truncation_bound}, \nolinkurl{p1_instrument_exit_and_cap_kink_lower_bound}); tagged $(\Delta\eta)^{-2}$ two-point lower bound (\nolinkurl{p1_thm_tagged_rate_two_point_lower_bound}); primitive sign derivation, unique Kalman minimizer $r_0$, and cubic Taylor remainder (\nolinkurl{p1_micro_sign_condition_from_primitives}, \nolinkurl{p1_kalman_minimizer_exists_unique}, \nolinkurl{p1_kalman_profit_loss_taylor_cubic_bound}) (\nolinkurl{Paper1QuadratureAndStatisticalClosure.lean}) & stationary ergodic Whittle limit ($M,T\to\infty$), topological Sion minimax over infinite weak*-compact Radon measures, two-sample ($N_0,N_1$) union bound in Thm.~\ref{M-n:pilot}, and stationary mixing CLT\\
+Theorem~\ref{thm:mpv} & discrete floor tick-quantization cell coincidence, $(2K-1)$-exponent sub-tick gap with cell-center margin, closed-loop coincidence, the arithmetic of the zero-divergence case (the risk bound and unbounded sample complexity are proved on paper), and deterministic $(0,1)$ scalar interval bounds on $1 - \alpha^2/(12\sigma^2)$ and $1 - (1-a^2)\alpha^2/(6\sigma^2)$ (\texttt{tickQuantize\_eq\_of\_mem\_cell}, \texttt{quantized\_cell\_coincidence}, \texttt{sub\_tick\_response\_gap}, \texttt{sub\_tick\_closed\_loop\_coincidence}, \texttt{sub\_tick\_zero\_divergence\_bound}, \texttt{zero\_divergence\_minimax\_risk}, \texttt{sample\_complexity\_infinite}, \texttt{mpv\_threshold\_pos}, \texttt{mpv\_threshold\_mono}, \texttt{sheppard\_dither\_factor\_bounds}, \texttt{hmm\_double\_quantization\_factor\_bounds}) (\nolinkurl{PublicationRevision16.lean}; \nolinkurl{Paper1MPVQuantization.lean}) & Gaussian score integration over tick cells, reset Sheppard expansion, AR(1)/ARMA Whittle Fisher loss, and Markov-chain conditioning\\
+Conjecture~\ref{S-thm:batch_restoration} & CDA arrival non-commutativity witness, fixed-price two-sided cleared-volume and uniform-fill permutation invariance, order-split linearity, moment-matched batch convolution, boundary snipe fraction algebra, joint Ho--Stoll carry reduction, and stressed-floor APC buffer bounds (\texttt{cda\_fifo\_noncommutative\_witness}, \texttt{two\_sided\_cleared\_volume\_perm\_invariant}, \texttt{batch\_two\_sided\_fill\_perm\_invariant}, \texttt{batch\_order\_split\_linearity}, \texttt{batch\_kernel\_convolution\_eq}, \texttt{jittered\_boundary\_snipe\_share}, \texttt{ho\_stoll\_joint\_carry\_reduction}, \texttt{apc\_margin\_buffer\_bounds}, \texttt{apc\_stressed\_lookback\_floor}) endogenous clearing-price monotonicity, Nyquist $\omega=\pi$ stability sign, and Huberman--Stanzl spread/fee no-arbitrage bound (\texttt{batch\_clearing\_price\_monotone}, \texttt{nyquist\_pi\_stability\_sign}, \texttt{huberman\_stanzl\_round\_trip\_no\_arb}) (\nolinkurl{PublicationRevision17.lean}, \nolinkurl{PublicationRevision18.lean}; \nolinkurl{Paper1FrequentBatchAuction.lean}, \nolinkurl{Paper1FragilityAndDesign.lean}) & Poisson/uniform jitter arrival clocks and continuous-time limit order book dynamics\\
+Proposition~\ref{S-prop:natural_exp} (Sec.~\ref{S-sec:natural_experiments}) & class-removal Difference-in-Differences kernel identity, second-order endogenous depth remainder, and turnover-orthogonal stock separation (\texttt{class\_removal\_kernel\_did}) (\nolinkurl{PublicationRevision17.lean}; \nolinkurl{Paper1FrequentBatchAuction.lean}) & cross-sectional regression identification\\
+\bottomrule
+\end{longtable}}
+
+\paragraph{The hard pair.} Let $G_K$ be the $K$-node Gauss--Legendre rule on $[-1,1]$, normalized to unit mass, and $R_K$ the $K$-node Gauss--Radau rule with fixed node $-1$, normalized the same way. Both have positive weights; $G_K$ integrates polynomials of degree at most $2K-1$ exactly and $R_K$ those of degree at most $2K-2$ \citep[Section~3.4]{szego1975}. Hence $\int p\,dG_K=\int p\,dR_K$ for every polynomial $p$ of degree at most $2K-2$. The two rules are different measures ($R_K$ has an atom at $-1$ and $G_K$ does not), so $d_K=W_1(G_K,R_K)>0$. For center $\theta_c$, spread $\Delta$ and total weight $W$, let $\nu$ and $\nu'$ be the images of $WG_K$ and $WR_K$ under $s\mapsto\theta_c+\Delta s$. They have $K$ atoms each in $[\theta_c-\Delta,\theta_c+\Delta]$, positive weights summing to $W$, equal moments of order $0,\ldots,2K-2$ about $\theta_c$, and $W_1(\nu,\nu')=d_KW\Delta$, since $W_1$ scales linearly under dilation and mass.
+
+\begin{proof}[Proof of Theorem~\ref{n:univ}]
+(i) Fix a history $h$. By Taylor's theorem with the Lagrange remainder, $f_\theta(h)=P_h(\theta)+\rho_h(\theta)$ with $P_h$ a polynomial of degree $2K-2$ in $\theta-\theta_c$ and $|\rho_h(\theta)|\le B(h)|\theta-\theta_c|^{2K-1}/(2K-1)!$. The polynomial part integrates alike under $\nu$ and $\nu'$. So
+\[
+|F_\nu(h)-F_{\nu'}(h)|=\Big|\int\rho_h\,d\nu-\int\rho_h\,d\nu'\Big|\le\int|\rho_h|\,d\nu+\int|\rho_h|\,d\nu'\le\frac{2W}{(2K-1)!}B(h)\Delta^{2K-1},
+\]
+because both measures have mass $W$ and live where $|\theta-\theta_c|\le\Delta$.
+
+(ii) Let $P$ and $P'$ be the laws of the record, prices and probes, under $\nu$ and $\nu'$, with the same initial law and the same probe policy. Given the record up to $t-1$ and the probe $v_t$, the price $x_t$ is Gaussian with variance $\sigma^2$ and mean $ax_{t-1}+\kappa F(h_{t-1})+\kappa v_t$, with $F=F_\nu$ or $F_{\nu'}$. The probe's conditional law given the past is the same under both. By the chain rule for Kullback--Leibler divergence,
+\[
+\mathrm{KL}(P\|P')=\sum_{t=1}^{T}\mathbb E_P\Big[\frac{\kappa^2\big(F_\nu(h_{t-1})-F_{\nu'}(h_{t-1})\big)^2}{2\sigma^2}\Big]\le T\,\frac{2\kappa^2W^2\bar B^2}{\sigma^2((2K-1)!)^2}\,\Delta^{2(2K-1)},
+\]
+by part (i) and the moment bound. If a test has both error probabilities below $1/4$, their sum is below $1/2$; since the sum is at least $1-\mathrm{TV}(P,P')$, the total variation exceeds $1/2$, and by Pinsker's inequality $\mathrm{KL}(P\|P')>1/2$. Combining the two displays gives the bound. With no probe the argument is the same with $v_t=0$; with reset experiments the record is the concatenation of independent runs and the chain rule applies run by run.
+\end{proof}
+
+\noindent\emph{A sufficient derivative-moment condition.} For $f_\theta(h)=\sum_{j\ge0}g_j(\theta)x_{t-j}$, assume termwise differentiation through order $n=2K-1$ is valid and $b_j=\sup_{\theta\in I}|\partial_\theta^n g_j(\theta)|$ has $\sum_jb_j<\infty$. If $\sup_s\mathbb E x_s^2\le M_x^2$, take $B(h_t)=\sum_jb_j|x_{t-j}|$. Minkowski's inequality gives
+\[
+\{\mathbb E B(h_t)^2\}^{1/2}\le\sum_j b_j\{\mathbb E x_{t-j}^2\}^{1/2}\le M_x\sum_jb_j.
+\]
+No independence across histories is needed. Exponential filters on a compact subinterval of $(0,1)$ and power-law filters on compact exponent intervals strictly above one satisfy the required derivative summability. The common bound on $M_x$ must still be justified for the market and probe class. If parameter derivatives are uniformly bounded over admissible histories, one may instead take constant $B$. Bounded flow or smooth saturation alone does not imply this derivative bound. If initial record laws differ, their KL divergence must be added; the stated theorem uses common initial information.
+
+\paragraph{Numerical evidence and formal scope.} The original response-gap simulation and the revised high-precision information calculation are finite-design checks. Neither establishes a uniform inverse inequality. Table~\ref{tab:newlean} lists the deterministic polynomial-cancellation, estimation, and decision-loss steps verified in Lean~4. The sequential Gaussian likelihood, Pinsker inequality, Gaussian concentration, conditional-projection argument and same-realization autoregression theorem remain paper-level or cited ingredients. Full mechanization of these results is not asserted.
+
+\paragraph{Numerical checks.} Table~\ref{tab:revisionnumerics} reports the efficient information for the first weight after projecting its analytic response derivative off the other weight and node derivatives. Each design observes 96 response coordinates with unit independent Gaussian measurement variance. The slope uses type radii $0.1,0.05,0.025$, with the family-specific scale in the script. The smallest-radius computation was repeated at 60 and 90 decimal digits and agreed to relative tolerance $10^{-12}$. These results concern a fixed finite design, not a global inverse theorem or passive-price likelihood.
+\begin{table}[ht]\centering
+\begin{tabular}{lrrr}\toprule Family & $K$ & Information slope & Reference $4K-2$\\\midrule
+power & 2 & 6.0019 & 6\\
+power & 3 & 10.0909 & 10\\
+hump & 2 & 6.0006 & 6\\
+hump & 3 & 9.9792 & 10\\
+window & 2 & 5.9991 & 6\\
+window & 3 & 10.0081 & 10\\
+\bottomrule\end{tabular}
+\caption{High-precision finite-design information check.}\label{tab:revisionnumerics}\end{table}
+
+A separate stationary simulation fixes $L=16$, the two populations, 48 seeds per cell and all evaluation choices in advance. A single fitted predictor is evaluated over 1,000 subsequent observations; excess risk is measured by its error relative to the known conditional mean, avoiding evaluation-noise subtraction. This is a supporting finite-sample experiment, not the precise growing-order asymptotic experiment of Theorem~\ref{n:irr}. There is no selection of a window on evaluation loss.
+\begin{center}\begin{tabular}{lrrr}\toprule Population & Fit rows & Excess risk & Monte Carlo SE\\\midrule
+separated & 3000 & 0.005157 & 0.000271\\
+separated & 9000 & 0.001584 & 0.000099\\
+close & 3000 & 0.005157 & 0.000271\\
+close & 9000 & 0.001584 & 0.000099\\
+\bottomrule\end{tabular}\end{center}
+The memory rates are $(0.30,0.60)$ and $(0.44,0.46)$, with common fixed positive weights and $S=0.5$. The reference $L/T$ is $0.005333$ and $0.001778$ at the two sample sizes. Similar performance in these two populations supplies an example, not a uniform-in-spacing result.
+
+
+\section{Intervention loss: proof and a two-class construction}\label{app:revisiondecision}
+
+\begin{proof}[Proof of Corollary~\ref{n:decisionloss}]
+Let $A$ be the event that the supervisor authorizes the class-specific halt. Its equally weighted expected loss is $\{bP_0(A)+cP_1(A^c)\}/2$. It is at least
+$\min(b,c)\{1-[P_1(A)-P_0(A)]\}/2$, hence at least $\min(b,c)(1-\operatorname{TV})/2$. Randomized rules follow by adjoining the same independent randomization to both experiments. Pinsker's inequality and nonnegativity give the second bound. Rearranging it under the KL upper bound proves the sample requirement. This argument also applies to unequal policy costs; the minimum is a conservative bound, while the exact Bayes risk is one half the integral of $\min(bp_0,cp_1)$ under a common dominating measure.
+
+For the tagged Gaussian experiment, projection of the sample mean on the difference of means gives a test with both errors $\Phi(-\sqrt N\|d\|/(2\tau))$. The Gaussian tail bound $\Phi(-z)\le\tfrac12 e^{-z^2/2}$, $z\ge0$, gives the result. Equal-prior likelihood ratio testing need not minimize cost-weighted loss when $b\ne c$, but it supplies the stated upper bound.
+\end{proof}
+
+Set $a=0.3$, $\kappa=0.5$, $W=0.2$, $r_c=0.5$ and $\Delta=0.05$. Define the merged measures by nodes and weights
+\[
+M_0:\quad r_c\pm\Delta/\sqrt3,\quad (W/2,W/2),
+\qquad
+M_1:\quad (r_c-\Delta,r_c+\Delta/3),\quad(W/4,3W/4).
+\]
+Their moments agree through order two. Convert trading weights to activity by $q_i=w_i/(1-r_i)$. Both economies have $S\simeq0.5006<1$. After halting the largest class their budgets are approximately $0.3945$ and $0.3455$. A ceiling of $0.375$ is therefore missed in economy 0 and met in economy 1. Scaling all activity by $1/3$ meets the ceiling in both, with budgets approximately $0.3669$. The ceiling is prudential: both original economies are already stable.
+
+As $\Delta\downarrow0$, the post-halt budgets converge to $a+\kappa W/[2(1-r_c)]$ and $a+\kappa W/[4(1-r_c)]$, respectively. The fixed ceiling $a+3\kappa W/[8(1-r_c)]$ lies strictly between them. The decision margin therefore stays positive for all sufficiently small positive $\Delta$, while the public response difference starts at order $\Delta^3$. This explicit example displays the $K=2$ mechanism; the all-$K$ existence result is Proposition~\ref{prop:targetK}. The action presumes a reliable mapping from a class to executable accounts. Anonymous latent-atom estimation alone does not supply that mapping.
+
+
+\section{Detection, local-cluster recovery, and uniform log-loss}\label{app:incoming}
+
+\subsection{Identification equals forecast loss}\label{n:irr_sec}
+
+Why can a supervisor calibrate a uniform feedback cut from prices while remaining unable to attribute feedback to individual classes? The next theorem states the Gaussian chain rule in market terms: in a Gaussian feedback market, the information a price record carries about two competing populations equals half the cumulative excess forecast MSE divided by innovation variance. Populations that forecast alike are therefore hard to tell apart, and a uniform cut depends only on what forecasts reveal.
+
+\begin{theorem}[Pairwise detection and forecast mismatch]\label{n:dual}
+Consider two causal aggregate flow maps $F, F'$ under common known $(a, \kappa)$, common observed initial information, independent $N(0, \sigma^2)$ innovations, and a common predictable probe policy. For a record of $T$ subsequent periods, define the one-step excess mean-squared forecast error and cumulative signal-to-noise ratio
+\[
+  V_t = \kappa^2 \E_P\bigl[(F(h_t) - F'(h_t))^2\bigr], \qquad \Lambda_T = \sigma^{-2} \sum_{t < T} V_t.
+\]
+Then $V_t$ is the exact excess mean-squared error of forecasting $x_{t+1}$ using the alternative conditional mean under the true law $P$, and
+\[
+  \KL(P_T \| P'_T) = \frac{\Lambda_T}{2}.
+\]
+Both testing errors can lie below $1/4$ only if $\Lambda_T > 1$. Moreover, for any countable family of candidate densities with prior mass $\pi_* > 0$ on the truth, the Bayesian mixture $q$ satisfies the pathwise regret bound $\log p_*(X_{1:T}) - \log q(X_{1:T}) \le \log(1/\pi_*)$.
+\end{theorem}
+
+The proof below combines the Gaussian chain rule with the mixture likelihood bound of Dawid (1984) and Vovk (2001). Composition is also unnecessary for forecasting the pricing error $x_t$ itself. With known parameters, the price record and the class-flow record yield the same optimal forecast. For an unknown stable population, a fitted autoregression of order $L_T = \lceil c \log T \rceil$ attains the oracle risk up to $O(\sigma^2 \log T / T)$ at each fixed parameter (Ing and Wei, 2005), and a Bayesian $\mathrm{AR}(L)$ achieves expected cumulative log-loss per observation $O(\log^2(T+1)/T)$ under uniform stability and memory bounds (Theorems~\ref{n:irr} and~\ref{n:uniformlog}). What prices withhold from a supervisor is therefore not forecast accuracy, but the class attribution required for targeted policy.
+
+
+
+
+This section states the forecasting benchmarks summarized in Section~\ref{n:irr_sec} and proves them, together with Theorems~\ref{n:dual} and~\ref{n:shape}. The probabilistic steps are proved on paper; Table~\ref{tab:newlean} lists the machine-checked steps.
+
+\subsection{Forecasting the pricing error without composition}\label{app:forecastbench}
+
+The error curve $\Phi(-\sqrt{\Lambda}/2)$ is exact for a deterministic Gaussian mean difference with common covariance, not for every predictable random mean gap. For example, in the two-step experiment $X_1\sim N(0,1)$ and $X_2=\pm\alpha X_1+\varepsilon_2$, the directional divergence is $2\alpha^2$ while the equal-prior testing error is $\arctan(1/\alpha)/\pi$, $\alpha>0$. It differs from $\Phi(-\alpha)$. This distinction limits what a numerical collapse onto a Gaussian reference curve can establish.
+
+\begin{theorem}[A forecast benchmark]\label{n:irr}
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item \emph{Known parameters and zero group states.} Let $(a,\kappa,q_i,r_i)$ be known, $y_{i,-1}=0$, and next-period news have conditional mean zero and variance $\sigma^2$, independent of the record. With $\mathcal P_t=\sigma(x_0,\ldots,x_t)$ and $\mathcal C_t=\sigma(x_s,q_i y_{i,s}:0\le s\le t, i\le K)$, one has $\mathcal C_t=\mathcal P_t$ and
+\[
+\mathbb E[x_{t+1}\mid\mathcal C_t]=\mathbb E[x_{t+1}\mid\mathcal P_t]
+=a x_t+\kappa\sum_{m=0}^t k_m x_{t-m}.
+\]
+Both optimal forecasts have mean squared error $\sigma^2$.
+\item \emph{A fixed unknown population in stationarity.} Assume a stationary solution with nonnegative weights $w_i \ge 0$, $a \ge 0$, iid $N(0,\sigma^2)$ innovations, $\sigma>0$, and $W=\sum_iw_i>0$. Set $\bar r=\max_i r_i<1$, $L_T=\lceil c\log T\rceil$, with $c\log(1/\bar r)>1/2$. Fit the same-realization least-squares predictor using the common-row convention of \citet[Proposition~2]{ingwei2005}: choose $K_T=\lfloor T^{1/(2+\epsilon)}\rfloor$ for a fixed $\epsilon>0$, use origins $K_T,\ldots,T-1$, and $L_T$ observed lags. Then, for this fixed process,
+\[
+\mathbb E(x_{T+1}-\hat x_{T+1})^2-\sigma^2
+=\frac{\sigma^2 L_T}{T}\{1+o(1)\}.
+\]
+An oracle supplied with $(a,\kappa)$ and the actual current weighted group states has risk $\sigma^2$. Before estimation, the best order-$L$ linear projection has excess risk $A_L$ satisfying
+\[
+0\le A_L\le
+\frac{\sigma^2(\kappa W)^2}{(1-S)^2(1-\bar r^2)}\,\bar r^{2L},\qquad L\ge1.
+\]
+\end{enumerate}
+\end{theorem}
+
+Part (i) compares information sets under known parameters. Part (ii) compares an implementable predictor with an oracle, at each fixed parameter. Fixed unknown constants do not themselves enlarge a sigma field; a Bayesian or minimax value of learning those constants would require a prior or a common parameter-class risk. The result supplies neither a finite-sample bound of $\sigma^2L_T/T$ nor a remainder uniform as $\Delta\to0$ or $S\to1$. Its leading pointwise term contains no memory-spacing parameter. No monotonicity of forecast value in that spacing follows.
+
+
+\begin{theorem}[Uniform cumulative predictive log-loss]\label{n:uniformlog}
+Let $x_t=0$ and all feedback states be zero for $t\le0$. There are no probes. Innovations are iid $N(0,\sigma^2)$ with known $\sigma>0$. Consider all positive exponential-feedback populations with any finite $K$, $0\le r_i\le\bar r<1$, $0\le a$, and $S=a+\kappa\sum_iq_i\le\bar s<1$. For integers $T,L\ge1$, use the Bayesian AR($L$) predictive density with coefficient prior $N(0,I_L)$, known innovation variance, and zero padding before date one. Its expected cumulative log-loss relative to the known-population conditional density obeys
+\[
+0\le\mathbb E_P\log\frac{p(X_{1:T})}{q_L(X_{1:T})}
+\le\frac{\bar s^2}{2}+\frac L2\log\Big(1+\frac{T}{(1-\bar s)^2}\Big)
++\frac{T\bar s^2\bar r^{2L}}{2(1-\bar s)^2}.
+\]
+For $0<\bar r<1$, choosing $L=\max\{1,\lceil\log T/(2\log(1/\bar r))\rceil\}$ gives average excess log-loss $O(\log^2(T+1)/T)$ uniformly over this class. If $\bar r=0$, take $L=1$.
+\end{theorem}
+
+The loss is measured in nats. This is an implementable density forecast with a uniform expected cumulative bound, rather than a pointwise statement about the last date's squared-error forecast. Its predictive variance incorporates parameter uncertainty. Unknown innovation variance, arbitrary initial states, a stationary unobserved prehistory, and a uniform MSE theorem need separate treatment. The stability and memory margins are fixed; the bound need not remain small as $\bar s$ or $\bar r$ approaches one. The Gaussian integral calculation in Supplement Section~\ref{app:incoming} proves the bound directly.
+
+\subsection{Proofs}
+
+
+\begin{proof}[Proof of Theorem~\ref{n:irr}]
+\emph{(i)} Recursive substitution of group feedback states from zero initialization expresses every $q_i y_{i,t}$ as a measurable linear function of past prices $(x_0,\ldots,x_t)$, so $\mathcal{C}_t = \mathcal{P}_t$. Since $\varepsilon_{t+1}$ has mean zero and variance $\sigma^2$ independent of $\mathcal{P}_t$, both optimal predictors equal $a x_t + \kappa\sum_{m=0}^t k_m x_{t-m}$ with one-step mean squared error $\sigma^2$.
+\emph{(ii)} Write $x_t = \sum_{j \ge 1} \phi_j x_{t-j} + \varepsilon_t$ with $\phi_1 = a + \kappa k_0$ and $\phi_j = \kappa k_{j-1} = \kappa\sum_i w_i r_i^{j-1}$ for $j \ge 2$. Under nonnegative feedback weights and $S < 1$, $|1 - e^{-i\omega}(a + J(e^{-i\omega}))| \ge 1 - S$ on $[-\pi,\pi]$, so the stationary spectral density satisfies $f(\omega) \le \sigma^2/(1-S)^2$. Applying Parseval's identity in $L^2(\mathbb{T})$ to the omitted tail projection error $\sum_{j > L} \phi_j x_{t-j}$ gives
+\[\begin{aligned}
+  0 \le A_L &\le \mathbb{E}\Bigl[\Bigl(\sum_{j > L} \phi_j x_{t-j}\Bigr)^2\Bigr]  = \frac{1}{2\pi}\int_{-\pi}^{\pi} \Bigl|\sum_{j > L} \phi_j e^{-ij\omega}\Bigr|^2 f(\omega)\,d\omega \\
+  &\le \frac{\sigma^2}{(1-S)^2} \sum_{j > L} \phi_j^2  \le \frac{\sigma^2(\kappa W)^2}{(1-S)^2(1-\bar r^2)}\,\bar r^{2L},
+\end{aligned}\]
+because $0 \le \phi_j \le \kappa W \bar{r}^{j-1}$ for every $j > L \ge 1$. Under $L_T = \lceil c\log T\rceil$ with $c\log(1/\bar{r}) > 1/2$, $T \bar{r}^{2L_T} \to 0$ (hence $A_{L_T} = o(L_T/T)$), and the common-row same-realization least-squares theorem of \citet[Proposition~2]{ingwei2005} with $K_T = \lfloor T^{1/(2+\epsilon)}\rfloor$ yields $\mathbb{E}(x_{T+1} - \hat{x}_{T+1})^2 - \sigma^2 = (\sigma^2 L_T/T)\{1 + o(1)\}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{n:dual}]
+Condition on the observed history and the next probe. The two next-price laws have common variance $\sigma^2$ and means differing by $d_t=\kappa(F-F')(h_t)$. Their conditional divergence is $d_t^2/(2\sigma^2)$. The initial laws and conditional probe laws agree, so the chain rule sums these terms and gives $\mathrm{KL}(P_T\Vert P'_T)=\sum_t\mathbb E_Pd_t^2/(2\sigma^2)$. The alternative mean has error $\varepsilon_{t+1}+d_t$, with expected square $\sigma^2+\mathbb E_Pd_t^2$ by conditional mean zero. If both errors are below $1/4$, their sum and the total-variation testing inequality give $\mathrm{TV}(P_T,P'_T)>1/2$. Pinsker then gives KL greater than $1/2$ and $\Lambda_T>1$. Finally, $q=\sum_j\pi_jp_j\ge\pi_*p_*$ on every path, proving the mixture inequality. In the two-step counterexample, conditional testing error is $\Phi(-\alpha|X_1|)$; its expectation is the angle probability $\arctan(1/\alpha)/\pi$ for two independent standard normals. This supplies the stated counterexample to a universal error curve.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{n:shape}]
+\emph{The response map.} With $h_0=\kappa$, the impulse response satisfies $h_{t+1}=ah_t+\kappa\sum_{m=0}^tk_mh_{t-m}$, so $(h_1,\ldots,h_L)$ is a polynomial function of $(k_0,\ldots,k_{L-1})$, and conversely $k_t=(h_{t+1}-ah_t-\kappa\sum_{m<t}k_mh_{t-m})/\kappa^2$ gives $(k_0,\ldots,k_{L-1})$ as a polynomial function of $(h_1,\ldots,h_L)$. Polynomial maps are Lipschitz on bounded sets. So on any bounded set of kernels there are constants $C_f$ and $C_b$, depending on $(a,\kappa,L)$ and the bound, with $\|h-h'\|\le C_f\|k-k'\|$ and $\|k-k'\|\le C_b\|h-h'\|$.
+
+\emph{Lower bound.} As in the proof of Theorem~\ref{n:univ}(i), applied to each tap, $|k_m(\nu)-k_m(\nu')|\le2W\sup|g_m^{(2K-1)}|\Delta^{2K-1}/(2K-1)!$, so $\|h(\nu)-h(\nu')\|\le C_1\Delta^{2K-1}$. The $N$ experiments are Gaussian with common covariance, so their divergence is $N\|h(\nu)-h(\nu')\|^2/(2\sigma^2)\le NC_1^2\Delta^{4K-2}/(2\sigma^2)$, and as in Theorem~\ref{n:dual} both errors below $1/4$ need this to exceed $1/2$.
+
+\emph{Inverse bound: moments.} Let $\mathcal Z$ be the compact set of parameters $z=(s,w)$ with $-1\le s_1<\cdots<s_K\le1$, $s_{i+1}-s_i\ge\gamma$ and $w_i\in[\omega_{\min},\omega_{\max}]$, and let $\mu(z)=(\sum_iw_is_i^{\,p})_{p=0}^{2K-1}$. The map $\mu$ is injective on $\mathcal Z$: if $\mu(z)=\mu(z')$, the signed measure $\sum_iw_i\delta_{s_i}-\sum_iw'_i\delta_{s'_i}$ has at most $2K$ atoms and integrates every polynomial of degree below $2K$ to zero; choosing the polynomial that vanishes at all its atoms but one shows that every atom has zero net weight, and since the weights are positive and the nodes ordered, $z=z'$. The Jacobian of $\mu$ has columns $(s_i^{\,p})_p$ and $(w_ips_i^{\,p-1})_p$, a confluent Vandermonde matrix with determinant $\pm\prod_iw_i\prod_{i<j}(s_i-s_j)^4\ne0$. An injective continuously differentiable map on a compact set with nonsingular Jacobian has a Lipschitz inverse: if not, there would be $z_n\ne z'_n$ with $\|\mu(z_n)-\mu(z'_n)\|/\|z_n-z'_n\|\to0$; along a subsequence $z_n\to z$ and $z'_n\to z'$, and either $z\ne z'$, contradicting injectivity, or $z=z'$, contradicting the nonsingular Jacobian at $z$. So there is $c_\mu>0$ with $\|\mu(z)-\mu(z')\|\ge c_\mu\|z-z'\|$ on $\mathcal Z$.
+
+\emph{Expansion.} Write $g(\theta_c+u)=\sum_{p=0}^{2K-1}a_pu^p+\rho(u)$ with $a_p=g^{(p)}(\theta_c)/p!$. Since $g$ has $2K$ continuous derivatives, $\|\rho(u)\|\le M|u|^{2K}/(2K)!$ and $\|\rho'(u)\|\le M|u|^{2K-1}/(2K-1)!$ for $|u|\le\Delta_1$, with $M$ a bound on $\|g^{(2K)}\|$ there. The kernel of the population with parameter $z$ is
+\[
+k(z)=\sum_iw_ig(\theta_c+\Delta s_i)=A\,D_\Delta\,\mu(z)+R_\Delta(z),
+\]
+where $A=[a_0,\ldots,a_{2K-1}]$ is $L\times2K$, $D_\Delta=\mathrm{diag}(1,\Delta,\ldots,\Delta^{2K-1})$ and $R_\Delta(z)=\sum_iw_i\rho(\Delta s_i)$. By the rank condition $A$ has full column rank; let $\sigma_A>0$ be its smallest singular value. For $\Delta\le1$, $\|AD_\Delta(\mu(z)-\mu(z'))\|\ge\sigma_A\Delta^{2K-1}\|\mu(z)-\mu(z')\|\ge\sigma_Ac_\mu\Delta^{2K-1}\|z-z'\|$. The partial derivatives of $R_\Delta$ are $\rho(\Delta s_i)$ in $w_i$ and $w_i\Delta\rho'(\Delta s_i)$ in $s_i$, both of norm at most a constant times $\Delta^{2K}$ on the box $[-1,1]^K\times[0,\omega_{\max}]^K$, so $\|R_\Delta(z)-R_\Delta(z')\|\le C_R\Delta^{2K}\|z-z'\|$. Hence, for $\Delta\le\Delta_0=\min\{1,\Delta_1,\sigma_Ac_\mu/(2C_R)\}$,
+\[
+\|k(z)-k(z')\|\ge\big(\sigma_Ac_\mu\Delta^{2K-1}-C_R\Delta^{2K}\big)\|z-z'\|\ge\tfrac12\sigma_Ac_\mu\Delta^{2K-1}\|z-z'\|.
+\]
+
+\emph{The estimator.} Let $\bar y=h(z)+\bar\xi$ be the average of the $N$ recorded responses, with $\bar\xi\sim\mathcal N(0,\sigma^2I_{L+1}/N)$, and $\hat z\in\arg\min_{\zeta\in\mathcal Z}\|h(\zeta)-\bar y\|$. Then $\|h(\hat z)-h(z)\|\le\|h(\hat z)-\bar y\|+\|\bar y-h(z)\|\le2\|\bar\xi\|$. The kernels of the class are bounded, so $\|k(\hat z)-k(z)\|\le2C_b\|\bar\xi\|$ and
+\[
+\|\hat z-z\|\le\frac{4C_b}{\sigma_Ac_\mu}\,\frac{\|\bar\xi\|}{\Delta^{2K-1}}.
+\]
+The norm is $1$-Lipschitz, so by Gaussian concentration $\|\bar\xi\|\le\sigma\big(\sqrt{L+1}+\sqrt{2\log(1/\delta)}\big)/\sqrt N$ with probability at least $1-\delta$. This is the claim with $C=4C_b/(\sigma_Ac_\mu)$. Compactness of $\mathcal Z$ and continuity give existence of an exact minimizer. A criterion tolerance $\zeta$ replaces $2\|\bar\xi\|$ by $2\|\bar\xi\|+\zeta$, which must be controlled at the desired statistical scale. The fixed-accuracy lower bound applies below half the separation of the two normalized configurations; positivity and weight bounds must be chosen so both belong to $\mathcal Z$.
+
+\emph{Rank examples.} A linear relation $\sum_{p<2K}c_pg^{(p)}(\theta_c)=0$ says that the functional $\ell(\varphi)=\sum_pc_p\varphi^{(p)}(\theta_c)$ vanishes on $g_0,\ldots,g_{L-1}$. For exponential memory these span the functions $(1-\theta)q(\theta)$ with $q$ a polynomial of degree below $L$, with $q$ allowed to range over all polynomials of degree below $2K$. Since $1-\theta_c\ne0$, the derivatives of $(1-\theta)q$ at $\theta_c$ up to order $2K-1$ range over all of $\mathbb R^{2K}$ as $q$ ranges over polynomials of degree below $2K$, so $\ell=0$ forces every $c_p=0$. For power-law memory $g_m^{(p)}(\theta_c)=(-\log(m+1))^p(m+1)^{-\theta_c}$, and the relation says that a polynomial of degree below $2K$ in $\log(m+1)$ vanishes at the $L\ge2K$ distinct values $\log1,\ldots,\log L$; it is zero.
+\end{proof}
+
+
+\begin{proof}[Proof of Theorem~\ref{n:uniformlog}]
+Eliminating the group states gives $x_t=\sum_{j\ge1}\phi_jx_{t-j}+\varepsilon_t$ with $\phi_1=a+\kappa k_0$ and $\phi_j=\kappa k_{j-1}$ for $j\ge2$, with zero terms before date one. Positivity gives $\sum_j\phi_j=S$ and, for $L\ge1$,
+\[
+\sum_{j>L}\phi_j=\kappa\sum_iq_ir_i^L\le S\bar r^L.
+\]
+The causal inverse filter has nonnegative coefficients with sum at most $(1-S)^{-1}$. Zero initialization therefore gives $\sup_t\mathbb E x_t^2\le\sigma^2/(1-S)^2$, by Minkowski or the innovation representation.
+
+Let $p_L$ be the Gaussian AR($L$) density with the true truncated coefficients $\phi_{1:L}$, and let $Z$ have rows $z_t=(x_{t-1},\ldots,x_{t-L})$. These regressors are predictable, although random. The truncation mean gap is $\tau_t=\sum_{j>L}\phi_jx_{t-j}$. The same conditional-density argument gives
+\[
+\mathbb E\log(p/p_L)=\frac1{2\sigma^2}\sum_t\mathbb E\tau_t^2
+\le\frac{TS^2\bar r^{2L}}{2(1-S)^2}.
+\]
+Completing the square in $q_L(X)=\int\prod_t N(x_t;\varphi^\top z_t,\sigma^2)N(d\varphi;0,I_L)$ yields
+\[
+\log q_L=-\tfrac T2\log(2\pi\sigma^2)-\tfrac12\log\det(I_L+Z^\top Z/\sigma^2)
+-\frac1{2\sigma^2}\min_\varphi\{\|X-Z\varphi\|^2+\sigma^2\|\varphi\|^2\}.
+\]
+This integral is a proper sequential density even for coefficients outside the stable region: each finite-horizon conditional Gaussian integrates to one. Comparing the minimum with $\varphi=\phi_{1:L}$ gives the pathwise inequality
+\[
+\log(p_L/q_L)\le\tfrac12\|\phi_{1:L}\|^2+\tfrac12\log\det(I_L+Z^\top Z/\sigma^2).
+\]
+Now $\|\phi_{1:L}\|^2\le S^2$. Concavity, the arithmetic--geometric mean eigenvalue bound, and $\mathbb E\|z_t\|^2\le L\sigma^2/(1-S)^2$ give
+\[
+\mathbb E\log\det(I_L+Z^\top Z/\sigma^2)
+\le L\log\left(1+\frac{\mathbb E\operatorname{tr}(Z^\top Z)}{L\sigma^2}\right)
+\le L\log\left(1+\frac{T}{(1-S)^2}\right).
+\]
+Add the bounds on $\log(p/p_L)$ and $\log(p_L/q_L)$ and use $S\le\bar s$. Nonnegativity is KL nonnegativity. The stated $L$ makes $T\bar r^{2L}\le1$; the $\bar r=0$ case has no omitted coefficients. This proves the uniform cumulative log-loss bound and its average rate.
+\end{proof}
+
+The repository simulation evaluates 64 pair-and-probe combinations, local fits initialized at the truth, and two Bayesian AR examples. Its first experiment truncates memory at 120 taps; it is a check of that finite simulation model. Its Gaussian error curve is only a reference, and its local optimizer is not a proof of global computation. Additional regression tests in the repository check sequential Gaussian scores against the batch integral at non-unit noise variances, the random-gap counterexample, the need for zero initialization, and the effect of dropping the rank condition. 
+
+
+\section{Machine checks in detail}\label{app:mc}
+
+\paragraph{Numerical checks.} The numerical checks reported in this supplement are produced by the scripts below, which are in the authors' replication archive with their output files.
+
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.5\textwidth}}
+\caption{Scripts behind the numerical checks, by section.}\label{tab:scripts}\\
+\toprule
+Section & Scripts\\
+\midrule
+\endfirsthead
+\toprule
+Section & Scripts\\
+\midrule
+\endhead
+\raggedright The price of composition & \raggedright \nolinkurl{gauss_radau_maxweight.py}, \nolinkurl{nearcrit_admissible.py}\tabularnewline
+\raggedright Who needs composition, and what disclosure buys & \raggedright \nolinkurl{reproduce.py}\tabularnewline
+\raggedright Equilibrium: further results and proofs & \raggedright \nolinkurl{e1_demo.py}, \nolinkurl{e2_rents.py}, \nolinkurl{e3_halt.py}, \nolinkurl{e4_fragility_K.py}, \nolinkurl{e4_inventory.py}, \nolinkurl{e4_reduced_form.py}\tabularnewline
+\raggedright The supervisory decision in detail & \raggedright \nolinkurl{every_k_halt_check.py}, \nolinkurl{nearcrit_admissible.py}\tabularnewline
+\raggedright Which questions prices answer cheaply & \raggedright \nolinkurl{reproduce.py}\tabularnewline
+\raggedright Surveillance over time and against strategic traders & \raggedright \nolinkurl{exponent_check.py}, \nolinkurl{paradox_check.py}\tabularnewline
+\raggedright The hard pair: moment gap and largest weights & \raggedright \nolinkurl{open_checks2.py}, \nolinkurl{open_checks3.py}, \nolinkurl{reproduce.py}\tabularnewline
+\raggedright The disclosure game with relabeling & \raggedright \nolinkurl{general_check.py}, \nolinkurl{t6_check.py}\tabularnewline
+\raggedright Smooth-family lower bounds and forecast comparisons & \raggedright \nolinkurl{forecast_check.py}, \nolinkurl{high_precision_information.py}\tabularnewline
+\raggedright The barrier in a real market: protocol and sensitivity & \raggedright \nolinkurl{p1_dev_checks.py}, \nolinkurl{p1_dev_ranges.py}, \nolinkurl{p1m_core.py}, \nolinkurl{test_p1m_core.py}, \nolinkurl{test_p1m_notebook.py}\tabularnewline
+\raggedright The uniform cut and the pilot in equilibrium & \raggedright \nolinkurl{equilibrium_uniform_cut_check.py}\tabularnewline
+\raggedright The registered Taiwan test: protocol, timeline and every outcome & \raggedright \nolinkurl{p1t_detectable_feedback.py}\tabularnewline
+\raggedright Derived incidence of price and quantity instruments & \raggedright \nolinkurl{instrument_incidence.py}\tabularnewline
+\bottomrule
+\end{longtable}
+}
+\paragraph{Lean declarations.} Where the text says that a step is machine-checked, the declarations are those listed below for its section; Table~\ref{S-tab:claims} gives the status of every main-text result.
+
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.3\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}}
+\caption{Lean declarations behind the machine-checked steps, by section.}\label{tab:decls}\\
+\toprule
+Section & Declarations\\
+\midrule
+\endfirsthead
+\toprule
+Section & Declarations\\
+\midrule
+\endhead
+\raggedright Who needs composition, and what disclosure buys & \raggedright \texttt{p1\_\allowbreak{}tagged\_\allowbreak{}iv\_\allowbreak{}determinant\_\allowbreak{}bound}, \texttt{p1\_\allowbreak{}iv\_\allowbreak{}boundary\_\allowbreak{}decomposition}, \texttt{p1\_\allowbreak{}partial\_\allowbreak{}lower\_\allowbreak{}bound\_\allowbreak{}matched}, \texttt{p1\_\allowbreak{}partial\_\allowbreak{}upper\_\allowbreak{}deterministic}\tabularnewline
+\raggedright Proofs of the main results & \raggedright \texttt{p1\_\allowbreak{}twosided\_\allowbreak{}crowding}, \texttt{p1\_\allowbreak{}twosided\_\allowbreak{}value\_\allowbreak{}bound}\tabularnewline
+\raggedright Equilibrium: further results and proofs & \raggedright \texttt{p1\_\allowbreak{}inventory\_\allowbreak{}foc}, \texttt{p1\_\allowbreak{}inventory\_\allowbreak{}innovation}, \texttt{p1\_\allowbreak{}inventory\_\allowbreak{}benchmark}, \texttt{p1\_\allowbreak{}eq\_\allowbreak{}scaled\_\allowbreak{}cohort}, \texttt{p1\_\allowbreak{}eq\_\allowbreak{}realize\_\allowbreak{}D}, \texttt{p1\_\allowbreak{}eq\_\allowbreak{}realize\_\allowbreak{}dealer}, \texttt{p1\_\allowbreak{}eq\_\allowbreak{}effective\_\allowbreak{}stability\_\allowbreak{}iff}, \texttt{p1\_\allowbreak{}eq\_\allowbreak{}stability\_\allowbreak{}K}\tabularnewline
+\raggedright The supervisory decision in detail & \raggedright \texttt{p1\_\allowbreak{}largest\_\allowbreak{}weight\_\allowbreak{}not\_\allowbreak{}constant}, \texttt{p1\_\allowbreak{}inv\_\allowbreak{}sub\_\allowbreak{}expansion}, \texttt{p1\_\allowbreak{}targetK\_\allowbreak{}budget\_\allowbreak{}gap}, \texttt{p1\_\allowbreak{}targetK\_\allowbreak{}largest\_\allowbreak{}group}, \texttt{p1\_\allowbreak{}targetK\_\allowbreak{}separation}, \texttt{p1\_\allowbreak{}targetK\_\allowbreak{}margin\_\allowbreak{}eventually\_\allowbreak{}pos}, \texttt{p1\_\allowbreak{}targetK\_\allowbreak{}ceiling}, \texttt{p1\_\allowbreak{}targetK\_\allowbreak{}record\_\allowbreak{}length}, \texttt{p1\_\allowbreak{}nearcrit\_\allowbreak{}lower}, \texttt{p1\_\allowbreak{}ratio\_\allowbreak{}bound}, \texttt{p1\_\allowbreak{}nearcrit\_\allowbreak{}kl\_\allowbreak{}bound}, \texttt{p1\_\allowbreak{}nearcrit\_\allowbreak{}finite\_\allowbreak{}sample}\tabularnewline
+\raggedright Which questions prices answer cheaply & \raggedright \texttt{p1\_\allowbreak{}question\_\allowbreak{}weak\_\allowbreak{}duality}, \texttt{p1\_\allowbreak{}question\_\allowbreak{}truncation\_\allowbreak{}error}, \texttt{p1\_\allowbreak{}long\_\allowbreak{}memory\_\allowbreak{}impossible}, \texttt{p1\_\allowbreak{}parametric\_\allowbreak{}modulus}\tabularnewline
+\raggedright Surveillance over time and against strategic traders & \raggedright \texttt{compare\_\allowbreak{}zero}, \texttt{compare\_\allowbreak{}double}, \texttt{paradox\_\allowbreak{}upper}, \texttt{paradox\_\allowbreak{}lower}, \texttt{p1\_\allowbreak{}hiding\_\allowbreak{}detection\_\allowbreak{}bound}, \texttt{p1\_\allowbreak{}hiding\_\allowbreak{}tag\_\allowbreak{}no\_\allowbreak{}crowding}, \texttt{p1\_\allowbreak{}hiding\_\allowbreak{}nash\_\allowbreak{}bound}\tabularnewline
+\raggedright The hard pair: moment gap and largest weights & \raggedright \texttt{p1\_\allowbreak{}centralbinom\_\allowbreak{}q\_\allowbreak{}step}, \texttt{p1\_\allowbreak{}centralbinom\_\allowbreak{}r\_\allowbreak{}step}\tabularnewline
+\raggedright The disclosure game with relabeling & \raggedright \texttt{hide\_\allowbreak{}best\_\allowbreak{}response}, \texttt{tag\_\allowbreak{}welfare\_\allowbreak{}identity}, \texttt{label\_\allowbreak{}gap\_\allowbreak{}value}, \texttt{label\_\allowbreak{}gap\_\allowbreak{}attained}, \texttt{hiding\_\allowbreak{}share\_\allowbreak{}lt\_\allowbreak{}one}, \texttt{tag\_\allowbreak{}value\_\allowbreak{}mono}, \texttt{outer\_\allowbreak{}branch\_\allowbreak{}mono}, \texttt{tags\_\allowbreak{}below\_\allowbreak{}audit\_\allowbreak{}mnonneg}, \texttt{tags\_\allowbreak{}below\_\allowbreak{}audit\_\allowbreak{}mneg}, \texttt{case\_\allowbreak{}mnonneg\_\allowbreak{}inner}, \texttt{case\_\allowbreak{}mnonneg\_\allowbreak{}outer}, \texttt{case\_\allowbreak{}mneg\_\allowbreak{}inner}, \texttt{case\_\allowbreak{}mneg\_\allowbreak{}outer}, \texttt{pooling\_\allowbreak{}dominated}, \texttt{gap\_\allowbreak{}antitone\_\allowbreak{}gain}, \texttt{hiding\_\allowbreak{}share\_\allowbreak{}antitone\_\allowbreak{}gain}, \texttt{hiding\_\allowbreak{}share\_\allowbreak{}monotone\_\allowbreak{}harm}, \texttt{tag\_\allowbreak{}value\_\allowbreak{}antitone\_\allowbreak{}gain}, \texttt{tag\_\allowbreak{}value\_\allowbreak{}monotone\_\allowbreak{}harm}, \texttt{routing\_\allowbreak{}near\_\allowbreak{}best}, \texttt{routing\_\allowbreak{}expensive}, \texttt{general\_\allowbreak{}cheap}, \texttt{lipschitz\_\allowbreak{}transfer}, \texttt{general\_\allowbreak{}expensive}, \texttt{p1\_\allowbreak{}choice\_\allowbreak{}prefers\_\allowbreak{}iff}, \texttt{p1\_\allowbreak{}gap\_\allowbreak{}eq\_\allowbreak{}zero}, \texttt{p1\_\allowbreak{}gap\_\allowbreak{}mono\_\allowbreak{}mid}, \texttt{p1\_\allowbreak{}gap\_\allowbreak{}strictAnti\_\allowbreak{}high}, \texttt{p1\_\allowbreak{}gap\_\allowbreak{}neg\_\allowbreak{}iff}, \texttt{p1\_\allowbreak{}gap\_\allowbreak{}max}, \texttt{p1\_\allowbreak{}gap\_\allowbreak{}max\_\allowbreak{}pos}, \texttt{p1\_\allowbreak{}gap\_\allowbreak{}superlevel\_\allowbreak{}interval}, \texttt{p1\_\allowbreak{}gap\_\allowbreak{}superlevel\_\allowbreak{}gt\_\allowbreak{}xt}, \texttt{p1\_\allowbreak{}choice\_\allowbreak{}nonempty\_\allowbreak{}iff}, \texttt{p1\_\allowbreak{}choice\_\allowbreak{}Mstar\_\allowbreak{}iff}, \texttt{p1\_\allowbreak{}choice\_\allowbreak{}never}, \texttt{p1\_\allowbreak{}choice\_\allowbreak{}widens}, \texttt{p1\_\allowbreak{}pow\_\allowbreak{}sub\_\allowbreak{}ge}\tabularnewline
+\raggedright Detection, local-cluster recovery, and uniform log-loss & \raggedright \texttt{pos\_\allowbreak{}closed}, \texttt{positions\_\allowbreak{}kernel}, \texttt{initial\_\allowbreak{}state\_\allowbreak{}residual}\tabularnewline
+\raggedright The barrier in a real market: protocol and sensitivity & \raggedright \texttt{spectral\_\allowbreak{}ratio}, \texttt{whittle\_\allowbreak{}integrand\_\allowbreak{}nonneg}, \texttt{halt\_\allowbreak{}geometric}, \texttt{budget\_\allowbreak{}of\_\allowbreak{}rules}, \texttt{halt\_\allowbreak{}effect}, \texttt{relabel\_\allowbreak{}kernel}, \texttt{relabel\_\allowbreak{}halt}, \texttt{uniform\_\allowbreak{}cut\_\allowbreak{}effect}, \texttt{class\_\allowbreak{}removal\_\allowbreak{}kernel\_\allowbreak{}did}, \texttt{cda\_\allowbreak{}fifo\_\allowbreak{}noncommutative\_\allowbreak{}witness}\tabularnewline
+\raggedright The uniform cut and the pilot in equilibrium & \raggedright \texttt{p1\_\allowbreak{}eqcut\_\allowbreak{}phi0}, \texttt{p1\_\allowbreak{}reconstruction}, \texttt{p1\_\allowbreak{}eqcut\_\allowbreak{}iii}, \texttt{p1\_\allowbreak{}psi\_\allowbreak{}error}, \texttt{p1\_\allowbreak{}tap\_\allowbreak{}tail}, \texttt{p1\_\allowbreak{}lag\_\allowbreak{}exponents}, \texttt{p1\_\allowbreak{}eqcut\_\allowbreak{}perturbation}\tabularnewline
+\bottomrule
+\end{longtable}
+}
+
+
+\paragraph{Theorem~\ref{S-thm:inventory}.}
+Lean~4 checks the algebraic core of part (i):
+\begin{itemize}[itemsep=1pt,topsep=2pt]
+\item the dealers' first-order condition holds in every state;
+\item the next price loads on the next flow shock with coefficient $\kappa/D$;
+\item the no-feedback existence condition.
+\end{itemize}
+Part (iii), the invariance in the Stieltjes transform, is machine-checked (\texttt{p1\_inventory\_stieltjes\_invariance}). For part (iv), \nolinkurl{Paper1InventoryIFT.lean} applies Mathlib's inverse function theorem along a one-parameter family of feedback $G=\epsilon g$, with $g$ strictly differentiable at $D=1$. For all small $\epsilon$ it gives a zero near $(\kappa_-,1)$, its uniqueness in a fixed neighborhood, and the two first-order derivatives in the statement (\nolinkurl{p1_inventory_small_feedback}). A version uniform over small group measures, given bounds on $\kappa_-$ and its first two derivatives near $D=1$, is machine-checked too (\texttt{p1\_inventory\_small\_feedback\_uniform}).
+\paragraph{Theorem~\ref{S-thm:kcohort}.}
+Lean proves the bound for every $K$ and every horizon $T$, with a constant that does not depend on $T$. It uses the theorem's stability hypothesis $|a|+|\kappa|W/(1-r_c-\Delta\eta)\le\varsigma<1$, and holds for all error probabilities with $\alpha_0+\beta_0\le1$ (\nolinkurl{p1_thm_kcohort_lower_bound_uniform}): $4\sigma^2(1-\alpha_0-\beta_0)^2\le N\,C_U^2(\Delta\eta)^{4K-2}$. The checked pair is a different moment-matched pair with the same order: binomial weights on $2K$ equally spaced nodes, split into odd and even halves. For the Gauss and Gauss--Radau rules themselves, Lean constructs both rules for every $K\ge2$ (positive weights, matched moments and the gap at order $2K-1$) and proves the bound for them (\texttt{p1\_gauss\_radau\_general\_K\_exists}, \texttt{p1\_thm\_kcohort\_gauss\_radau\_every\_K}). Lean also checks both estimator statements for this pair, for every horizon (\nolinkurl{p1_thm_kcohort_lower_bound_weights}, \nolinkurl{p1_thm_kcohort_lower_bound_W1}). The first covers an estimator of the weights, listed in order of memory rate, that is accurate to $LW/4^L$ in each coordinate with probability at least $3/4$ under both economies. The second covers an estimator of the merged measure that integrates every 1-Lipschitz function vanishing at zero to within $2\Delta\eta W/(\pi(2K-1))$. For measures of equal mass, a Wasserstein error below that accuracy implies this. Both force $\sigma^2\le N\,C_U^2(\Delta\eta)^{4K-2}$, here with $L=K-1$. The matching lower order $\|h^A-h^B\|_2\gtrsim(\Delta\eta)^{2K-1}$ is machine-checked as well (\texttt{p1\_kcohort\_response\_l2\_lower\_bound}).
+
+\paragraph{Theorem~\ref{S-prop:esprit}.}
+Lean verifies this theorem for every $K\ge1$, using only Lean's standard axioms. The formal proof follows the one above: a Lipschitz bound for the closed-loop deconvolution that does not depend on $\Delta\eta$, the $(\Delta\eta)^{-m}$ rescaling, a sub-Gaussian tail bound over the $2K$ taps, injectivity of the Jacobian of the moment map (proved by Hermite interpolation, without the determinant formula), and a uniform inverse function theorem on the compact class. The formal estimator is the representation with increasing nodes and nonzero weights that matches the $2K$ estimated moments; Lean shows that it is unique and that Prony's linear system has a unique solution whose polynomial has exactly its nodes as roots, so the roots are real. The formal statement allows sub-Gaussian noise and assumes $|r_c|+\Delta\eta\le1$, so that every memory rate has modulus at most one.
+
+\paragraph{Theorem~\ref{S-thm:minphase}.}
+For every $K$, Lean checks part (i) and part (ii) starting from equal spectra at every frequency (\texttt{p1\_thm\_minphase\_zeros}, \texttt{p1\_thm\_minphase\_spectrum\_H}, \texttt{p1\_thm\_minphase\_spectrum\_merged}). The check uses $H$ in the rational form $\kappa zD(z)/((z-a)D(z)-\kappa N(z))$ of Theorem~\ref{S-thm:merged}, and \emph{stable} in the sense that the poles of $H$ lie in the open unit disk. Both are derived from the market recursion. The eigenvalues of the transition of the state $(x_t,y_{1,t},\ldots,y_{K,t})$ are exactly the zeros of the denominator of $H$, so Schur stability of the recursion is the pole condition (\texttt{p1\_eigen\_iff\_bottom\_root}, \texttt{p1\_schur\_stable\_iff\_poles\_in\_disk}). The generating function of the recursion's price response $h_t$ to a unit trade satisfies $\bigl(\sum_th_tx^t\bigr)\,x^{K+1}B(1/x)=x^{K+1}\kappa x^{-1}D(1/x)$ as formal power series, where $B$ is the denominator of $H$; with $x=1/z$ this is $\sum_th_tz^{-t}=H(z)$ (\texttt{p1\_impulse\_generating}, \texttt{p1\_tfBottomRev\_eval}, \texttt{p1\_tfTopRev\_eval}).
+
+\paragraph{Theorem~\ref{S-prop:passive}.}
+Lean checks the finite-sample consequence of parts (i) and (iii), not the divergence-rate statements. In the checked record the market starts from rest and runs for any number $M$ of warm-up periods before the $T$ recorded prices. The bound does not depend on $M$, but the passage to the stationary law ($M\to\infty$) is not checked. Part (iii) is checked for every pair of populations with nonnegative merged weights of total at most $W$, normalized rates in $[-1,1]$ and equal moments below order $2K-1$ (\texttt{p1\_thm\_passive\_cost\_matched}). This covers the $K$-group Gauss and Gauss--Radau economies of Theorem~\ref{S-thm:kcohort}: both rules are positive with nodes in $[-1,1]$ and integrate polynomials of degree $2K-2$ exactly. Lean proves these properties of the two rules for $K=2$ and $K=3$ (\texttt{p1\_thm\_passive\_cost\_gauss\_radau\_two}, \texttt{p1\_thm\_passive\_cost\_gauss\_radau\_three}), so for these $K$ the check covers the paper's economies with no extra hypothesis. For general $K$, Lean constructs the two rules and proves the bound for them (\texttt{p1\_thm\_passive\_cost\_gauss\_radau\_every\_K}). It also covers the binomial pair used in the numerical checks (\texttt{p1\_thm\_passive\_cost\_every\_K}).
+
+\section{Derived incidence of price and quantity instruments}\label{app:instruments}
+
+
+\textbf{Endogenous desk adjustments to taxes, holding schedules, and caps.} When policy acts indirectly through trading costs or quantity limits rather than direct scaling, certifying the post-policy budget requires mapping the instrument into each desk's chosen trading intensity. Suppose a desk with fixed memory rate $r$ chooses scale $q \ge 0$ on the normalized filter $y_t=(1-r)\sum_{j\ge0}r^j x_{t-1-j}$ of a centered stationary Gaussian reference price signal (observed over a reference sample of length $n$), revising its exposure every $h$ periods at known preference and belief parameters $\beta, b > 0$ and $\rho \in [0, 1]$ (perceiving period-$j$ expected return $\beta \rho^j y_t$). Writing $V=\operatorname{Var}(y_t)$, $D_h=\Var(y_t-y_{t-h})$, $T_h=h^{-1}\sqrt{2D_h/\pi}$, and $A_h=h^{-1}\sum_{j<h}\rho^j$, per-date perceived surplus under a proportional volume tax $\tau$, quadratic adjustment charge $\nu$, and turnover cap $c \in (0, \infty]$ is
+\[
+ (\beta A_h V-\tau T_h)q-\tfrac12(bV+\nu D_h/h)q^2,
+ \qquad q\ge0,\quad qT_h\le c .
+\]
+Aggregating desks of common memory rate $r$ from baseline scale $q^0(r)>0$ to policy scale $q^1(r)$ (evaluated at cycle-averaged constant-signal exposure) reduces the fixed-$(a,\kappa)$ feedback budget by $\kappa F_g(M)$, where $g(r)=(1-q^1(r)/q^0(r))/(1-r)$.
+
+\begin{proposition}[Partial-equilibrium incidence of price and quantity instruments]\label{thm:instruments}\label{prop:instrument_bound}
+Fix $0 < \bar{r} < 1$, bounded total merged weight, common $(\beta, b, \rho)$, and pre-policy covariances and impact $(V, D_h, a, \kappa)$ away from kinks, with memories in $[r_{\min}, \bar{r}]$ ($r_{\min} > 0$) when $(a, \kappa)$ are estimated jointly or $[0, \bar{r}]$ when $a$ is known. Consider either the benchmark experiment of $N$ Gaussian impulse-response records (with known $\kappa$) plus an independent length-$n$ reference sample, or a single passive stationary pricing-error record of length $n$ from~main-text~\eqref{M-eq:baseline} with known $a$, $S \le \bar{S} < 1$, and innovation variance bounded above and away from zero.
+\begin{enumerate}
+\item[(i)] \emph{Trading costs.} With $h=1$, $\tau=0$, and $c=\infty$, a sufficiently small quadratic charge $\nu > 0$ yields a square-summable Taylor series for $g$: the budget reduction is estimable at logarithmic lag depth with error $O_P(n^{-1/2}+\sigma N^{-1/2})$, and from the passive record alone with error $O_P(n^{-1/2})$ without impulse probes, a separate reference sample, or known $\kappa$. By contrast, a proportional tax $\tau > 0$ can violate square-summability even when all desks remain active ($1-q^1/q^0=d\sqrt{1+r}$, $d > 0$, under white-noise reference prices).
+\item[(ii)] \emph{Scheduled revisions.} Lengthening the revision cycle from $1$ to $h$ dates at small $\nu > 0$ ($\tau=0, c=\infty$) decomposes $g$ into a square-summable component estimable at the rates in~(i) plus $(1-A_h)/(1-r)$, which vanishes when $\rho=1$ and otherwise requires the initial aggregate budget (allowing a negative net reduction in cycle-averaged exposure).
+\item[(iii)] \emph{Exit.} Under a proportional tax, a transversal zero of $\beta V-\tau T_1$ at an interior memory rate creates a kink in $g$. In the reset model of Theorem~\ref{M-n:cost} under a common reference law, there exist moment-matched $K$-group pairs near the exit threshold---one with exit, one with all groups active---whose budget reductions differ by order $\Delta\eta$, requiring $N\ge c_*\sigma^2(\Delta\eta)^{-(4K-2)}$ records to separate with both error probabilities below $1/4$.
+\item[(iv)] \emph{Turnover caps.} With $h = 1$, a positive per-desk cap $c$ crossing smooth unconstrained turnover transversally likewise induces an order-$\Delta\eta$ kink in $g$, so the $(\Delta\eta)^{-(4K-2)}$ lower bound of~(iii) applies both to estimating the reduction and to deciding whether the cap binds.
+\end{enumerate}
+\end{proposition}
+
+Proposition~\ref{thm:instruments} is a partial-equilibrium statement: it holds $(V, D_h, a, \kappa)$ at their pre-policy values. A policy of finite size moves $(V, D_h)$, and through Theorem~\ref{M-n:thm_inventory} also $(\kappa, D, a^*)$. Rules that act on resting orders, such as cancellation limits, would need a model of limit-order execution. In a market with contrarian traders, a proportional tax may drive out the low-margin contrarians ($w_i < 0$) first and so raise the net budget $S$.
+
+
+\paragraph{Perceived profits and the constant-signal response.}
+A desk chooses a scale $q\ge0$ for exposure $q y_t$ at revision dates, with
+$y_t=(1-r)\sum_{j\ge0}r^j x_{t-1-j}$. Conditional on this signal it forecasts return
+$\beta\rho^j y_t$ in period $j$ of its planned $h$-period exposure. This is a
+belief about the desk's returns. The actual stationary price law supplies second
+moments, and trading can lose money under that law. Common $\beta>0$, $b>0$ and
+$\rho\in[0,1]$ are known inputs. Per date the perceived gain is $\beta A_h V q$ and
+the quadratic risk charge is $bVq^2/2$, where $A_h=h^{-1}\sum_{j=0}^{h-1}\rho^j$ and
+$V=\operatorname{Var}(y_t)$. A zero-mean Gaussian revision of the unscaled signal has
+variance $D_h=\operatorname{Var}(y_t-y_{t-h})$. Dividing expected volume and squared
+changes by $h$ gives $qT_h$, $T_h=\sqrt{2D_h/\pi}/h$, and $q^2D_h/h$. With a linear
+charge $\tau$, quadratic charge $\nu$, and per-desk cap $c$, the scalar optimum is
+\[
+ q^*(r;h,\tau,\nu,c)=\min\left\{\frac{c}{T_h},\,
+          \frac{(\beta A_h V-\tau T_h)_+}{bV+\nu D_h/h}\right\}.
+\]
+Strict positivity of the spectrum gives $V,D_h>0$ at every $r<1$. With feasible
+interior activity the first-order condition and strict concavity give the optimum.
+A negative marginal gain at zero selects zero. If the unrestricted optimum exceeds
+$c/T_h$, concavity selects that endpoint. A mass $m_i$ of desks gives pre-policy
+merged weight $w_i=(1-r_i)m_iq^0(r_i)$. At a constant signal, each scheduled revision
+takes the same target, and the mean response across a cycle scales by $q^*$. The
+cyclic response to a varying signal can differ substantially. A literal exchange
+resting-time rule acts on outstanding orders, and order-to-trade limits act on order
+messages and executions. These mechanisms require additional state variables. A cap
+applied to the entire class instead of each desk also introduces the class mass into
+the incidence. The per-desk turnover cap here uses expected volume.
+
+\paragraph{Reference moments and inference.}
+Write $\gamma_j=\mathbb E[x_t x_{t-j}]$, $B(z)=\sum_k\gamma_k z^{|k|}$, and
+$B_h(z)=\sum_k\gamma_{k+h}z^{|k|}$, summing over all integers. For pairs of filter
+indices $i,j\ge0$ with $i-j=k$, the common factor sums to $r^{|k|}/(1-r^2)$. Thus
+$\operatorname{Cov}(y_t,y_{t-h})=(1-r)B_h(r)/(1+r)$. The ratio $D_h/V$ equals
+$(1-r)C_h/B$, where $C_h=2(B-B_h)/(1-z)$ and the value at $z=1$ is by continuation.
+When $h$ is fixed, the geometric covariance assumption gives a common analytic
+neighborhood of the disk and uniformly bounded derivatives. On the unit circle
+$\operatorname{Re}B$ is the spectrum under the covariance-series normalization.
+The uniform positive lower bound on the unit circle and the minimum principle for harmonic functions (applied to $\operatorname{Re}B$) bound $\operatorname{Re}B$, and hence $|B|$, away from zero
+throughout the disk. For small enough $\nu$ the denominators in the quadratic-cost
+and scheduled-revision expressions remain separated from zero, uniformly over the
+reference laws. Parseval's identity then bounds the Taylor coefficient norm by a
+common constant. The loss of perceived gain from holding for $h$ periods contributes
+$(1-A_h)/(1-r)$ to $g$. It reduces to a multiple of the initial aggregate budget,
+and fails the coefficient criterion when $A_h<1$. For white noise and $\rho=1$,
+$D_h/h=2V(1-r)h^{-1}\sum_{j<h}r^j\le D_1$. With a positive quadratic charge,
+lengthening the schedule can therefore raise the feedback scale by lowering
+adjustment costs.
+
+For lag $j\le n/2$, Wick's formula bounds the variance of the sample mean of
+$x_t x_{t-j}$ by a constant times $n^{-1}\sum_k(\gamma_k^2+
+|\gamma_{k-j}\gamma_{k+j}|)$, hence by $C/n$ uniformly in $j$. The estimator uses a
+centered reference signal. The expected uniform error of its covariance series on
+$[0,\bar r]$ is bounded by this root mean square bound summed with geometric weights,
+plus a geometric tail. Dividing by $1-r$ for $C_h$ is safe on the memory interval.
+The bounded-denominator ratios inherit the same error after flooring estimated real
+denominators. Projecting onto polynomials with a bounded Euclidean coefficient norm
+guards the tap variance even though the covariance estimator was controlled on the
+real interval alone. Independence of the reference record and the tap observations
+justifies conditioning on the chosen coefficients. The result describes that
+measurement contract, including its known preference inputs. Neither the desk's
+beliefs nor the direct Gaussian taps are automatically observed on an exchange.
+
+In the white-noise example, $V=\gamma_0(1-r)/(1+r)$ and
+$D_h=2V(1-r^h)$. A positive linear tax with no cap gives
+$\theta=\min\{1,d\sqrt{1+r}\}$ with $d=2\tau/(\beta\sqrt{\pi\gamma_0})$.
+The active formula differs from $d\sqrt{2}/(1-r)$ in $g$ by
+$-d/(\sqrt{1+r}+\sqrt{2})$, which is bounded on the unit disk. For this example
+an independently known initial budget supplies the pole term. With that budget and the same tap and reference contract, the active effect in this example is parametric. If $r_e=d^{-2}-1$ is interior,
+the right branch saturates continuously at exit and its derivative differs from
+the left derivative. With daily revisions, zero charges, and white-noise reference
+prices, $q^0 T_1$ is proportional to $(1-r)/\sqrt{1+r}$. This is strictly decreasing.
+A cap strictly between its values at the ends of a positive-width memory interval
+therefore has a transversal binding threshold. If the threshold is outside the
+memory support, the same kink lower bound does not follow.
+
+\paragraph{Local equilibrium feedback.}
+Consider daily revisions and the stable low-impact branch of
+Theorem~\ref{M-n:thm_inventory}(iv). Scale the desk masses by $s$ and write
+$w_i(s)=s\bar w_i+o(s)$ with the reference moments evaluated at zero feedback.
+Let $Q=\sum_i\bar w_i/(1-r_i)$. Holding the dealer primitives fixed,
+\[
+ D=1-s\kappa_-Q+o(s),\qquad
+ \kappa=\kappa_-+
+ s\,\frac{\kappa_-^2(\bar a+2A\kappa_-\sigma_\xi^2)}{\sqrt{\Lambda_0}}Q+o(s).
+\]
+The effective persistence changes through $a^*=\bar a/D$. These first-order changes
+depend on $Q$. If the actual pre-policy spectrum is used by the desks, the spectral
+map is differentiable locally on a uniformly stable daily-revision branch. For example,
+on a finite set of memories it follows by differentiating the rational stable
+transfer function for the stationary covariances. If the desk policy is on a smooth
+branch and locally differentiable in those moments, the equilibrium equation for the
+vector of aggregate scales has the form $q=s\,\mathcal Q(\gamma(q),\lambda)$ for
+instrument parameter $\lambda$. Its derivative with respect to $q$ after moving
+everything to the left is the identity at $s=0$. The implicit function theorem gives
+a local fixed point with $q=s\,\mathcal Q(\gamma(0),\lambda)+o(s)$. The spectrum's
+reaction enters at higher order on this branch. These arguments do not validate a
+first-order calculation at a threshold or near loss of stability.
+
+Even at zero feedback the first-order effective \emph{budget}, rather than
+$(D,\kappa,a^*)$ alone, involves another quantity: since
+$\tilde w_i=w_i(D-\bar a)/(D-r_i)$, its derivative is
+\[
+ \left.\frac{d S^*}{ds}\right|_{s=0}
+   =\bar a\kappa_- Q + \kappa_-(1-\bar a)
+                  \sum_i \frac{\bar w_i}{(1-r_i)^2}.
+\]
+At a nonzero-feedback equilibrium, differentiating $D=1-\kappa S_M(D)$ involves
+$S_M'(D)$ and the policy perturbation of $S_M(D)$, so a composition-free correction
+depending only on $S_M(1)$ does not hold in general.
+
+\paragraph{Adjustable memory at an interior optimum.}
+Suppose a smooth desk-specific tracking penalty or payoff selects an interior
+optimum in $(q,r)$, and the Hessian $H$ there is strictly negative definite. A smooth
+instrument $\lambda$ gives local derivatives $(\dot q,\dot r)=-H^{-1}
+\nabla_{q,r}\partial_\lambda \Pi$ by the first-order conditions. The direct
+fixed-impact budget derivative is $\kappa\sum_i m_i\dot q_i$. In merged coordinates
+the identity
+\[
+ \frac{d}{d\lambda}\frac{w_i}{1-r_i}
+   =\frac{\dot w_i}{1-r_i}+\frac{w_i\dot r_i}{(1-r_i)^2}=m_i\dot q_i
+\]
+uses fixed desk masses. If the optimized sensitivity satisfies
+$-\dot q(r)/(q^0(r)(1-r))\in H^2$ with a controlled coefficient norm, and the
+necessary preference inputs are known or estimated at the required rate, the
+linearized reduction from $M$ admits the same certificate. A uniform analytic
+extension with bounded denominators and bounded sensitivity on the disk is a
+sufficient condition. Local real analyticity, an unidentified preference parameter,
+an indefinite Hessian or an optimizer moving to a constraint cannot supply it.
+
+\paragraph{Formal coverage.}
+\path{CurrentProofs/Paper1InstrumentIncidence.lean} checks five rational identities:
+the payoff difference after substitution of the interior first-order relation,
+cross-multiplied quadratic attenuation, the finite geometric sum, the truncated quadratic-cost Taylor identity, and
+cancellation of a common affine contribution in the kink budget calculation.
+The real optimizer, infinite-series and analytic arguments, endpoint construction,
+equilibrium claims, and statistical conclusions are proved on paper.
+
+\paragraph{Numerical checks.} A numerical optimization checks the formula. The maximum absolute scale discrepancy is $1.3 \times 10^{-8}$. An independent AR(1) reference record supplies an estimated persistence, and independent Gaussian tap means supply the kernel. Across $320$ repetitions per sample size, the fitted log-RMSE slope is $-0.513$. Near proportional-tax exit, the fitted log budget-gap slopes for the two quadrature designs are $0.997$ and $1.001$, and the implied repetition counts for the exact Gaussian tap likelihood test at equal error $1/4$ have fitted log slopes $-5.967$ and $-9.933$. The results are finite-design diagnostics.
+
+\paragraph{Taiwan coefficient illustration.} Using the baseline TWSE (2013--2016) memories and positive contributions for foreign investors and investment trusts, imposing a white-noise reference benchmark and tax multiplier $d=0.1$ reduces the two scales by $11.6\%$ and $11.9\%$, lowering their combined contribution by $0.000209$ (holding the signed dealer contribution fixed). This exercise uses baseline coefficients and benchmark beliefs. It estimates neither Taiwan tax elasticities nor causal effects.
+
+
+\section{Estimating smooth instrument incidence from passive prices}\label{app:passiveincidence}
+
+\paragraph{Observation contract.}
+Observe one centered stationary Gaussian realization of the pricing signal in
+the base model. The process has positive exponential feedback with memories in
+$[0,\bar r]$ for $\bar r<1$, known anchor $a$, stability budget at most $\bar S<1$,
+and innovation variance between fixed positive bounds. The desk uses pre-policy
+second moments from this same process. Its preference and policy inputs are
+known. All comparisons concern the change at fixed impact and anchor. Neither the
+realized innovations nor the impact coefficient are required by this estimator.
+
+\paragraph{Normalized factor.}
+Let $J(z)=\kappa\sum_{m\ge0}k_m z^m$ and $Q(z)=1-z(a+J(z))$. Positivity and the
+budget bound give $\sup_{|z|\le1}|z(a+J(z))|\le\bar S$. By the memory bound, the
+derivatives of $z(a+J(z))$ are uniformly bounded on some larger disk, since
+$\kappa M([0,\bar r])\le\bar S$. Shrinking the larger radius if needed gives
+$\sup|z(a+J(z))|<1$ there. Thus $Q^{-1}$ is uniformly bounded and analytic there.
+Its impulse coefficients decay geometrically and the innovation variance
+bounds give uniform geometric decay for the covariance sequence $\gamma_j$.
+The stationary spectrum $f(\omega)$ in the convention
+$f(\omega)=\sum_{j\in\mathbb Z}\gamma_j e^{-ij\omega}$ is bounded above and away
+from zero.
+
+Put $\ell_j=(2\pi)^{-1}\int_{-\pi}^\pi e^{ij\omega}\log f(\omega)\,d\omega$.
+The analytic logarithm of $Q$ has zero constant and its negative has Taylor
+coefficients $\ell_j$ for $j\ge1$. This follows by writing
+$\log f=\log\sigma^2-\log Q(e^{-i\omega})-\overline{\log Q(e^{-i\omega})}$.
+Hence $J=(1-\exp(-\sum_{j\ge1}\ell_j z^j))/z-a$. The apparent singularity at
+zero is removable. The constant log-spectral coefficient is unnecessary for
+$J$. This explains why the observer can estimate the impact-weighted functional
+without estimating $\kappa$ or supplying direct kernel taps.
+
+\paragraph{Statistical bound for the factor.}
+Let $\tilde f$ be the covariance series truncated at $L_n=\lceil C\log n\rceil$,
+using sample covariances with denominators $n-k$ for lag $k$. Take $C$ large
+enough that the uniform geometric covariance tail is $o(n^{-1/2})$.
+The expectation of the sum of absolute estimation errors is $O(L_n/\sqrt n)$
+by the Gaussian fourth-moment identity, so the uniform spectral error has this
+order in probability. Floor $\tilde f$ at half the known spectral lower bound.
+With probability tending uniformly to one the floor is inactive. The log
+expansion is $\log(\hat f)-\log f=(\tilde f-f)/f+O_P(L_n^2/n)$ uniformly.
+For the linear term in coefficient $j$, the weights of the random covariance
+errors are the Fourier integrals of $e^{ij\omega}/f(\omega)$ against the
+covariance-series basis. Parseval bounds their squared sum independently of
+$j$ by a constant times $\|f^{-1}\|_{L^2}^2$. The corresponding Gaussian
+quadratic form has one diagonal per lag, with entries divided by $n-k$.
+Its matrix $H$ has $\|H\|_{\mathrm F}^2\le C\sum_k|v_k|^2/n$ for weights
+$v_k$. Since the population Toeplitz covariance matrix has operator norm at most
+$\sup f$, Gaussian quadratic-form variance is at most
+$2(\sup f)^2\|H\|_{\mathrm F}^2$ for a real form. Apply this separately to
+real and imaginary parts for complex weights. On $|z|=s<1$, sum the expected
+absolute linear errors with geometrically decaying weights $s^j$.
+Truncation bias and the log remainder are $o_P(n^{-1/2})$. Exponentiation on
+the interior disk and division on the circle of radius $s>0$ give
+$\|\hat J-J\|_s=O_P(n^{-1/2})$. A growing equally spaced frequency grid can
+approximate the integrals: with order $n$ grid points the quadrature error
+for each fixed coefficient is of order $O_P((L_n^2+j)/n)$ on the
+high-probability event, using the derivative of the covariance polynomial
+and the floor. Geometric summation controls these errors on the same circle.
+
+\paragraph{Finite-sample prefactor.} The machine-checked deterministic bound shows that the leading estimation error scales with $2 B_{\mathrm{poly}} C_Q / [f_{\min}(1-s)]$, which is practical when the feedback-induced budget shift $\Delta S$ is economically sizable ($\Delta S \gtrsim 10^{-2}$, requiring $n \sim 10^4\text{--}10^6$), whereas tiny daily feedback contributions ($0.0017$ in total in Main Table~\ref{M-tab:taiwan}) require unattainably long passive records.
+
+\paragraph{A weight estimated from the same record.}
+For the analytic quadratic-cost and scheduled-holding terms of the instrument
+theorem, fix $R>1$ inside a uniform disk of analyticity of $g$. By Cauchy's
+coefficient bound, $\sum_mR^m|c_m|$ is bounded by a common constant $B$.
+Smooth dependence on the covariance series gives a pilot $\tilde g$ with
+$\|\tilde g-g\|_{[0,\bar r]}=O_P(n^{-1/2})$. Fit a polynomial $\hat g$ at
+logarithmic depth on a mesh of spacing at most a constant times $n^{-1/2}$.
+Minimize maximum mesh error under $\sum_mR^m|\hat c_m|\le B$. The truncated
+true coefficients are feasible and have exponentially small truncation error.
+Both $g$ and the fitted polynomials have bounded first derivatives on the
+memory interval, so the root-$n$ mesh bound holds on the interval. For
+$R^{-1}<s<1$,
+\[
+ |\widehat{\Delta S}-\Delta S|
+ \le B\|\hat J-J\|_s+\kappa M([0,\bar r])\|\hat g-g\|_{[0,\bar r]} .
+\]
+Indeed the coefficient error of order $m$ in $J$ is at most
+$s^{-m}\|\hat J-J\|_s$ by Cauchy's integral estimate. The inequality is pathwise,
+so fitting both objects on the same record is valid. The bound also yields
+uniform fixed-confidence error of order $n^{-1/2}$ on the stated class.
+In a fixed-memory submodel, with a strictly positive quadratic charge, the
+target has nonzero derivative in the atom's weight near zero: at zero its
+derivative is $\kappa g(r)>0$. For nearby small positive weights the derivative
+remains nonzero, while stationary Gaussian finite-record KL is $O(n\delta^2)$
+for a weight difference $\delta$, by the uniform spectral covariance
+sandwich. The two-point testing argument gives the matching order on classes
+containing this submodel.
+
+\paragraph{Which price must be observed.}
+An observable price deviation can serve as the pricing signal if the stated
+stationary model is specified for that series. A tape with an unrestricted
+independent latent component is insufficient in general. Take two different
+stable feedback spectra and a constant spectrum larger than both. For each
+candidate add an independent Gaussian process with spectrum equal to the
+difference. The observed Gaussian price laws then coincide while the
+quadratic-cost effect can differ. The observer needs a signal definition or
+additional restrictions on the latent component. A zero-memory group is also
+confounded with an unknown anchor. The passive theorem addresses smooth terms;
+it supplies no parametric guarantee for the total-budget pole, tapering at exit,
+or a venue whose pricing signal is unspecified.
+
+\paragraph{What the Taiwan tax change measures.}
+The exchange documents a cut from $0.3\%$ to $0.15\%$ for qualifying stock day
+trades in April 2017. \citet{wuwang2020} report increased day-trading volume and
+share under their comparison designs. This supports a volume response to the
+policy. Their aggregate outcomes do not identify the change in signed
+feedback by desk or its dependence on independently estimated pre-policy
+memory. The public exchange table reports day-trade volume and values by stock,
+without account IDs, execution sequences, or a trader-specific pricing signal.
+Accordingly, this historical evidence is distinct from the 2013--2016 Taiwan calibration and
+the hypothetical coefficient exercise. Identifying the derived response would
+require verified exposure to the tax change and linked signed executions for
+stable trader cohorts. No historical outcome was re-estimated here.
+
+\paragraph{Monte Carlo performance of adaptive truncation.} Across 96 independent stationary draws per sample size (Figure~\ref{fig:supp_surveillance_mpv}B), adaptive truncation (setting lag and polynomial depth $L_n = \lceil c_{\mathrm{log}}(\hat\rho)\log n\rceil$ with a Bartlett-smoothed PSD floor and two-fold split-sample cross-validated pilot norm bound, without oracle spectral bounds) lowers the quadratic-cost budget RMSE monotonically from $0.01255$ ($n=512$) and $0.00768$ ($n=2{,}048$) to $0.00458$ ($n=8{,}192$) and $0.00232$ ($n=32{,}768$)---a $1.97\times$ reduction across the final $4\times$ sample increase matching the theoretical $n^{-1/2}$ rate (whereas an unadapted $2\log n$ baseline slows near $0.0031$).
+
+\begin{figure}[!htbp]\centering\includegraphics[width=.94\linewidth]{fig_supp_surveillance_mpv.pdf}
+\caption{Surveillance paradox crowding rates under one-sided vs.\ composite GLRT tests (Panel~A, Proposition~\ref{S-prop:endogenous_supervisor}) and adaptive vs.\ unadapted passive-incidence RMSE across sample sizes (Panel~B).}\label{fig:supp_surveillance_mpv}\end{figure}
+
+
+\section{Rounding to the tick grid}\label{app:microfoundations}
+
+\subsection{Minimum price variation and stochastic dithering details}\label{sec:mpv_supp}
+
+\noindent Discrete exchange tick grids do not rescue compositional identification---and can extinguish it completely when shocks remain sub-tick:
+
+\begin{theorem}[Minimum price variation and tick-grid resolution]\label{thm:mpv}
+Let transaction prices $p_t = F_t + x_t$ be rounded onto a uniform tick grid $\Delta_{\mathrm{tick}} > 0$ via $\mathcal{Q}(p) = \Delta_{\mathrm{tick}} \lfloor p / \Delta_{\mathrm{tick}} + 1/2 \rfloor$ (under either open-loop observer rounding or closed-loop exchange tick clearing) for two $K$-group economies satisfying $\|h^A - h^B\|_1 \le C (\Delta\eta)^{2K-1}$ (or $\|k^A - k^B\|_1 \le C_k(\Delta\eta)^{2K-1}$ in closed loop).
+\begin{enumerate}
+  \item[(i)] \emph{Sub-cell coincidence.} Under bounded shocks $\|v\|_\infty \le \bar{v}$, if the baseline trajectory $p_t^A$ stays strictly farther than $C_{\mathrm{cl}}(\bar{v} + \|\tilde{x}^A\|_\infty)(\Delta\eta)^{2K-1}$ from every half-tick boundary $(m + \tfrac{1}{2})\Delta_{\mathrm{tick}}$, then $\mathcal{Q}(p_t^A) = \mathcal{Q}(p_t^B)$ pathwise, $\KL(P_{\mathcal{Q}}^A \| P_{\mathcal{Q}}^B) = 0$, and $N = \infty$; bounded continuous shocks crossing a half-tick boundary yield positive $\KL$.
+  \item[(ii)] \emph{Gaussian dithering.} Under $N(0,\sigma^2)$ innovations, quantized Fisher information satisfies $\mathcal{I}_{\mathcal{Q}}(\mu) > 0$ for every $\Delta_{\mathrm{tick}} > 0$, and data processing preserves $\KL(P_{\mathcal{Q}}^A \| P_{\mathcal{Q}}^B) \le C T (\Delta\eta)^{4K-2}$. As $\Delta_{\mathrm{tick}}/\sigma \to 0$, independent reset impulses preserve the $(\Delta\eta)^{4K-2}$ lower bound with Sheppard efficiency $1 - \Delta_{\mathrm{tick}}^2/(12\sigma^2) + O(\Delta_{\mathrm{tick}}^4/\sigma^4)$, while passive $\mathrm{AR}(1)$ records incur double-quantization Whittle factor $1 - (1 - a^2)\Delta_{\mathrm{tick}}^2/(6\sigma^2) + O(\Delta_{\mathrm{tick}}^4/\sigma^4)$ alongside Markov-chain conditioning loss.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:mpv}]
+For~(i), $|p_t^A - p_t^B| \le C_{\mathrm{cl}}(\bar{v} + \|\tilde{x}^A\|_\infty)(\Delta\eta)^{2K-1}$ whenever both trajectories remain inside the same tick cell through $t - 1$ (inductively, quantized state deviations vanish while $\tilde{x}_s^B = \tilde{x}_s^A$); hence $\max_t |p_t^A - m_t \Delta_{\mathrm{tick}}| + C_{\mathrm{cl}}(\bar{v} + \|\tilde{x}^A\|_\infty)(\Delta\eta)^{2K-1} < \Delta_{\mathrm{tick}}/2$ confines both $p_t^A$ and $p_t^B$ to $[(m_t-\tfrac{1}{2})\Delta_{\mathrm{tick}}, (m_t+\tfrac{1}{2})\Delta_{\mathrm{tick}})$ for all $t$, giving pathwise coincidence and $\KL = 0$. For~(ii), data processing gives $\KL(P_{\mathcal{Q}}^A \| P_{\mathcal{Q}}^B) \le \KL(P^A \| P^B)$; for every $\Delta_{\mathrm{tick}} > 0$, strictly positive Gaussian density renders each cell probability $C^2$-sensitive to mean shifts ($\mathcal{I}_{\mathcal{Q}} > 0$), preserving the $(\Delta\eta)^{4K-2}$ order on independent reset impulses with small-tick Sheppard limit $1 - \Delta_{\mathrm{tick}}^2/(12\sigma^2)$ and passive $\mathrm{AR}(1)$ double-quantization Whittle factor $1 - (1 - a^2)\Delta_{\mathrm{tick}}^2/(6\sigma^2)$.
+\end{proof}
+
+Under discrete rounding $\mathcal{Q}(p) = \Delta_{\mathrm{tick}} \lfloor p / \Delta_{\mathrm{tick}} + 1/2 \rfloor$, two regimes arise in Theorem~\ref{thm:mpv}. First, under bounded innovations $\|v\|_\infty \le \bar{v}$ whose baseline closed-loop trajectory satisfies $|p_t^A - m_t \Delta_{\mathrm{tick}}| + C_{\mathrm{cl}}(\bar{v} + \|\tilde{x}^A\|_\infty) (\Delta\eta)^{2K-1} < \Delta_{\mathrm{tick}}/2$ around integer tick indices $m_t$, $\mathcal{Q}(p_t^A) = \mathcal{Q}(p_t^B)$ identically (including closed-loop tick feedback) and $\KL(P_{\mathcal{Q}}^A \| P_{\mathcal{Q}}^B) = 0$. Second, under continuous Gaussian innovations $\varepsilon_t \sim N(0, \sigma^2)$, noise crosses cell boundaries with positive probability (`stochastic dithering'): each tick cell $m$ has probability $p_m(\mu_t) = \Phi(((m+\tfrac{1}{2})\Delta_{\mathrm{tick}} - \mu_t)/\sigma) - \Phi(((m-\tfrac{1}{2})\Delta_{\mathrm{tick}} - \mu_t)/\sigma)$ with derivative $\partial_{\mu} p_m(\mu_t) = -\sigma^{-1}[\phi(((m+\tfrac{1}{2})\Delta_{\mathrm{tick}} - \mu_t)/\sigma) - \phi(((m-\tfrac{1}{2})\Delta_{\mathrm{tick}} - \mu_t)/\sigma)]$, so shifting the conditional mean by $\delta_t = O((\Delta\eta)^{2K-1})$ shifts cell probabilities by $\Delta p_m = (\partial_\mu p_m(\mu_t))\,\delta_t + O(\delta_t^2)$. For every $\Delta_{\mathrm{tick}} > 0$, quantized Fisher information $\mathcal{I}_{\mathcal{Q}}(\mu_t) = \sum_{m\in\mathbb{Z}} (\partial_\mu p_m)^2 / p_m$ is strictly positive (the $2\sqrt{3}\,\sigma$ zero of $1 - \Delta_{\mathrm{tick}}^2/(12\sigma^2)$ is solely a truncated small-tick expansion artifact as $\Delta_{\mathrm{tick}}/\sigma \to 0$); in stationary AR(1) records where both lagged and current prices are rounded (`HMM double quantization'), the small-tick Whittle Fisher efficiency for autoregressive persistence $a$ obeys $1 - (1 - a^2)\Delta_{\mathrm{tick}}^2/(6\sigma^2) + O(\Delta_{\mathrm{tick}}^4/\sigma^4)$ (generalizing via spectral curvature integration for higher-order feedback ARMA) alongside Markov-chain conditioning loss.
+
+\section{Every pre-specified test tied to the model}\label{app:prespec}
+
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Every pre-specified test tied to this model or its companions, from the authors' record of every pre-specified test. None is a direct test of a theorem in this paper; ``registered'' means a specification committed to the public repository before the test data were read.}\label{tab:prespec}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}@{}}\toprule
+Test & Data & Registered & Outcome\\\midrule
+CFTC positions (8 tests) & CFTC Commitments of Traders, 8 and 12 markets & before data (6 tests); after earlier results (2 tests) & class positions pin down persistence prices leave open: pass 8/8 and 12/12; trend-following class: fail 4/8, pass 11/12; less persistent class: pass 6/8, fail 3/12; flows pin persistence: fail 3/8; second memory root: fail 2/8\\
+Noise injection (2 tests) & real BTC noise, synthetic groups & before data & price-only requirement slope $-6.01$ for $K = 2$ (pass), $-9.81$ for $K = 3$ (holds)\\
+Binance class ratios (13 tests) & Binance class ratios, 30 markets & before data (from 24 October 2026) & 7 pass or hold, 8 fail, 1 not supported (scorecard: 11 of 23 recorded outcomes pass)\\
+Taiwan holdout & TWSE tagged flows, holdout 2019--2023 & 7 November 2026 (four amendments, Section~\ref{S-sec:p1t}) & primary supportive; pre-specified reverse-causality check not supportive; read together, no evidence of feedback beyond reverse causality (Table~\ref{S-tab:p1t_all})\\
+Binance perpetuals & Binance perpetuals, 5-minute & 11 November 2026 (retrospective sample, disclosed) & inconclusive; prospective replication after 14 February 2027\\
+Binance futures metrics & Binance futures metrics & 14 November 2026 & retrospective window void (0 of 30 symbols met the coverage rule); prospective window 16 November 2026 to 14 January 2027, open\\
+Hyperliquid wallets (2 tests) & Hyperliquid trades with wallet addresses & 25 October 2026, prospective & collecting; analysis opens no earlier than 10 December 2026\\
+Korea short-sale ban & Korea short-sale ban, Naver data & not registered & design failed its power check on 2015--2019 data (27 November 2026); no 2020--2025 data read\\
+Taiwan calibration & TWSE tagged flows, 2013--2016 & protocol fixed before the run & a measurement, not a test (Main Section~\ref{M-sec:taiwan})\\
+\bottomrule\end{tabular}}
+\end{table}
+
+\section{Claims register with Lean declaration names}\label{app:claims_full}
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}}
+\caption{Claims register: for every main-text result, what Lean~4 proves from Mathlib with only the standard axioms, what the Lean statements take as hypotheses, and what is proved on paper only. Declaration names refer to the archive's Lean project (1,454 named declarations; axiom audit in \nolinkurl{formal_verification_receipt.json}); a machine check confirms the formal statement, not that it matches the prose.}\label{tab:claims_full}\\
+\toprule
+Result & Proved in Lean & Lean hypotheses & On paper only\\
+\midrule
+\endfirsthead
+\toprule
+Result & Proved in Lean & Lean hypotheses & On paper only\\
+\midrule
+\endhead
+Thm.~\ref{M-n:suff} & kernel form of aggregate flow and converse (\texttt{p1\_\allowbreak{}eqAggFlow\_\allowbreak{}kernel}, \texttt{p1\_\allowbreak{}anylinear\_\allowbreak{}iff}); path-to-Nash equilibrium invariance and unbounded merged moments (\texttt{p1\_\allowbreak{}causal\_\allowbreak{}path\_\allowbreak{}is\_\allowbreak{}eqMarketPath}, \texttt{p1\_\allowbreak{}eq\_\allowbreak{}nash\_\allowbreak{}and\_\allowbreak{}solution\_\allowbreak{}equivalence}, \texttt{p1\_\allowbreak{}eq\_\allowbreak{}unbounded\_\allowbreak{}horizon\_\allowbreak{}merged}) & --- & continuous-filtration uniqueness only (pathwise and $T$-horizon equilibrium invariance checked)\\
+Thm.~\ref{M-n:ident} & closed-loop price response, deconvolution, polynomial coprimeness, Cayley--Hamilton expansion, and $(1+K)$ McMillan minimality (\texttt{p1\_\allowbreak{}tfBottomRev\_\allowbreak{}tfTopRev\_\allowbreak{}isCoprime}, \texttt{p1\_\allowbreak{}cayley\_\allowbreak{}hamilton\_\allowbreak{}impulse\_\allowbreak{}rational}, \texttt{p1\_\allowbreak{}kalman\_\allowbreak{}mcmillan\_\allowbreak{}minimal\_\allowbreak{}dimension}, \texttt{p1\_\allowbreak{}kalman\_\allowbreak{}state\_\allowbreak{}first\_\allowbreak{}minimal\_\allowbreak{}dimension}) & --- & ---\\
+Thm.~\ref{M-n:thm_inventory} & first-order conditions, innovation, benchmark, Stieltjes invariance in~(iii), and uniform $C^1$ small-feedback expansion in~(iv) (\texttt{p1\_\allowbreak{}inventory\_\allowbreak{}foc}, \texttt{p1\_\allowbreak{}inventory\_\allowbreak{}small\_\allowbreak{}feedback}, \texttt{p1\_\allowbreak{}inventory\_\allowbreak{}stieltjes\_\allowbreak{}invariance}, \texttt{p1\_\allowbreak{}inventory\_\allowbreak{}small\_\allowbreak{}feedback\_\allowbreak{}uniform}) & --- & ---\\
+Thm.~\ref{S-thm:fragility} & discriminant positivity, ordered roots, $V < 2\sigma_F^2$, $S^*(\lambda_{\mathrm{crit}}) < 1$, derivative signs, unconditional $F_{DD}>0$ for all $K\ge 1$, and $\sqrt{\lambda_{\mathrm{crit}}-\lambda}$ fold asymptotics (\texttt{p1\_\allowbreak{}fragility\_\allowbreak{}kappaMinus\_\allowbreak{}deriv\_\allowbreak{}signs}, \texttt{p1\_\allowbreak{}fragility\_\allowbreak{}FDD\_\allowbreak{}pos\_\allowbreak{}all\_\allowbreak{}K}, \texttt{p1\_\allowbreak{}fragility\_\allowbreak{}sqrt\_\allowbreak{}fold\_\allowbreak{}asymptotics}) & fold asymptotics: two-sided quadratic bounds on $\lambda_{\mathrm{crit}}-\lambda$ in $D-D_{\mathrm{crit}}$ and a bound on $F_D$ & that $F_{DD}>0$ gives those bounds (Taylor expansion at the fold)\\
+Thm.~\ref{M-n:thm_eqreduced} & reduced form, realization, transmission zeros in~(ii), global measure bijection in~(iii), and uniform minimax lower bound in~(iv) (\texttt{p1\_\allowbreak{}eq\_\allowbreak{}realize\_\allowbreak{}D}, \texttt{p1\_\allowbreak{}eq\_\allowbreak{}scaled\_\allowbreak{}cohort}, \texttt{p1\_\allowbreak{}eqreduced\_\allowbreak{}transmission\_\allowbreak{}zeros}, \texttt{p1\_\allowbreak{}eqreduced\_\allowbreak{}measure\_\allowbreak{}bijection}, \texttt{p1\_\allowbreak{}eqreduced\_\allowbreak{}minimax\_\allowbreak{}lower\_\allowbreak{}bound\_\allowbreak{}uniform}) & --- & stationary ergodic Whittle limit inherited from Thm.~\ref{M-n:cost}\\
+Prop.~\ref{n:interv} & (ii)--(iii) (\texttt{interv\_\allowbreak{}same}, \texttt{interv\_\allowbreak{}tv}) & --- & the definition of total variation\\
+Thm.~\ref{M-n:cost} & Rodrigues/Rolle Gauss and Gauss--Radau rules for every $K\ge 2$ (\texttt{p1\_\allowbreak{}gauss\_\allowbreak{}radau\_\allowbreak{}general\_\allowbreak{}K\_\allowbreak{}exists}), $(\Delta\eta)^{2K-1}$ lower gap (\texttt{p1\_\allowbreak{}kcohort\_\allowbreak{}response\_\allowbreak{}l2\_\allowbreak{}lower\_\allowbreak{}bound}), reset and passive finite-$T$ $(\Delta\eta)^{-(4K-2)}$ bounds (\texttt{p1\_\allowbreak{}thm\_\allowbreak{}kcohort\_\allowbreak{}gauss\_\allowbreak{}radau\_\allowbreak{}every\_\allowbreak{}K}, \texttt{p1\_\allowbreak{}thm\_\allowbreak{}passive\_\allowbreak{}cost\_\allowbreak{}gauss\_\allowbreak{}radau\_\allowbreak{}every\_\allowbreak{}K}), Whittle integrand sandwich (\texttt{p1\_\allowbreak{}whittle\_\allowbreak{}kl\_\allowbreak{}integrand\_\allowbreak{}sandwich}), Prony upper bound (\texttt{p1\_\allowbreak{}thm\_\allowbreak{}prony\_\allowbreak{}upper\_\allowbreak{}bound}) & stability index below one; sub-Gaussian, independent noise & ergodic passage $M,T\to\infty$ to the stationary Whittle spectral integral\\
+Thm.~\ref{M-n:passiveupper} & the symbol bounds $m \le |A| \le 2$ on the closed disc, the budget step, the omitted taps and the record lengths in (i) and (ii) (\texttt{p1\_\allowbreak{}symbol\_\allowbreak{}bounds}, \texttt{p1\_\allowbreak{}passive\_\allowbreak{}budget\_\allowbreak{}rate}, \texttt{p1\_\allowbreak{}passive\_\allowbreak{}taps\_\allowbreak{}rate}) & the coefficient-error bound, as the input to the record lengths & the covariance bounds from the spectral density and the three probability bounds; Prony's stability in (ii)\\
+Thm.~\ref{thm:questions} & tap identity, half-width modulus (\texttt{halfwidth\_\allowbreak{}modulus}), Hahn--Banach strong minimax duality (\texttt{p1\_\allowbreak{}question\_\allowbreak{}modulus\_\allowbreak{}strong\_\allowbreak{}duality\_\allowbreak{}finite}), affine Gaussian coverage (\texttt{p1\_\allowbreak{}question\_\allowbreak{}affine\_\allowbreak{}gaussian\_\allowbreak{}coverage}), quantitative $\ell^2$ converse (\texttt{p1\_\allowbreak{}parametric\_\allowbreak{}converse\_\allowbreak{}l2}) & finite populations (duality/converse); Gaussian tap noise & topological Sion minimax over infinite weak*-compact Radon measure spaces\\
+Cor.~\ref{n:sep} & the ratio bound (\texttt{sep\_\allowbreak{}ratio}, \texttt{sep\_\allowbreak{}unbounded}) & the two input bounds & the input bounds\\
+Thm.~\ref{n:dual} & mismatch identity, $\Lambda > 1$ (\texttt{forecast\_\allowbreak{}mismatch\_\allowbreak{}identity}, \texttt{errors\_\allowbreak{}need\_\allowbreak{}unit\_\allowbreak{}loss}) & one-step Gaussian divergence, chain rule, Pinsker & those inputs\\
+Thm.~\ref{M-n:separation} & through its parts; (iii) the reset estimate of the budget in full (\texttt{p1\_\allowbreak{}thm\_\allowbreak{}reset\_\allowbreak{}budget}); passive finite-$T$ divergence and Whittle sandwich (\texttt{p1\_\allowbreak{}thm\_\allowbreak{}passive\_\allowbreak{}cost\_\allowbreak{}gauss\_\allowbreak{}radau\_\allowbreak{}every\_\allowbreak{}K}, \texttt{p1\_\allowbreak{}whittle\_\allowbreak{}kl\_\allowbreak{}integrand\_\allowbreak{}sandwich}) & (iii): noise sub-Gaussian, independent across records and dates & ergodic $M,T\to\infty$ Whittle limit and passive upper-rate inputs (Thm.~\ref{M-n:passiveupper})\\
+Prop.~\ref{M-n:target} & (i) \texttt{target\_\allowbreak{}uniform\_\allowbreak{}iff}; (ii) \texttt{no\_\allowbreak{}common\_\allowbreak{}zero}, \texttt{node\_\allowbreak{}no\_\allowbreak{}recur}, \texttt{weight\_\allowbreak{}from\_\allowbreak{}lagrange}, quasi-orthogonal exactness and rational level-set finiteness (\texttt{p1\_\allowbreak{}quasi\_\allowbreak{}orthog\_\allowbreak{}quadrature\_\allowbreak{}exact}, \texttt{p1\_\allowbreak{}rational\_\allowbreak{}level\_\allowbreak{}set\_\allowbreak{}finite}); (iii) \texttt{p1\_\allowbreak{}largest\_\allowbreak{}weight\_\allowbreak{}not\_\allowbreak{}constant} and the separation of the post-halt budgets (\texttt{p1\_\allowbreak{}targetK\_\allowbreak{}budget\_\allowbreak{}gap}, \texttt{p1\_\allowbreak{}targetK\_\allowbreak{}separation}, \texttt{p1\_\allowbreak{}targetK\_\allowbreak{}margin\_\allowbreak{}eventually\_\allowbreak{}pos}); general-$K$ $(\Delta\eta)^{-(4K-2)}$ sample bounds (\texttt{p1\_\allowbreak{}thm\_\allowbreak{}kcohort\_\allowbreak{}gauss\_\allowbreak{}radau\_\allowbreak{}every\_\allowbreak{}K}, \texttt{p1\_\allowbreak{}thm\_\allowbreak{}passive\_\allowbreak{}cost\_\allowbreak{}gauss\_\allowbreak{}radau\_\allowbreak{}every\_\allowbreak{}K}) & --- & stationary ergodic Whittle limit for passive sampling only\\
+Thm.~\ref{M-n:eqcut} & (i)--(iii) for finite populations (\texttt{p1\_\allowbreak{}eqcut\_\allowbreak{}budget}, \texttt{p1\_\allowbreak{}eqcut\_\allowbreak{}principal\_\allowbreak{}cut\_\allowbreak{}lowers\_\allowbreak{}budget}, \texttt{p1\_\allowbreak{}eqcut\_\allowbreak{}iii}); in (iv) the reconstruction and Steps 2--3 (\texttt{p1\_\allowbreak{}reconstruction}, \texttt{p1\_\allowbreak{}psi\_\allowbreak{}error}, \texttt{p1\_\allowbreak{}eqcut\_\allowbreak{}perturbation}) & (iii): a bound on the $(2K-1)$th derivative of $g(r)/(z-r)$, and $\Delta\eta$ small; (iv): the error of the estimated coefficients & (iv): Step 1 and the Lipschitz bound of the reconstruction map; the numerical checks\\
+Thm.~\ref{M-n:pilot} & before-minus-pilot taps; one-group recovery; correction in~(iv) (\texttt{pilot\_\allowbreak{}difference}, \texttt{one\_\allowbreak{}atom\_\allowbreak{}recovery}, \texttt{p1\_\allowbreak{}pilot\_\allowbreak{}equilibrium\_\allowbreak{}correction}); (i) lower bound via Prop.~\ref{M-n:target}; truncation tail and Gaussian affine tap tail (\texttt{p1\_\allowbreak{}log\_\allowbreak{}horizon\_\allowbreak{}tail\_\allowbreak{}bound}, \texttt{p1\_\allowbreak{}question\_\allowbreak{}affine\_\allowbreak{}gaussian\_\allowbreak{}coverage}) & finite populations; Gaussian tap noise & two-sample $(N_0,N_1)$ union-bound assembly in~(ii)--(iii); passive rate in~(iv)\\
+Cor.~\ref{n:decisionloss} & two-point loss bound and its divergence form (\texttt{decision\_\allowbreak{}loss\_\allowbreak{}tv}) & Pinsker; Gaussian tail & those inputs\\
+Thm.~\ref{S-n:minimax} & label averaging, Jensen, worst case, strict dominance and uniqueness (\texttt{minimax\_\allowbreak{}uniform\_\allowbreak{}strict}, \texttt{minimax\_\allowbreak{}unique}, \texttt{p1\_\allowbreak{}minimax\_\allowbreak{}compact\_\allowbreak{}existence}, \texttt{p1\_\allowbreak{}minimax\_\allowbreak{}strict\_\allowbreak{}loss\_\allowbreak{}dominance}) & --- & none beyond the model\\
+Thm.~\ref{S-thm:discvalue} & tagged coordinates determine weight and memory (\texttt{tagged\_\allowbreak{}inversion}); reset finite-sample weight/rate bounds (\texttt{p1\_\allowbreak{}thm\_\allowbreak{}tagged\_\allowbreak{}recovery\_\allowbreak{}all\_\allowbreak{}classes}, \texttt{p1\_\allowbreak{}thm\_\allowbreak{}tagged\_\allowbreak{}rate\_\allowbreak{}recovery}); $(\Delta\eta)^{-2}$ two-point lower bound (\texttt{p1\_\allowbreak{}taggedJointProfile\_\allowbreak{}sum\_\allowbreak{}sq}, \texttt{p1\_\allowbreak{}thm\_\allowbreak{}tagged\_\allowbreak{}rate\_\allowbreak{}two\_\allowbreak{}point\_\allowbreak{}lower\_\allowbreak{}bound}) & Gaussian noise on joint/reset records & stationary-record mixing CLT (Prop.~\ref{S-prop:tagged})\\
+Lemma~\ref{S-lem:payoffs} & primitive sign condition $n_{\mathcal H} < 0 < n_{\mathcal B}$ (\texttt{p1\_\allowbreak{}micro\_\allowbreak{}sign\_\allowbreak{}condition\_\allowbreak{}from\_\allowbreak{}primitives}), Kalman gain/Riccati identities, unique interior minimizer $r_0$ (\texttt{p1\_\allowbreak{}kalman\_\allowbreak{}minimizer\_\allowbreak{}exists\_\allowbreak{}unique}), and explicit cubic Taylor remainder (\texttt{p1\_\allowbreak{}kalman\_\allowbreak{}profit\_\allowbreak{}loss\_\allowbreak{}taylor\_\allowbreak{}cubic\_\allowbreak{}bound}) & --- & ---\\
+Prop.~\ref{S-n:relabel} & best response, welfare under tags, label gap (\texttt{hide\_\allowbreak{}best\_\allowbreak{}response}, \texttt{tag\_\allowbreak{}welfare\_\allowbreak{}identity}) & --- & none beyond the model\\
+Thm.~\ref{S-n:paradox} & distortion comparisons and the bounds on the optimal spacing (\texttt{compare\_\allowbreak{}zero}, \texttt{compare\_\allowbreak{}double}) & Pinsker; the power envelope & those inputs\\
+Thm.~\ref{S-n:recordvalue} & value of information on finite records; crowding divergence; record choice; the two-sided crowding and value bounds (\texttt{voi\_\allowbreak{}le\_\allowbreak{}tv\_\allowbreak{}mul\_\allowbreak{}gain}, \texttt{crowding\_\allowbreak{}divergence\_\allowbreak{}bound}, \texttt{trail\_\allowbreak{}beats\_\allowbreak{}prices}, \texttt{p1\_\allowbreak{}twosided\_\allowbreak{}crowding}, \texttt{p1\_\allowbreak{}twosided\_\allowbreak{}value\_\allowbreak{}bound}) & finite records; Pinsker's inequality & the integral form of (i)\\
+Sec.~\ref{M-sec:taiwan} & halt effect of a geometric rule, relabeling, uniform cut, Whittle integrand, Pinsker record length & Whittle's formula; Pinsker & the estimates themselves\\
+\bottomrule
+\end{longtable}
+}
+
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}\small
+\bibitem[Abramowitz and Stegun(1964)]{abramowitz1964} Abramowitz, M., and I. A. Stegun (1964). \emph{Handbook of Mathematical Functions}. National Bureau of Standards, Washington, DC.
+\bibitem[Blackwell(1953)]{blackwell1953} Blackwell, D. (1953). Equivalent comparisons of experiments. \emph{Annals of Mathematical Statistics} 24(2), 265--272.
+\bibitem[Brillinger(1965)]{brillinger1965} Brillinger, D.~R. (1965). An introduction to polyspectra. \emph{Annals of Mathematical Statistics} 36(5), 1351--1374.
+\bibitem[Dawid(1984)]{dawid1984} Dawid, A.P. (1984). Statistical theory: The prequential approach. \emph{Journal of the Royal Statistical Society, Series A} 147(2), 278--292.
+\bibitem[Donoho(1994)]{donoho1994} Donoho, D.~L. (1994). Statistical estimation and optimal recovery. \emph{Annals of Statistics} 22, 238--270.
+\bibitem[Gautschi(2004)]{gautschi2004} Gautschi, W. (2004). \emph{Orthogonal Polynomials: Computation and Approximation}. Oxford University Press, Oxford.
+\bibitem[Hale and Townsend(2013)]{hale2013} Hale, N., and A. Townsend (2013). Fast and accurate computation of Gauss--Legendre and Gauss--Jacobi quadrature nodes and weights. \emph{SIAM Journal on Scientific Computing} 35, A652--A674.
+\bibitem[Hinich(1982)]{hinich1982} Hinich, M.~J. (1982). Testing for Gaussianity and linearity of a stationary time series. \emph{Journal of Time Series Analysis} 3(3), 169--176.
+\bibitem[Ing and Wei(2005)]{ingwei2005} Ing, C.-K., and C.-Z. Wei (2005). Order selection for same-realization predictions in autoregressive processes. \emph{Annals of Statistics} 33(5), 2423--2474. \href{https://doi.org/10.1214/009053605000000525}{doi:10.1214/009053605000000525}.
+\bibitem[Le Cam(1964)]{lecam1964} Le Cam, L. (1964). Sufficiency and approximate sufficiency. \emph{Annals of Mathematical Statistics} 35(4), 1419--1455.
+\bibitem[Niroula et~al.(2026b)]{niroula2026b} Niroula, P., S. Alkhushayni, Y. Chen, M. Bhavsar, and P. Niroula (2026b). From human markets to machine markets: Transient amplification, an exact depth condition, and a maximal pre-trade guard. Working paper, Minnesota State University, Mankato.
+\bibitem[Szeg\H{o}(1975)]{szego1975} Szeg\H{o}, G. (1975). \emph{Orthogonal Polynomials}, 4th ed. American Mathematical Society Colloquium Publications 23, Providence, RI.
+\bibitem[Vovk(2001)]{vovk2001} Vovk, V. (2001). Competitive on-line statistics. \emph{International Statistical Review} 69(2), 213--248.
+\bibitem[Wu and Wang(2020)]{wuwang2020} Wu, C.-H., and T.-Y. Wang (2020). The effects of reducing the securities transaction tax on day trading: Evidence from the Taiwan stock market. \emph{Journal of Accounting Review} 70, 135--169.
+\end{thebibliography}
+\end{document}

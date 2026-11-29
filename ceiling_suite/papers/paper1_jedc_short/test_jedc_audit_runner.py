@@ -29,6 +29,9 @@ def run_audit_checks():
 
     main_text = MAIN_TEX.read_text(errors="replace")
     supp_text = SUPP_TEX.read_text(errors="replace")
+    _tech = SUPP_TEX.with_name("Paper1_Technical_Appendix.tex")
+    if _tech.exists():
+        supp_text += "\n" + _tech.read_text(errors="replace")  # the Technical Appendix holds moved supplement material
     main_log = MAIN_LOG.read_text(errors="replace")
     supp_log = SUPP_LOG.read_text(errors="replace")
 
@@ -95,7 +98,7 @@ def run_audit_checks():
     # Check 11: Proposition thm:instruments sequential [theorem] numbering
     check(11, "Proposition thm:instruments sequential numbering without collision",
           r"\begin{proposition}[Partial-equilibrium incidence" in supp_text and r"\thesection.1A" not in main_text
-          and r"\thesection.1A" not in supp_text and "S-thm:instruments" in main_text,
+          and r"\thesection.1A" not in supp_text and ("S-thm:instruments" in main_text or "T-thm:instruments" in main_text),
           "Instrument proposition moved to Supplement S22 (27 Nov); numbering sequential")
 
     # Check 12: Symbol disambiguation
@@ -167,7 +170,7 @@ def run_audit_checks():
     # Check 24: Proposition 7.11 (prop:endogenous_supervisor) presence & proof
     check(24, "Proposition 7.11 (prop:endogenous_supervisor) presence & proof",
           "S-prop:endogenous_supervisor" in main_text and "\\label{prop:endogenous_supervisor}" in supp_text
-          and "Proof of Proposition~\\ref{prop:endogenous_supervisor}" in supp_text,
+          and re.search(r"Proof of Proposition~\\ref\{(S-)?prop:endogenous_supervisor\}", supp_text) is not None,
           "Proposition moved to the supplement (27 Nov) with its proof; main text points to it")
 
     # Check 25: Table S2 new upgrade rows present
@@ -188,7 +191,7 @@ def run_audit_checks():
 
     # Check 27: MPV Resolution Limit Theorem (Theorem 5.2) present in Section 5
     check(27, "MPV Resolution Limit Theorem (Theorem 5.2)",
-          "S-thm:mpv" in main_text and "Minimum price variation" in supp_text,
+          ("S-thm:mpv" in main_text or "T-thm:mpv" in main_text) and "Minimum price variation" in supp_text,
           "Tick-grid theorem moved to the supplement (27 Nov); Section 5 points to it")
 
     # Check 28: Frequent Batch Auction kernel restoration theorem (Theorem S6.1) in Supplement
@@ -245,12 +248,13 @@ def run_audit_checks():
           main_pages <= 37,
           f"Main PDF has exactly {main_pages} pages (target <= 37)")
 
-    # Check 38: Supplement PDF page count >= 72 pages
+    # Check 38: Supplement cut to <= 65 pages, Technical Appendix present (29 Nov)
     reader_supp = pypdf.PdfReader(str(SUPP_PDF))
     supp_pages = len(reader_supp.pages)
-    check(38, f"Supplement PDF page count >= 72 (observed: {supp_pages} pages)",
-          supp_pages >= 72,
-          f"Supplement PDF has {supp_pages} pages (target >= 72)")
+    _tech_pdf = SUPP_PDF.with_name("Paper1_Technical_Appendix.pdf")
+    check(38, f"Supplement cut to the material the main text uses (observed: {supp_pages} pages) with a Technical Appendix",
+          supp_pages <= 65 and _tech_pdf.exists(),
+          f"Supplement PDF has {supp_pages} pages; extensions are in the Technical Appendix (29 Nov)")
 
     # Check 39: Main and supplement PDF compile cleanly with 0 undefined/duplicate/math-shift warnings
     has_main_bad = any(w in main_log.lower() for w in ("undefined references", "token not allowed in a pdf string", "destination with the same identifier"))
