@@ -253,6 +253,7 @@ def lean_names_of_claims(claims_tex):
 
 
 UNI = {}
+LEAN_DOC = []
 
 
 def _lit(chars):
@@ -299,8 +300,8 @@ def lean_statement_section(names):
                       + r"\begin{lstlisting}" + "\n" + _esc(ty) + "\n" + r"\end{lstlisting}")
     nonstd = LST['nonstandard_axioms']
     pub = sum(1 for n in LST['statements'].values() if n['kind'].startswith('standalone'))
-    head = (r"\section{The Lean statements of the claims register}\label{sec:leanstatements}" + "\n\n"
-            r"This section prints, for every declaration cited in Table~\ref{tab:claims}, the statement Lean elaborates, as Lean prints it, with the file and the axioms it depends on. A reader can compare each statement with the prose result it is cited for; the table records where they differ. Declarations of the Lean project are read from its receipt (\nolinkurl{checked_theorem_types.json}); declarations in the standalone files \nolinkurl{PublicationRevision*.lean}, which CI compiles against the same pinned Mathlib, were elaborated again with \texttt{\#check} and \texttt{\#print axioms} by \nolinkurl{ceiling_suite/papers/paper1_jedc_short/lean_statements.py}. The same script records all " + f"{LST['cited']}" + r" Lean declarations cited anywhere in the main text and this supplement (" + f"{pub}" + r" of them in the standalone files) in \nolinkurl{lean_statements_all.md}; " + ("every one depends only on \\texttt{propext}, \\texttt{Classical.choice} and \\texttt{Quot.sound}" if not nonstd else "the ones with other axioms are listed there") + r". Binders in braces, such as $\{x : \mathbb{R}\}$, are implicit arguments; a statement holds for all values of its arguments satisfying its hypotheses." + "\n\n")
+    head = (r"\section*{Lean statements of the claims register}" + "\n\n"
+            r"This document prints, for every declaration cited in the claims register of the Online Supplement (Table __CLAIMSNO__), the statement Lean elaborates, as Lean prints it, with the file and the axioms it depends on. A reader can compare each statement with the prose result it is cited for; the register records where they differ. Declarations of the Lean project are read from its receipt (\nolinkurl{checked_theorem_types.json}); declarations in the standalone files \nolinkurl{PublicationRevision*.lean}, which CI compiles against the same pinned Mathlib, were elaborated again with \texttt{\#check} and \texttt{\#print axioms} by \nolinkurl{ceiling_suite/papers/paper1_jedc_short/lean_statements.py}. The same script records all " + f"{LST['cited']}" + r" Lean declarations cited anywhere in the main text and this supplement (" + f"{pub}" + r" of them in the standalone files) in \nolinkurl{lean_statements_all.md}; " + ("every one depends only on \\texttt{propext}, \\texttt{Classical.choice} and \\texttt{Quot.sound}" if not nonstd else "the ones with other axioms are listed there") + r". Binders in braces, such as $\{x : \mathbb{R}\}$, are implicit arguments; a statement holds for all values of its arguments satisfying its hypotheses." + "\n\n")
     _lit(chars)
     pre = (r"\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,"
            r"aboveskip=2pt,belowskip=8pt,xleftmargin=1em,frame=none,upquote=true,escapeinside={(*@}{@*)}}" + "\n")
@@ -322,10 +323,11 @@ def supplement(doc, main_tex):
     b = t.index(r'\end{longtable}', a) + len(r'\end{longtable}')
     b = t.index('}', b) + 1
     names = lean_names_of_claims(t[a:b])
-    t = t[:b] + '\n\n' + lean_statement_section(names) + t[b:]
+    LEAN_DOC[:] = [lean_statement_section(names)]
+    t = t[:b] + '\n\n' + (r"\paragraph{Exact statements.} For every declaration in Table~\ref{tab:claims}, the statement Lean elaborates, its file and its axioms are printed in the companion document \emph{Lean statements of the claims register}, available with the replication files. All " + f"{LST['cited']}" + r" Lean declarations cited in the main text and this supplement depend only on the three standard axioms.") + t[b:]
     t = rep(t, r'\usepackage{xcolor}', r'\usepackage{xcolor}' + '\n' + r'\usepackage{listings}')
     t = rep(t, r"All nineteen revision files are audited under the same strict axiom scan; counts are not a measure of manuscript semantic coverage.",
-            r"The nineteen standalone files \nolinkurl{PublicationRevision*.lean} are compiled by CI against the same Mathlib; every declaration from them cited here was elaborated again and depends only on the three standard axioms (Section~\ref{sec:leanstatements}). Declaration counts are not a measure of how much of the manuscript is covered.")
+            r"The nineteen standalone files \nolinkurl{PublicationRevision*.lean} are compiled by CI against the same Mathlib; every declaration from them cited here was elaborated again and depends only on the three standard axioms. Declaration counts are not a measure of how much of the manuscript is covered.")
     t = working_paper_supp(t)
     return t
 

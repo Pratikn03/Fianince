@@ -461,12 +461,15 @@ def run_audit_checks():
           bool(lst) and not lst.get("missing") and not lst.get("not_elaborated") and not lst.get("nonstandard_axioms")
           and "p1\\_every\\_k\\_halt" not in supp_text and "p1\\_\\allowbreak{}every" not in supp_text,
           f"missing={lst.get('missing')}, not_elaborated={lst.get('not_elaborated')}, nonstd={lst.get('nonstandard_axioms')}")
-    check(68, "Exact Lean statements of the claims register printed in the supplement",
-          r"\label{sec:leanstatements}" in supp_text and supp_text.count(r"\begin{lstlisting}") >= 40,
-          f"{supp_text.count(chr(92) + 'begin{lstlisting}')} statements printed")
+    lean_doc_path = Path(__file__).resolve().parent / "Paper1_Lean_Statements.tex"
+    lean_doc = lean_doc_path.read_text() if lean_doc_path.exists() else ""
+    check(68, "Exact Lean statements of the claims register printed (companion document) and referenced in the supplement",
+          lean_doc.count(r"\begin{lstlisting}") >= 40 and r"\paragraph{Exact statements.}" in supp_text
+          and (Path(__file__).resolve().parent / "Paper1_Lean_Statements.pdf").exists(),
+          f"{lean_doc.count(chr(92) + 'begin{lstlisting}')} statements printed")
     check(69, "Development-period checks (equal impacts, specifications, block 60) reported; old disclaimers removed",
           "we have not tested equal impacts" not in main_text and "we have not recomputed the information measures" not in main_text
-          and "The data reject the common impact" in main_text and r"\paragraph{Development-period checks (not registered).}" in supp_text,
+          and "the data reject the common impact" in main_text and r"\paragraph{Development-period checks (not registered).}" in supp_text,
           "development-check text missing or stale disclaimer present")
     check(70, "What-is-at-stake table in the main text; prop:choice and prop:targetK modules imported",
           r"\label{tab:stakes}" in main_text and "import CurrentProofs.Paper1ChoiceTargetK" in root_src
@@ -476,8 +479,8 @@ def run_audit_checks():
     # Check 71: No load-bearing Theorem S9.2(iv) / 2026d citation in Proof of Corollary cor:eqdisclosure
     check(71, "Self-contained stability in Proof of Corollary cor:eqdisclosure (S-35 inlined)",
           r"\citet[their Theorem~S9.2(iv)]{niroula2026full}" not in supp_text
-          and "p1_eq_effective_stability_iff" in supp_text
-          and "p1_eq_stability_K" in supp_text,
+          and "p1_eq_effective_stability_iff" in supp_text.replace("\\_\\allowbreak{}", "_").replace("\\_", "_")
+          and "p1_eq_stability_K" in supp_text.replace("\\_\\allowbreak{}", "_").replace("\\_", "_"),
           "Verified self-contained Perron--Frobenius + Lean stability argument")
 
     print("=" * 80)

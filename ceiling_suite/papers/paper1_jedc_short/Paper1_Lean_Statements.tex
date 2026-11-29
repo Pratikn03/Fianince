@@ -1,0 +1,1406 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+\begin{document}
+\begin{center}{\large\scshape Companion to the Online Supplement}\\[6pt]
+{\Large\bfseries Observationally Equivalent Algorithms: What Prices Reveal About Trader Populations, and What Supervisors Need}\\[6pt]
+Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{center}
+\section*{Lean statements of the claims register}
+
+This document prints, for every declaration cited in the claims register of the Online Supplement (Table S9), the statement Lean elaborates, as Lean prints it, with the file and the axioms it depends on. A reader can compare each statement with the prose result it is cited for; the register records where they differ. Declarations of the Lean project are read from its receipt (\nolinkurl{checked_theorem_types.json}); declarations in the standalone files \nolinkurl{PublicationRevision*.lean}, which CI compiles against the same pinned Mathlib, were elaborated again with \texttt{\#check} and \texttt{\#print axioms} by \nolinkurl{ceiling_suite/papers/paper1_jedc_short/lean_statements.py}. The same script records all 293 Lean declarations cited anywhere in the main text and this supplement (142 of them in the standalone files) in \nolinkurl{lean_statements_all.md}; every one depends only on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Binders in braces, such as $\{x : \mathbb{R}\}$, are implicit arguments; a statement holds for all values of its arguments satisfying its hypotheses.
+
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,aboveskip=2pt,belowskip=8pt,xleftmargin=1em,frame=none,upquote=true,escapeinside={(*@}{@*)}}
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_eqAggFlow\_kernel}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumInvariance.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K : (*@$\mathbb{N}$@*)} (w r : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)) (s : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (t : (*@$\mathbb{N}$@*)),
+  CurrentMM.eqAggFlow w r s t = (*@$\sum$@*) m (*@$\in$@*) Finset.range t, CurrentMM.eqKernel w r m * s (t - 1 - m)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_anylinear\_iff}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1CoreExtensions.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {J J' : (*@$\mathbb{N}$@*)} ((*@$\kappa$@*) : Fin J (*@$\to$@*) (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) ((*@$\kappa$@*)' : Fin J' (*@$\to$@*) (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (T : (*@$\mathbb{N}$@*)),
+  ((*@$\forall$@*) (s : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)), (*@$\forall$@*) t (*@$\le$@*) T, CurrentMM.linPopFlow (*@$\kappa$@*) s t = CurrentMM.linPopFlow (*@$\kappa$@*)' s t) (*@$\leftrightarrow$@*)
+    (*@$\forall$@*) m < T, CurrentMM.linPopKernel (*@$\kappa$@*) m = CurrentMM.linPopKernel (*@$\kappa$@*)' m
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_causal\_path\_is\_eqMarketPath}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumAndMinimalityClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K : (*@$\mathbb{N}$@*)} (w r : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)) (v : (*@$\mathbb{R}$@*)) (z : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (X : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*) (*@$\to$@*) ((*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (*@$\to$@*) ((*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (*@$\to$@*) (*@$\mathbb{R}$@*)) (Pr : (*@$\mathbb{N}$@*) (*@$\to$@*) ((*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (*@$\to$@*) ((*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (*@$\to$@*) (*@$\mathbb{R}$@*))
+  (S : (*@$\mathbb{N}$@*) (*@$\to$@*) ((*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+  CurrentMM.EqCausal X Pr S (*@$\to$@*)
+    CurrentMM.EqMarketPath w r v z X Pr S (fun t => (CurrentMM.causalPathPair w r v z X Pr S t).1) fun t =>
+      (CurrentMM.causalPathPair w r v z X Pr S t).2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_eq\_nash\_and\_solution\_equivalence}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumAndMinimalityClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K K' : (*@$\mathbb{N}$@*)} (w r : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)) (w' r' : Fin K' (*@$\to$@*) (*@$\mathbb{R}$@*)) (T : (*@$\mathbb{N}$@*)),
+  ((*@$\forall$@*) m < T, CurrentMM.eqKernel w r m = CurrentMM.eqKernel w' r' m) (*@$\to$@*)
+    (*@$\forall$@*) (S : (*@$\mathbb{N}$@*) (*@$\to$@*) ((*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (*@$\to$@*) (*@$\mathbb{R}$@*)) {StratI : Type u_1} {StratD : Type u_2} {Omega : Type u_3} (vOf : Omega (*@$\to$@*) (*@$\mathbb{R}$@*))
+      (zOf : Omega (*@$\to$@*) (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (Xof : StratI (*@$\to$@*) (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*) (*@$\to$@*) ((*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (*@$\to$@*) ((*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (*@$\to$@*) (*@$\mathbb{R}$@*)) (Prof : StratD (*@$\to$@*) (*@$\mathbb{N}$@*) (*@$\to$@*) ((*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (*@$\to$@*) ((*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+      ((*@$\forall$@*) (si : StratI) (sd : StratD), CurrentMM.EqCausal (Xof si) (Prof sd) S) (*@$\to$@*)
+        (*@$\forall$@*) (uD : (*@$\mathbb{R}$@*) (*@$\to$@*) (Fin (T + 1) (*@$\to$@*) (*@$\mathbb{R}$@*)) (*@$\to$@*) (Fin (T + 1) (*@$\to$@*) (*@$\mathbb{R}$@*)) (*@$\to$@*) (*@$\mathbb{R}$@*)) (E : (Omega (*@$\to$@*) (*@$\mathbb{R}$@*)) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+          have UI := fun si sd => E fun (*@$\omega$@*) => CurrentMM.realizedInsiderPayoff w r T (vOf (*@$\omega$@*)) (zOf (*@$\omega$@*)) S (Xof si) (Prof sd);
+          have UD := fun si sd =>
+            E fun (*@$\omega$@*) => CurrentMM.realizedDealerPayoff w r T (vOf (*@$\omega$@*)) (zOf (*@$\omega$@*)) S uD (Xof si) (Prof sd);
+          have UI' := fun si sd =>
+            E fun (*@$\omega$@*) => CurrentMM.realizedInsiderPayoff w' r' T (vOf (*@$\omega$@*)) (zOf (*@$\omega$@*)) S (Xof si) (Prof sd);
+          have UD' := fun si sd =>
+            E fun (*@$\omega$@*) => CurrentMM.realizedDealerPayoff w' r' T (vOf (*@$\omega$@*)) (zOf (*@$\omega$@*)) S uD (Xof si) (Prof sd);
+          (UI = UI' (*@$\wedge$@*) UD = UD') (*@$\wedge$@*)
+            ((*@$\forall$@*) (prof : StratI (*@$\times$@*) StratD),
+                CurrentMM.IsTwoPlayerNash UI UD prof (*@$\leftrightarrow$@*) CurrentMM.IsTwoPlayerNash UI' UD' prof) (*@$\wedge$@*)
+              (*@$\forall$@*) (Sol : (StratI (*@$\to$@*) StratD (*@$\to$@*) (*@$\mathbb{R}$@*)) (*@$\times$@*) (StratI (*@$\to$@*) StratD (*@$\to$@*) (*@$\mathbb{R}$@*)) (*@$\to$@*) Set (StratI (*@$\times$@*) StratD)),
+                Sol (UI, UD) = Sol (UI', UD')
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_eq\_unbounded\_horizon\_merged}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumAndMinimalityClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K K' : (*@$\mathbb{N}$@*)} (w r : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)) (w' r' : Fin K' (*@$\to$@*) (*@$\mathbb{R}$@*)),
+  ((*@$\forall$@*) (T : (*@$\mathbb{N}$@*)) (s : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)), (*@$\forall$@*) t (*@$\le$@*) T, CurrentMM.eqAggFlow w r s t = CurrentMM.eqAggFlow w' r' s t) (*@$\leftrightarrow$@*)
+    (*@$\forall$@*) ((*@$\rho$@*) : (*@$\mathbb{R}$@*)), CurrentMM.mergedWeight Finset.univ r w (*@$\rho$@*) = CurrentMM.mergedWeight Finset.univ r' w' (*@$\rho$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_tfBottomRev\_tfTopRev\_isCoprime}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumAndMinimalityClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K : (*@$\mathbb{N}$@*)} (a (*@$\kappa$@*) : (*@$\mathbb{R}$@*)) (w r : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)),
+  (*@$\kappa$@*) (*@$\ne$@*) 0 (*@$\to$@*)
+    Function.Injective r (*@$\to$@*)
+      ((*@$\forall$@*) (i : Fin K), r i (*@$\ne$@*) 0) (*@$\to$@*)
+        ((*@$\forall$@*) (i : Fin K), w i (*@$\ne$@*) 0) (*@$\to$@*) IsCoprime (CurrentMM.tfBottomRev a (*@$\kappa$@*) w r) (CurrentMM.tfTopRev (*@$\kappa$@*) r)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_cayley\_hamilton\_impulse\_rational}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumAndMinimalityClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {d : (*@$\mathbb{N}$@*)} (A : Matrix (Fin d) (Fin d) (*@$\mathbb{R}$@*)) (b' c' : Fin d (*@$\to$@*) (*@$\mathbb{R}$@*)) (d0 : (*@$\mathbb{R}$@*)) (h : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+  h 0 = d0 (*@$\to$@*)
+    ((*@$\forall$@*) (t : (*@$\mathbb{N}$@*)), h (t + 1) = c' (*@$\cdot$@*)(*@$_v$@*) (A ^ t).mulVec b') (*@$\to$@*)
+      (*@$\exists$@*) P Q, Polynomial.eval 0 Q = 1 (*@$\wedge$@*) Q (*@$\ne$@*) 0 (*@$\wedge$@*) Q.natDegree (*@$\le$@*) d (*@$\wedge$@*) P.natDegree (*@$\le$@*) d (*@$\wedge$@*) PowerSeries.mk h * (*@$\uparrow$@*)Q = (*@$\uparrow$@*)P
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_kalman\_mcmillan\_minimal\_dimension}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumAndMinimalityClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K d : (*@$\mathbb{N}$@*)} (a (*@$\kappa$@*) : (*@$\mathbb{R}$@*)) (q rate : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)),
+  (*@$\kappa$@*) (*@$\ne$@*) 0 (*@$\to$@*)
+    ((*@$\forall$@*) (i : Fin K), 0 < rate i) (*@$\to$@*)
+      ((*@$\forall$@*) (i : Fin K), rate i < 1) (*@$\to$@*)
+        ((*@$\forall$@*) (i : Fin K), q i (*@$\ne$@*) 0) (*@$\to$@*)
+          Function.Injective rate (*@$\to$@*)
+            (*@$\forall$@*) (A : Matrix (Fin d) (Fin d) (*@$\mathbb{R}$@*)) (b' c' : Fin d (*@$\to$@*) (*@$\mathbb{R}$@*)) (d0 : (*@$\mathbb{R}$@*)),
+              CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q rate 0 = d0 (*@$\to$@*)
+                ((*@$\forall$@*) (t : (*@$\mathbb{N}$@*)), CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q rate (t + 1) = c' (*@$\cdot$@*)(*@$_v$@*) (A ^ t).mulVec b') (*@$\to$@*)
+                  K (*@$\le$@*) d (*@$\wedge$@*) (a (*@$\ne$@*) 0 (*@$\to$@*) K + 1 (*@$\le$@*) d)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_kalman\_state\_first\_minimal\_dimension}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumAndMinimalityClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K d : (*@$\mathbb{N}$@*)} (a (*@$\kappa$@*) : (*@$\mathbb{R}$@*)) (q rate : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)),
+  a (*@$\ne$@*) 0 (*@$\to$@*)
+    (*@$\kappa$@*) (*@$\ne$@*) 0 (*@$\to$@*)
+      ((*@$\forall$@*) (i : Fin K), 0 < rate i) (*@$\to$@*)
+        ((*@$\forall$@*) (i : Fin K), rate i < 1) (*@$\to$@*)
+          ((*@$\forall$@*) (i : Fin K), q i (*@$\ne$@*) 0) (*@$\to$@*)
+            Function.Injective rate (*@$\to$@*)
+              (*@$\forall$@*) (J : Matrix (Fin d) (Fin d) (*@$\mathbb{R}$@*)) (b' c' : Fin d (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                ((*@$\forall$@*) (t : (*@$\mathbb{N}$@*)), CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q rate t = c' (*@$\cdot$@*)(*@$_v$@*) (J ^ t).mulVec b') (*@$\to$@*) K + 1 (*@$\le$@*) d
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_inventory\_foc}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1InventoryEquilibrium.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K : (*@$\mathbb{N}$@*)} (A V ab (*@$\kappa$@*) D : (*@$\mathbb{R}$@*)) (w r (*@$\beta$@*) u : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)) (Hprev (*@$\xi$@*) : (*@$\mathbb{R}$@*)),
+  D (*@$\ne$@*) 0 (*@$\to$@*)
+    ((*@$\forall$@*) (i : Fin K), (*@$\beta$@*) i * (D - r i) = (*@$\kappa$@*)) (*@$\to$@*)
+      D = 1 - (*@$\sum$@*) i, (*@$\beta$@*) i * w i (*@$\to$@*)
+        (*@$\kappa$@*) * (D - ab) = A * V * D (*@$\to$@*)
+          have H := ab * Hprev - (*@$\sum$@*) i, u i - (*@$\xi$@*);
+          have x := (-(*@$\kappa$@*) * H + (*@$\sum$@*) i, (*@$\beta$@*) i * r i * u i) / D;
+          have u' := fun i => r i * u i + w i * x;
+          have H' := ab * H - (*@$\sum$@*) i, u' i;
+          have x' := (-(*@$\kappa$@*) * H' + (*@$\sum$@*) i, (*@$\beta$@*) i * r i * u' i) / D;
+          x' - x = A * V * H
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_inventory\_small\_feedback}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1InventoryIFT.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (A sF2 sX2 ab k0 : (*@$\mathbb{R}$@*)) (g : (*@$\mathbb{R}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (g' : (*@$\mathbb{R}$@*)),
+  HasStrictDerivAt g g' 1 (*@$\to$@*)
+    A * (sF2 + k0 ^ 2 * sX2) = k0 * (1 - ab) (*@$\to$@*)
+      1 - ab - 2 * A * k0 * sX2 (*@$\ne$@*) 0 (*@$\to$@*)
+        (*@$\exists$@*) U (*@$\in$@*) nhds (k0, 1),
+          (*@$\exists$@*) sol,
+            sol 0 = (k0, 1) (*@$\wedge$@*)
+              ((*@$\forall$@*)(*@$^{f}$@*) ((*@$\epsilon$@*) : (*@$\mathbb{R}$@*)) in nhds 0,
+                  sol (*@$\epsilon$@*) (*@$\in$@*) U (*@$\wedge$@*)
+                    (sol (*@$\epsilon$@*)).2 + (*@$\epsilon$@*) * (sol (*@$\epsilon$@*)).1 * g (sol (*@$\epsilon$@*)).2 - 1 = 0 (*@$\wedge$@*)
+                      (sol (*@$\epsilon$@*)).1 * ((sol (*@$\epsilon$@*)).2 - ab) * (sol (*@$\epsilon$@*)).2 - A * (sF2 * (sol (*@$\epsilon$@*)).2 ^ 2 + (sol (*@$\epsilon$@*)).1 ^ 2 * sX2) = 0 (*@$\wedge$@*)
+                        (*@$\forall$@*) q (*@$\in$@*) U,
+                          q.2 + (*@$\epsilon$@*) * q.1 * g q.2 - 1 = 0 (*@$\to$@*)
+                            q.1 * (q.2 - ab) * q.2 - A * (sF2 * q.2 ^ 2 + q.1 ^ 2 * sX2) = 0 (*@$\to$@*) q = sol (*@$\epsilon$@*)) (*@$\wedge$@*)
+                HasDerivAt (fun (*@$\epsilon$@*) => (sol (*@$\epsilon$@*)).2) (-(k0 * g 1)) 0 (*@$\wedge$@*)
+                  HasDerivAt (fun (*@$\epsilon$@*) => (sol (*@$\epsilon$@*)).1) (k0 ^ 2 * (ab + 2 * A * k0 * sX2) * g 1 / (1 - ab - 2 * A * k0 * sX2))
+                    0
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_inventory\_stieltjes\_invariance}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumAndMinimalityClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K K' : (*@$\mathbb{N}$@*)} (A sF2 sX2 ab : (*@$\mathbb{R}$@*)) (w r : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)) (w' r' : Fin K' (*@$\to$@*) (*@$\mathbb{R}$@*)),
+  ((*@$\forall$@*) ((*@$\rho$@*) : (*@$\mathbb{R}$@*)), CurrentMM.mergedWeight Finset.univ r w (*@$\rho$@*) = CurrentMM.mergedWeight Finset.univ r' w' (*@$\rho$@*)) (*@$\to$@*)
+    (*@$\forall$@*) ((*@$\kappa$@*) D V : (*@$\mathbb{R}$@*)),
+      ((*@$\forall$@*) (i : Fin K), D (*@$\ne$@*) r i) (*@$\to$@*)
+        ((*@$\forall$@*) (j : Fin K'), D (*@$\ne$@*) r' j) (*@$\to$@*)
+          (*@$\sum$@*) i, w i / (D - r i) = (*@$\sum$@*) j, w' j / (D - r' j) (*@$\wedge$@*)
+            (D = 1 - (*@$\kappa$@*) * (*@$\sum$@*) i, w i / (D - r i) (*@$\wedge$@*) (*@$\kappa$@*) * (D - ab) = A * V * D (*@$\wedge$@*) V = sF2 + (*@$\kappa$@*) ^ 2 * sX2 / D ^ 2 (*@$\leftrightarrow$@*)
+                D = 1 - (*@$\kappa$@*) * (*@$\sum$@*) j, w' j / (D - r' j) (*@$\wedge$@*) (*@$\kappa$@*) * (D - ab) = A * V * D (*@$\wedge$@*) V = sF2 + (*@$\kappa$@*) ^ 2 * sX2 / D ^ 2) (*@$\wedge$@*)
+              (*@$\forall$@*) (m : (*@$\mathbb{N}$@*)), (*@$\sum$@*) i, w i * (D - ab) / (D - r i) * r i ^ m = (*@$\sum$@*) j, w' j * (D - ab) / (D - r' j) * r' j ^ m
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_inventory\_small\_feedback\_uniform}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumAndMinimalityClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (A sF sXi abar (*@$\delta$@*) M0 M1 M2 (*@$\epsilon$@*) : (*@$\mathbb{R}$@*)),
+  0 < A (*@$\to$@*)
+    0 < sF (*@$\to$@*)
+      0 < sXi (*@$\to$@*)
+        0 (*@$\le$@*) abar (*@$\to$@*)
+          0 < (*@$\delta$@*) (*@$\to$@*)
+            abar + 2 * A * sF * sXi < 1 - (*@$\delta$@*) (*@$\to$@*)
+              ((*@$\forall$@*) D (*@$\in$@*) Set.Icc (1 - (*@$\delta$@*)) (1 + (*@$\delta$@*)), |CurrentMM.p1_kappaMinus A sF sXi abar D| (*@$\le$@*) M0) (*@$\to$@*)
+                ((*@$\forall$@*) D (*@$\in$@*) Set.Icc (1 - (*@$\delta$@*)) (1 + (*@$\delta$@*)), |CurrentMM.p1_kappaMinusDeriv A sF sXi abar D| (*@$\le$@*) M1) (*@$\to$@*)
+                  ((*@$\forall$@*) D (*@$\in$@*) Set.Icc (1 - (*@$\delta$@*)) (1 + (*@$\delta$@*)), |CurrentMM.p1_kappaMinusSecondDeriv A sF sXi abar D| (*@$\le$@*) M2) (*@$\to$@*)
+                    0 < M0 (*@$\to$@*)
+                      0 (*@$\le$@*) M1 (*@$\to$@*)
+                        0 (*@$\le$@*) M2 (*@$\to$@*)
+                          0 (*@$\le$@*) (*@$\epsilon$@*) (*@$\to$@*)
+                            M0 * (*@$\epsilon$@*) (*@$\le$@*) (*@$\delta$@*) (*@$\to$@*)
+                              (M0 + M1) * (*@$\epsilon$@*) < 1 (*@$\to$@*)
+                                (*@$\forall$@*) (SM SM' : (*@$\mathbb{R}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                                  ((*@$\forall$@*) D (*@$\in$@*) Set.Icc (1 - (*@$\delta$@*)) (1 + (*@$\delta$@*)), HasDerivAt SM (SM' D) D) (*@$\to$@*)
+                                    ((*@$\forall$@*) D (*@$\in$@*) Set.Icc (1 - (*@$\delta$@*)) (1 + (*@$\delta$@*)), |SM D| + |SM' D| (*@$\le$@*) (*@$\epsilon$@*)) (*@$\to$@*)
+                                      have k0 := CurrentMM.p1_kappaMinus A sF sXi abar 1;
+                                      have lam0 := CurrentMM.p1_fragilityDisc A sF sXi abar 1;
+                                      (*@$\exists$@*)! Dstar,
+                                        Dstar (*@$\in$@*) Set.Icc (1 - (*@$\delta$@*)) (1 + (*@$\delta$@*)) (*@$\wedge$@*)
+                                          Dstar = 1 - CurrentMM.p1_kappaMinus A sF sXi abar Dstar * SM Dstar (*@$\wedge$@*)
+                                            |Dstar - (1 - k0 * SM 1)| (*@$\le$@*) M0 * (M0 + M1) * (*@$\epsilon$@*) ^ 2 (*@$\wedge$@*)
+                                              |CurrentMM.p1_kappaMinus A sF sXi abar Dstar -
+                                                    (k0 + k0 ^ 2 * (abar + 2 * A * k0 * sXi ^ 2) / (*@$\surd$@*)lam0 * SM 1)| (*@$\le$@*)
+                                                (M1 * M0 * (M0 + M1) + M2 * M0 ^ 2 / 2) * (*@$\epsilon$@*) ^ 2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_fragility\_kappaMinus\_deriv\_signs}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumAndMinimalityClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (A sF sXi abar D : (*@$\mathbb{R}$@*)),
+  0 < A (*@$\to$@*)
+    0 < sF (*@$\to$@*)
+      0 < sXi (*@$\to$@*)
+        0 (*@$\le$@*) abar (*@$\to$@*)
+          abar + 2 * A * sF * sXi < D (*@$\to$@*)
+            0 < CurrentMM.p1_kappaMinus A sF sXi abar D (*@$\wedge$@*)
+              CurrentMM.p1_kappaMinusDeriv A sF sXi abar D < 0 (*@$\wedge$@*) 0 < CurrentMM.p1_kappaMinusSecondDeriv A sF sXi abar D
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_fragility\_FDD\_pos\_all\_K}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumAndMinimalityClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K : (*@$\mathbb{N}$@*)},
+  0 < K (*@$\to$@*)
+    (*@$\forall$@*) (A sF sXi abar lam D : (*@$\mathbb{R}$@*)) (w r : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)),
+      0 < A (*@$\to$@*)
+        0 < sF (*@$\to$@*)
+          0 < sXi (*@$\to$@*)
+            0 (*@$\le$@*) abar (*@$\to$@*)
+              0 < lam (*@$\to$@*)
+                ((*@$\forall$@*) (i : Fin K), 0 < w i) (*@$\to$@*)
+                  ((*@$\forall$@*) (i : Fin K), r i < D) (*@$\to$@*)
+                    abar + 2 * A * sF * sXi < D (*@$\to$@*)
+                      have SM := (*@$\sum$@*) i, w i / (D - r i);
+                      have SM' := -(*@$\sum$@*) i, w i / (D - r i) ^ 2;
+                      have SM'' := (*@$\sum$@*) i, 2 * w i / (D - r i) ^ 3;
+                      have FDD :=
+                        lam *
+                          (CurrentMM.p1_kappaMinusSecondDeriv A sF sXi abar D * SM +
+                              2 * CurrentMM.p1_kappaMinusDeriv A sF sXi abar D * SM' +
+                            CurrentMM.p1_kappaMinus A sF sXi abar D * SM'');
+                      HasDerivAt (fun x => x - 1 + lam * CurrentMM.p1_kappaMinus A sF sXi abar x * (*@$\sum$@*) i, w i / (x - r i))
+                          (1 +
+                            lam *
+                              (CurrentMM.p1_kappaMinusDeriv A sF sXi abar D * SM +
+                                CurrentMM.p1_kappaMinus A sF sXi abar D * SM'))
+                          D (*@$\wedge$@*)
+                        HasDerivAt
+                            (fun x =>
+                              1 +
+                                lam *
+                                  (CurrentMM.p1_kappaMinusDeriv A sF sXi abar x * (*@$\sum$@*) i, w i / (x - r i) +
+                                    CurrentMM.p1_kappaMinus A sF sXi abar x * -(*@$\sum$@*) i, w i / (x - r i) ^ 2))
+                            FDD D (*@$\wedge$@*)
+                          0 < FDD
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_fragility\_sqrt\_fold\_asymptotics}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumAndMinimalityClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (D_crit lam_crit lam D g_min g_max m2 M2 : (*@$\mathbb{R}$@*)),
+  0 < g_min (*@$\to$@*)
+    g_min (*@$\le$@*) g_max (*@$\to$@*)
+      0 < m2 (*@$\to$@*)
+        m2 (*@$\le$@*) M2 (*@$\to$@*)
+          lam < lam_crit (*@$\to$@*)
+            D_crit < D (*@$\to$@*)
+              m2 / 2 * (D - D_crit) ^ 2 (*@$\le$@*) (lam_crit - lam) * g_max (*@$\to$@*)
+                (lam_crit - lam) * g_min (*@$\le$@*) M2 / 2 * (D - D_crit) ^ 2 (*@$\to$@*)
+                  (*@$\forall$@*) (FD D_deriv : (*@$\mathbb{R}$@*)),
+                    0 < FD (*@$\to$@*)
+                      FD (*@$\le$@*) M2 * (D - D_crit) (*@$\to$@*)
+                        FD * D_deriv + g_min (*@$\le$@*) 0 (*@$\to$@*)
+                          (*@$\surd$@*)(2 * g_min / M2) * (*@$\surd$@*)(lam_crit - lam) (*@$\le$@*) D - D_crit (*@$\wedge$@*)
+                            D - D_crit (*@$\le$@*) (*@$\surd$@*)(2 * g_max / m2) * (*@$\surd$@*)(lam_crit - lam) (*@$\wedge$@*)
+                              g_min / (M2 * (*@$\surd$@*)(2 * g_max / m2)) / (*@$\surd$@*)(lam_crit - lam) (*@$\le$@*) -D_deriv
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_eq\_realize\_D}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumReducedForm.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K : (*@$\mathbb{N}$@*)} (as ks W D : (*@$\mathbb{R}$@*)) (wt r : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)),
+  (*@$\sum$@*) i, wt i = W (*@$\to$@*)
+    1 - as (*@$\ne$@*) 0 (*@$\to$@*)
+      D (*@$\ne$@*) 0 (*@$\to$@*)
+        D = 1 - ks * W / (1 - as) (*@$\to$@*)
+          ((*@$\forall$@*) (i : Fin K), D - r i (*@$\ne$@*) 0) (*@$\to$@*) D + ks * D * (*@$\sum$@*) i, wt i * (D - r i) / (D - as * D) / (D - r i) = 1
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_eq\_scaled\_cohort}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumReducedForm.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (ab D r w u x : (*@$\mathbb{R}$@*)), (D - ab) / (D - r) * (r * u + w * x) = r * ((D - ab) / (D - r) * u) + (D - ab) * w / (D - r) * x
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_eqreduced\_transmission\_zeros}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumAndMinimalityClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K : (*@$\mathbb{N}$@*)} (ab (*@$\kappa$@*) D : (*@$\mathbb{R}$@*)) (w r : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)),
+  0 < ab (*@$\to$@*)
+    0 < (*@$\kappa$@*) (*@$\to$@*)
+      ab < D (*@$\to$@*)
+        ((*@$\forall$@*) (i : Fin K), r i < D) (*@$\to$@*)
+          Function.Injective r (*@$\to$@*)
+            ((*@$\forall$@*) (i : Fin K), 0 < r i) (*@$\to$@*)
+              ((*@$\forall$@*) (i : Fin K), r i < 1) (*@$\to$@*)
+                ((*@$\forall$@*) (i : Fin K), 0 < w i) (*@$\to$@*)
+                  have as := ab / D;
+                  have ks := (*@$\kappa$@*) / D;
+                  have wt := fun i => w i * (D - ab) / (D - r i);
+                  ((*@$\forall$@*) (z : (*@$\mathbb{C}$@*)),
+                      Polynomial.eval z (Polynomial.map (algebraMap (*@$\mathbb{R}$@*) (*@$\mathbb{C}$@*)) (CurrentMM.tfTop ks r)) = 0 (*@$\leftrightarrow$@*)
+                        z = 0 (*@$\vee$@*) (*@$\exists$@*) i, z = (*@$\uparrow$@*)(r i)) (*@$\wedge$@*)
+                    ((*@$\forall$@*) (z : (*@$\mathbb{C}$@*)),
+                        Polynomial.eval z (Polynomial.map (algebraMap (*@$\mathbb{R}$@*) (*@$\mathbb{C}$@*)) (CurrentMM.tfTop ks r)) = 0 (*@$\to$@*)
+                          Polynomial.eval z (Polynomial.map (algebraMap (*@$\mathbb{R}$@*) (*@$\mathbb{C}$@*)) (CurrentMM.tfBottom as ks wt r)) (*@$\ne$@*) 0) (*@$\wedge$@*)
+                      (*@$\forall$@*) (z : (*@$\mathbb{C}$@*)),
+                        Polynomial.eval z (Polynomial.map (algebraMap (*@$\mathbb{R}$@*) (*@$\mathbb{C}$@*)) (CurrentMM.tfTop ks r)) = 0 (*@$\to$@*) (*@$\|$@*)z(*@$\|$@*) < 1
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_eqreduced\_measure\_bijection}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumAndMinimalityClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K K' : (*@$\mathbb{N}$@*)} (ab (*@$\kappa$@*) D : (*@$\mathbb{R}$@*)) (w r : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)) (w' r' : Fin K' (*@$\to$@*) (*@$\mathbb{R}$@*)),
+  0 < D (*@$\to$@*)
+    ab < D (*@$\to$@*)
+      ab / D < 1 (*@$\to$@*)
+        ((*@$\forall$@*) (i : Fin K), r i < D) (*@$\to$@*)
+          ((*@$\forall$@*) (j : Fin K'), r' j < D) (*@$\to$@*)
+            D = 1 - (*@$\kappa$@*) * (*@$\sum$@*) i, w i / (D - r i) (*@$\to$@*)
+              have as := ab / D;
+              have ks := (*@$\kappa$@*) / D;
+              have wt := fun i => w i * (D - ab) / (D - r i);
+              have wt' := fun j => w' j * (D - ab) / (D - r' j);
+              (((*@$\forall$@*) ((*@$\rho$@*) : (*@$\mathbb{R}$@*)), CurrentMM.mergedWeight Finset.univ r wt (*@$\rho$@*) = CurrentMM.mergedWeight Finset.univ r' wt' (*@$\rho$@*)) (*@$\leftrightarrow$@*)
+                  (*@$\forall$@*) ((*@$\rho$@*) : (*@$\mathbb{R}$@*)), CurrentMM.mergedWeight Finset.univ r w (*@$\rho$@*) = CurrentMM.mergedWeight Finset.univ r' w' (*@$\rho$@*)) (*@$\wedge$@*)
+                D = 1 - (ks * (*@$\sum$@*) i, wt i) / (1 - as) (*@$\wedge$@*)
+                  ab = as * D (*@$\wedge$@*) (*@$\kappa$@*) = ks * D (*@$\wedge$@*) (*@$\forall$@*) (i : Fin K), w i = wt i * (D - r i) / (D - ab)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_eqreduced\_minimax\_lower\_bound\_uniform}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumAndMinimalityClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (L : (*@$\mathbb{N}$@*)) (as ks c d W s sF2 sX2 : (*@$\mathbb{R}$@*)) (N T : (*@$\mathbb{N}$@*)) (qtilde rate qtilde' rate' : Fin (L + 1) (*@$\to$@*) (*@$\mathbb{R}$@*)) (variance : NNReal),
+  variance (*@$\ne$@*) 0 (*@$\to$@*)
+    0 (*@$\le$@*) as (*@$\to$@*)
+      as < 1 (*@$\to$@*)
+        0 < ks (*@$\to$@*)
+          0 < sF2 (*@$\to$@*)
+            0 < sX2 (*@$\to$@*)
+              0 (*@$\le$@*) c (*@$\to$@*)
+                0 < d (*@$\to$@*)
+                  c + d < 1 (*@$\to$@*)
+                    0 < W (*@$\to$@*)
+                      |as| + |ks| * (W / (1 - (c + d))) (*@$\le$@*) s (*@$\to$@*)
+                        s < 1 (*@$\to$@*)
+                          ((*@$\forall$@*) (i : Fin (L + 1)), 1 - rate i = c + d * CurrentMM.gridNode L (2 * (*@$\uparrow$@*)i + 1)) (*@$\to$@*)
+                            ((*@$\forall$@*) (i : Fin (L + 1)), 1 - rate' i = c + d * CurrentMM.gridNode L (2 * (*@$\uparrow$@*)i)) (*@$\to$@*)
+                              ((*@$\forall$@*) (i : Fin (L + 1)),
+                                  qtilde i * rate i = W * (*@$\uparrow$@*)((2 * L + 1).choose (2 * (*@$\uparrow$@*)i + 1)) / 2 ^ (2 * L)) (*@$\to$@*)
+                                ((*@$\forall$@*) (i : Fin (L + 1)),
+                                    qtilde' i * rate' i = W * (*@$\uparrow$@*)((2 * L + 1).choose (2 * (*@$\uparrow$@*)i)) / 2 ^ (2 * L)) (*@$\to$@*)
+                                  have D := 1 - ks * W / (1 - as);
+                                  have ab := as * D;
+                                  have (*@$\kappa$@*) := ks * D;
+                                  have V := sF2 + ks ^ 2 * sX2;
+                                  have A := ks * D * (1 - as) / V;
+                                  have w := fun i => qtilde i * rate i * (D - (1 - rate i)) / (D - ab);
+                                  have w' := fun i => qtilde' i * rate' i * (D - (1 - rate' i)) / (D - ab);
+                                  0 < D (*@$\wedge$@*)
+                                    ((*@$\forall$@*) (i : Fin (L + 1)), 1 - rate i < D) (*@$\wedge$@*)
+                                      ((*@$\forall$@*) (i : Fin (L + 1)), 1 - rate' i < D) (*@$\wedge$@*)
+                                        ((*@$\forall$@*) (i : Fin (L + 1)), 0 < w i) (*@$\wedge$@*)
+                                          ((*@$\forall$@*) (i : Fin (L + 1)), 0 < w' i) (*@$\wedge$@*)
+                                            D + (*@$\kappa$@*) * (*@$\sum$@*) i, w i / (D - (1 - rate i)) = 1 (*@$\wedge$@*)
+                                              D + (*@$\kappa$@*) * (*@$\sum$@*) i, w' i / (D - (1 - rate' i)) = 1 (*@$\wedge$@*)
+                                                (*@$\kappa$@*) * (D - ab) = A * V * D (*@$\wedge$@*)
+                                                  (*@$\forall$@*) ((*@$\alpha$@*)(*@$_0$@*) (*@$\beta$@*)(*@$_0$@*) : (*@$\mathbb{R}$@*)),
+                                                    (*@$\alpha$@*)(*@$_0$@*) + (*@$\beta$@*)(*@$_0$@*) (*@$\le$@*) 1 (*@$\to$@*)
+                                                      (*@$\forall$@*) (Ev : Set (CurrentMM.ObservationRecord (N * T))),
+                                                        MeasurableSet Ev (*@$\to$@*)
+                                                          (CurrentMM.gaussianRecordLaw (N * T)
+                                                                    (CurrentMM.p1RepeatedMean N T
+                                                                      (CurrentMM.actualCohortImpulse as ks qtilde rate))
+                                                                    variance).real
+                                                                Ev (*@$\le$@*)
+                                                              (*@$\alpha$@*)(*@$_0$@*) (*@$\to$@*)
+                                                            (CurrentMM.gaussianRecordLaw (N * T)
+                                                                      (CurrentMM.p1RepeatedMean N T
+                                                                        (CurrentMM.actualCohortImpulse as ks qtilde'
+                                                                          rate'))
+                                                                      variance).real
+                                                                  Ev(*@$^{c}$@*) (*@$\le$@*)
+                                                                (*@$\beta$@*)(*@$_0$@*) (*@$\to$@*)
+                                                              4 * (*@$\uparrow$@*)variance * (1 - (*@$\alpha$@*)(*@$_0$@*) - (*@$\beta$@*)(*@$_0$@*)) ^ 2 (*@$\le$@*)
+                                                                (*@$\uparrow$@*)N *
+                                                                  (2 * ks ^ 2 * W /
+                                                                        ((1 - (c + d)) ^ (2 * L + 2) * (1 - s) ^ 2) *
+                                                                      d ^ (2 * L + 1)) ^
+                                                                    2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision8.interv\_same}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision8.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {Pop : Type u_1} {Flow : Type u_2} {Law : Type u_3} (F : Pop (*@$\to$@*) Flow) (law : Flow (*@$\to$@*) Law)
+  (act : Law (*@$\to$@*) (*@$\mathbb{R}$@*)) (A B : Pop), F A = F B (*@$\to$@*) act (law (F A)) = act (law (F B))
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision8.interv\_tv}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision8.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (pSafe pUnsafe (*@$\delta$@*) : (*@$\mathbb{R}$@*)), |pSafe - pUnsafe| (*@$\le$@*) (*@$\delta$@*) (*@$\to$@*) pSafe - (*@$\delta$@*) (*@$\le$@*) pUnsafe
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_gauss\_radau\_general\_K\_exists}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (K : (*@$\mathbb{N}$@*)) (hK : 2 (*@$\le$@*) K),
+  (*@$\exists$@*) sG wG sR wR,
+    StrictMono sG (*@$\wedge$@*)
+      StrictMono sR (*@$\wedge$@*)
+        sR (*@$\langle$@*)0, (*@$\cdots$@*)(*@$\rangle$@*) = -1 (*@$\wedge$@*)
+          ((*@$\forall$@*) (i : Fin K), -1 < sG i (*@$\wedge$@*) sG i < 1) (*@$\wedge$@*)
+            ((*@$\forall$@*) (i : Fin K), |sG i| (*@$\le$@*) 1) (*@$\wedge$@*)
+              ((*@$\forall$@*) (i : Fin K), |sR i| (*@$\le$@*) 1) (*@$\wedge$@*)
+                ((*@$\forall$@*) (i : Fin K), 0 < wG i) (*@$\wedge$@*)
+                  ((*@$\forall$@*) (i : Fin K), 0 < wR i) (*@$\wedge$@*)
+                    (*@$\sum$@*) i, wG i = 1 (*@$\wedge$@*)
+                      (*@$\sum$@*) i, wR i = 1 (*@$\wedge$@*)
+                        ((*@$\forall$@*) j < 2 * K - 1, (*@$\sum$@*) i, wG i * sG i ^ j = (*@$\sum$@*) i, wR i * sR i ^ j) (*@$\wedge$@*)
+                          (*@$\sum$@*) i, wG i * sG i ^ (2 * K - 1) (*@$\ne$@*) (*@$\sum$@*) i, wR i * sR i ^ (2 * K - 1)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_kcohort\_response\_l2\_lower\_bound}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K K' : (*@$\mathbb{N}$@*)} (n T : (*@$\mathbb{N}$@*)) (a (*@$\kappa$@*) c d : (*@$\mathbb{R}$@*)) (q rate : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)) (q' rate' : Fin K' (*@$\to$@*) (*@$\mathbb{R}$@*)) (w sn : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*))
+  (w' sn' : Fin K' (*@$\to$@*) (*@$\mathbb{R}$@*)),
+  ((*@$\forall$@*) (i : Fin K), 1 - rate i = c + d * sn i) (*@$\to$@*)
+    ((*@$\forall$@*) (j : Fin K'), 1 - rate' j = c + d * sn' j) (*@$\to$@*)
+      ((*@$\forall$@*) (i : Fin K), q i * rate i = w i) (*@$\to$@*)
+        ((*@$\forall$@*) (j : Fin K'), q' j * rate' j = w' j) (*@$\to$@*)
+          ((*@$\forall$@*) j < n, (*@$\sum$@*) i, w i * sn i ^ j = (*@$\sum$@*) j', w' j' * sn' j' ^ j) (*@$\to$@*)
+            0 (*@$\le$@*) d (*@$\to$@*)
+              n + 2 (*@$\le$@*) T (*@$\to$@*)
+                have h := CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q rate;
+                have h' := CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q' rate';
+                have Mgap := |(*@$\sum$@*) i, w i * sn i ^ n - (*@$\sum$@*) j', w' j' * sn' j' ^ n|;
+                (*@$\kappa$@*) ^ 2 * Mgap * d ^ n (*@$\le$@*) (*@$\surd$@*)((*@$\sum$@*) t (*@$\in$@*) Finset.range T, (h t - h' t) ^ 2)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_thm\_kcohort\_gauss\_radau\_every\_K}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (K : (*@$\mathbb{N}$@*)),
+  2 (*@$\le$@*) K (*@$\to$@*)
+    (*@$\forall$@*) (a (*@$\kappa$@*) c d W s : (*@$\mathbb{R}$@*)),
+      (*@$\kappa$@*) (*@$\ne$@*) 0 (*@$\to$@*)
+        0 (*@$\le$@*) c (*@$\to$@*)
+          0 (*@$\le$@*) d (*@$\to$@*)
+            0 < c + d (*@$\to$@*)
+              c + d < 1 (*@$\to$@*)
+                0 < W (*@$\to$@*)
+                  |a| + |(*@$\kappa$@*)| * (W / (1 - (c + d))) (*@$\le$@*) s (*@$\to$@*)
+                    s < 1 (*@$\to$@*)
+                      (*@$\exists$@*) sG wG sR wR gK,
+                        0 < gK (*@$\wedge$@*)
+                          StrictMono sG (*@$\wedge$@*)
+                            StrictMono sR (*@$\wedge$@*)
+                              ((*@$\forall$@*) (i : Fin K), 0 < wG i) (*@$\wedge$@*)
+                                ((*@$\forall$@*) (i : Fin K), 0 < wR i) (*@$\wedge$@*)
+                                  (*@$\sum$@*) i, wG i = 1 (*@$\wedge$@*)
+                                    (*@$\sum$@*) i, wR i = 1 (*@$\wedge$@*)
+                                      (*@$\forall$@*) (q rate q' rate' : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                                        ((*@$\forall$@*) (i : Fin K), 1 - rate i = c + d * sG i) (*@$\to$@*)
+                                          ((*@$\forall$@*) (i : Fin K), 1 - rate' i = c + d * sR i) (*@$\to$@*)
+                                            ((*@$\forall$@*) (i : Fin K), q i * rate i = W * wG i) (*@$\to$@*)
+                                              ((*@$\forall$@*) (i : Fin K), q' i * rate' i = W * wR i) (*@$\to$@*)
+                                                ((*@$\forall$@*) (T : (*@$\mathbb{N}$@*)),
+                                                    2 * K + 1 (*@$\le$@*) T (*@$\to$@*)
+                                                      (*@$\kappa$@*) ^ 2 * (W * gK) * d ^ (2 * K - 1) (*@$\le$@*)
+                                                        (*@$\surd$@*)((*@$\sum$@*) t (*@$\in$@*) Finset.range T,
+                                                            (CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q rate t -
+                                                                CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q' rate' t) ^
+                                                              2)) (*@$\wedge$@*)
+                                                  (*@$\forall$@*) (N T : (*@$\mathbb{N}$@*)) (variance : NNReal),
+                                                    variance (*@$\ne$@*) 0 (*@$\to$@*)
+                                                      (*@$\forall$@*) ((*@$\alpha$@*)(*@$_0$@*) (*@$\beta$@*)(*@$_0$@*) : (*@$\mathbb{R}$@*)),
+                                                        (*@$\alpha$@*)(*@$_0$@*) + (*@$\beta$@*)(*@$_0$@*) (*@$\le$@*) 1 (*@$\to$@*)
+                                                          (*@$\forall$@*) (Ev : Set (CurrentMM.ObservationRecord (N * T))),
+                                                            MeasurableSet Ev (*@$\to$@*)
+                                                              (CurrentMM.gaussianRecordLaw (N * T)
+                                                                        (CurrentMM.p1RepeatedMean N T
+                                                                          (CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q rate))
+                                                                        variance).real
+                                                                    Ev (*@$\le$@*)
+                                                                  (*@$\alpha$@*)(*@$_0$@*) (*@$\to$@*)
+                                                                (CurrentMM.gaussianRecordLaw (N * T)
+                                                                          (CurrentMM.p1RepeatedMean N T
+                                                                            (CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q'
+                                                                              rate'))
+                                                                          variance).real
+                                                                      Ev(*@$^{c}$@*) (*@$\le$@*)
+                                                                    (*@$\beta$@*)(*@$_0$@*) (*@$\to$@*)
+                                                                  4 * (*@$\uparrow$@*)variance * (1 - (*@$\alpha$@*)(*@$_0$@*) - (*@$\beta$@*)(*@$_0$@*)) ^ 2 (*@$\le$@*)
+                                                                    (*@$\uparrow$@*)N *
+                                                                      (2 * (*@$\kappa$@*) ^ 2 * W /
+                                                                            ((1 - (c + d)) ^ (2 * K) * (1 - s) ^ 2) *
+                                                                          d ^ (2 * K - 1)) ^
+                                                                        2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_thm\_passive\_cost\_gauss\_radau\_every\_K}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (K : (*@$\mathbb{N}$@*)) (hK : 2 (*@$\le$@*) K) (a (*@$\kappa$@*) c d W s : (*@$\mathbb{R}$@*)),
+  0 < (*@$\kappa$@*) (*@$\to$@*)
+    0 (*@$\le$@*) c (*@$\to$@*)
+      0 (*@$\le$@*) d (*@$\to$@*)
+        c + d < 1 (*@$\to$@*)
+          0 (*@$\le$@*) W (*@$\to$@*)
+            |a| + (*@$\kappa$@*) * (W / (1 - (c + d))) (*@$\le$@*) s (*@$\to$@*)
+              s < 1 (*@$\to$@*)
+                (*@$\exists$@*) sG wG sR wR,
+                  StrictMono sG (*@$\wedge$@*)
+                    StrictMono sR (*@$\wedge$@*)
+                      sR (*@$\langle$@*)0, (*@$\cdots$@*)(*@$\rangle$@*) = -1 (*@$\wedge$@*)
+                        ((*@$\forall$@*) (i : Fin K), 0 < wG i) (*@$\wedge$@*)
+                          ((*@$\forall$@*) (i : Fin K), 0 < wR i) (*@$\wedge$@*)
+                            (*@$\sum$@*) i, wG i = 1 (*@$\wedge$@*)
+                              (*@$\sum$@*) i, wR i = 1 (*@$\wedge$@*)
+                                (*@$\forall$@*) (q rate q' rate' : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                                  ((*@$\forall$@*) (i : Fin K), 1 - rate i = c + d * sG i) (*@$\to$@*)
+                                    ((*@$\forall$@*) (i : Fin K), 1 - rate' i = c + d * sR i) (*@$\to$@*)
+                                      ((*@$\forall$@*) (i : Fin K), q i * rate i = W * wG i) (*@$\to$@*)
+                                        ((*@$\forall$@*) (i : Fin K), q' i * rate' i = W * wR i) (*@$\to$@*)
+                                          (*@$\forall$@*) (M T : (*@$\mathbb{N}$@*)) (v : NNReal),
+                                            v (*@$\ne$@*) 0 (*@$\to$@*)
+                                              (*@$\forall$@*) (Ev : Set (Fin T (*@$\to$@*) (*@$\mathbb{R}$@*))),
+                                                MeasurableSet Ev (*@$\to$@*)
+                                                  (CurrentMM.obsLaw M T v fun j =>
+                                                            CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q rate j / (*@$\kappa$@*)).real
+                                                        Ev (*@$\le$@*)
+                                                      1 / 4 (*@$\to$@*)
+                                                    (CurrentMM.obsLaw M T v fun j =>
+                                                              CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q' rate' j / (*@$\kappa$@*)).real
+                                                          Ev(*@$^{c}$@*) (*@$\le$@*)
+                                                        1 / 4 (*@$\to$@*)
+                                                      1 (*@$\le$@*)
+                                                        2 * (1 + s) ^ 2 *
+                                                            ((*@$\kappa$@*) *
+                                                                  (2 * W * d ^ (2 * K - 1) *
+                                                                    (1 / (1 - (c + d)) ^ (2 * K))) /
+                                                                (1 - s) ^ 2) ^
+                                                              2 *
+                                                          (*@$\uparrow$@*)T
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_whittle\_kl\_integrand\_sandwich}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (u : (*@$\mathbb{R}$@*)), 1 / 2 (*@$\le$@*) u (*@$\to$@*) u (*@$\le$@*) 3 / 2 (*@$\to$@*) (u - 1) ^ 2 / 3 (*@$\le$@*) u - 1 - Real.log u (*@$\wedge$@*) u - 1 - Real.log u (*@$\le$@*) (u - 1) ^ 2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_thm\_prony\_upper\_bound}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1PronyUpper.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K : (*@$\mathbb{N}$@*)},
+  1 (*@$\le$@*) K (*@$\to$@*)
+    (*@$\forall$@*) (a (*@$\kappa$@*) : (*@$\mathbb{R}$@*)),
+      (*@$\kappa$@*) (*@$\ne$@*) 0 (*@$\to$@*)
+        (*@$\forall$@*) (S : Set (Fin K (*@$\to$@*) (*@$\mathbb{R}$@*))),
+          IsCompact S (*@$\to$@*)
+            (*@$\forall$@*) ((*@$\gamma$@*) : (*@$\mathbb{R}$@*)),
+              0 < (*@$\gamma$@*) (*@$\to$@*)
+                ((*@$\forall$@*) s (*@$\in$@*) S, (*@$\forall$@*) (i j : Fin K), i < j (*@$\to$@*) (*@$\gamma$@*) (*@$\le$@*) s j - s i) (*@$\to$@*)
+                  ((*@$\forall$@*) s (*@$\in$@*) S, (*@$\forall$@*) (i : Fin K), |s i| (*@$\le$@*) 1) (*@$\to$@*)
+                    (*@$\forall$@*) ((*@$\omega$@*)min (*@$\omega$@*)max : (*@$\mathbb{R}$@*)),
+                      0 < (*@$\omega$@*)min (*@$\to$@*)
+                        (*@$\omega$@*)min (*@$\le$@*) (*@$\omega$@*)max (*@$\to$@*)
+                          (*@$\forall$@*) (rc : (*@$\mathbb{R}$@*)),
+                            |rc| < 1 (*@$\to$@*)
+                              (*@$\exists$@*) c(*@$_0$@*) > 0,
+                                (*@$\exists$@*) Cst > 0,
+                                  (*@$\forall$@*) ((*@$\Delta$@*) : (*@$\mathbb{R}$@*)),
+                                    0 < (*@$\Delta$@*) (*@$\to$@*)
+                                      (*@$\Delta$@*) (*@$\le$@*) 1 - |rc| (*@$\to$@*)
+                                        (*@$\forall$@*) s (*@$\in$@*) S,
+                                          (*@$\forall$@*) ((*@$\omega$@*) : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                                            ((*@$\forall$@*) (i : Fin K), (*@$\omega$@*) i (*@$\in$@*) Set.Icc (*@$\omega$@*)min (*@$\omega$@*)max) (*@$\to$@*)
+                                              (*@$\forall$@*) (h : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                                                h 0 = (*@$\kappa$@*) (*@$\to$@*)
+                                                  ((*@$\forall$@*) (t : (*@$\mathbb{N}$@*)),
+                                                      h (t + 1) =
+                                                        a * h t +
+                                                          (*@$\kappa$@*) *
+                                                            (*@$\sum$@*) j (*@$\in$@*) Finset.range (t + 1),
+                                                              ((*@$\sum$@*) i, (*@$\omega$@*) i * (rc + (*@$\Delta$@*) * s i) ^ j) * h (t - j)) (*@$\to$@*)
+                                                    (*@$\forall$@*) {(*@$\Omega$@*) : Type u_1} [inst : MeasurableSpace (*@$\Omega$@*)]
+                                                      (P : MeasureTheory.Measure (*@$\Omega$@*))
+                                                      [MeasureTheory.IsProbabilityMeasure P] {N : (*@$\mathbb{N}$@*)},
+                                                      0 < N (*@$\to$@*)
+                                                        (*@$\forall$@*) ((*@$\xi$@*) : Fin N (*@$\to$@*) (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\Omega$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (v : NNReal),
+                                                          0 < v (*@$\to$@*)
+                                                            ((*@$\forall$@*) (t : (*@$\mathbb{N}$@*)),
+                                                                ProbabilityTheory.iIndepFun (fun n => (*@$\xi$@*) n t) P) (*@$\to$@*)
+                                                              ((*@$\forall$@*) (n : Fin N) (t : (*@$\mathbb{N}$@*)),
+                                                                  ProbabilityTheory.HasSubgaussianMGF ((*@$\xi$@*) n t) v P) (*@$\to$@*)
+                                                                (*@$\forall$@*) ((*@$\beta$@*) : (*@$\mathbb{R}$@*)),
+                                                                  0 < (*@$\beta$@*) (*@$\to$@*)
+                                                                    (*@$\beta$@*) < 1 (*@$\to$@*)
+                                                                      (*@$\surd$@*)(*@$\uparrow$@*)v / (*@$\surd$@*)(*@$\uparrow$@*)N * ((*@$\Delta$@*) ^ (2 * K - 1))(*@$^{-}$@*)(*@$^{1}$@*) (*@$\le$@*)
+                                                                          c(*@$_0$@*) / (*@$\surd$@*)(Real.log (4 * (*@$\uparrow$@*)K / (*@$\beta$@*))) (*@$\to$@*)
+                                                                        P.real
+                                                                            {(*@$\omega$@*)' |
+                                                                              (*@$\neg$@*)(((*@$\exists$@*) x, (*@$\cdots$@*)) (*@$\wedge$@*)
+                                                                                  (*@$\forall$@*) (x : CurrentMM.PronyParam K), (*@$\cdots$@*))} (*@$\le$@*)
+                                                                          (*@$\beta$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_symbol\_bounds}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumCut.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (a S m : (*@$\mathbb{R}$@*)) ((*@$\theta$@*) : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+  0 (*@$\le$@*) a (*@$\to$@*)
+    ((*@$\forall$@*) (j : (*@$\mathbb{N}$@*)), 0 (*@$\le$@*) (*@$\theta$@*) j) (*@$\to$@*)
+      HasSum (*@$\theta$@*) (S - a) (*@$\to$@*)
+        S (*@$\le$@*) 1 - m (*@$\to$@*)
+          0 (*@$\le$@*) m (*@$\to$@*)
+            (*@$\forall$@*) (z : (*@$\mathbb{C}$@*)),
+              (*@$\|$@*)z(*@$\|$@*) (*@$\le$@*) 1 (*@$\to$@*)
+                (Summable fun j => (*@$\uparrow$@*)((*@$\theta$@*) j) * z ^ (j + 1)) (*@$\wedge$@*)
+                  m (*@$\le$@*) (*@$\|$@*)1 - (*@$\uparrow$@*)a * z - (*@$\sum$@*)' (j : (*@$\mathbb{N}$@*)), (*@$\uparrow$@*)((*@$\theta$@*) j) * z ^ (j + 1)(*@$\|$@*) (*@$\wedge$@*)
+                    (*@$\|$@*)1 - (*@$\uparrow$@*)a * z - (*@$\sum$@*)' (j : (*@$\mathbb{N}$@*)), (*@$\uparrow$@*)((*@$\theta$@*) j) * z ^ (j + 1)(*@$\|$@*) (*@$\le$@*) 2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_passive\_budget\_rate}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumCut.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (L E (*@$\rho$@*)L m (*@$\beta$@*) T (*@$\epsilon$@*) : (*@$\mathbb{R}$@*)),
+  0 < L (*@$\to$@*)
+    0 < m (*@$\to$@*)
+      0 < (*@$\beta$@*) (*@$\to$@*)
+        0 < T (*@$\to$@*)
+          0 < (*@$\epsilon$@*) (*@$\to$@*)
+            E (*@$\le$@*) 8 * (*@$\surd$@*)L * (1 / (m * (*@$\surd$@*)(T * (*@$\beta$@*))) + (*@$\rho$@*)L / (m ^ 2 * (*@$\beta$@*))) (*@$\to$@*)
+              8 * L * (*@$\rho$@*)L / (m ^ 2 * (*@$\beta$@*)) + (*@$\rho$@*)L (*@$\le$@*) (*@$\epsilon$@*) / 2 (*@$\to$@*) 256 * L ^ 2 / (m ^ 2 * (*@$\beta$@*) * (*@$\epsilon$@*) ^ 2) (*@$\le$@*) T (*@$\to$@*) (*@$\surd$@*)L * E + (*@$\rho$@*)L (*@$\le$@*) (*@$\epsilon$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_passive\_taps\_rate}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumCut.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (L E (*@$\rho$@*)L m (*@$\beta$@*) T (*@$\tau$@*) (*@$\kappa$@*) : (*@$\mathbb{R}$@*)),
+  0 < L (*@$\to$@*)
+    0 < m (*@$\to$@*)
+      0 < (*@$\beta$@*) (*@$\to$@*)
+        0 < T (*@$\to$@*)
+          0 < (*@$\tau$@*) (*@$\to$@*)
+            0 < (*@$\kappa$@*) (*@$\to$@*)
+              E (*@$\le$@*) 8 * (*@$\surd$@*)L / (*@$\kappa$@*) * (1 / (m * (*@$\surd$@*)(T * (*@$\beta$@*))) + (*@$\rho$@*)L / (m ^ 2 * (*@$\beta$@*))) (*@$\to$@*)
+                8 * (*@$\surd$@*)L * (*@$\rho$@*)L / ((*@$\kappa$@*) * m ^ 2 * (*@$\beta$@*)) (*@$\le$@*) (*@$\tau$@*) / 2 (*@$\to$@*) 256 * L / ((*@$\kappa$@*) ^ 2 * m ^ 2 * (*@$\beta$@*) * (*@$\tau$@*) ^ 2) (*@$\le$@*) T (*@$\to$@*) E (*@$\le$@*) (*@$\tau$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{PublicationRevision13.halfwidth\_modulus}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision13.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (W R z (*@$\sigma$@*) cn N : (*@$\mathbb{R}$@*)),
+  0 < N (*@$\to$@*) W * R / 2 + z * (*@$\sigma$@*) * cn / (*@$\surd$@*)N = (2 * z * (*@$\sigma$@*) / (*@$\surd$@*)N * cn + W * R) / 2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_question\_modulus\_strong\_duality\_finite}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {n L : (*@$\mathbb{N}$@*)},
+  0 < n (*@$\to$@*)
+    (*@$\forall$@*) (r : Fin n (*@$\to$@*) (*@$\mathbb{R}$@*)) (g : (*@$\mathbb{R}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (W (*@$\delta$@*) V_primal (*@$\epsilon$@*) : (*@$\mathbb{R}$@*)),
+      0 (*@$\le$@*) W (*@$\to$@*)
+        0 (*@$\le$@*) (*@$\delta$@*) (*@$\to$@*)
+          0 (*@$\le$@*) V_primal (*@$\to$@*)
+            0 < (*@$\epsilon$@*) (*@$\to$@*)
+              ((*@$\forall$@*) (w0 w1 : Fin n (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                  ((*@$\forall$@*) (i : Fin n), 0 (*@$\le$@*) w0 i) (*@$\to$@*)
+                    ((*@$\forall$@*) (i : Fin n), 0 (*@$\le$@*) w1 i) (*@$\to$@*)
+                      (*@$\sum$@*) i, w0 i (*@$\le$@*) W (*@$\to$@*)
+                        (*@$\sum$@*) i, w1 i (*@$\le$@*) W (*@$\to$@*)
+                          (*@$\sum$@*) t, ((*@$\sum$@*) i, w1 i * r i ^ (*@$\uparrow$@*)t - (*@$\sum$@*) i, w0 i * r i ^ (*@$\uparrow$@*)t) ^ 2 (*@$\le$@*) (*@$\delta$@*) ^ 2 (*@$\to$@*)
+                            (*@$\sum$@*) i, w1 i * g (r i) - (*@$\sum$@*) i, w0 i * g (r i) (*@$\le$@*) V_primal) (*@$\to$@*)
+                (*@$\exists$@*) c,
+                  (*@$\forall$@*) (Hp Hm : (*@$\mathbb{R}$@*)),
+                    ((*@$\exists$@*) i, g (r i) - (*@$\sum$@*) t, c t * r i ^ (*@$\uparrow$@*)t = Hp) (*@$\to$@*)
+                      ((*@$\forall$@*) (i : Fin n), g (r i) - (*@$\sum$@*) t, c t * r i ^ (*@$\uparrow$@*)t (*@$\le$@*) Hp) (*@$\to$@*)
+                        ((*@$\exists$@*) i, g (r i) - (*@$\sum$@*) t, c t * r i ^ (*@$\uparrow$@*)t = Hm) (*@$\to$@*)
+                          ((*@$\forall$@*) (i : Fin n), Hm (*@$\le$@*) g (r i) - (*@$\sum$@*) t, c t * r i ^ (*@$\uparrow$@*)t) (*@$\to$@*)
+                            (*@$\delta$@*) * (*@$\surd$@*)((*@$\sum$@*) t, c t ^ 2) + W * max Hp 0 + W * max (-Hm) 0 < V_primal + (*@$\epsilon$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_question\_affine\_gaussian\_coverage}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {n L N : (*@$\mathbb{N}$@*)},
+  0 < N (*@$\to$@*)
+    (*@$\forall$@*) (w r : Fin n (*@$\to$@*) (*@$\mathbb{R}$@*)),
+      ((*@$\forall$@*) (i : Fin n), 0 (*@$\le$@*) w i) (*@$\to$@*)
+        (*@$\forall$@*) (W : (*@$\mathbb{R}$@*)),
+          (*@$\sum$@*) i, w i (*@$\le$@*) W (*@$\to$@*)
+            (*@$\forall$@*) (g : (*@$\mathbb{R}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (c : Fin L (*@$\to$@*) (*@$\mathbb{R}$@*)) (v : NNReal) (Hp Hm : (*@$\mathbb{R}$@*)),
+              ((*@$\forall$@*) (i : Fin n), g (r i) - (*@$\sum$@*) t, c t * r i ^ (*@$\uparrow$@*)t (*@$\le$@*) Hp) (*@$\to$@*)
+                ((*@$\forall$@*) (i : Fin n), Hm (*@$\le$@*) g (r i) - (*@$\sum$@*) t, c t * r i ^ (*@$\uparrow$@*)t) (*@$\to$@*)
+                  have k := fun t => (*@$\sum$@*) i, w i * r i ^ (*@$\uparrow$@*)t;
+                  have (*@$\mu$@*) :=
+                    MeasureTheory.Measure.pi fun t =>
+                      MeasureTheory.Measure.pi fun x => ProbabilityTheory.gaussianReal (k t) v;
+                  have Ybar := fun x t => ((*@$\sum$@*) m, x t m) / (*@$\uparrow$@*)N;
+                  have shift := W * (max Hp 0 - max (-Hm) 0) / 2;
+                  have Fhat := fun x => (*@$\sum$@*) t, c t * Ybar x t + shift;
+                  (*@$\int$@*) (x : Fin L (*@$\to$@*) Fin N (*@$\to$@*) (*@$\mathbb{R}$@*)), (*@$\sum$@*) t, c t * Ybar x t (*@$\partial$@*)(*@$\mu$@*) = (*@$\sum$@*) t, c t * k t (*@$\wedge$@*)
+                    (*@$\forall$@*) (z : (*@$\mathbb{R}$@*)) (x : Fin L (*@$\to$@*) Fin N (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                      |(*@$\sum$@*) t, c t * Ybar x t - (*@$\sum$@*) t, c t * k t| (*@$\le$@*) z * (*@$\surd$@*)((*@$\uparrow$@*)v / (*@$\uparrow$@*)N) * (*@$\surd$@*)((*@$\sum$@*) t, c t ^ 2) (*@$\to$@*)
+                        |Fhat x - (*@$\sum$@*) i, w i * g (r i)| (*@$\le$@*)
+                          (2 * z * (*@$\surd$@*)((*@$\uparrow$@*)v / (*@$\uparrow$@*)N) * (*@$\surd$@*)((*@$\sum$@*) t, c t ^ 2) + W * (max Hp 0 + max (-Hm) 0)) / 2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_parametric\_converse\_l2}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (rbar B C0 : (*@$\mathbb{R}$@*)),
+  0 (*@$\le$@*) rbar (*@$\to$@*)
+    rbar < 1 (*@$\to$@*)
+      0 (*@$\le$@*) B (*@$\to$@*)
+        0 (*@$\le$@*) C0 (*@$\to$@*)
+          (*@$\forall$@*) (g : (*@$\mathbb{R}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (Ln : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{N}$@*)) (cn : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+            ((*@$\forall$@*) (n t : (*@$\mathbb{N}$@*)), Ln n (*@$\le$@*) t (*@$\to$@*) cn n t = 0) (*@$\to$@*)
+              ((*@$\forall$@*) (n M : (*@$\mathbb{N}$@*)), (*@$\sum$@*) t (*@$\in$@*) Finset.range M, cn n t ^ 2 (*@$\le$@*) B ^ 2) (*@$\to$@*)
+                ((*@$\forall$@*) (n : (*@$\mathbb{N}$@*)) (x : (*@$\mathbb{R}$@*)),
+                    0 (*@$\le$@*) x (*@$\to$@*) x (*@$\le$@*) rbar (*@$\to$@*) |g x - (*@$\sum$@*) t (*@$\in$@*) Finset.range (Ln n), cn n t * x ^ t| (*@$\le$@*) C0 / ((*@$\uparrow$@*)n + 1)) (*@$\to$@*)
+                  (*@$\exists$@*) a,
+                    ((*@$\forall$@*) (M : (*@$\mathbb{N}$@*)), (*@$\sum$@*) t (*@$\in$@*) Finset.range M, a t ^ 2 (*@$\le$@*) B ^ 2) (*@$\wedge$@*)
+                      (*@$\forall$@*) (x : (*@$\mathbb{R}$@*)), 0 (*@$\le$@*) x (*@$\to$@*) x (*@$\le$@*) rbar (*@$\to$@*) HasSum (fun t => a t * x ^ t) (g x)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision8.sep\_ratio}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision8.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (Nw Ng c1 c2 (*@$\epsilon$@*) D : (*@$\mathbb{R}$@*)),
+  0 < c1 (*@$\to$@*) 0 < c2 (*@$\to$@*) 0 < (*@$\epsilon$@*) (*@$\to$@*) 0 < D (*@$\to$@*) 0 < Ng (*@$\to$@*) c1 / D (*@$\le$@*) Nw (*@$\to$@*) Ng (*@$\le$@*) c2 / (*@$\epsilon$@*) ^ 2 (*@$\to$@*) c1 / c2 * (*@$\epsilon$@*) ^ 2 / D (*@$\le$@*) Nw / Ng
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision8.sep\_unbounded}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision8.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (c (*@$\epsilon$@*) M : (*@$\mathbb{R}$@*)),
+  0 < c (*@$\to$@*) 0 < (*@$\epsilon$@*) (*@$\to$@*) 0 < M (*@$\to$@*) (*@$\exists$@*) D0 > 0, (*@$\forall$@*) (D : (*@$\mathbb{R}$@*)), 0 < D (*@$\to$@*) D < D0 (*@$\to$@*) M < c * (*@$\epsilon$@*) ^ 2 / D
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision.forecast\_mismatch\_identity}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (y m0 m1 : (*@$\mathbb{R}$@*)),
+  (y - m1) ^ 2 - (y - m0) ^ 2 = 2 * (y - m0) * (m0 - m1) + (m0 - m1) ^ 2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision2.errors\_need\_unit\_loss}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision2.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) ((*@$\alpha$@*) (*@$\beta$@*) tv KL (*@$\Lambda$@*) : (*@$\mathbb{R}$@*)),
+  (*@$\alpha$@*) < 1 / 4 (*@$\to$@*) (*@$\beta$@*) < 1 / 4 (*@$\to$@*) 1 - tv (*@$\le$@*) (*@$\alpha$@*) + (*@$\beta$@*) (*@$\to$@*) KL = (*@$\Lambda$@*) / 2 (*@$\to$@*) 2 * tv ^ 2 (*@$\le$@*) KL (*@$\to$@*) 1 < (*@$\Lambda$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_thm\_reset\_budget}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1ResetBudget.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\iota$@*) : Type u_1} (s : Finset (*@$\iota$@*)) (w r : (*@$\iota$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (a (*@$\kappa$@*) rbar Wbar m (*@$\rho$@*)0 (*@$\epsilon$@*) (*@$\beta$@*) : (*@$\mathbb{R}$@*)) (h : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) {(*@$\Omega$@*) : Type u_2}
+  [inst : MeasurableSpace (*@$\Omega$@*)] (P : MeasureTheory.Measure (*@$\Omega$@*)) [MeasureTheory.IsProbabilityMeasure P] {N L : (*@$\mathbb{N}$@*)}
+  ((*@$\xi$@*) : Fin N (*@$\times$@*) Fin L (*@$\to$@*) (*@$\Omega$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (v : NNReal),
+  0 (*@$\le$@*) a (*@$\to$@*)
+    0 < (*@$\kappa$@*) (*@$\to$@*)
+      ((*@$\forall$@*) i (*@$\in$@*) s, 0 (*@$\le$@*) w i) (*@$\to$@*)
+        (*@$\sum$@*) i (*@$\in$@*) s, w i (*@$\le$@*) Wbar (*@$\to$@*)
+          0 < Wbar (*@$\to$@*)
+            ((*@$\forall$@*) i (*@$\in$@*) s, 0 (*@$\le$@*) r i (*@$\wedge$@*) r i (*@$\le$@*) rbar) (*@$\to$@*)
+              0 < rbar (*@$\to$@*)
+                rbar < 1 (*@$\to$@*)
+                  0 < m (*@$\to$@*)
+                    a + (*@$\kappa$@*) * (*@$\sum$@*) i (*@$\in$@*) s, w i / (1 - r i) (*@$\le$@*) 1 - m (*@$\to$@*)
+                      h 0 = (*@$\kappa$@*) (*@$\to$@*)
+                        ((*@$\forall$@*) (t : (*@$\mathbb{N}$@*)),
+                            h (t + 1) =
+                              a * h t + (*@$\kappa$@*) * (*@$\sum$@*) j (*@$\in$@*) Finset.range (t + 1), ((*@$\sum$@*) i (*@$\in$@*) s, w i * r i ^ j) * h (t - j)) (*@$\to$@*)
+                          (*@$\rho$@*)0 = 1 + min (m / (2 * (a + 4 * (*@$\kappa$@*) * Wbar / (1 - rbar) ^ 2))) ((1 + 1 / rbar) / 2 - 1) (*@$\to$@*)
+                            0 < (*@$\epsilon$@*) (*@$\to$@*)
+                              (*@$\epsilon$@*) (*@$\le$@*) 2 (*@$\to$@*)
+                                0 < (*@$\beta$@*) (*@$\to$@*)
+                                  (*@$\rho$@*)0(*@$^{-}$@*)(*@$^{1}$@*) ^ L / (1 - (*@$\rho$@*)0(*@$^{-}$@*)(*@$^{1}$@*)) (*@$\le$@*) (*@$\epsilon$@*) / 8 (*@$\to$@*)
+                                    0 < L (*@$\to$@*)
+                                      0 < N (*@$\to$@*)
+                                        128 * (*@$\uparrow$@*)L * (*@$\uparrow$@*)v * Real.log (2 / (*@$\beta$@*)) / ((*@$\kappa$@*) ^ 2 * (*@$\epsilon$@*) ^ 2) (*@$\le$@*) (*@$\uparrow$@*)N (*@$\to$@*)
+                                          0 < v (*@$\to$@*)
+                                            ProbabilityTheory.iIndepFun (*@$\xi$@*) P (*@$\to$@*)
+                                              ((*@$\forall$@*) (p : Fin N (*@$\times$@*) Fin L), ProbabilityTheory.HasSubgaussianMGF ((*@$\xi$@*) p) v P) (*@$\to$@*)
+                                                P.real
+                                                    {(*@$\omega$@*) |
+                                                      (*@$\epsilon$@*) <
+                                                        |1 - (*@$\kappa$@*) / ((*@$\sum$@*) t (*@$\in$@*) Finset.range L, h t + ((*@$\sum$@*) p, (*@$\xi$@*) p (*@$\omega$@*)) / (*@$\uparrow$@*)N) -
+                                                            (a + (*@$\kappa$@*) * (*@$\sum$@*) i (*@$\in$@*) s, w i / (1 - r i))|} (*@$\le$@*)
+                                                  (*@$\beta$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision8.target\_uniform\_iff}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision8.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (a S sbar (*@$\theta$@*) : (*@$\mathbb{R}$@*)), a < S (*@$\to$@*) (a + (*@$\theta$@*) * (S - a) (*@$\le$@*) sbar (*@$\leftrightarrow$@*) (*@$\theta$@*) (*@$\le$@*) (sbar - a) / (S - a))
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{PublicationRevision13.no\_common\_zero}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision13.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (v (*@$\alpha$@*) (*@$\gamma$@*) : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+  v 0 (*@$\ne$@*) 0 (*@$\to$@*)
+    ((*@$\forall$@*) (k : (*@$\mathbb{N}$@*)), (*@$\gamma$@*) k (*@$\ne$@*) 0) (*@$\to$@*) ((*@$\forall$@*) (k : (*@$\mathbb{N}$@*)), v (k + 2) = (*@$\alpha$@*) k * v (k + 1) - (*@$\gamma$@*) k * v k) (*@$\to$@*) (*@$\forall$@*) (k : (*@$\mathbb{N}$@*)), (*@$\neg$@*)(v k = 0 (*@$\wedge$@*) v (k + 1) = 0)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{PublicationRevision13.node\_no\_recur}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision13.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (pK pK1 c c' : (*@$\mathbb{R}$@*)),
+  c (*@$\ne$@*) c' (*@$\to$@*) pK - c * pK1 = 0 (*@$\to$@*) pK - c' * pK1 = 0 (*@$\to$@*) pK1 = 0 (*@$\wedge$@*) pK = 0
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{PublicationRevision13.weight\_from\_lagrange}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision13.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {n : (*@$\mathbb{N}$@*)} (w ell : Fin n (*@$\to$@*) (*@$\mathbb{R}$@*)) (i : Fin n),
+  ell i = 1 (*@$\to$@*) ((*@$\forall$@*) (j : Fin n), j (*@$\ne$@*) i (*@$\to$@*) ell j = 0) (*@$\to$@*) (*@$\sum$@*) j, w j * ell j ^ 2 = w i
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_quasi\_orthog\_quadrature\_exact}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K : (*@$\mathbb{N}$@*)},
+  2 (*@$\le$@*) K (*@$\to$@*)
+    (*@$\forall$@*) (m : (*@$\mathbb{N}$@*)) (s : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)),
+      Function.Injective s (*@$\to$@*)
+        ((*@$\forall$@*) (q : Polynomial (*@$\mathbb{R}$@*)),
+            q.natDegree (*@$\le$@*) m (*@$\to$@*) CurrentMM.polyDefInt (q * (*@$\prod$@*) i, (Polynomial.X - Polynomial.C (s i))) = 0) (*@$\to$@*)
+          have w := fun i => CurrentMM.polyDefInt (CurrentMM.lagrangeBasis s i) / 2;
+          ((*@$\forall$@*) (p : Polynomial (*@$\mathbb{R}$@*)),
+              p.natDegree (*@$\le$@*) K + m (*@$\to$@*) (*@$\sum$@*) i, w i * Polynomial.eval (s i) p = CurrentMM.polyDefInt p / 2) (*@$\wedge$@*)
+            (*@$\sum$@*) i, w i = 1 (*@$\wedge$@*) (K - 2 (*@$\le$@*) m (*@$\to$@*) (*@$\forall$@*) (i : Fin K), 0 < w i)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_rational\_level\_set\_finite}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (P Q : Polynomial (*@$\mathbb{R}$@*)) (v : (*@$\mathbb{R}$@*)),
+  P - Polynomial.C v * Q (*@$\ne$@*) 0 (*@$\to$@*) {x | Polynomial.eval x Q (*@$\ne$@*) 0 (*@$\wedge$@*) Polynomial.eval x P / Polynomial.eval x Q = v}.Finite
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_largest\_weight\_not\_constant}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EveryKHalt.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\iota$@*) : Type u_1} (I : Set (*@$\iota$@*)),
+  I.Infinite (*@$\to$@*)
+    (*@$\forall$@*) (N : (*@$\iota$@*) (*@$\to$@*) Finset (*@$\mathbb{R}$@*)),
+      ((*@$\forall$@*) c (*@$\in$@*) I, (N c).Nonempty) (*@$\to$@*)
+        ((*@$\forall$@*) c (*@$\in$@*) I, (*@$\forall$@*) d (*@$\in$@*) I, c (*@$\ne$@*) d (*@$\to$@*) Disjoint (N c) (N d)) (*@$\to$@*)
+          (*@$\forall$@*) (lam : (*@$\mathbb{R}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+            ((*@$\forall$@*) (v : (*@$\mathbb{R}$@*)), {s | lam s = v}.Finite) (*@$\to$@*)
+              (*@$\forall$@*) (w : (*@$\iota$@*) (*@$\to$@*) (*@$\mathbb{R}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                ((*@$\forall$@*) c (*@$\in$@*) I, (*@$\forall$@*) s (*@$\in$@*) N c, w c s = lam s) (*@$\to$@*)
+                  (*@$\exists$@*) c (*@$\in$@*) I,
+                    (*@$\exists$@*) d (*@$\in$@*) I, (*@$\exists$@*) (hc : (N c).Nonempty) (hd : (N d).Nonempty), (N c).sup' hc (w c) (*@$\ne$@*) (N d).sup' hd (w d)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_targetK\_budget\_gap}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1ChoiceTargetK.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\iota$@*)(*@$_1$@*) : Type u_2} {(*@$\iota$@*)(*@$_2$@*) : Type u_3} (t(*@$_1$@*) : Finset (*@$\iota$@*)(*@$_1$@*)) (t(*@$_2$@*) : Finset (*@$\iota$@*)(*@$_2$@*)) (s(*@$_1$@*) (*@$\omega$@*)(*@$_1$@*) : (*@$\iota$@*)(*@$_1$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (s(*@$_2$@*) (*@$\omega$@*)(*@$_2$@*) : (*@$\iota$@*)(*@$_2$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) {a (*@$\kappa$@*) W d (*@$\Delta$@*) : (*@$\mathbb{R}$@*)}
+  (n : (*@$\mathbb{N}$@*)),
+  0 (*@$\le$@*) (*@$\kappa$@*) (*@$\to$@*)
+    0 (*@$\le$@*) W (*@$\to$@*)
+      0 (*@$\le$@*) (*@$\Delta$@*) (*@$\to$@*)
+        (*@$\Delta$@*) < d (*@$\to$@*)
+          ((*@$\forall$@*) i (*@$\in$@*) t(*@$_1$@*), |s(*@$_1$@*) i| (*@$\le$@*) 1) (*@$\to$@*)
+            ((*@$\forall$@*) i (*@$\in$@*) t(*@$_2$@*), |s(*@$_2$@*) i| (*@$\le$@*) 1) (*@$\to$@*)
+              ((*@$\forall$@*) i (*@$\in$@*) t(*@$_1$@*), 0 (*@$\le$@*) (*@$\omega$@*)(*@$_1$@*) i) (*@$\to$@*)
+                ((*@$\forall$@*) i (*@$\in$@*) t(*@$_2$@*), 0 (*@$\le$@*) (*@$\omega$@*)(*@$_2$@*) i) (*@$\to$@*)
+                  (*@$\sum$@*) i (*@$\in$@*) t(*@$_1$@*), (*@$\omega$@*)(*@$_1$@*) i = 1 (*@$\to$@*)
+                    (*@$\sum$@*) i (*@$\in$@*) t(*@$_2$@*), (*@$\omega$@*)(*@$_2$@*) i = 1 (*@$\to$@*)
+                      ((*@$\forall$@*) k < n, (*@$\sum$@*) i (*@$\in$@*) t(*@$_1$@*), (*@$\omega$@*)(*@$_1$@*) i * s(*@$_1$@*) i ^ k = (*@$\sum$@*) i (*@$\in$@*) t(*@$_2$@*), (*@$\omega$@*)(*@$_2$@*) i * s(*@$_2$@*) i ^ k) (*@$\to$@*)
+                        |a + (*@$\kappa$@*) * W * CurrentMM.p1Activity t(*@$_1$@*) s(*@$_1$@*) (*@$\omega$@*)(*@$_1$@*) d (*@$\Delta$@*) -
+                              (a + (*@$\kappa$@*) * W * CurrentMM.p1Activity t(*@$_2$@*) s(*@$_2$@*) (*@$\omega$@*)(*@$_2$@*) d (*@$\Delta$@*))| (*@$\le$@*)
+                          2 * (*@$\kappa$@*) * W * ((*@$\Delta$@*) ^ n / (d ^ n * (d - (*@$\Delta$@*))))
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_targetK\_separation}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1ChoiceTargetK.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\iota$@*)(*@$_1$@*) : Type u_2} {(*@$\iota$@*)(*@$_2$@*) : Type u_3} (t(*@$_1$@*) : Finset (*@$\iota$@*)(*@$_1$@*)) (t(*@$_2$@*) : Finset (*@$\iota$@*)(*@$_2$@*)) (h(*@$_1$@*) : t(*@$_1$@*).Nonempty) (h(*@$_2$@*) : t(*@$_2$@*).Nonempty)
+  (s(*@$_1$@*) (*@$\omega$@*)(*@$_1$@*) : (*@$\iota$@*)(*@$_1$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (s(*@$_2$@*) (*@$\omega$@*)(*@$_2$@*) : (*@$\iota$@*)(*@$_2$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) {a (*@$\kappa$@*) W d (*@$\Delta$@*) : (*@$\mathbb{R}$@*)} (n : (*@$\mathbb{N}$@*)),
+  0 (*@$\le$@*) (*@$\kappa$@*) (*@$\to$@*)
+    0 (*@$\le$@*) W (*@$\to$@*)
+      0 (*@$\le$@*) (*@$\Delta$@*) (*@$\to$@*)
+        (*@$\Delta$@*) < d (*@$\to$@*)
+          ((*@$\forall$@*) i (*@$\in$@*) t(*@$_1$@*), |s(*@$_1$@*) i| (*@$\le$@*) 1) (*@$\to$@*)
+            ((*@$\forall$@*) i (*@$\in$@*) t(*@$_2$@*), |s(*@$_2$@*) i| (*@$\le$@*) 1) (*@$\to$@*)
+              ((*@$\forall$@*) i (*@$\in$@*) t(*@$_1$@*), 0 (*@$\le$@*) (*@$\omega$@*)(*@$_1$@*) i) (*@$\to$@*)
+                ((*@$\forall$@*) i (*@$\in$@*) t(*@$_2$@*), 0 (*@$\le$@*) (*@$\omega$@*)(*@$_2$@*) i) (*@$\to$@*)
+                  (*@$\sum$@*) i (*@$\in$@*) t(*@$_1$@*), (*@$\omega$@*)(*@$_1$@*) i = 1 (*@$\to$@*)
+                    (*@$\sum$@*) i (*@$\in$@*) t(*@$_2$@*), (*@$\omega$@*)(*@$_2$@*) i = 1 (*@$\to$@*)
+                      ((*@$\forall$@*) k < n, (*@$\sum$@*) i (*@$\in$@*) t(*@$_1$@*), (*@$\omega$@*)(*@$_1$@*) i * s(*@$_1$@*) i ^ k = (*@$\sum$@*) i (*@$\in$@*) t(*@$_2$@*), (*@$\omega$@*)(*@$_2$@*) i * s(*@$_2$@*) i ^ k) (*@$\to$@*)
+                        (*@$\kappa$@*) * W * CurrentMM.p1TargetKMargin (t(*@$_1$@*).sup' h(*@$_1$@*) (*@$\omega$@*)(*@$_1$@*)) (t(*@$_2$@*).sup' h(*@$_2$@*) (*@$\omega$@*)(*@$_2$@*)) d (*@$\Delta$@*) n (*@$\le$@*)
+                          (a + (*@$\kappa$@*) * W * CurrentMM.p1Activity t(*@$_1$@*) s(*@$_1$@*) (*@$\omega$@*)(*@$_1$@*) d (*@$\Delta$@*) -
+                              (*@$\kappa$@*) * t(*@$_1$@*).sup' h(*@$_1$@*) fun i => W * (*@$\omega$@*)(*@$_1$@*) i / (d - (*@$\Delta$@*) * s(*@$_1$@*) i)) -
+                            (a + (*@$\kappa$@*) * W * CurrentMM.p1Activity t(*@$_2$@*) s(*@$_2$@*) (*@$\omega$@*)(*@$_2$@*) d (*@$\Delta$@*) -
+                              (*@$\kappa$@*) * t(*@$_2$@*).sup' h(*@$_2$@*) fun i => W * (*@$\omega$@*)(*@$_2$@*) i / (d - (*@$\Delta$@*) * s(*@$_2$@*) i))
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_targetK\_margin\_eventually\_pos}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1ChoiceTargetK.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {v(*@$_1$@*) v(*@$_2$@*) d : (*@$\mathbb{R}$@*)} (n : (*@$\mathbb{N}$@*)),
+  n (*@$\ne$@*) 0 (*@$\to$@*) 0 < d (*@$\to$@*) v(*@$_1$@*) < v(*@$_2$@*) (*@$\to$@*) (*@$\exists$@*) (*@$\delta$@*) > 0, (*@$\forall$@*) ((*@$\Delta$@*) : (*@$\mathbb{R}$@*)), 0 (*@$\le$@*) (*@$\Delta$@*) (*@$\to$@*) (*@$\Delta$@*) < (*@$\delta$@*) (*@$\to$@*) 0 < CurrentMM.p1TargetKMargin v(*@$_1$@*) v(*@$_2$@*) d (*@$\Delta$@*) n
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_eqcut\_budget}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumCut.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\iota$@*) : Type u_1} (s : Finset (*@$\iota$@*)) (w r : (*@$\iota$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (abar (*@$\kappa$@*) (*@$\theta$@*) D : (*@$\mathbb{R}$@*)),
+  D (*@$\ne$@*) 0 (*@$\to$@*)
+    D (*@$\ne$@*) 1 (*@$\to$@*)
+      ((*@$\forall$@*) i (*@$\in$@*) s, r i (*@$\ne$@*) D) (*@$\to$@*)
+        ((*@$\forall$@*) i (*@$\in$@*) s, r i (*@$\ne$@*) 1) (*@$\to$@*)
+          CurrentMM.p1SM s w r D (*@$\ne$@*) 0 (*@$\to$@*)
+            (*@$\kappa$@*) * (*@$\theta$@*) * CurrentMM.p1SM s w r D = 1 - D (*@$\to$@*)
+              CurrentMM.p1ReducedBudget s w r abar (*@$\kappa$@*) (*@$\theta$@*) D = CurrentMM.p1PostBudget s w r abar D
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_eqcut\_principal\_cut\_lowers\_budget}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumCut.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\iota$@*) : Type u_1} (s : Finset (*@$\iota$@*)),
+  s.Nonempty (*@$\to$@*)
+    (*@$\forall$@*) (w r : (*@$\iota$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+      ((*@$\forall$@*) i (*@$\in$@*) s, 0 < w i) (*@$\to$@*)
+        (*@$\forall$@*) (abar A sF2 sX2 lo (*@$\theta$@*) (*@$\theta$@*)' D D' : (*@$\mathbb{R}$@*)),
+          0 (*@$\le$@*) abar (*@$\to$@*)
+            0 < A (*@$\to$@*)
+              0 < sF2 (*@$\to$@*)
+                0 < sX2 (*@$\to$@*)
+                  abar < lo (*@$\to$@*)
+                    ((*@$\forall$@*) i (*@$\in$@*) s, r i (*@$\le$@*) lo) (*@$\to$@*)
+                      0 (*@$\le$@*) (*@$\theta$@*)' (*@$\to$@*)
+                        (*@$\theta$@*)' < (*@$\theta$@*) (*@$\to$@*)
+                          lo < D (*@$\to$@*)
+                            D (*@$\le$@*) 1 (*@$\to$@*)
+                              CurrentMM.p1Fcut s w r abar A sF2 sX2 (*@$\theta$@*) D = 0 (*@$\to$@*)
+                                ((*@$\forall$@*) x (*@$\in$@*) Set.Ioc D' 1, CurrentMM.p1Fcut s w r abar A sF2 sX2 (*@$\theta$@*)' x (*@$\ne$@*) 0) (*@$\to$@*)
+                                  D < D' (*@$\wedge$@*) CurrentMM.p1PostBudget s w r abar D' < CurrentMM.p1PostBudget s w r abar D
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_eqcut\_iii}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumCut.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\iota$@*) : Type u_1} {(*@$\kappa$@*) : Type u_2} (sA : Finset (*@$\iota$@*)) (sB : Finset (*@$\kappa$@*)) (a x : (*@$\iota$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (b y : (*@$\kappa$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (g : (*@$\mathbb{R}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*))
+  (lo hi C Wbar Wg (*@$\mu$@*) : (*@$\mathbb{R}$@*)) (n : (*@$\mathbb{N}$@*)) (abar A sF2 sX2 (*@$\theta$@*) d0 s0 (*@$\nu$@*) (*@$\delta$@*)1 DA DB : (*@$\mathbb{R}$@*)) (FA' : (*@$\mathbb{R}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+  lo (*@$\le$@*) hi (*@$\to$@*)
+    ((*@$\forall$@*) i (*@$\in$@*) sA, 0 (*@$\le$@*) a i) (*@$\to$@*)
+      ((*@$\forall$@*) j (*@$\in$@*) sB, 0 (*@$\le$@*) b j) (*@$\to$@*)
+        ((*@$\forall$@*) i (*@$\in$@*) sA, x i (*@$\in$@*) Set.Icc lo hi) (*@$\to$@*)
+          ((*@$\forall$@*) j (*@$\in$@*) sB, y j (*@$\in$@*) Set.Icc lo hi) (*@$\to$@*)
+            ((*@$\forall$@*) m (*@$\le$@*) n, (*@$\sum$@*) i (*@$\in$@*) sA, a i * x i ^ m = (*@$\sum$@*) j (*@$\in$@*) sB, b j * y j ^ m) (*@$\to$@*)
+              (*@$\sum$@*) i (*@$\in$@*) sA, a i (*@$\le$@*) Wbar (*@$\to$@*)
+                (*@$\sum$@*) j (*@$\in$@*) sB, b j (*@$\le$@*) Wbar (*@$\to$@*)
+                  ((*@$\forall$@*) u (*@$\in$@*) Set.Icc lo hi, 0 (*@$\le$@*) g u) (*@$\to$@*)
+                    (*@$\sum$@*) i (*@$\in$@*) sA, a i * g (x i) (*@$\le$@*) Wg (*@$\to$@*)
+                      ((*@$\forall$@*) z (*@$\in$@*) Set.Icc d0 1, ContDiffOn (*@$\mathbb{R}$@*) ((*@$\uparrow$@*)n + 1) (fun u => g u / (z - u)) (Set.Icc lo hi)) (*@$\to$@*)
+                        ((*@$\forall$@*) z (*@$\in$@*) Set.Icc d0 1,
+                            (*@$\forall$@*) u (*@$\in$@*) Set.Icc lo hi,
+                              (*@$\|$@*)iteratedDerivWithin (n + 1) (fun u => g u / (z - u)) (Set.Icc lo hi) u(*@$\|$@*) (*@$\le$@*) C) (*@$\to$@*)
+                          0 < (*@$\mu$@*) (*@$\to$@*)
+                            hi + (*@$\mu$@*) (*@$\le$@*) d0 (*@$\to$@*)
+                              0 (*@$\le$@*) abar (*@$\to$@*)
+                                abar < d0 (*@$\to$@*)
+                                  0 < A (*@$\to$@*)
+                                    0 < sF2 (*@$\to$@*)
+                                      0 < sX2 (*@$\to$@*)
+                                        0 < (*@$\theta$@*) (*@$\to$@*)
+                                          (*@$\theta$@*) (*@$\le$@*) 1 (*@$\to$@*)
+                                            0 < s0 (*@$\to$@*)
+                                              s0 (*@$\le$@*) CurrentMM.p1SM sA (fun i => a i * g (x i)) x 1 (*@$\to$@*)
+                                                2 * Wbar * (C * (hi - lo) ^ (n + 1) / (*@$\uparrow$@*)n.factorial) (*@$\le$@*) s0 / 2 (*@$\to$@*)
+                                                  0 < (*@$\nu$@*) (*@$\to$@*)
+                                                    0 < (*@$\delta$@*)1 (*@$\to$@*)
+                                                      d0 (*@$\le$@*) DA - (*@$\delta$@*)1 (*@$\to$@*)
+                                                        DA (*@$\le$@*) 1 (*@$\to$@*)
+                                                          ((*@$\forall$@*) u (*@$\in$@*) Set.Icc (DA - (*@$\delta$@*)1) 1,
+                                                              HasDerivAt
+                                                                (fun D =>
+                                                                  CurrentMM.p1Fcut sA (fun i => a i * g (x i)) x abar A
+                                                                    sF2 sX2 (*@$\theta$@*) D)
+                                                                (FA' u) u) (*@$\to$@*)
+                                                            ((*@$\forall$@*) u (*@$\in$@*) Set.Icc (DA - (*@$\delta$@*)1) 1, (*@$\nu$@*) (*@$\le$@*) FA' u) (*@$\to$@*)
+                                                              CurrentMM.p1Fcut sA (fun i => a i * g (x i)) x abar A sF2
+                                                                    sX2 (*@$\theta$@*) DA =
+                                                                  0 (*@$\to$@*)
+                                                                2 *
+                                                                        (2 * Wbar *
+                                                                            (C * (hi - lo) ^ (n + 1) / (*@$\uparrow$@*)n.factorial) /
+                                                                          (2 * A * sX2)) /
+                                                                      (*@$\nu$@*) (*@$\le$@*)
+                                                                    (*@$\delta$@*)1 (*@$\to$@*)
+                                                                  DB (*@$\le$@*) 1 (*@$\to$@*)
+                                                                    CurrentMM.p1Fcut sB (fun j => b j * g (y j)) y abar
+                                                                          A sF2 sX2 (*@$\theta$@*) DB =
+                                                                        0 (*@$\to$@*)
+                                                                      ((*@$\forall$@*) u (*@$\in$@*) Set.Ioc DB 1,
+                                                                          CurrentMM.p1Fcut sB (fun j => b j * g (y j)) y
+                                                                              abar A sF2 sX2 (*@$\theta$@*) u (*@$\ne$@*)
+                                                                            0) (*@$\to$@*)
+                                                                        |CurrentMM.p1PostBudget sA
+                                                                                (fun i => a i * g (x i)) x abar DA -
+                                                                              CurrentMM.p1PostBudget sB
+                                                                                (fun j => b j * g (y j)) y abar DB| (*@$\le$@*)
+                                                                          (abar / d0 ^ 2 + Wg / (*@$\mu$@*) ^ 2 / s0) *
+                                                                              (2 * (*@$\cdots$@*) / (*@$\nu$@*)) +
+                                                                            4 *
+                                                                                (2 * Wbar *
+                                                                                  (C * (hi - lo) ^ (n + 1) /
+                                                                                    (*@$\uparrow$@*)n.factorial)) /
+                                                                              s0
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_reconstruction}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumCut.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\iota$@*) : Type u_1} (s : Finset (*@$\iota$@*)) (w r : (*@$\iota$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (abar (*@$\kappa$@*) D z : (*@$\mathbb{R}$@*)),
+  0 < z (*@$\to$@*)
+    ((*@$\forall$@*) i (*@$\in$@*) s, |r i| < z) (*@$\to$@*)
+      ((*@$\forall$@*) i (*@$\in$@*) s, r i (*@$\ne$@*) D) (*@$\to$@*)
+        D (*@$\ne$@*) 0 (*@$\to$@*)
+          (*@$\kappa$@*) (*@$\ne$@*) 0 (*@$\to$@*)
+            D (*@$\ne$@*) abar (*@$\to$@*)
+              HasSum (fun j => CurrentMM.p1ARCoef s w r abar (*@$\kappa$@*) D j / z ^ (j + 1))
+                  (abar / D / z + (*@$\kappa$@*) / D * (*@$\sum$@*) i (*@$\in$@*) s, w i * ((D - abar) / (D - r i)) / (z - r i)) (*@$\wedge$@*)
+                CurrentMM.p1SM s w r z =
+                  (CurrentMM.p1ARCoef s w r abar (*@$\kappa$@*) D 0 - abar / D +
+                      (D - z) * ((*@$\sum$@*)' (j : (*@$\mathbb{N}$@*)), CurrentMM.p1ARCoef s w r abar (*@$\kappa$@*) D j / z ^ (j + 1) - abar / D / z)) /
+                    ((*@$\kappa$@*) / D * (D - abar))
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_psi\_error}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumCut.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) ((*@$\varphi$@*) (*@$\varphi$@*)hat : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (L : (*@$\mathbb{N}$@*)) (z z0 rbar B E (*@$\Psi$@*) : (*@$\mathbb{R}$@*)),
+  0 < z0 (*@$\to$@*)
+    z0 (*@$\le$@*) z (*@$\to$@*)
+      z0 (*@$\le$@*) 1 (*@$\to$@*)
+        0 (*@$\le$@*) rbar (*@$\to$@*)
+          rbar < z0 (*@$\to$@*)
+            0 (*@$\le$@*) B (*@$\to$@*)
+              ((*@$\forall$@*) (j : (*@$\mathbb{N}$@*)), 0 (*@$\le$@*) (*@$\varphi$@*) j (*@$\wedge$@*) (*@$\varphi$@*) j (*@$\le$@*) B * rbar ^ j) (*@$\to$@*)
+                (*@$\surd$@*)((*@$\sum$@*) j (*@$\in$@*) Finset.range L, ((*@$\varphi$@*)hat j - (*@$\varphi$@*) j) ^ 2) (*@$\le$@*) E (*@$\to$@*)
+                  HasSum (fun j => (*@$\varphi$@*) j / z ^ (j + 1)) (*@$\Psi$@*) (*@$\to$@*)
+                    |(*@$\sum$@*) j (*@$\in$@*) Finset.range L, (*@$\varphi$@*)hat j / z ^ (j + 1) - (*@$\Psi$@*)| (*@$\le$@*)
+                      E * (*@$\surd$@*)(*@$\uparrow$@*)L * z0(*@$^{-}$@*)(*@$^{1}$@*) ^ L + B * (rbar / z0) ^ L / (z0 - rbar)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_eqcut\_perturbation}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumCut.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (SA SB FA' : (*@$\mathbb{R}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (abar A sF2 sX2 (*@$\theta$@*) d0 s0 (*@$\ell$@*) (*@$\eta$@*) (*@$\nu$@*) (*@$\delta$@*)1 DA DB : (*@$\mathbb{R}$@*)),
+  0 (*@$\le$@*) abar (*@$\to$@*)
+    abar < d0 (*@$\to$@*)
+      0 < A (*@$\to$@*)
+        0 < sF2 (*@$\to$@*)
+          0 < sX2 (*@$\to$@*)
+            0 < (*@$\theta$@*) (*@$\to$@*)
+              (*@$\theta$@*) (*@$\le$@*) 1 (*@$\to$@*)
+                0 < s0 (*@$\to$@*)
+                  s0 (*@$\le$@*) SA 1 (*@$\to$@*)
+                    ((*@$\forall$@*) D (*@$\in$@*) Set.Icc d0 1, SA 1 (*@$\le$@*) SA D) (*@$\to$@*)
+                      0 (*@$\le$@*) (*@$\ell$@*) (*@$\to$@*)
+                        ((*@$\forall$@*) D1 (*@$\in$@*) Set.Icc d0 1, (*@$\forall$@*) D2 (*@$\in$@*) Set.Icc d0 1, |SA D1 - SA D2| (*@$\le$@*) (*@$\ell$@*) * |D1 - D2|) (*@$\to$@*)
+                          ((*@$\forall$@*) z (*@$\in$@*) Set.Icc d0 1, |SA z - SB z| (*@$\le$@*) (*@$\eta$@*)) (*@$\to$@*)
+                            0 (*@$\le$@*) (*@$\eta$@*) (*@$\to$@*)
+                              (*@$\eta$@*) (*@$\le$@*) s0 / 2 (*@$\to$@*)
+                                0 < (*@$\nu$@*) (*@$\to$@*)
+                                  d0 (*@$\le$@*) DA - (*@$\delta$@*)1 (*@$\to$@*)
+                                    DA (*@$\le$@*) 1 (*@$\to$@*)
+                                      ((*@$\forall$@*) x (*@$\in$@*) Set.Icc (DA - (*@$\delta$@*)1) 1,
+                                          HasDerivAt
+                                            (fun D => D - 1 + (*@$\theta$@*) * CurrentMM.p1KappaMinus abar A sF2 sX2 D * SA D)
+                                            (FA' x) x) (*@$\to$@*)
+                                        ((*@$\forall$@*) x (*@$\in$@*) Set.Icc (DA - (*@$\delta$@*)1) 1, (*@$\nu$@*) (*@$\le$@*) FA' x) (*@$\to$@*)
+                                          DA - 1 + (*@$\theta$@*) * CurrentMM.p1KappaMinus abar A sF2 sX2 DA * SA DA = 0 (*@$\to$@*)
+                                            ContinuousOn SB (Set.Icc d0 1) (*@$\to$@*)
+                                              2 * ((*@$\eta$@*) / (2 * A * sX2)) / (*@$\nu$@*) (*@$\le$@*) (*@$\delta$@*)1 (*@$\to$@*)
+                                                DB (*@$\le$@*) 1 (*@$\to$@*)
+                                                  DB - 1 + (*@$\theta$@*) * CurrentMM.p1KappaMinus abar A sF2 sX2 DB * SB DB = 0 (*@$\to$@*)
+                                                    ((*@$\forall$@*) x (*@$\in$@*) Set.Ioc DB 1,
+                                                        x - 1 + (*@$\theta$@*) * CurrentMM.p1KappaMinus abar A sF2 sX2 x * SB x (*@$\ne$@*)
+                                                          0) (*@$\to$@*)
+                                                      |DA - DB| (*@$\le$@*) 2 * ((*@$\eta$@*) / (2 * A * sX2)) / (*@$\nu$@*) (*@$\wedge$@*)
+                                                        |CurrentMM.p1PostBudgetFn SA abar DA -
+                                                              CurrentMM.p1PostBudgetFn SB abar DB| (*@$\le$@*)
+                                                          (abar / d0 ^ 2 + (*@$\ell$@*) / s0) * (2 * ((*@$\eta$@*) / (2 * A * sX2)) / (*@$\nu$@*)) +
+                                                            4 * (*@$\eta$@*) / s0
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision19.pilot\_difference}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision19.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\iota$@*) : Type u_1} (s : Finset (*@$\iota$@*)) (p : (*@$\iota$@*) (*@$\to$@*) Prop) [inst : DecidablePred p]
+  (w r : (*@$\iota$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (m : (*@$\mathbb{N}$@*)), (*@$\sum$@*) i (*@$\in$@*) s, w i * r i ^ m - (*@$\sum$@*) i (*@$\in$@*) s with (*@$\neg$@*)p i, w i * r i ^ m = (*@$\sum$@*) i (*@$\in$@*) s with p i, w i * r i ^ m
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision19.one\_atom\_recovery}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision19.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (w r e0 e1 : (*@$\mathbb{R}$@*)),
+  0 < w (*@$\to$@*) 0 (*@$\le$@*) r (*@$\to$@*) |e0| (*@$\le$@*) w / 2 (*@$\to$@*) |(w * r + e1) / (w + e0) - r| (*@$\le$@*) 2 * (|e1| + r * |e0|) / w
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_pilot\_equilibrium\_correction}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumCut.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\iota$@*) : Type u_1} (s : Finset (*@$\iota$@*)) (p : (*@$\iota$@*) (*@$\to$@*) Prop) [inst : DecidablePred p] (w r : (*@$\iota$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (abar D D' : (*@$\mathbb{R}$@*)) (m : (*@$\mathbb{N}$@*)),
+  0 < D (*@$\to$@*)
+    ((*@$\forall$@*) i (*@$\in$@*) s, |r i| < D) (*@$\to$@*)
+      ((*@$\forall$@*) i (*@$\in$@*) s, r i (*@$\ne$@*) D') (*@$\to$@*)
+        D' (*@$\ne$@*) abar (*@$\to$@*)
+          HasSum (fun n => CurrentMM.p1EffTap ({i (*@$\in$@*) s | (*@$\neg$@*)p i}) w r abar D' (m + n) / D ^ (n + 1))
+              ((*@$\sum$@*) i (*@$\in$@*) s with (*@$\neg$@*)p i, w i * r i ^ m * ((D' - abar) / (D' - r i)) / (D - r i)) (*@$\wedge$@*)
+            (*@$\sum$@*) i (*@$\in$@*) s with p i, w i * r i ^ m * ((D - abar) / (D - r i)) =
+              CurrentMM.p1EffTap s w r abar D m -
+                (D - abar) / (D' - abar) *
+                  (CurrentMM.p1EffTap ({i (*@$\in$@*) s | (*@$\neg$@*)p i}) w r abar D' m +
+                    (D' - D) * (*@$\sum$@*)' (n : (*@$\mathbb{N}$@*)), CurrentMM.p1EffTap ({i (*@$\in$@*) s | (*@$\neg$@*)p i}) w r abar D' (m + n) / D ^ (n + 1))
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_log\_horizon\_tail\_bound}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (r_bar (*@$\alpha$@*) T : (*@$\mathbb{R}$@*)) (L : (*@$\mathbb{N}$@*)), 0 < r_bar (*@$\to$@*) r_bar < 1 (*@$\to$@*) 1 (*@$\le$@*) T (*@$\to$@*) (*@$\alpha$@*) * Real.log T / -Real.log r_bar (*@$\le$@*) (*@$\uparrow$@*)L (*@$\to$@*) r_bar ^ L (*@$\le$@*) T ^ (-(*@$\alpha$@*))
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision8.decision\_loss\_tv}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision8.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (b c p0 p1 tv : (*@$\mathbb{R}$@*)),
+  0 < b (*@$\to$@*) 0 < c (*@$\to$@*) 0 (*@$\le$@*) p0 (*@$\to$@*) p1 (*@$\le$@*) 1 (*@$\to$@*) p1 - p0 (*@$\le$@*) tv (*@$\to$@*) min b c / 2 * (1 - tv) (*@$\le$@*) (b * p0 + c * (1 - p1)) / 2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision12.minimax\_uniform\_strict}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision12.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\iota$@*) : Type u_1} [inst : Fintype (*@$\iota$@*)] [inst_1 : DecidableEq (*@$\iota$@*)] [Nonempty (*@$\iota$@*)]
+  (S : Set ((*@$\iota$@*) (*@$\to$@*) (*@$\mathbb{R}$@*))) (A : (*@$\mathbb{R}$@*)) (H (*@$\theta$@*) : (*@$\iota$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (L : (*@$\mathbb{R}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+  ConvexOn (*@$\mathbb{R}$@*) Set.univ L (*@$\to$@*)
+    (*@$\forall$@*) (C : ((*@$\iota$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+      StrictConvexOn (*@$\mathbb{R}$@*) S C (*@$\to$@*)
+        ((*@$\forall$@*) ((*@$\sigma$@*) : Equiv.Perm (*@$\iota$@*)), (fun c => (*@$\theta$@*) ((*@$\sigma$@*) c)) (*@$\in$@*) S) (*@$\to$@*)
+          ((*@$\forall$@*) ((*@$\sigma$@*) : Equiv.Perm (*@$\iota$@*)), (C fun c => (*@$\theta$@*) ((*@$\sigma$@*) c)) = C (*@$\theta$@*)) (*@$\to$@*)
+            ((*@$\exists$@*) c c', (*@$\theta$@*) c (*@$\ne$@*) (*@$\theta$@*) c') (*@$\to$@*)
+              L (A + ((*@$\sum$@*) c, (*@$\theta$@*) c) / (*@$\uparrow$@*)(Fintype.card (*@$\iota$@*)) * (*@$\sum$@*) d, H d) + C (Paper1Revision12.avg (*@$\theta$@*)) <
+                (Finset.univ.sup' (*@$\cdots$@*) fun (*@$\sigma$@*) => L (Paper1Revision12.budget A H (*@$\theta$@*) (*@$\sigma$@*))) + C (*@$\theta$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision12.minimax\_unique}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision12.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\iota$@*) : Type u_1} [inst : Fintype (*@$\iota$@*)] [inst_1 : DecidableEq (*@$\iota$@*)] [Nonempty (*@$\iota$@*)]
+  (S : Set ((*@$\iota$@*) (*@$\to$@*) (*@$\mathbb{R}$@*))),
+  Convex (*@$\mathbb{R}$@*) S (*@$\to$@*)
+    (*@$\forall$@*) (A : (*@$\mathbb{R}$@*)) (H : (*@$\iota$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (L : (*@$\mathbb{R}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (C : ((*@$\iota$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+      ConvexOn (*@$\mathbb{R}$@*) Set.univ L (*@$\to$@*)
+        StrictConvexOn (*@$\mathbb{R}$@*) S C (*@$\to$@*)
+          ((*@$\forall$@*) (*@$\theta$@*) (*@$\in$@*) S, (*@$\forall$@*) ((*@$\sigma$@*) : Equiv.Perm (*@$\iota$@*)), (fun c => (*@$\theta$@*) ((*@$\sigma$@*) c)) (*@$\in$@*) S) (*@$\to$@*)
+            ((*@$\forall$@*) ((*@$\theta$@*) : (*@$\iota$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) ((*@$\sigma$@*) : Equiv.Perm (*@$\iota$@*)), (C fun c => (*@$\theta$@*) ((*@$\sigma$@*) c)) = C (*@$\theta$@*)) (*@$\to$@*)
+              (*@$\forall$@*) ((*@$\theta$@*)(*@$_1$@*) (*@$\theta$@*)(*@$_2$@*) : (*@$\iota$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                (*@$\theta$@*)(*@$_1$@*) (*@$\in$@*) S (*@$\to$@*)
+                  (*@$\theta$@*)(*@$_2$@*) (*@$\in$@*) S (*@$\to$@*)
+                    ((*@$\forall$@*) (*@$\varphi$@*) (*@$\in$@*) S, Paper1Revision12.objective A H L C (*@$\theta$@*)(*@$_1$@*) (*@$\le$@*) Paper1Revision12.objective A H L C (*@$\varphi$@*)) (*@$\to$@*)
+                      ((*@$\forall$@*) (*@$\varphi$@*) (*@$\in$@*) S, Paper1Revision12.objective A H L C (*@$\theta$@*)(*@$_2$@*) (*@$\le$@*) Paper1Revision12.objective A H L C (*@$\varphi$@*)) (*@$\to$@*) (*@$\theta$@*)(*@$_1$@*) = (*@$\theta$@*)(*@$_2$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_minimax\_compact\_existence}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1FragilityAndDesign.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K : (*@$\mathbb{N}$@*)} (F : (Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+  Continuous F (*@$\to$@*) (*@$\exists$@*) (*@$\theta$@*)star (*@$\in$@*) Set.univ.pi fun x => Set.Icc 0 1, (*@$\forall$@*) (*@$\theta$@*) (*@$\in$@*) Set.univ.pi fun x => Set.Icc 0 1, F (*@$\theta$@*)star (*@$\le$@*) F (*@$\theta$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_minimax\_strict\_loss\_dominance}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1FragilityAndDesign.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K : (*@$\mathbb{N}$@*)} (ell : (*@$\mathbb{R}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (a : (*@$\mathbb{R}$@*)) ((*@$\theta$@*) u : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)),
+  StrictConvexOn (*@$\mathbb{R}$@*) Set.univ ell (*@$\to$@*)
+    ((*@$\exists$@*) i j, (*@$\theta$@*) i (*@$\ne$@*) (*@$\theta$@*) j) (*@$\to$@*)
+      ((*@$\exists$@*) i j, u i (*@$\ne$@*) u j) (*@$\to$@*)
+        (*@$\exists$@*) (*@$\sigma$@*)1 (*@$\sigma$@*)2,
+          ell (a + ((*@$\sum$@*) c, (*@$\theta$@*) c * u ((*@$\sigma$@*)1 c) + (*@$\sum$@*) c, (*@$\theta$@*) c * u ((*@$\sigma$@*)2 c)) / 2) <
+            (ell (a + (*@$\sum$@*) c, (*@$\theta$@*) c * u ((*@$\sigma$@*)1 c)) + ell (a + (*@$\sum$@*) c, (*@$\theta$@*) c * u ((*@$\sigma$@*)2 c))) / 2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{PublicationRevision13.tagged\_inversion}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision13.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (w r h0 h1 u1 u2 : (*@$\mathbb{R}$@*)),
+  h0 (*@$\ne$@*) 0 (*@$\to$@*) w (*@$\ne$@*) 0 (*@$\to$@*) u1 = w * h0 (*@$\to$@*) u2 = w * (h1 + r * h0) (*@$\to$@*) w = u1 / h0 (*@$\wedge$@*) r = (u2 / w - h1) / h0
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_thm\_tagged\_recovery\_all\_classes}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1Tagged.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K : (*@$\mathbb{N}$@*)} (N : (*@$\mathbb{N}$@*)),
+  0 < N (*@$\to$@*)
+    (*@$\forall$@*) (a (*@$\kappa$@*) : (*@$\mathbb{R}$@*)),
+      (*@$\kappa$@*) (*@$\ne$@*) 0 (*@$\to$@*)
+        (*@$\forall$@*) (q rate : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)) (v : NNReal) ((*@$\epsilon$@*) : (*@$\mathbb{R}$@*)),
+          0 < (*@$\epsilon$@*) (*@$\to$@*)
+            (MeasureTheory.Measure.pi fun i =>
+                  MeasureTheory.Measure.pi fun x =>
+                    ProbabilityTheory.gaussianReal (q i * CurrentMM.cohortImpulseMemory a (*@$\kappa$@*) q rate i 0) v)
+                ((*@$\bigcup$@*) i, {x | (*@$\epsilon$@*) (*@$\le$@*) |((*@$\sum$@*) e, x i e) / (*@$\uparrow$@*)N / (*@$\kappa$@*) - q i * rate i|}) (*@$\le$@*)
+              (*@$\uparrow$@*)K * ENNReal.ofReal ((*@$\uparrow$@*)v / ((*@$\uparrow$@*)N * (*@$\kappa$@*) ^ 2 * (*@$\epsilon$@*) ^ 2))
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_thm\_tagged\_rate\_recovery}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1TaggedRates.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K : (*@$\mathbb{N}$@*)} (N : (*@$\mathbb{N}$@*)),
+  0 < N (*@$\to$@*)
+    (*@$\forall$@*) (a (*@$\kappa$@*) : (*@$\mathbb{R}$@*)),
+      (*@$\kappa$@*) (*@$\ne$@*) 0 (*@$\to$@*)
+        (*@$\forall$@*) (q rate : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)) (i : Fin K) ((*@$\omega$@*)min (*@$\omega$@*)max B : (*@$\mathbb{R}$@*)),
+          0 < (*@$\omega$@*)min (*@$\to$@*)
+            (*@$\omega$@*)min (*@$\le$@*) q i * rate i (*@$\to$@*)
+              q i * rate i (*@$\le$@*) (*@$\omega$@*)max (*@$\to$@*)
+                |1 - rate i| (*@$\le$@*) 1 (*@$\to$@*)
+                  |CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q rate 1| (*@$\le$@*) B (*@$\to$@*)
+                    (*@$\forall$@*) (v : NNReal) (e : (*@$\mathbb{R}$@*)),
+                      0 < e (*@$\to$@*)
+                        e (*@$\le$@*) (*@$\omega$@*)min * |(*@$\kappa$@*)| / 2 (*@$\to$@*)
+                          (MeasureTheory.Measure.pi fun j =>
+                                MeasureTheory.Measure.pi fun x =>
+                                  ProbabilityTheory.gaussianReal
+                                    (![q i * CurrentMM.cohortImpulseMemory a (*@$\kappa$@*) q rate i 0,
+                                        q i * CurrentMM.cohortImpulseMemory a (*@$\kappa$@*) q rate i 1,
+                                        CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q rate 1]
+                                      j)
+                                    v)
+                              {x |
+                                (2 * ((*@$\omega$@*)max * |(*@$\kappa$@*)| + (*@$\omega$@*)max * (|(*@$\kappa$@*)| + B)) / ((*@$\omega$@*)min ^ 2 * |(*@$\kappa$@*)|) + 1) / |(*@$\kappa$@*)| * e <
+                                  |(((*@$\sum$@*) n, x 1 n) / (*@$\uparrow$@*)N * (*@$\kappa$@*) / (((*@$\sum$@*) n, x 0 n) / (*@$\uparrow$@*)N) - ((*@$\sum$@*) n, x 2 n) / (*@$\uparrow$@*)N) / (*@$\kappa$@*) -
+                                      (1 - rate i)|} (*@$\le$@*)
+                            3 * ENNReal.ofReal ((*@$\uparrow$@*)v / ((*@$\uparrow$@*)N * e ^ 2))
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_taggedJointProfile\_sum\_sq}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (K T : (*@$\mathbb{N}$@*)),
+  0 < K (*@$\to$@*)
+    0 < T (*@$\to$@*)
+      (*@$\forall$@*) (a (*@$\kappa$@*) : (*@$\mathbb{R}$@*)) (q rate q' rate' : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)),
+        (*@$\sum$@*) m (*@$\in$@*) Finset.range ((K + 1) * T),
+            (CurrentMM.p1TaggedJointProfile K T a (*@$\kappa$@*) q rate m - CurrentMM.p1TaggedJointProfile K T a (*@$\kappa$@*) q' rate' m) ^ 2 =
+          (*@$\sum$@*) t (*@$\in$@*) Finset.range T,
+              (CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q rate t - CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q' rate' t) ^ 2 +
+            (*@$\sum$@*) i,
+              (*@$\sum$@*) t (*@$\in$@*) Finset.range T,
+                (q i * CurrentMM.cohortImpulseMemory a (*@$\kappa$@*) q rate i t -
+                    q' i * CurrentMM.cohortImpulseMemory a (*@$\kappa$@*) q' rate' i t) ^
+                  2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_thm\_tagged\_rate\_two\_point\_lower\_bound}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (K : (*@$\mathbb{N}$@*)),
+  1 (*@$\le$@*) K (*@$\to$@*)
+    (*@$\forall$@*) (a (*@$\kappa$@*) W c (*@$\Delta$@*)(*@$\eta$@*) s : (*@$\mathbb{R}$@*)),
+      (*@$\kappa$@*) (*@$\ne$@*) 0 (*@$\to$@*)
+        0 < W (*@$\to$@*)
+          0 (*@$\le$@*) c (*@$\to$@*)
+            0 < (*@$\Delta$@*)(*@$\eta$@*) (*@$\to$@*)
+              c + (*@$\uparrow$@*)K * (*@$\Delta$@*)(*@$\eta$@*) < 1 (*@$\to$@*)
+                |a| + |(*@$\kappa$@*)| * (W / (1 - (c + (*@$\uparrow$@*)K * (*@$\Delta$@*)(*@$\eta$@*)))) (*@$\le$@*) s (*@$\to$@*)
+                  s < 1 (*@$\to$@*)
+                    (*@$\exists$@*) q rate q' rate' C_joint,
+                      0 < C_joint (*@$\wedge$@*)
+                        ((*@$\forall$@*) (i : Fin K), 0 < rate i (*@$\wedge$@*) rate i < 1 (*@$\wedge$@*) 0 < rate' i (*@$\wedge$@*) rate' i < 1) (*@$\wedge$@*)
+                          ((*@$\forall$@*) (i j : Fin K), i (*@$\ne$@*) j (*@$\to$@*) (*@$\Delta$@*)(*@$\eta$@*) (*@$\le$@*) |rate i - rate j| (*@$\wedge$@*) (*@$\Delta$@*)(*@$\eta$@*) (*@$\le$@*) |rate' i - rate' j|) (*@$\wedge$@*)
+                            ((*@$\exists$@*) i0, |rate i0 - rate' i0| = (*@$\Delta$@*)(*@$\eta$@*) / 2) (*@$\wedge$@*)
+                              ((*@$\forall$@*) (i : Fin K), q i * rate i = W / (*@$\uparrow$@*)K (*@$\wedge$@*) q' i * rate' i = W / (*@$\uparrow$@*)K) (*@$\wedge$@*)
+                                (*@$\forall$@*) (N T : (*@$\mathbb{N}$@*)) (variance : NNReal),
+                                  variance (*@$\ne$@*) 0 (*@$\to$@*)
+                                    (*@$\forall$@*) ((*@$\alpha$@*)(*@$_0$@*) (*@$\beta$@*)(*@$_0$@*) : (*@$\mathbb{R}$@*)),
+                                      (*@$\alpha$@*)(*@$_0$@*) + (*@$\beta$@*)(*@$_0$@*) (*@$\le$@*) 1 (*@$\to$@*)
+                                        (*@$\forall$@*) (Ev : Set (CurrentMM.ObservationRecord (N * ((K + 1) * T)))),
+                                          MeasurableSet Ev (*@$\to$@*)
+                                            (CurrentMM.gaussianRecordLaw (N * ((K + 1) * T))
+                                                      (CurrentMM.p1RepeatedMean N ((K + 1) * T)
+                                                        (CurrentMM.p1TaggedJointProfile K T a (*@$\kappa$@*) q rate))
+                                                      variance).real
+                                                  Ev (*@$\le$@*)
+                                                (*@$\alpha$@*)(*@$_0$@*) (*@$\to$@*)
+                                              (CurrentMM.gaussianRecordLaw (N * ((K + 1) * T))
+                                                        (CurrentMM.p1RepeatedMean N ((K + 1) * T)
+                                                          (CurrentMM.p1TaggedJointProfile K T a (*@$\kappa$@*) q' rate'))
+                                                        variance).real
+                                                    Ev(*@$^{c}$@*) (*@$\le$@*)
+                                                  (*@$\beta$@*)(*@$_0$@*) (*@$\to$@*)
+                                                4 * (*@$\uparrow$@*)variance * (1 - (*@$\alpha$@*)(*@$_0$@*) - (*@$\beta$@*)(*@$_0$@*)) ^ 2 (*@$\le$@*) (*@$\uparrow$@*)N * (C_joint * (*@$\Delta$@*)(*@$\eta$@*)) ^ 2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_micro\_sign\_condition\_from\_primitives}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (abar A sF sXi lam0 bH bB phiH phiB : (*@$\mathbb{R}$@*)),
+  0 (*@$\le$@*) abar (*@$\to$@*)
+    abar < 1 (*@$\to$@*)
+      0 < A (*@$\to$@*)
+        0 < sF (*@$\to$@*)
+          0 < sXi (*@$\to$@*)
+            0 < lam0 (*@$\to$@*)
+              abar + 2 * A * sF * sXi < 1 (*@$\to$@*)
+                0 < phiH (*@$\to$@*)
+                  0 < phiB (*@$\to$@*)
+                    bH / phiH <
+                        lam0 *
+                          (CurrentMM.p1_kappaMinus A sF sXi abar 1 ^ 2 *
+                              (abar + 2 * A * CurrentMM.p1_kappaMinus A sF sXi abar 1 * sXi ^ 2) /
+                            (*@$\surd$@*)(CurrentMM.p1_fragilityDisc A sF sXi abar 1)) (*@$\to$@*)
+                      lam0 *
+                            (CurrentMM.p1_kappaMinus A sF sXi abar 1 ^ 2 *
+                                (abar + 2 * A * CurrentMM.p1_kappaMinus A sF sXi abar 1 * sXi ^ 2) /
+                              (*@$\surd$@*)(CurrentMM.p1_fragilityDisc A sF sXi abar 1)) <
+                          bB / phiB (*@$\to$@*)
+                        have lamExt :=
+                          lam0 *
+                            (CurrentMM.p1_kappaMinus A sF sXi abar 1 ^ 2 *
+                                (abar + 2 * A * CurrentMM.p1_kappaMinus A sF sXi abar 1 * sXi ^ 2) /
+                              (*@$\surd$@*)(CurrentMM.p1_fragilityDisc A sF sXi abar 1));
+                        0 < CurrentMM.p1_fragilityDisc A sF sXi abar 1 (*@$\wedge$@*)
+                          0 < CurrentMM.p1_kappaMinus A sF sXi abar 1 (*@$\wedge$@*)
+                            0 < lamExt (*@$\wedge$@*) bH - lamExt * phiH < 0 (*@$\wedge$@*) 0 < bB - lamExt * phiB
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_kalman\_minimizer\_exists\_unique}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (sz2 snu2 : (*@$\mathbb{R}$@*)), 0 < sz2 (*@$\to$@*) 0 < snu2 (*@$\to$@*) (*@$\exists$@*)! r0, r0 (*@$\in$@*) Set.Ioo 0 1 (*@$\wedge$@*) CurrentMM.p1KalmanVarDeriv sz2 snu2 r0 = 0
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_kalman\_profit\_loss\_taylor\_cubic\_bound}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (sz2 snu2 kappa lam r0 r r_min r_max : (*@$\mathbb{R}$@*)),
+  0 (*@$\le$@*) sz2 (*@$\to$@*)
+    0 (*@$\le$@*) snu2 (*@$\to$@*)
+      0 < kappa + lam (*@$\to$@*)
+        -1 < r_min (*@$\to$@*)
+          r_max < 1 (*@$\to$@*)
+            r_min (*@$\le$@*) r0 (*@$\to$@*)
+              r0 (*@$\le$@*) r_max (*@$\to$@*)
+                r_min (*@$\le$@*) r (*@$\to$@*)
+                  r (*@$\le$@*) r_max (*@$\to$@*)
+                    CurrentMM.p1KalmanVarDeriv sz2 snu2 r0 = 0 (*@$\to$@*)
+                      have piLoss :=
+                        (CurrentMM.p1KalmanVar sz2 snu2 r - CurrentMM.p1KalmanVar sz2 snu2 r0) / (2 * (kappa + lam));
+                      have k2 := CurrentMM.p1KalmanVarSecondDeriv sz2 snu2 r0 / (4 * (kappa + lam));
+                      have C3 :=
+                        (sz2 / (2 * (1 - r_max) ^ 4) + (sz2 + 4 * snu2) / (2 * (1 + r_min) ^ 4)) / (2 * (kappa + lam));
+                      0 (*@$\le$@*) k2 (*@$\wedge$@*) 0 (*@$\le$@*) C3 (*@$\wedge$@*) |piLoss - k2 * (r - r0) ^ 2| (*@$\le$@*) C3 * |r - r0| ^ 3
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision3.hide\_best\_response}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision3.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (b d (*@$\gamma$@*) z : (*@$\mathbb{R}$@*)),
+  0 < (*@$\gamma$@*) (*@$\to$@*) b * d * z - (*@$\gamma$@*) * z ^ 2 / 2 (*@$\le$@*) b * d * (b * d / (*@$\gamma$@*)) - (*@$\gamma$@*) * (b * d / (*@$\gamma$@*)) ^ 2 / 2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision3.tag\_welfare\_identity}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision3.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) ((*@$\theta$@*) a nS b (*@$\gamma$@*) x y : (*@$\mathbb{R}$@*)),
+  0 < b (*@$\to$@*)
+    0 < (*@$\gamma$@*) (*@$\to$@*)
+      0 < a (*@$\to$@*)
+        have z := b * (x - y) / (*@$\gamma$@*);
+        have g := (*@$\gamma$@*) / (b * (2 * a + b));
+        (*@$\theta$@*) * ((1 - z) * y + z * x) * -a + (1 - (*@$\theta$@*)) * x * nS - (*@$\theta$@*) * (*@$\gamma$@*) * z ^ 2 / 2 =
+          ((*@$\theta$@*) * -a + (1 - (*@$\theta$@*)) * nS) * x + (*@$\theta$@*) * (a * (x - y) - (x - y) ^ 2 / (2 * g))
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision6.compare\_zero}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision6.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (k D0 D : (*@$\mathbb{R}$@*)),
+  0 (*@$\le$@*) k (*@$\to$@*)
+    0 (*@$\le$@*) D (*@$\to$@*)
+      D (*@$\le$@*) D0 (*@$\to$@*) k * (D0 - 0) ^ 2 - k * (D0 - D) ^ 2 (*@$\le$@*) 2 * k * D0 * D (*@$\wedge$@*) k * (D0 - 0) ^ 2 - k * (D0 - D) ^ 2 (*@$\le$@*) k * D0 ^ 2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision6.compare\_double}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision6.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (k D0 D : (*@$\mathbb{R}$@*)),
+  0 (*@$\le$@*) k (*@$\to$@*) 0 (*@$\le$@*) D (*@$\to$@*) 3 * D (*@$\le$@*) D0 (*@$\to$@*) k * D0 * D (*@$\le$@*) k * (D0 - D) ^ 2 - k * (D0 - 2 * D) ^ 2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision19.voi\_le\_tv\_mul\_gain}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision19.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\iota$@*) : Type u_1} (s : Finset (*@$\iota$@*)) (a d0 d1 w0 w1 : (*@$\iota$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (t Wn W0 W1 : (*@$\mathbb{R}$@*)),
+  ((*@$\forall$@*) i (*@$\in$@*) s, 0 (*@$\le$@*) a i) (*@$\to$@*)
+    ((*@$\forall$@*) i (*@$\in$@*) s, 0 (*@$\le$@*) d0 i) (*@$\to$@*)
+      ((*@$\forall$@*) i (*@$\in$@*) s, 0 (*@$\le$@*) d1 i) (*@$\to$@*)
+        (*@$\sum$@*) i (*@$\in$@*) s, a i = 1 - t (*@$\to$@*)
+          (*@$\sum$@*) i (*@$\in$@*) s, d0 i = t (*@$\to$@*)
+            (*@$\sum$@*) i (*@$\in$@*) s, d1 i = t (*@$\to$@*)
+              ((*@$\forall$@*) i (*@$\in$@*) s, w0 i (*@$\le$@*) W0) (*@$\to$@*)
+                ((*@$\forall$@*) i (*@$\in$@*) s, w1 i (*@$\le$@*) W1) (*@$\to$@*)
+                  ((*@$\forall$@*) i (*@$\in$@*) s, (w0 i + w1 i) / 2 (*@$\le$@*) Wn) (*@$\to$@*)
+                    ((*@$\sum$@*) i (*@$\in$@*) s, (a i + d0 i) * w0 i + (*@$\sum$@*) i (*@$\in$@*) s, (a i + d1 i) * w1 i) / 2 (*@$\le$@*) Wn + t * ((W0 + W1) / 2 - Wn)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision19.crowding\_divergence\_bound}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision19.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (c N d k (*@$\delta$@*)0 L (*@$\beta$@*) : (*@$\mathbb{R}$@*)),
+  0 < c (*@$\to$@*)
+    0 < N (*@$\to$@*)
+      0 < L (*@$\to$@*)
+        0 < (*@$\beta$@*) (*@$\to$@*)
+          d ^ 2 (*@$\le$@*) 4 * k ^ 2 * (*@$\delta$@*)0 ^ 2 / (L ^ 2 * (*@$\beta$@*) ^ 2 * c * N) (*@$\to$@*)
+            c * N * d ^ 4 (*@$\le$@*) 16 * k ^ 4 * (*@$\delta$@*)0 ^ 4 / (L ^ 4 * (*@$\beta$@*) ^ 4 * c * N)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision19.trail\_beats\_prices}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision19.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (A V F c N : (*@$\mathbb{R}$@*)),
+  0 < A (*@$\to$@*) 0 < c (*@$\to$@*) F < V (*@$\to$@*) 0 < V (*@$\to$@*) A ^ 2 * V ^ 2 / (c * (V - F) ^ 2) < N (*@$\to$@*) A * V / (*@$\surd$@*)(c * N) < V - F
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_twosided\_crowding}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumCut.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (Pd : (*@$\mathbb{R}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (k (*@$\delta$@*)0 L (*@$\beta$@*)2 Jbar c N (*@$\alpha$@*) (*@$\delta$@*) : (*@$\mathbb{R}$@*)) (n : (*@$\mathbb{N}$@*)),
+  2 (*@$\le$@*) n (*@$\to$@*)
+    0 < k (*@$\to$@*)
+      0 < (*@$\delta$@*)0 (*@$\to$@*)
+        0 < L (*@$\to$@*)
+          0 < (*@$\beta$@*)2 (*@$\to$@*)
+            0 < c (*@$\to$@*)
+              0 < N (*@$\to$@*)
+                0 (*@$\le$@*) (*@$\delta$@*) (*@$\to$@*)
+                  Pd 0 = (*@$\alpha$@*) (*@$\to$@*)
+                    ((*@$\forall$@*) (J : (*@$\mathbb{R}$@*)), 0 (*@$\le$@*) J (*@$\to$@*) (*@$\beta$@*)2 * min J Jbar (*@$\le$@*) Pd J - (*@$\alpha$@*)) (*@$\to$@*)
+                      k * (*@$\delta$@*)0 ^ 2 < L * (*@$\beta$@*)2 * Jbar (*@$\to$@*)
+                        k * ((*@$\delta$@*)0 - (*@$\delta$@*)) ^ 2 + L * Pd (c * N * (*@$\delta$@*) ^ n) (*@$\le$@*) k * (*@$\delta$@*)0 ^ 2 + L * Pd 0 (*@$\to$@*)
+                          (*@$\delta$@*) ^ (n - 1) (*@$\le$@*) 2 * k * (*@$\delta$@*)0 / (L * (*@$\beta$@*)2 * c * N)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_twosided\_value\_bound}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumCut.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (Vstar k (*@$\delta$@*)0 L (*@$\beta$@*)2 c N (*@$\delta$@*) : (*@$\mathbb{R}$@*)) (n : (*@$\mathbb{N}$@*)),
+  2 (*@$\le$@*) n (*@$\to$@*)
+    0 (*@$\le$@*) Vstar (*@$\to$@*)
+      0 < k (*@$\to$@*)
+        0 < (*@$\delta$@*)0 (*@$\to$@*)
+          0 < L (*@$\to$@*)
+            0 < (*@$\beta$@*)2 (*@$\to$@*)
+              0 < c (*@$\to$@*)
+                0 < N (*@$\to$@*)
+                  0 (*@$\le$@*) (*@$\delta$@*) (*@$\to$@*)
+                    (*@$\delta$@*) ^ (n - 1) (*@$\le$@*) 2 * k * (*@$\delta$@*)0 / (L * (*@$\beta$@*)2 * c * N) (*@$\to$@*)
+                      c * N * (*@$\delta$@*) ^ n (*@$\le$@*) (2 * k * (*@$\delta$@*)0 / (L * (*@$\beta$@*)2)) ^ ((*@$\uparrow$@*)n / ((*@$\uparrow$@*)n - 1)) * (c * N) ^ (-1 / ((*@$\uparrow$@*)n - 1)) (*@$\wedge$@*)
+                        Vstar * (*@$\surd$@*)(c * N * (*@$\delta$@*) ^ n / 2) (*@$\le$@*)
+                          Vstar / (*@$\surd$@*)2 * (2 * k * (*@$\delta$@*)0 / (L * (*@$\beta$@*)2)) ^ ((*@$\uparrow$@*)n / (2 * ((*@$\uparrow$@*)n - 1))) * (c * N) ^ (-1 / (2 * ((*@$\uparrow$@*)n - 1)))
+\end{lstlisting}
+
+\end{document}

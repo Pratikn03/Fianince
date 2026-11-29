@@ -26,6 +26,7 @@ import make_short  # noqa: E402
 import round9  # noqa: E402
 
 MAIN, SUPP = 'Paper1_JEDC_main', 'Paper1_JEDC_online_supplement'
+LEAN = 'Paper1_Lean_Statements'
 SUPP_START = '\\singlespacing\\small\\sloppy\n'
 
 
@@ -388,13 +389,33 @@ def main():
     doc = make_short.final_cut_1127.supplement(doc, make_short.MOVED, make_short.MOVED['_main_tex'])
     doc = make_short.revision_1128_supp.supplement(doc, make_short.MOVED['_main_tex'])
     doc = make_short.revision_1128b.supplement(doc, make_short.MOVED['_main_tex'])
+    doc = make_short.polish_1128.supplement(doc)
     (HERE / (SUPP + '.tex')).write_text(doc)
     print(f'supplement: {n} references to the main text rewritten; {len(dropped)} uncited references dropped')
     for _ in range(3):
         pdflatex(MAIN)
         pdflatex(SUPP)
     pdflatex(MAIN)
-    bad = {s: check(s) for s in (MAIN, SUPP)}
+    # companion document: the exact Lean statements of the claims register
+    aux = (HERE / (SUPP + '.aux')).read_text()
+    claims_no = re.search(r'\\newlabel\{tab:claims\}\{\{([^}]*)\}', aux).group(1)
+    lean_doc = (r'''\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+\begin{document}
+\begin{center}{\large\scshape Companion to the Online Supplement}\\[6pt]
+{\Large\bfseries Observationally Equivalent Algorithms: What Prices Reveal About Trader Populations, and What Supervisors Need}\\[6pt]
+Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{center}
+''' + make_short.revision_1128b.LEAN_DOC[0].replace('__CLAIMSNO__', claims_no) + '\n\\end{document}\n')
+    (HERE / (LEAN + '.tex')).write_text(lean_doc)
+    pdflatex(LEAN)
+    pdflatex(LEAN)
+    bad = {s: check(s) for s in (MAIN, SUPP, LEAN)}
     for s, p in bad.items():
         print(s, 'problems:', len(p))
         for x in p[:20]:
@@ -422,7 +443,7 @@ def main():
     combined_files = (combined.name, ssrn.name)
     for dest in (ROOT / 'pdf_delivered', ROOT / 'ceiling_suite/papers/pdf_delivered'):
         dest.mkdir(exist_ok=True)
-        for f in (MAIN + '.pdf', SUPP + '.pdf') + combined_files:
+        for f in (MAIN + '.pdf', SUPP + '.pdf', LEAN + '.pdf') + combined_files:
             shutil.copy(HERE / f, dest / f)
     print(f'delivered: main {pages[MAIN]} pages, supplement {pages[SUPP]} pages')
 
