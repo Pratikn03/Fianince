@@ -144,6 +144,7 @@ def split(doc, main_tex):
     bib = doc[doc.index(r"\begin{thebibliography}"):doc.index(r"\end{thebibliography}") + len(r"\end{thebibliography}")]
     t_doc = (pre + "\\begin{document}\n\\singlespacing\\small\\sloppy\n" + numbering + "\n" + TECH_TITLE + t_body +
              "\n" + bib + "\n\\end{document}\n")
+    s = _post(s)
     s, n_s = _filter_bib(s)
     t_doc, n_t = _filter_bib(t_doc)
     # main text: references to moved targets
@@ -165,3 +166,23 @@ def _retarget_prefixed(main_tex, t_labels):
 
 
 STATS = {}
+
+S_POST = [
+    (r"Its complete local rebuild and strict axiom scan are recorded in the repository. The nineteen standalone files \nolinkurl{PublicationRevision*.lean} are compiled by CI against the same Mathlib; every declaration from them cited here was elaborated again and depends only on the three standard axioms.",
+     r"Its complete rebuild and axiom scan are in the replication archive; every declaration cited here was elaborated again and depends only on the three standard axioms."),
+    (r"the receipt, which records the SHA-256 hash of every source file, is recorded in \nolinkurl{formal_verification_receipt.json}.",
+     r"the build receipt, which records the SHA-256 hash of every source file, is in the replication archive."),
+    (r"(1,454 named declarations; axiom audit in \nolinkurl{formal_verification_receipt.json})",
+     r"(1,454 named declarations; the axiom audit is in the replication archive)"),
+    (r"The full table, mapping each earlier result to the Lean~4 declarations that check it and to what is proved only on paper, is in the replication files; Table~\ref{T-tab:newlean} covers the remaining results, and Table~\ref{tab:claims} gives the status of every main-text result.",
+     r"Table~\ref{T-tab:claims_full} lists the declarations behind each row of Table~\ref{tab:claims}, and Table~\ref{T-tab:newlean} covers the remaining results."),
+    (r" the authors reviewed the output (Main Declarations). Table~\ref{tab:claims} gives the status of every main-text result.",
+     r" the authors reviewed the output (Main Declarations)."),
+]
+
+
+def _post(s):
+    for old, new in S_POST:
+        assert s.count(old) == 1, old[:60]
+        s = s.replace(old, new)
+    return s

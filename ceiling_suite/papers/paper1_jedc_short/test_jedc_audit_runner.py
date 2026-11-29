@@ -143,8 +143,8 @@ def run_audit_checks():
     # Check 19: Table S2 Lean declaration sync (count read from the regenerated receipt files)
     _N_DECL = len(json.loads((Path(__file__).resolve().parents[3] / "research_extension/current_manuscript_lean_20261008/named_declarations.json").read_text()))
     check(19, "Table S2 Lean declaration sync",
-          f"{_N_DECL:,}" in supp_text and "nineteen" in supp_text.lower(),
-          f"Found sync to 19 Lean files and {_N_DECL:,} declarations in Table S2")
+          f"{_N_DECL:,}" in supp_text and "PublicationRevision*.lean" not in supp_text,
+          f"Declaration count {_N_DECL:,} in sync; build-file names kept out of the supplement prose (29 Nov)")
 
     # Check 20: Table S24 notation table update
     check(20, "Table S24 notation table update",
