@@ -77,7 +77,7 @@ def make_twse_sensitivity_figure():
     ax1.set_yticklabels(labels)
     ax1.set_xticks([-0.04, 0.00, 0.04, 0.08, 0.12, 0.16])
     ax1.set_xlim(-0.062, 0.162)
-    ax1.set_xlabel(r"Out-of-sample Foreign forecast gain $\hat{D}_{\mathrm{OOS}}$ (95% CI)")
+    ax1.set_xlabel(r"Out-of-sample Foreign forecast gain $\bar{R}^2_{\mathrm{OOS}}$ (95% CI)")
     ax1.set_title("Panel A: TWSE holdout (registered) and later reruns")
     ax1.grid(axis="x", linestyle=":", alpha=0.5)
 

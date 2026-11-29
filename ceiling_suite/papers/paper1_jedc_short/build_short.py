@@ -401,6 +401,8 @@ def main():
     main_tex = (HERE / (MAIN + '.tex')).read_text()
     doc, tech_doc, main_tex = stage3_1129.split(doc, main_tex)
     print('stage3 split:', stage3_1129.STATS)
+    doc = make_short.flagship_1129.retitle(doc)
+    tech_doc = make_short.flagship_1129.retitle(tech_doc)
     (HERE / (MAIN + '.tex')).write_text(main_tex)
     (HERE / (TECH + '.tex')).write_text(tech_doc)
     (HERE / (SUPP + '.tex')).write_text(doc)
@@ -423,7 +425,7 @@ def main():
 \usepackage[hidelinks]{hyperref}
 \begin{document}
 \begin{center}{\large\scshape Companion to the Online Supplement}\\[6pt]
-{\Large\bfseries Observationally Equivalent Algorithms: What Prices Reveal About Trader Populations, and What Supervisors Need}\\[6pt]
+{\Large\bfseries Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision}\\[6pt]
 Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{center}
 ''' + make_short.revision_1128b.LEAN_DOC[0].replace('__CLAIMSNO__', claims_no) + '\n\\end{document}\n')
     (HERE / (LEAN + '.tex')).write_text(lean_doc)
@@ -448,7 +450,7 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
     w = pypdf.PdfWriter()
     w.append(str(HERE / (MAIN + '.pdf')), outline_item='Main text')
     w.append(str(HERE / (SUPP + '.pdf')), outline_item='Online Supplement')
-    w.add_metadata({'/Title': 'Observationally Equivalent Algorithms: What Prices Reveal About Trader Populations, and What Supervisors Need',
+    w.add_metadata({'/Title': 'Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision',
                     '/Author': 'Pratik Niroula, Prashant Niroula, Sujan Khatiwada',
                     '/Subject': 'Main text and Online Supplement',
                     '/Keywords': 'algorithmic trading; feedback trading; aggregate response; observational equivalence; market supervision; disclosure; JEL C32, D83, G14, G18'})
@@ -473,7 +475,7 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
     w = pypdf.PdfWriter()
     w.append(str(HERE / (MAIN + '_anon.pdf')), outline_item='Main text')
     w.append(str(HERE / (SUPP + '_anon.pdf')), outline_item='Online Supplement')
-    w.add_metadata({'/Title': 'Observationally Equivalent Algorithms: What Prices Reveal About Trader Populations, and What Supervisors Need', '/Author': ''})
+    w.add_metadata({'/Title': 'Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision', '/Author': ''})
     with open(anon, 'wb') as fh:
         w.write(fh)
     for dest in (ROOT / 'pdf_delivered', ROOT / 'ceiling_suite/papers/pdf_delivered'):

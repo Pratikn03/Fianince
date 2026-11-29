@@ -38,7 +38,7 @@ EXCLUDE_PARTS = {".lake", "review", "received", "__pycache__", ".git", "referee"
 EXCLUDE_STEMS = ("review_package", "REVIEW_CHECKLIST", "attack", "hostile", "professor", "referee_report")
 EXCLUDE_NAMES = ("_anon", "anonymous")
 
-README = """Replication archive: Observationally Equivalent Algorithms
+README = """Replication archive: Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision
 (Niroula, Niroula and Khatiwada, November 2026)
 
 pdf_delivered/                 main text, Online Supplement, Technical Appendix, Lean statements

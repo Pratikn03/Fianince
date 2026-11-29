@@ -11,6 +11,8 @@
 \usepackage{tabularx}
 \usepackage{caption}
 \usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 \usepackage{fancyhdr}
 \usepackage{xr-hyper}
 \usepackage{hyperref}
@@ -24,7 +26,7 @@
   linkcolor=jedcblue,
   citecolor=jedcblue,
   urlcolor=jedcblue,
-  pdftitle={Observationally Equivalent Algorithms: What Prices Reveal About Trader Populations, and What Supervisors Need},
+  pdftitle={Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision},
   pdfauthor={Pratik Niroula, Prashant Niroula, Sujan Khatiwada}
 }
 
@@ -36,7 +38,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\scshape Niroula, Niroula, and Khatiwada}
-\fancyhead[R]{\small\scshape Observationally Equivalent Algorithms}
+\fancyhead[R]{\small\scshape Prices Reveal How Much, Not Who}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
@@ -67,9 +69,9 @@
 \begin{center}
   {\large\scshape Working Paper\par}
   \vspace{1.2em}
-  {\LARGE\bfseries Observationally Equivalent Algorithms:\\[4pt]
-  What Prices Reveal About Trader Populations,\\[4pt]
-  and What Supervisors Need\par}
+  {\LARGE\bfseries Prices Reveal How Much, Not Who:\\[4pt]
+  Trading Algorithms and the Limits\\[4pt]
+  of Price-Based Supervision\par}
   \vspace{1.2em}
   {\large Pratik Niroula\footnote{Department of Computer Information Science, Minnesota State University, Mankato, MN 56001, USA. Email: \texttt{pratik.niroula@mnsu.edu}.} \qquad
   Prashant Niroula\footnote{Faculty of Management, Tribhuvan University, Kirtipur, Nepal. Email: \texttt{prashantniroula20@gmail.com}.} \qquad
@@ -82,7 +84,7 @@
 \vspace{0.6em}
 \begin{abstract}
 \noindent
-Prices reveal how much feedback trading a market carries but not who carries it. In a linear market, and in a stationary equilibrium with inventory-averse dealers, every public outcome depends on the population of trading algorithms only through one aggregate, its feedback kernel. This yields a supervisory separation. One passive record of pricing errors tells a supervisor whether a uniform cut in feedback trading keeps the market below a stability ceiling, at a rate that does not depend on how similar the traders are; when dealer impact responds, the cut lowers feedback on the principal equilibrium and can raise it on a lower one. Whether halting one class does the same can take of order $(\Delta\eta)^{-(4K-2)}$ observations for $K$ classes whose memories lie within $\Delta\eta$, even near instability. Verified class records remove this penalty before a halt, and a pilot removes it after. Tags have strategic limits: relabeling erodes their value, and untagged surveillance provokes crowding that drives the supervisor's information to zero, which favors owner-linked audit trails.
+A supervisor can measure how strongly a market feeds back on its own prices long before it can say which traders produce the feedback. We show where that line falls and what it costs to cross it. In a linear market, and in a stationary equilibrium with inventory-averse dealers, every public outcome depends on the population of trading algorithms only through one aggregate, its feedback kernel. One passive record of pricing errors therefore tells a supervisor whether a uniform cut in feedback trading keeps the market below a stability ceiling, at a rate that does not depend on how similar the traders are. Deciding whether halting one class does the same can take of order $(\Delta\eta)^{-(4K-2)}$ observations for $K$ classes whose memories lie within $\Delta\eta$, even near instability. Verified class records remove this penalty before a halt, and a pilot removes it after. When dealer impact responds, the uniform cut still lowers feedback on the principal equilibrium but can raise it on a lower one. Class records have strategic limits: relabeling erodes them, and untagged surveillance provokes crowding, which favors audit trails that link accounts to owners.
 \end{abstract}
 
 \vspace{0.5em}
@@ -100,15 +102,64 @@ A market supervisor can often measure how strongly a market reacts to its own pa
 
 The mechanism is easiest to see with two algorithms. Suppose each trades on an exponentially weighted average of past pricing errors, one with memory rate $0.49$ and the other with $0.51$, in equal size. Prices clear only aggregate order flow, so the two blend: together they produce nearly the same flow as a single group at $0.50$. The first-order difference cancels, the second lag tap differs by order $\Delta^2$, where $\Delta = 0.01$ is the half-spacing of the memories (written $\Delta\eta$ below), and detecting the difference takes of order $\Delta^{-4}$ noisy observations. Populations of two groups each can be matched more closely: pairs that agree through the second moment differ at order $\Delta^3$ and need of order $\Delta^{-6}$ observations, and with $K$ nearby groups on each side the requirement is $\Delta^{-(4K-2)}$. A uniform cut does not care about this blending. A targeted halt does.
 
-\textbf{The model.} We put heterogeneous feedback-trading algorithms into a linear market and into an inventory-dealer equilibrium. With a common public signal and fixed causal rules, the trader population enters every public outcome---prices, total order flow, insider profits and dealer inventories---only through its aggregate flow map (Theorem~\ref{n:suff}). For linear rules this map is the \emph{feedback kernel}, the moment sequence of the population's merged memory-rate measure. In Section~\ref{sec:equilibrium}, price impact comes from competitive, risk-averse dealers who carry inventory, and the persistence of pricing errors from the share of inventory they carry overnight, which we take as given. Dealers observe the pricing error, and the equilibrium depends on the population only through the merged measure, the one population object they need. Equilibrium prices follow the same closed-loop recursion with unchanged memory rates (Theorems~\ref{n:thm_inventory} and~\ref{n:thm_eqreduced}), so the identification barriers below are equilibrium properties, not artifacts of mechanical price impact. Theorem~\ref{n:eqcut} takes the uniform cut into the same equilibrium.
+\textbf{Three contributions.} The paper answers three questions in turn.
+\begin{enumerate}
+  \item \emph{What prices reveal} (Sections~\ref{sec:sufficiency} and~\ref{sec:equilibrium}). With a common public signal and fixed causal rules, the trader population enters every public outcome (prices, total order flow, insider trades and profits, dealer inventories) only through its aggregate flow map. For linear rules this map is the \emph{feedback kernel}, the moment sequence of the population's merged memory-rate measure (Theorem~\ref{n:suff}), and noiseless prices recover it (Theorem~\ref{n:ident}). The result survives an inventory-dealer equilibrium in which competitive, risk-averse dealers set impact and carry inventory: equilibrium prices follow the same closed loop with unchanged memory rates, so the barriers below are equilibrium properties, not artifacts of mechanical impact (Theorems~\ref{n:thm_inventory} and~\ref{n:thm_eqreduced}).
+  \item \emph{What composition costs} (Section~\ref{sec:cost}). The aggregate is cheap to learn and composition is not. One passive record of pricing errors estimates the feedback budget at a near-parametric rate however similar the traders are (Theorem~\ref{n:passiveupper}). Telling two $K$-group populations apart can take of order $(\Delta\eta)^{-(4K-2)}$ observations, whether prices are observed passively or probed, and approaching instability lowers that cost by at most a bounded factor (Theorem~\ref{n:cost}, Proposition~\ref{S-prop:nearcrit}). The barrier extends to smooth nonlinear rule families (Theorem~\ref{T-n:univ}), while market-wide questions such as discounted feedback are answered at the parametric rate whatever the spacing (Theorem~\ref{T-thm:questions}).
+  \item \emph{What supervisors need} (Section~\ref{sec:supervision}). Within one record of pricing errors, whether a uniform cut meets a stability ceiling is learned from prices, while whether a targeted halt does can take $(\Delta\eta)^{-(4K-2)}$ observations (Theorem~\ref{n:separation}, Proposition~\ref{n:target}). Verified class records remove the penalty before a halt, and a pilot removes it after (Theorems~\ref{n:separation}(iv) and~\ref{n:pilot}); without tags the uniform cut is minimax over labelings (Theorem~\ref{S-n:minimax}). In the dealer equilibrium a cut also moves impact and persistence: on the principal branch it still lowers the budget and is still learned without the spacing penalty, and on a lower branch it raises the budget (Theorem~\ref{n:eqcut}). Class records have strategic limits. If restricted traders can route activity through other labels at convex cost $\gamma$, tags lose all value as $\gamma \to 0$ (Proposition~\ref{n:relabelmain}). Against a fixed untagged test, a high-stakes algorithm crowds toward its neighbor and drives the supervisor's information to zero, and a supervisor that optimizes either stops monitoring or randomizes (Theorem~\ref{n:crowding}). Records that link accounts to beneficial owners keep their value to the extent that they make relabeling visible, which the model takes as a property of the audit trail, not as a result.
+\end{enumerate}
 
-\textbf{The main result.} Our main result, Theorem~\ref{n:separation}, separates the two kinds of policy within one passive record of pricing errors. Given persistence, impact and a memory bound, whether a uniform feedback cut meets a stability ceiling depends on the population only through the aggregate budget, which the record estimates at a near-parametric rate however close the traders' memories are (Theorem~\ref{n:passiveupper}). Whether a targeted restriction meets the same ceiling can require of order $(\Delta\eta)^{-(4K-2)}$ observations of the same record (Proposition~\ref{n:target}). The same separation holds with reset probes, and verified class tags remove the spacing penalty for class weights (Theorem~\ref{S-thm:discvalue}). Without tags, the uniform cut is minimax over labelings (Theorem~\ref{S-n:minimax}). In the dealer equilibrium a cut also moves impact and persistence, so the fixed-impact formula is wrong in size and, on a lower equilibrium branch, in sign. On the principal branch the cut still lowers the budget, and one passive record estimates its effect at a rate that does not depend on the spacing (Theorem~\ref{n:eqcut}). A pilot of a targeted restriction removes the penalty after the fact: the pilot record identifies the post-restriction budget directly (Theorem~\ref{n:pilot}).
+\textbf{Implications for supervision.} The separation sorts the supervisory toolkit. Market-wide measures whose incidence does not depend on who trades and varies smoothly across memories, such as a small quadratic trading charge, can be calibrated from the price record a supervisor already has; proportional taxes and binding caps cannot (Proposition~\ref{T-thm:instruments}). Measures that single out a class of algorithms need records that attribute flow to classes before the fact, or a phased pilot that reveals the effect after it. And because labels can be gamed and untagged tests invite crowding, the records worth building are those that link accounts to owners. Figure~\ref{fig:overview} summarizes the argument, and Table~\ref{tab:summary} the results.
 
-\textbf{The limits of tags.} Tags work only as long as traders cannot game them. If restricted traders can route activity through accounts carrying another label at convex cost $\gamma$, the optimal restriction is partial and class tags lose all value as $\gamma \to 0$ (Proposition~\ref{n:relabelmain}). Records that link accounts to beneficial owners keep their value only to the extent that they make such routing visible; the model takes this as a property of the audit trail, not as a result. Without tags, surveillance invites a different response. Against a fixed-level test whose power grows at least like the square root of the divergence, a high-stakes untagged algorithm moves its memory toward its neighbor as the supervisor's record $N$ grows. Divergence scales as $N\delta^4$ in the memory distance $\delta$, so the supervisor's information falls at rate $N^{-1}$ and detection collapses toward the false-alarm rate (Theorem~\ref{n:crowding}). A two-sided test, whose power rises with the divergence rather than its square root, slows the crowding. If the supervisor also chooses how hard to monitor, committing to a level makes monitoring unprofitable, and without commitment monitoring must be randomized. A longer price record therefore does not substitute for an owner-linked one: its value stays below that of the owner-linked record at every length (Theorem~\ref{n:crowding}).
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=4pt, text width=#1,
+              execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  hi/.style={box=#1, fill=black!7},
+  arr/.style={-{Stealth[length=2.2mm]}, semithick},
+  band/.style={align=left, text width=2.0cm, font=\footnotesize,
+               execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}}
+]
+% band labels
+\node[band] at (-1.15, 0)    {\textbf{What prices reveal}\\ Sections~\ref{sec:sufficiency}--\ref{sec:equilibrium}};
+\node[band] at (-1.15, -2.6) {\textbf{What composition costs}\\ Section~\ref{sec:cost}};
+\node[band] at (-1.15, -5.85){\textbf{What supervisors need}\\ Section~\ref{sec:supervision}};
+\node[band] at (-1.15, -8.8) {\textbf{Magnitudes}\\ Section~\ref{sec:magnitudes}};
+% what prices reveal
+\node[box=3.3cm] (pop) at (1.95, 0) {Trader population: $K$ classes of algorithms with memories $r_i$ and weights $w_i$};
+\node[hi=3.3cm] (ker) at (7.1, 0) {Feedback kernel $k$: moments of the merged measure $M$ (Thm.~\ref{n:suff})};
+\node[box=3.3cm] (px) at (11.95, 0) {Prices, order flow and dealer inventories (equilibrium: Thm.~\ref{n:thm_eqreduced})};
+\draw[arr] (pop) -- node[above]{aggregate} (ker);
+\draw[arr] (ker) -- node[above]{impact} (px);
+\draw[arr] (px.north) -- (px.north |- 0,1.4) -- node[above]{algorithms trade on past pricing errors} (pop.north |- 0,1.4) -- (pop.north);
+% what composition costs
+\node[box=5.8cm] (agg) at (3.5, -2.6) {\textbf{The aggregate} (the budget $S$) is learned from one price record at a near-parametric rate, whatever the spacing (Thm.~\ref{n:passiveupper})};
+\node[box=5.8cm] (comp) at (10.7, -2.6) {\textbf{Composition} (who carries the feedback) takes of order $(\Delta\eta)^{-(4K-2)}$ observations, passive or probed, even near instability (Thm.~\ref{n:cost})};
+\draw[arr] (ker.south) -- (agg.north);
+\node[anchor=east] at (4.9, -1.2) {a functional of $k$};
+\draw[arr] (ker.south) -- (comp.north);
+\node[anchor=west] at (9.3, -1.2) {the atoms of $M$};
+% what supervisors need
+\node[hi=5.8cm] (uni) at (3.5, -4.8) {\textbf{Uniform cut}: calibrated from prices (Thm.~\ref{n:separation}(i)); in dealer equilibrium it lowers feedback on the principal branch (Thm.~\ref{n:eqcut})};
+\node[hi=5.8cm] (tar) at (10.7, -4.8) {\textbf{Targeted halt}: needs verified class records before the halt (Thm.~\ref{n:separation}(iv)) or a pilot after it (Thm.~\ref{n:pilot})};
+\node[box=5.8cm] (ins) at (3.5, -6.9) {\textbf{Real instruments}: smooth trading charges can be evaluated from prices; proportional taxes and binding caps cannot (Prop.~\ref{T-thm:instruments})};
+\node[box=5.8cm] (lim) at (10.7, -6.9) {\textbf{Limits of tags}: relabeling erodes them (Prop.~\ref{n:relabelmain}) and untagged tests invite crowding (Thm.~\ref{n:crowding}), hence audit trails that link accounts to owners};
+\draw[arr] (agg) -- (uni);
+\draw[arr] (comp) -- (tar);
+\draw[arr] (uni) -- (ins);
+\draw[arr] (tar) -- (lim);
+% magnitudes
+\node[box=13.0cm] (mag) at (7.1, -8.8) {When feedback is large, a halt chosen from prices misses the ceiling by $0.024$ to $0.084$ of budget (Table~\ref{tab:stakes}); in daily Taiwan data tags carry about $5 \times 10^5$ times the information of prices per stock-day (Section~\ref{sec:taiwan})};
+\draw[arr, dashed] (ins.south) -- (ins.south |- mag.north);
+\draw[arr, dashed] (lim.south) -- (lim.south |- mag.north);
+\end{tikzpicture}
+\caption{The paper in one picture. Prices depend on the trader population only through the feedback kernel (Sections~\ref{sec:sufficiency}--\ref{sec:equilibrium}). The aggregate of the kernel is cheap to learn from prices and composition is not (Section~\ref{sec:cost}). Hence a uniform cut can be calibrated from prices, a targeted halt needs class records or a pilot, and class records have strategic limits (Section~\ref{sec:supervision}). Section~\ref{sec:magnitudes} gauges magnitudes.}
+\label{fig:overview}
+\end{figure}
 
-\textbf{Supporting results.} We prove the barrier for passive observation and for impulse probes (Theorem~\ref{n:cost}). It extends to smooth causal rule families, is attained by Prony and minimum-distance recovery, and does not vanish as the market approaches instability. Section~\ref{sec:cost} also shows that market-wide questions, such as discounted feedback, are answered at the parametric rate whatever the spacing, and that composition matters for attributing prices, not for forecasting them. Section~\ref{sec:supervision} sorts real trading charges by whether a passive record can evaluate them.
-
-\textbf{What is new, and what is not.} The rate $\Delta^{-(4K-2)}$ is the known minimax rate for finite mixtures with near-colliding components (Heinrich and Kahn, 2018; Wu and Yang, 2020) and for super-resolution of point sources (Batenkov et al., 2021), and the modulus characterization of linear functionals builds on Donoho (1994); we do not claim those results. Three statistical results adapt known tools to the closed loop. Theorem~\ref{n:passiveupper} feeds a long autoregression (Berk, 1974) into Prony's method, as single-path estimates of autoregressive-coefficient distributions (Leipus et al., 2006; Celov et al., 2010) and single-trajectory system identification (Simchowitz et al., 2018; Oymak and Ozay, 2019; Sarkar et al., 2021) do; here the autoregressive coefficients are the kernel taps, and their error does not depend on the spacing. Proposition~\ref{S-prop:nearcrit} is a near-unit-root statement in the spirit of Chan and Wei (1988) and Sims et al.\ (1990). Theorem~\ref{n:pilot} is a corollary of Theorem~\ref{n:cost}(iii). That market-wide policies need only a reduced-form aggregate while targeted ones need structure is Marschak's maxim (Marschak, 1953; Chetty, 2009). What we add is the informational price of that structure in a feedback market and its equilibrium form: kernel sufficiency survives inventory-equilibrium pricing; there a market-wide cut needs more than the aggregate budget but is still learned without the spacing penalty (Theorem~\ref{n:eqcut}); and tags have strategic limits.
+\textbf{What is new, and what is not.} The rate $\Delta^{-(4K-2)}$ is the known minimax rate for mixtures with near-colliding components and for super-resolution, the modulus characterization of linear functionals builds on Donoho (1994), and our estimators adapt classical tools to the closed loop (Section~\ref{sec:lit_tools}); we do not claim those results. That market-wide policies need only a reduced-form aggregate while targeted ones need structure is Marschak's maxim (Marschak, 1953; Chetty, 2009). What we add is the informational price of that structure in a feedback market and its equilibrium form: kernel sufficiency survives inventory-equilibrium pricing; there a market-wide cut needs more than the aggregate budget but is still learned without the spacing penalty (Theorem~\ref{n:eqcut}); and tags have strategic limits.
 
 \begin{table}[t]
 \centering\small
@@ -129,13 +180,29 @@ Untagged surveillance & --- & information $\to 0$ as the record grows, under cro
 
 \textbf{Empirical illustration.} Daily class-tagged institutional order flows from the Taiwan Stock Exchange (300 stocks, 2013--2016) illustrate the model's magnitudes (Section~\ref{sec:taiwan}). At daily frequency the feedback share is small. With impact and non-feedback flow granted, the price-consistent effect of halting foreign feedback ranges from zero to the whole uniform effect. The exercise is an illustration, not a test. The persistence it displays is largely produced by the detrending filter, and the tags identify class contributions only if feedback memory equals flow persistence. A registered out-of-sample test of the feedback premise does not separate feedback from prices revealing past flow.
 
-\subsection{Related literature}
+\textbf{Roadmap.} Section~\ref{sec:literature} reviews related work and Section~\ref{sec:model} presents the model. Sections~\ref{sec:sufficiency} and~\ref{sec:equilibrium} establish what prices reveal, with mechanical and with equilibrium impact. Section~\ref{sec:cost} prices composition, Section~\ref{sec:supervision} derives what supervisors need, and Section~\ref{sec:magnitudes} gauges magnitudes. Section~\ref{sec:conclusion} discusses scope and concludes. Each of Sections~\ref{sec:sufficiency}--\ref{sec:magnitudes} opens with its question and closes with its economic takeaway. Appendix~\ref{app:proofs} proves the headline results (Theorems~\ref{n:suff}, \ref{thm:what-id}, \ref{n:passiveupper}, \ref{n:separation}, \ref{n:eqcut} and~\ref{n:pilot}); the other proofs are in Section~\ref{S-app:proofs}.
 
-\textbf{Aggregation and observational equivalence.} Exponential memory is classical in dynamic economics, spanning adaptive expectations (Cagan, 1956; Nerlove, 1958), geometric distributed lags (Koyck, 1954), and steady-state Kalman filtering (Muth, 1960). That aggregate dynamics depend only on a distribution of micro coefficients dates back to Granger (1980), Forni and Lippi (1997), Zaffaroni (2004), and Pesaran and Chudik (2014), with recovery of the cross-sectional distribution forming the disaggregation problem (Celov et al., 2010). Observational equivalence in policy evaluation traces to Sargent (1976) and, for sufficient statistics in heterogeneous-agent macroeconomics, Auclert et al.\ (2024). A large literature studies heterogeneous fundamentalist and chartist asset-pricing models (Brock and Hommes, 1998; Hommes, 2006) and estimates trader shares from prices (Boswijk et al., 2007; Franke and Westerhoff, 2012; Lux and Zwinkels, 2018). Brock and Hommes model fitness-driven switching between predictors, and Heinrich and Kahn study i.i.d.\ mixture samples. We instead hold rules and masses fixed, so composition enters through the moments of a single measure seen through a closed-loop feedback recursion. Our results say which features of a trader population prices reveal, and at what statistical cost. Feedback traders are central to models of destabilizing speculation and of return autocorrelation (De Long et al., 1990; Cutler et al., 1990; Sentana and Wadhwani, 1992). Simulation-based estimation of agent-based models (Grazzini and Richiardi, 2015; Platt, 2020) faces the same identification question in nonlinear models. Our identification result is global (Theorem~\ref{n:ident}); where memories collide, the information matrix of Rothenberg (1971) is singular, and Theorem~\ref{n:cost} and Theorem~\ref{T-n:shape} give the rate at which identification weakens near a collision. Our minimax results are decisions under ambiguity in the sense of Manski (2000). Our decision-theoretic framing connects Blackwell (1953) and Le Cam (1964) with data-driven control (van Waarde et al., 2020) and aggregate forecasting (L\"utkepohl, 1987; Hendry and Hubrich, 2011).
+\section{Related Literature}\label{sec:literature}
 
-\textbf{Microstructure, trader identity, and algorithmic supervision.} Prior microstructure studies show that broker or trader identity carries price-discovery information when order flow reflects private fundamentals (Frino et al., 2010; Linnainmaa and Saar, 2012), while Sanders et al.\ (2009) document weak predictive content of large-trader positions in agricultural futures. Our setting isolates a distinct mechanism: under a common public signal, identity is irrelevant for price discovery and forecasting, yet essential for assigning targeted supervisory interventions. Inventory-based price impact goes back to Ho and Stoll (1981) and Grossman and Miller (1988), and Hendershott and Menkveld (2014) measure it. Crowding among algorithmic and quantitative strategies is documented by Chaboud et al.\ (2014) and Khandani and Lo (2011) and analyzed by Stein (2009). Pre-trade anonymity in limit-order markets, which concerns who quotes rather than who trades on feedback, is studied by Foucault et al.\ (2007). In regulatory policy, Budish et al.\ (2015) analyze continuous-book cancellation and batch auctions. Colliard and Hoffmann (2017) document volume, liquidity, and composition responses to a transaction tax, which complements our benchmark for scheduled holdings (Proposition~\ref{T-thm:instruments}). Kirilenko et al.\ (2017) use account-level audit-trail data to reconstruct the Flash Crash, and Menkveld (2016) surveys high-frequency trading. SEC Rule~613 established the Consolidated Audit Trail (CAT) to link orders to customer identities across venues (Securities and Exchange Commission, 2012). Our disclosure game builds on costly state falsification (Lacker and Weinberg, 1989; Crocker and Morgan, 1998) and gives one reason for that architecture: market-wide remedies require only prices, targeted restrictions require class records, and cheap relabeling favors owner-linked audit trails. Acting on market information can degrade it (Bond et al., 2010; Bond and Goldstein, 2015), and manipulation muddles the signals a principal relies on (Frankel and Kartik, 2019, 2022; Perez-Richet and Skreta, 2022).
+\subsection{Aggregation and observational equivalence}\label{sec:lit_agg}
 
-\textbf{Roadmap.} Section~\ref{sec:model} presents the baseline model and unified notation. Section~\ref{sec:sufficiency} establishes kernel sufficiency and noiseless identification. Section~\ref{sec:equilibrium} derives price impact and persistence in an inventory equilibrium and proves that all identification results carry over. Section~\ref{sec:cost} quantifies what composition costs to learn, and what market-wide questions cost. Section~\ref{sec:supervision} states the separation, evaluates targeted and uniform interventions in and out of equilibrium, states the strategic limits of tags, and calibrates the magnitudes on Taiwan. Section~\ref{sec:conclusion} discusses scope and concludes. Appendix~\ref{app:proofs} proves the headline results (Theorems~\ref{n:suff}, \ref{thm:what-id}, \ref{n:passiveupper}, \ref{n:separation}, \ref{n:eqcut} and~\ref{n:pilot}); the other proofs are in Section~\ref{S-app:proofs}.
+Exponential memory is classical in dynamic economics, spanning adaptive expectations (Cagan, 1956; Nerlove, 1958), geometric distributed lags (Koyck, 1954), and steady-state Kalman filtering (Muth, 1960). That aggregate dynamics depend only on a distribution of micro coefficients dates back to Granger (1980), Forni and Lippi (1997), Zaffaroni (2004), and Pesaran and Chudik (2014), with recovery of the cross-sectional distribution forming the disaggregation problem (Celov et al., 2010). Observational equivalence in policy evaluation traces to Sargent (1976) and, for sufficient statistics in heterogeneous-agent macroeconomics, Auclert et al.\ (2024). Relative to this work, our aggregate is a closed-loop object: the population's flow moves the prices it responds to, and the question is what that loop reveals about the population.
+
+\subsection{Heterogeneous traders and the identification of trader types}\label{sec:lit_het}
+
+A large literature studies heterogeneous fundamentalist and chartist asset-pricing models (Brock and Hommes, 1998; Hommes, 2006) and estimates trader shares from prices (Boswijk et al., 2007; Franke and Westerhoff, 2012; Lux and Zwinkels, 2018). Brock and Hommes model fitness-driven switching between predictors, and Heinrich and Kahn study i.i.d.\ mixture samples. We instead hold rules and masses fixed, so composition enters through the moments of a single measure seen through a closed-loop feedback recursion. Our results say which features of a trader population prices reveal, and at what statistical cost. Feedback traders are central to models of destabilizing speculation and of return autocorrelation (De Long et al., 1990; Cutler et al., 1990; Sentana and Wadhwani, 1992). Simulation-based estimation of agent-based models (Grazzini and Richiardi, 2015; Platt, 2020) faces the same identification question in nonlinear models. Our identification result is global (Theorem~\ref{n:ident}); where memories collide, the information matrix of Rothenberg (1971) is singular, and Theorem~\ref{n:cost} and Theorem~\ref{T-n:shape} give the rate at which identification weakens near a collision. Our minimax results are decisions under ambiguity in the sense of Manski (2000).
+
+\subsection{Statistical tools: mixtures, super-resolution and system identification}\label{sec:lit_tools}
+
+Heinrich and Kahn (2018) and Wu and Yang (2020) give the minimax rate for finite mixtures with near-colliding components, and Batenkov et al.\ (2021) the analogous rate for super-resolution of point sources; the $\Delta^{-(4K-2)}$ rate of Theorem~\ref{n:cost} is that rate for a closed-loop time series. The modulus characterization of linear functionals builds on Donoho (1994). Theorem~\ref{n:passiveupper} feeds a long autoregression (Berk, 1974) into Prony's method, as single-path estimates of autoregressive-coefficient distributions (Leipus et al., 2006; Celov et al., 2010) and single-trajectory system identification (Simchowitz et al., 2018; Oymak and Ozay, 2019; Sarkar et al., 2021) do; here the autoregressive coefficients are the kernel taps, and their error does not depend on the spacing. Proposition~\ref{S-prop:nearcrit} is a near-unit-root statement in the spirit of Chan and Wei (1988) and Sims et al.\ (1990), and Theorem~\ref{n:pilot} is a corollary of Theorem~\ref{n:cost}(iii). Our decision-theoretic framing connects Blackwell (1953) and Le Cam (1964) with data-driven control (van Waarde et al., 2020) and aggregate forecasting (L\"utkepohl, 1987; Hendry and Hubrich, 2011).
+
+\subsection{Microstructure, trader identity and supervision}\label{sec:lit_micro}
+
+Prior microstructure studies show that broker or trader identity carries price-discovery information when order flow reflects private fundamentals (Frino et al., 2010; Linnainmaa and Saar, 2012), while Sanders et al.\ (2009) document weak predictive content of large-trader positions in agricultural futures. Our setting isolates a distinct mechanism: under a common public signal, identity is irrelevant for price discovery and forecasting, yet essential for assigning targeted supervisory interventions. Inventory-based price impact goes back to Ho and Stoll (1981) and Grossman and Miller (1988), and Hendershott and Menkveld (2014) measure it. Crowding among algorithmic and quantitative strategies is documented by Chaboud et al.\ (2014) and Khandani and Lo (2011) and analyzed by Stein (2009). Pre-trade anonymity in limit-order markets, which concerns who quotes rather than who trades on feedback, is studied by Foucault et al.\ (2007). In regulatory policy, Budish et al.\ (2015) analyze continuous-book cancellation and batch auctions. Colliard and Hoffmann (2017) document volume, liquidity, and composition responses to a transaction tax, which complements our benchmark for scheduled holdings (Proposition~\ref{T-thm:instruments}). Kirilenko et al.\ (2017) use account-level audit-trail data to reconstruct the Flash Crash, and Menkveld (2016) surveys high-frequency trading. SEC Rule~613 established the Consolidated Audit Trail (CAT) to link orders to customer identities across venues (Securities and Exchange Commission, 2012).
+
+\subsection{Disclosure, manipulation and the design of audit trails}\label{sec:lit_disc}
+
+Our disclosure game builds on costly state falsification (Lacker and Weinberg, 1989; Crocker and Morgan, 1998) and gives one reason for that architecture: market-wide remedies require only prices, targeted restrictions require class records, and cheap relabeling favors owner-linked audit trails. Acting on market information can degrade it (Bond et al., 2010; Bond and Goldstein, 2015), and manipulation muddles the signals a principal relies on (Frankel and Kartik, 2019, 2022; Perez-Richet and Skreta, 2022).
 
 \section{Model and Notation}\label{sec:model}
 
@@ -184,7 +251,9 @@ $\delta, \delta_0, n, J$ & Distance to the neighbor's memory, preferred distance
 
 \textbf{Observation regimes and the role of impact.} In our reduced-form identification analysis, the observer knows $(a, \kappa)$ and the noise law and observes $x_t$ (or a public signal from which $x_t$ is reconstructible). Giving the observer known $(a, \kappa)$ and exact observability of $x_t$ only strengthens the observer; hence all sample-complexity lower bounds hold \emph{a fortiori} when $(a, \kappa)$ must be estimated or when only raw transaction prices $p_t = F_t + x_t$ are observed with hidden fundamentals (Remark~\ref{rem:obs}). We analyze both passive price observation ($v_t = 0$) and active probing from a reset state. Reset probing is an information-theoretic benchmark: it shows that even an idealized observer who can probe the market cannot escape the $(\Delta\eta)^{-(4K-2)}$ barrier. It is not a proposed policy, since anti-manipulation and anti-spoofing law restricts exploratory orders on live venues (15 U.S.C.\ \S\,78i; MAR Art.\ 12). Finally, the mechanical impact in~\eqref{eq:baseline} describes limit-order-book mechanics or inventory-averse dealers (Section~\ref{sec:equilibrium}). A risk-neutral market maker who knew the aggregate flow rule would instead set the price to expected value given public information. Feedback flow is then a known function of past prices, carries no news and moves no price, so prices would reveal \emph{less} about the population, not more.
 
-\section{Kernel Sufficiency and Identification}\label{sec:sufficiency}
+\section{What Prices Reveal: Kernel Sufficiency and Identification}\label{sec:sufficiency}
+
+\noindent\emph{The question.} Which features of a population of trading algorithms can prices reveal at all? We answer in two steps, sufficiency and then identification.
 
 We first embed the feedback population in a strategic market. An asset value $v$ is drawn, noise traders submit orders $z_t$, a strategic insider submits orders $X_t(v, \mathcal{H}_{t-1})$, and a dealer sets prices $P_t(\mathcal{H}_{t-1}, Y_t)$ from public history $\mathcal{H}_{t-1}$ and total order flow $Y_t = X_t + z_t + f_t$. Feedback groups update on a public signal $s_t = \mathcal{S}_t(p_0, \dots, p_t)$ and contribute aggregate flow $f_t = \sum_{m < t} k_m s_{t-1-m}$. The maps $X$, $P$, and $\mathcal{S}$ are arbitrary causal rules. The strategic players are the insider and the dealer; feedback-group rules are fixed, and their individual payoffs are not part of the payoff equivalence.
 
@@ -202,7 +271,11 @@ In model~\eqref{eq:baseline}, fix known $(a, \kappa)$, $x_{-1} = 0$, and zero in
 
 Together, Theorems~\ref{n:suff} and~\ref{n:ident} establish that the feedback kernel (equivalently, the merged measure $M$, which has finitely many atoms) is a \emph{minimal identifying functional} of the trader population for prices: it determines everything prices can reveal, and noiseless prices determine it.
 
-\section{Sufficiency and Identification in Inventory Equilibrium}\label{sec:equilibrium}
+\paragraph{Economic takeaway.} Two populations with the same kernel are indistinguishable in every public outcome, whatever the insider and the dealer do, and prices pin down the kernel. A supervisor who sees only prices can therefore learn at most the kernel, and any policy whose effect depends on more than the kernel needs data that prices do not contain.
+
+\section{What Prices Reveal in Equilibrium}\label{sec:equilibrium}
+
+\noindent\emph{The question.} Is sufficiency an artifact of taking price impact and persistence as given?
 
 Section~\ref{sec:sufficiency} took price impact $\kappa$ and persistence $a$ as primitives. We now derive both in equilibrium from competitive, risk-averse dealers who take the overnight carry share $\bar{a} \in [0, 1)$ as given,\footnote{Passive capital absorbs $(1-\bar{a})H_{t-1}$ at the start of date $t$, generation-$t$ dealers hold $H_t$ into $t+1$, and spreads or convex trading fees rule out round-trip manipulation (Huberman and Stanzl, 2004; Section~\ref{S-sec:mixed_sign}).} and we show that kernel sufficiency and the $(\Delta\eta)^{-(4K-2)}$ identification barrier hold in equilibrium.
 
@@ -262,9 +335,15 @@ In any stationary equilibrium of Theorem~\ref{n:thm_inventory} with $D \neq \bar
 Part~(iv) uses the reset contract of Section~\ref{sec:cost}, a benchmark for what data can reveal rather than a description of a running market; the finite-record bound in the proof of Theorem~\ref{n:cost} gives the same order for one passive record. With the primitives of its realization both equilibrium roots satisfy part~(iv) (Section~\ref{S-sec:eqcut}). We prove Theorems~\ref{n:thm_inventory} and~\ref{n:thm_eqreduced} in Section~\ref{S-app:proofs}. Economically, forward-looking dealers anticipate predictable feedback trades and incorporate them into current quotes; rather than obscuring the memory rates, anticipation leaves $r_i$ untouched and up-weights slower-memory groups by $(D - \bar{a})/(D - r_i)$.
 
 
-\section{The Sample-Complexity Price of Composition}\label{sec:cost}
+\paragraph{Economic takeaway.} No. When competitive, risk-averse dealers set impact and carry inventory, prices still depend on the population only through the merged measure, memory rates pass through unchanged, and the identification barrier of Section~\ref{sec:cost} holds in equilibrium. Dealer anticipation re-weights the population toward slow memories but does not make composition any easier to learn.
+
+\section{What Composition Costs}\label{sec:cost}
+
+\noindent\emph{The question.} How much data does it take to learn who carries the feedback when traders are similar, and how much to learn the aggregate?
 
 Theorem~\ref{n:ident} establishes that groups with distinct memory rates are identifiable in principle. We now quantify how much data identification actually requires when memory rates are closely spaced, comparing passive price observation against the active-probing benchmark.
+
+\subsection{The barrier}\label{sec:barrier}
 
 \begin{theorem}[The cost of composition]\label{n:cost}
 Fix $K \ge 2$, a center memory rate $r_c \in (0,1)$, total merged weight $W > 0$, and small $\Delta\eta>0$ with $r_c+\Delta\eta[-1,1]\subset(0,1)$. Fix known $(a,\kappa)$ with $a+\kappa W/(1-r_c-\Delta\eta)$ bounded below one by a common positive margin over the spacings considered.
@@ -277,7 +356,9 @@ Fix $K \ge 2$, a center memory rate $r_c \in (0,1)$, total merged weight $W > 0$
 
 We give the proof in Section~\ref{S-app:proofs}, with details in Theorems~\ref{S-prop:passive}, \ref{S-thm:kcohort} and~\ref{S-prop:esprit}. Our hard pair consists of the $K$-point Gauss--Legendre and Gauss--Radau quadrature rules scaled to $r_c + \Delta\eta[-1,1]$, which match all moments through degree $2K-2$ while differing at order $2K-1$. For two groups ($K=2$), halving the memory spread multiplies the required data by $2^6 = 64$; for three groups ($K=3$), by $2^{10} = 1{,}024$. For non-Gaussian news, a global quadratic bound on the news law's location divergence gives the same lower-bound order, provided the initial state is common and observed and a uniform moment bound holds; the constant then involves that quadratic bound (Lemma~\ref{S-lem:nongauss}).
 
-\textbf{One passive pricing-error record attains the rates.} The upper bound in Theorem~\ref{n:cost}(iii) uses reset experiments. We now show that a single stationary record of pricing errors suffices too, because feedback flow is a causal filter of past pricing errors: with $v_t \equiv 0$, \eqref{eq:baseline} reads $x_t - a x_{t-1} = \kappa \sum_{j \ge 0} k_j x_{t-1-j} + \varepsilon_t$, an autoregression of infinite order whose coefficients are the kernel taps.
+\subsection{One passive record attains the rates}\label{sec:passive}
+
+The upper bound in Theorem~\ref{n:cost}(iii) uses reset experiments. We now show that a single stationary record of pricing errors suffices too, because feedback flow is a causal filter of past pricing errors: with $v_t \equiv 0$, \eqref{eq:baseline} reads $x_t - a x_{t-1} = \kappa \sum_{j \ge 0} k_j x_{t-1-j} + \varepsilon_t$, an autoregression of infinite order whose coefficients are the kernel taps.
 
 \begin{theorem}[One passive pricing-error record attains the rates]\label{n:passiveupper}
 Fix known $(a, \kappa)$ with $a \ge 0$, $\kappa > 0$, and a margin $m \in (0, 1)$. Consider positive economies ($w_i \ge 0$) with budget $S \le 1 - m$, memory rates at most $\bar r < 1$ and total merged weight at most $\bar W$, observed through one stationary record $x_{1-L}, \dots, x_T$ of~\eqref{eq:baseline} with $v_t \equiv 0$ and i.i.d.\ $N(0, \sigma^2)$ news. Let $\hat\theta \in \R^L$ be the least-squares coefficients of $x_t - a x_{t-1}$ on $(x_{t-1}, \dots, x_{t-L})$, $\hat k = \hat\theta / \kappa$ and $\hat S = a + \sum_{j < L} \hat\theta_j$. For $\beta \in (0, 1/3)$ and $T \ge 128 L^2 / (m^4 \beta)$, with probability at least $1 - 3\beta$,
@@ -298,7 +379,9 @@ The constants $C$ and $\epsilon_0$ depend only on $(\kappa, m, \bar r, \bar W)$ 
 
 The factor $\beta^{-1}$ in the record length comes from Chebyshev's inequality, which keeps the proof elementary; Gaussian concentration for quadratic forms (Hanson--Wright) would replace it by a power of $\log(1/\beta)$. With Theorem~\ref{n:cost}(i), part~(ii) gives the passive sample requirement for composition, $(\Delta\eta)^{-(4K-2)}$ up to a logarithmic factor, from the record a supervisor actually has. Part~(i) does the same for the uniform cut: given $(a, \kappa)$, its budget is learned from passive prices at a near-parametric rate. The first step is the classical long autoregression (Berk, 1974). Because positivity bounds the spectral density away from zero and infinity uniformly in the population, the tap error does not depend on the spacing. We simulate a two-group economy from one stationary record ($a = 0.1$, $\kappa = 1$, $r_c = 0.45$, total weight $0.2$, memory offsets $\pm 0.5\,\Delta\eta$, $30$ lags, $40$ replications). Tap errors are flat in the spacing (fitted slope $-0.04$) and fall like $T^{-0.42}$; weight errors have fitted slopes $-2.5$ in $\log\Delta\eta$ over $\Delta\eta \in [0.36, 0.70]$ and $-0.45$ in $\log T$. These spacings are far from the collision regime, so the simulation illustrates the estimator; it does not test the asymptotic exponent $-3$.
 
-\textbf{The barrier does not lift near instability.} One might conjecture that as a market approaches instability ($S \uparrow 1$), feedback amplification magnifies compositional differences and makes traders easier to distinguish. It does so only boundedly. We give the hard pair of Theorem~\ref{n:cost} a common persistence and, by rescaling one economy's weights by a factor $1 + O((\Delta\eta)^{2K-1})$, a common feedback budget $S = 1 - \epsilon$. The passive KL divergence per observation then remains bounded by $C(\Delta\eta)^{4K-2}$ uniformly in $\epsilon > 0$ (Proposition~\ref{S-prop:nearcrit}): the gain from approaching instability is bounded and the exponent is unchanged. In Table~\ref{tab:years} the required years fall by factors of $1.35$ to $2.3$ as $1 - S$ falls from $0.1$ to $10^{-6}$. As Figure~\ref{fig:near-instability} illustrates, a market near instability reveals how close it is to instability, not who is trading in it. Table~\ref{tab:years} converts these lower bounds into calendar years of daily price data.
+\subsection{The barrier does not lift near instability}\label{sec:nearinst}
+
+One might conjecture that as a market approaches instability ($S \uparrow 1$), feedback amplification magnifies compositional differences and makes traders easier to distinguish. It does so only boundedly. We give the hard pair of Theorem~\ref{n:cost} a common persistence and, by rescaling one economy's weights by a factor $1 + O((\Delta\eta)^{2K-1})$, a common feedback budget $S = 1 - \epsilon$. The passive KL divergence per observation then remains bounded by $C(\Delta\eta)^{4K-2}$ uniformly in $\epsilon > 0$ (Proposition~\ref{S-prop:nearcrit}): the gain from approaching instability is bounded and the exponent is unchanged. In Table~\ref{tab:years} the required years fall by factors of $1.35$ to $2.3$ as $1 - S$ falls from $0.1$ to $10^{-6}$. As Figure~\ref{fig:near-instability} illustrates, a market near instability reveals how close it is to instability, not who is trading in it. Table~\ref{tab:years} converts these lower bounds into calendar years of daily price data.
 
 \begin{figure}[!htbp]
   \centering
@@ -334,7 +417,9 @@ $K = 3$ & $0.5 \pm 0.1$   & $0.8\text{--}1.4$  & $2.0 \times 10^8$ & $1.3 \times
 
 Rounding prices to the exchange's tick grid does not rescue identification either: the barrier survives Gaussian dithering, and it becomes absolute when shocks stay inside one tick cell (Theorem~\ref{T-thm:mpv}).
 
-\textbf{Which questions prices answer cheaply.} Composition is one functional of the merged measure among many. If the supervisor can measure kernel taps directly, a linear functional $\int g\,dM$ is estimated at the parametric rate $\sigma^2\epsilon^{-2}$, whatever the spacing, exactly when $g$ agrees on $[0,\bar r]$ with a power series whose coefficients are square summable; a single tap and discounted feedback qualify. Total feedback weight costs an extra logarithm, individual group weights cost $(\Delta\eta)^{-(4K-2)}$, and without a memory bound some functionals cannot be certified at all (Theorem~\ref{T-thm:questions}, Proposition~\ref{T-prop:parametric} and Corollary~\ref{T-n:sep}, which specialize Donoho's (1994) modulus of continuity to the feedback market).
+\subsection{Which questions prices answer cheaply}\label{sec:cheap}
+
+Composition is one functional of the merged measure among many. If the supervisor can measure kernel taps directly, a linear functional $\int g\,dM$ is estimated at the parametric rate $\sigma^2\epsilon^{-2}$, whatever the spacing, exactly when $g$ agrees on $[0,\bar r]$ with a power series whose coefficients are square summable; a single tap and discounted feedback qualify. Total feedback weight costs an extra logarithm, individual group weights cost $(\Delta\eta)^{-(4K-2)}$, and without a memory bound some functionals cannot be certified at all (Theorem~\ref{T-thm:questions}, Proposition~\ref{T-prop:parametric} and Corollary~\ref{T-n:sep}, which specialize Donoho's (1994) modulus of continuity to the feedback market).
 
 
 
@@ -342,9 +427,17 @@ Rounding prices to the exchange's tick grid does not rescue identification eithe
 
 \textbf{Identification equals forecast loss.} In a Gaussian feedback market, the information a price record carries about two candidate populations is half their cumulative excess forecast error relative to the innovation variance (Theorem~\ref{T-n:dual}). Populations that forecast alike are therefore hard to tell apart. Composition does not matter for forecasting prices, only for attributing them: a fitted autoregression of logarithmic order attains the oracle forecast risk up to $O(\sigma^2\log T/T)$ (Ing and Wei, 2005; Theorems~\ref{T-n:irr} and~\ref{T-n:uniformlog}).
 
-\section{What Supervisors Need: Uniform Cuts, Targeted Halts, and Pilots}\label{sec:supervision}
+\paragraph{Economic takeaway.} The aggregate is cheap and composition is expensive. One price record estimates the feedback budget at a near-parametric rate however similar the traders are, while separating $K$ similar classes costs of order $(\Delta\eta)^{-(4K-2)}$ observations; active probing does not help, and nearness to instability lowers the cost by at most a bounded factor. Because composition does not matter for forecasting, the barrier is invisible to anyone who only forecasts prices.
 
-\textbf{Instruments and information.} A uniform cut scales every group's feedback weight by the same factor $\theta$. It idealizes market-wide measures whose incidence does not depend on who trades; Proposition~\ref{T-thm:instruments} shows which real charges keep that property (smooth incidence across memories) and which lose it. A class halt is different. A supervisor who halts a class must be able to identify its accounts when it acts, and a supervisor who can do that can also record their flows. Our price-only benchmark asks what such records are worth before the halt; Theorem~\ref{S-thm:discvalue} and Proposition~\ref{S-n:relabel} value them. Fair-access statutes (U.S.\ Exchange Act \S\,6(b)(5); MiFID~II Art.\ 53(1)/18(3)) and prime-broker omnibus accounts bar arbitrary participant-specific halts, so we treat selective class halts as an analytical benchmark. In continuous venues, predictable ceilings also invite circuit-breaker magnet runs (Subrahmanyam, 1994).
+\section{What Supervisors Need}\label{sec:supervision}
+
+\noindent\emph{The question.} Which policies can a supervisor evaluate from the price record it has, and what does it need for the others?
+
+\subsection{Policies and the information they need}\label{sec:instruments}
+
+A uniform cut scales every group's feedback weight by the same factor $\theta$. It idealizes market-wide measures whose incidence does not depend on who trades; Proposition~\ref{T-thm:instruments} shows which real charges keep that property (smooth incidence across memories) and which lose it. A class halt is different. A supervisor who halts a class must be able to identify its accounts when it acts, and a supervisor who can do that can also record their flows. Our price-only benchmark asks what such records are worth before the halt; Theorem~\ref{S-thm:discvalue} and Proposition~\ref{S-n:relabel} value them. Fair-access statutes (U.S.\ Exchange Act \S\,6(b)(5); MiFID~II Art.\ 53(1)/18(3)) and prime-broker omnibus accounts bar arbitrary participant-specific halts, so we treat selective class halts as an analytical benchmark. In continuous venues, predictable ceilings also invite circuit-breaker magnet runs (Subrahmanyam, 1994).
+
+\textbf{Real instruments.} Real instruments sort the same way, by the shape of their incidence across memories. A small quadratic trading charge reduces the budget through a smooth function of memory, so its effect can be estimated from a passive pricing-error record. A proportional tax can break that smoothness even when no desk exits, and a tax that drives desks to exit, or a binding turnover cap, puts a kink in the incidence, so evaluating it inherits the $(\Delta\eta)^{-(4K-2)}$ lower bound (Proposition~\ref{T-thm:instruments}).
 
 \subsection{The supervisory separation}\label{sec:separation}
 
@@ -363,9 +456,9 @@ We combine the results of this section into one statement, made inside a single 
 \end{enumerate}
 \end{theorem}
 
-Parts~(i) and~(iii) are statements about the aggregate alone; parts~(ii)--(iv) say that composition is what a targeted rule needs and what tags supply. With impact and persistence endogenous, the uniform cut needs more than the budget; Theorem~\ref{n:eqcut} gives what it needs and shows that one passive record still supplies it without the spacing penalty. In the rest of the section we prove the parts and ask how far tags survive traders who respond to them: relabeling erodes tags (Proposition~\ref{S-n:relabel}) and untagged tests invite crowding (Theorem~\ref{S-n:paradox}).
+Parts~(i) and~(iii) are statements about the aggregate alone; parts~(ii)--(iv) say that composition is what a targeted rule needs and what tags supply. With impact and persistence endogenous, the uniform cut needs more than the budget; Theorem~\ref{n:eqcut} gives what it needs and shows that one passive record still supplies it without the spacing penalty. Sections~\ref{sec:targeted}--\ref{sec:pilots} develop the parts, and Section~\ref{sec:strategic} asks how far tags survive traders who respond to them.
 
-\subsection{Market-wide versus targeted interventions}
+\subsection{Targeted halts}\label{sec:targeted}
 
 For the post-policy calculation in Proposition~\ref{n:target}, we hold dealers, price impact, persistence and the remaining rules fixed; Theorem~\ref{n:eqcut} below drops this assumption for the uniform cut. Suppose a supervisor must keep the feedback budget $S = a + \kappa \sum_i q_i$ below a prudential ceiling $\bar{s} \in (a, 1)$ in a positive, stable market with known $(a, \kappa)$. With a contrarian class ($q_i < 0$) a uniform cut also scales the negative contributions, so it lowers $S$ only when net feedback is positive; the ceiling bounds the budget, not any class's activity.
 
@@ -379,7 +472,11 @@ For the post-policy calculation in Proposition~\ref{n:target}, we hold dealers, 
 
 \textbf{Information needed for a uniform cut.} Because a zero-memory group is observationally equivalent to baseline persistence (Theorem~\ref{S-thm:merged}(i)), calibrating a uniform cut requires known $(a,\kappa)$ and a memory bound $\bar r<1$, under which the omitted tail beyond lag $L$ is at most $W\bar r^L/(1-\bar r)$. Summing the impulse response of reset records at logarithmic depth then estimates $S$ to accuracy $\epsilon$ in $O(\sigma^2\epsilon^{-2}\log(1/\epsilon))$ experiments (Theorem~\ref{n:separation}(iii)), and one passive pricing-error record suffices at rate $O(\epsilon^{-2}\log^2(1/\epsilon))$ (Theorem~\ref{n:separation}(i)).
 
-\textbf{The uniform cut in equilibrium.} Proposition~\ref{n:target}(i) holds dealers, impact and persistence fixed. In the inventory equilibrium of Section~\ref{sec:equilibrium} they move with the cut. We scale every group's feedback weight by $\theta \in [0, 1]$. With $\kappa_-(D) = D\{(D - \bar a) - [(D - \bar a)^2 - 4A^2\sigma_F^2\sigma_\xi^2]^{1/2}\}/(2A\sigma_\xi^2)$ the low-impact dealer root at a given $D$, Theorem~\ref{n:thm_inventory}(i) makes the post-cut equilibria the roots of
+A halt can also fail in equilibrium for a different reason: if it removes dealer risk-bearing capacity, endogenous impact can pass the fold of Theorem~\ref{S-thm:fragility} (Corollary~\ref{S-cor:posthaltflip}).
+
+\subsection{The uniform cut in equilibrium}\label{sec:eqcutsec}
+
+Proposition~\ref{n:target}(i) holds dealers, impact and persistence fixed. In the inventory equilibrium of Section~\ref{sec:equilibrium} they move with the cut. We scale every group's feedback weight by $\theta \in [0, 1]$. With $\kappa_-(D) = D\{(D - \bar a) - [(D - \bar a)^2 - 4A^2\sigma_F^2\sigma_\xi^2]^{1/2}\}/(2A\sigma_\xi^2)$ the low-impact dealer root at a given $D$, Theorem~\ref{n:thm_inventory}(i) makes the post-cut equilibria the roots of
 \begin{equation}\label{eq:Fcut}
   F(D; \theta) = D - 1 + \theta\, \kappa_-(D)\, S_M(D), \qquad D \in (\max(D_{\min}, \max_i r_i), 1].
 \end{equation}
@@ -411,7 +508,9 @@ Theorem~\ref{n:eqcut} holds the dealer primitives $(\bar a, A, \sigma_F^2, \sigm
 
 \textbf{Which ceiling.} In equilibrium the binding stability limit as feedback grows is the fold of Theorem~\ref{S-thm:fragility}, at which the principal equilibrium disappears while $S^* < 1$. A ceiling stated in terms of $S^*$ must therefore sit below $S^*(\lambda_{\mathrm{crit}})$. Both $\lambda_{\mathrm{crit}}$ and $S^*(\lambda_{\mathrm{crit}})$ depend on the population only through $S_M$ on $[\max(D_{\min}, \bar r), 1]$ and the dealer primitives, so the plug-in of part~(iv) estimates them as well; we do not state that rate.
 
-\textbf{A pilot learns what prediction cannot.} Proposition~\ref{n:target}(ii)--(iii) prices the decision before a restriction is imposed. Once a restriction is in force, the record changes: the groups it removes leave the kernel, so the change in the response is the removed groups' own kernel. A finite mixture offers nothing comparable, because its components cannot be switched off.
+\subsection{Pilots}\label{sec:pilots}
+
+Proposition~\ref{n:target}(ii)--(iii) prices the decision before a restriction is imposed. Once a restriction is in force, the record changes: the groups it removes leave the kernel, so the change in the response is the removed groups' own kernel. A finite mixture offers nothing comparable, because its components cannot be switched off.
 
 \begin{theorem}[A pilot learns what prediction cannot]\label{n:pilot}
 Fix known $(a, \kappa)$, a memory bound $\bar r < 1$ and total merged weight at most $\bar W$. A restriction removes a set $R$ of groups---every group with memory below a cutoff $\hat r$, or a class whose accounts the supervisor can identify when it acts---and leaves the other rules unchanged; in parts~(i)--(iii) it also leaves impact and persistence unchanged. Write $M = M_R + M_{\bar R}$ for the merged measures of the removed and retained groups. The supervisor records $N_0$ experiments before the restriction and $N_1$ during a pilot, each recording kernel taps with independent $N(0, \sigma^2)$ noise (or, by Theorem~\ref{n:passiveupper}, one passive record in each regime).
@@ -431,43 +530,6 @@ The contrast between~(i) and~(ii)--(iii) is the economic content. A targeted res
 
 
 
-
-\textbf{Price and quantity instruments.} The same logic sorts real instruments by the shape of their incidence across memories. A small quadratic trading charge reduces the budget through a smooth function of memory, so its effect can be estimated from a passive pricing-error record. A proportional tax can break that smoothness even when no desk exits, and a tax that drives desks to exit, or a binding turnover cap, puts a kink in the incidence, so evaluating it inherits the $(\Delta\eta)^{-(4K-2)}$ lower bound (Proposition~\ref{T-thm:instruments}).
-
-
-
-A halt can also fail in equilibrium for a different reason: if it removes dealer risk-bearing capacity, endogenous impact can pass the fold of Theorem~\ref{S-thm:fragility} (Corollary~\ref{S-cor:posthaltflip}).
-
-Figure~\ref{fig:intervention} shows this contrast in a two-class economy and a stylized measurement experiment: halting the largest class produces qualitatively opposite prudential outcomes across nearly indistinguishable economies, whereas verified class reports cut the sample needed for a $5\%$ error by six orders of magnitude.
-
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=.87\linewidth]{fig_intervention_revision.pdf}
-  \caption{Intervention choice and the information value of class reports. Panel~A uses the two-class construction of Section~\ref{T-app:revisiondecision} ($a = 0.3$, $\kappa = 0.5$, $W = 0.2$, $r_c = 0.5$): a ceiling of $0.375$ separates the post-halt budgets while uniform scaling satisfies it in both economies. Panel~B fixes $\Delta = 0.05$ and compares exact likelihood-ratio error probabilities across $N$ independent repetitions of two experiments, $30$ impulse-response coordinates or one verified class report, both with Gaussian measurement standard deviation $0.01$. Reaching $5\%$ error takes roughly $2.03 \times 10^6$ public-response repetitions but only $2$ class reports. In Panel~A the two uniform-scaling curves coincide to $O(\Delta^3)$. Panel~B is a reset benchmark, not a live market policy.}
-  \label{fig:intervention}
-\end{figure}
-
-\textbf{What is at stake.} Proposition~\ref{n:target}(ii) says that a halt chosen from prices can miss the ceiling; Table~\ref{tab:stakes} shows by how much when feedback is large, in the construction of Figure~\ref{fig:intervention} with the impact scaled so that the budget runs from $0.5$, the figure's economy, to $0.99$. Feedback is then $40\%$ to $70\%$ of the budget, against $0.2\%$ in Taiwan (Section~\ref{sec:taiwan}). Halting the largest class removes $53\%$ of feedback activity in one economy and $77\%$ in the other. With the ceiling halfway between the post-halt budgets, the halt misses it by $0.024$ at $S = 0.5$ and by $0.084$ at $S = 0.99$, and the variance of the pricing error after the miss exceeds its variance after the halt that meets the ceiling by $3\%$ and $19\%$. The uniform cut meets the ceiling in both economies and removes $65\%$ of activity in both. Telling the economies apart from one passive record needs at least $8.4 \times 10^{8}$ observations at $S = 0.5$ and $5.8 \times 10^{7}$ at $S = 0.99$: approaching instability shortens the record by a factor of about $15$, a bounded gain (Proposition~\ref{S-prop:nearcrit}), and leaves it far beyond any daily sample. In variance the cost of the miss is moderate in this construction (at most $19\%$); it grows with the share of feedback in the budget, which is why the stakes are small in Taiwan and larger in a high-feedback venue.
-
-\begin{table}[!htbp]
-\centering
-\caption{What a halt chosen from prices risks when feedback is large. Two-class construction of Figure~\ref{fig:intervention} ($a = 0.3$, $r_c = 0.5$, $W = 0.2$, $\Delta = 0.05$), with the impact $\kappa$ scaled to the budget $S$ and the second economy's weights rescaled by $1 + O(\Delta^3)$ so that both economies have budget $S$. The halt removes the class with the largest activity $w_i/(1 - r_i)$ in each economy; the ceiling lies halfway between the two post-halt budgets, so the halt misses it in one economy and meets it in the other. Variances are of the stationary pricing error with unit news variance. The uniform cut meets the ceiling in both economies. $T$ is the passive record length below which no test tells the two economies apart with both errors at most $1/4$ (Whittle divergence rate and Pinsker's inequality).}
-\label{tab:stakes}
-\small
-\resizebox{\linewidth}{!}{\begin{tabular}{@{}cccccccc@{}}
-\toprule
-& Feedback & Post-halt budget & & \multicolumn{3}{c}{Pricing-error variance} & \\
-\cmidrule(lr){5-7}
-Budget $S$ & share of $S$ & miss / meet & Ceiling & no action & halt: miss / meet & uniform cut & Record $T$\\
-\midrule
-$0.50$ & $40\%$ & $0.394$ / $0.345$ & $0.370$ & $1.23$ & $1.151$ / $1.122$ & $1.133$ & $8.4 \times 10^{8}$\\
-$0.80$ & $62\%$ & $0.536$ / $0.413$ & $0.474$ & $2.07$ & $1.282$ / $1.166$ & $1.209$ & $1.2 \times 10^{8}$\\
-$0.90$ & $67\%$ & $0.583$ / $0.436$ & $0.509$ & $3.52$ & $1.349$ / $1.184$ & $1.243$ & $8.0 \times 10^{7}$\\
-$0.95$ & $68\%$ & $0.606$ / $0.447$ & $0.527$ & $6.44$ & $1.390$ / $1.193$ & $1.262$ & $6.6 \times 10^{7}$\\
-$0.99$ & $70\%$ & $0.625$ / $0.456$ & $0.541$ & $29.83$ & $1.426$ / $1.201$ & $1.279$ & $5.8 \times 10^{7}$\\
-\bottomrule
-\end{tabular}}
-\end{table}
 
 \subsection{Minimax policy and the strategic limits of tags}\label{sec:strategic}
 
@@ -499,7 +561,46 @@ An untagged group chooses the distance $\delta \in [0, \delta_0]$ between its me
 
 Part~(ii) is the group's best response to a fixed test, not an equilibrium with an optimizing supervisor; part~(iii) lets the supervisor optimize. The payoffs in both games rest on the inventory equilibrium and on a Kalman-filtering desk (Lemma~\ref{S-lem:payoffs}).
 
-\subsection{Illustrative empirical calibration: Taiwan Stock Exchange tagged flows}\label{sec:taiwan}
+\paragraph{Economic takeaway.} Prices suffice for rules that treat all feedback alike: a uniform cut can be calibrated from one price record, with mechanical impact and, on the principal branch, in equilibrium. Rules that single out a class need records that attribute flow to classes before the fact, or a pilot after it. Those records are worth less when labels can be gamed, and surveillance without them is self-defeating against strategic traders. What keeps its value is a record that links accounts to owners, to the extent that it makes relabeling visible.
+
+\section{Magnitudes}\label{sec:magnitudes}
+
+\noindent\emph{The question.} How large are these effects?
+
+\subsection{What is at stake when feedback is large}\label{sec:stakes}
+
+Figure~\ref{fig:intervention} shows the contrast of Section~\ref{sec:targeted} in a two-class economy and a stylized measurement experiment: halting the largest class produces qualitatively opposite prudential outcomes across nearly indistinguishable economies, whereas verified class reports cut the sample needed for a $5\%$ error by six orders of magnitude.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.87\linewidth]{fig_intervention_revision.pdf}
+  \caption{Intervention choice and the information value of class reports. Panel~A uses the two-class construction of Section~\ref{T-app:revisiondecision} ($a = 0.3$, $\kappa = 0.5$, $W = 0.2$, $r_c = 0.5$): a ceiling of $0.375$ separates the post-halt budgets while uniform scaling satisfies it in both economies. Panel~B fixes $\Delta = 0.05$ and compares exact likelihood-ratio error probabilities across $N$ independent repetitions of two experiments, $30$ impulse-response coordinates or one verified class report, both with Gaussian measurement standard deviation $0.01$. Reaching $5\%$ error takes roughly $2.03 \times 10^6$ public-response repetitions but only $2$ class reports. In Panel~A the two uniform-scaling curves coincide to $O(\Delta^3)$. Panel~B is a reset benchmark, not a live market policy.}
+  \label{fig:intervention}
+\end{figure}
+
+\textbf{What is at stake.} Proposition~\ref{n:target}(ii) says that a halt chosen from prices can miss the ceiling; Table~\ref{tab:stakes} shows by how much when feedback is large, in the construction of Figure~\ref{fig:intervention} with the impact scaled so that the budget runs from $0.5$, the figure's economy, to $0.99$. Feedback is then $40\%$ to $70\%$ of the budget, against $0.2\%$ in Taiwan (Section~\ref{sec:taiwan}). Halting the largest class removes $53\%$ of feedback activity in one economy and $77\%$ in the other. With the ceiling halfway between the post-halt budgets, the halt misses it by $0.024$ at $S = 0.5$ and by $0.084$ at $S = 0.99$, and the variance of the pricing error after the miss exceeds its variance after the halt that meets the ceiling by $3\%$ and $19\%$. The uniform cut meets the ceiling in both economies and removes $65\%$ of activity in both. Telling the economies apart from one passive record needs at least $8.4 \times 10^{8}$ observations at $S = 0.5$ and $5.8 \times 10^{7}$ at $S = 0.99$: approaching instability shortens the record by a factor of about $15$, a bounded gain (Proposition~\ref{S-prop:nearcrit}), and leaves it far beyond any daily sample. In variance the cost of the miss is moderate in this construction (at most $19\%$); it grows with the share of feedback in the budget, which is why the stakes are small in Taiwan and larger in a high-feedback venue.
+
+\begin{table}[!htbp]
+\centering
+\caption{What a halt chosen from prices risks when feedback is large. Two-class construction of Figure~\ref{fig:intervention} ($a = 0.3$, $r_c = 0.5$, $W = 0.2$, $\Delta = 0.05$), with the impact $\kappa$ scaled to the budget $S$ and the second economy's weights rescaled by $1 + O(\Delta^3)$ so that both economies have budget $S$. The halt removes the class with the largest activity $w_i/(1 - r_i)$ in each economy; the ceiling lies halfway between the two post-halt budgets, so the halt misses it in one economy and meets it in the other. Variances are of the stationary pricing error with unit news variance. The uniform cut meets the ceiling in both economies. $T$ is the passive record length below which no test tells the two economies apart with both errors at most $1/4$ (Whittle divergence rate and Pinsker's inequality).}
+\label{tab:stakes}
+\small
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}cccccccc@{}}
+\toprule
+& Feedback & Post-halt budget & & \multicolumn{3}{c}{Pricing-error variance} & \\
+\cmidrule(lr){5-7}
+Budget $S$ & share of $S$ & miss / meet & Ceiling & no action & halt: miss / meet & uniform cut & Record $T$\\
+\midrule
+$0.50$ & $40\%$ & $0.394$ / $0.345$ & $0.370$ & $1.23$ & $1.151$ / $1.122$ & $1.133$ & $8.4 \times 10^{8}$\\
+$0.80$ & $62\%$ & $0.536$ / $0.413$ & $0.474$ & $2.07$ & $1.282$ / $1.166$ & $1.209$ & $1.2 \times 10^{8}$\\
+$0.90$ & $67\%$ & $0.583$ / $0.436$ & $0.509$ & $3.52$ & $1.349$ / $1.184$ & $1.243$ & $8.0 \times 10^{7}$\\
+$0.95$ & $68\%$ & $0.606$ / $0.447$ & $0.527$ & $6.44$ & $1.390$ / $1.193$ & $1.262$ & $6.6 \times 10^{7}$\\
+$0.99$ & $70\%$ & $0.625$ / $0.456$ & $0.541$ & $29.83$ & $1.426$ / $1.201$ & $1.279$ & $5.8 \times 10^{7}$\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Taiwan Stock Exchange tagged flows: an illustration}\label{sec:taiwan}
 
 To gauge the barrier in an actual exchange dataset, we take the decision problem of Theorems~\ref{n:cost} and~\ref{T-n:dual} to daily class-tagged net buying on the Taiwan Stock Exchange (TWSE). The data cover three reported institutional classes (foreign investors, investment trusts and dealers) over 2013--2016, for $300$ stocks and $270{,}060$ stock-days. Positive feedback in foreign flows is documented across markets (Froot et al., 2001; Griffin et al., 2004; Richards, 2005). We estimate each class's persistence $r_c$ and response $w_c$ to the prior day's price deviation, along with the market's lagged-flow impact $\kappa$ and price persistence $\sum_{j=1}^5 a_j$, using stock fixed effects and stationary date-block bootstrap confidence intervals (Table~\ref{tab:taiwan}). For each stock, $x_t$ is the event-adjusted basis $\log P_t - \hat\beta \log\mathrm{TAIEX}_t$ minus its trailing 60-day mean, with $u_{c,t}$ reacting to $x_{t-1}$ and $x_t$ loading on $U_{t-1}$ (a two-day feedback loop; Section~\ref{S-app:barrier}).\footnote{\label{fn:persist}Trailing 60-day demeaning of a random walk alone produces first-order persistence $118/121 = 0.975$, close to the estimated $\sum_j \hat a_j = 0.972$, so the price persistence in Table~\ref{tab:taiwan} is largely a property of the filter. First-differencing and excluding price-limit days leave the flow persistences $\hat r_c$ nearly unchanged (Figure~\ref{fig:twse_sensitivity}B; Table~\ref{S-tab:p1m_sensitivity}) but not the responses: under first differencing $\hat w_F = -1.82$ and $\hat w_D = -0.55$.} Market structure shapes these series. TWSE shortened its periodic call-auction interval from 25 to 5 seconds between 2010 and 2014 (Twu and Wang, 2018), widened daily price limits from $\pm 7\%$ to $\pm 10\%$ in June~2015 and moved to continuous matching on 23~March~2020. Its daily post-close institutional summaries permit next-day copycatting, which Theorem~\ref{n:suff} does not cover. Aggregate dealers ($w_D = -0.022$) mix warrant hedging with proprietary accounts (\texttt{DealerOwn}, $\hat w = +0.00295$), and distributed lags show a day-1 reversal followed by persistence, consistent with (but not shown to be) the slicing of parent orders by TWAP/VWAP algorithms ($\hat\beta_{F,1} = -1.235$; Section~\ref{S-app:barrier}).
 
@@ -525,7 +626,7 @@ Dealers           & $0.33 \; [0.22, 0.42]$ & $-0.022 \; [-0.028, -0.017]$ & $-1.
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=.80\linewidth]{fig_twse_sensitivity.pdf}
-  \caption{TWSE 2019--2023 out-of-sample holdout and specification sensitivity. Panel~A: foreign proportional MSE gain $\hat{D}_{\mathrm{OOS}}$ with $95\%$ block-20 intervals. Rows marked ``registered'' are the registered holdout: pooled $0.0426$, annual subsamples, and the pre-specified reverse-causality check $-0.0065$. Rows marked ``post hoc'' were run after the holdout was opened and are not registered: limit and post-halt days masked ($0.0410$), and a split at the 23~March~2020 switch to continuous matching, which coincided with the COVID-19 sell-off ($0.0319$ and $0.0421$). Panel~B: estimated persistence $\hat{r}_c$ ($95\%$ CI) across Baseline, Limit-Excluded ($\hat{\kappa}=0.00409$), and First-Differenced $\Delta x_t$ ($\sum \hat{a}_j=-0.109$, $\hat{\kappa}_{\Delta x}=0.00209$).}
+  \caption{TWSE 2019--2023 out-of-sample holdout and specification sensitivity. Panel~A: foreign proportional MSE gain $\bar R^2_{\mathrm{OOS}}$ with $95\%$ block-20 intervals. Rows marked ``registered'' are the registered holdout: pooled $0.0426$, annual subsamples, and the pre-specified reverse-causality check $-0.0065$. Rows marked ``post hoc'' were run after the holdout was opened and are not registered: limit and post-halt days masked ($0.0410$), and a split at the 23~March~2020 switch to continuous matching, which coincided with the COVID-19 sell-off ($0.0319$ and $0.0421$). Panel~B: estimated persistence $\hat{r}_c$ ($95\%$ CI) across Baseline, Limit-Excluded ($\hat{\kappa}=0.00409$), and First-Differenced $\Delta x_t$ ($\sum \hat{a}_j=-0.109$, $\hat{\kappa}_{\Delta x}=0.00209$).}
   \label{fig:twse_sensitivity}
 \end{figure}
 
@@ -540,6 +641,8 @@ We then give a price-only supervisor the impact $\kappa$ and the law of non-feed
 \paragraph{Specification sensitivity.} The information gap survives the specifications under which the responses change sign (footnote~\ref{fn:persist}; development data, not registered; Table~\ref{S-tab:p1m_sensitivity}): per stock-day, tags carry $6.4 \times 10^{5}$ times the information of prices with price-limit days excluded and $4.4 \times 10^{6}$ times under first differencing ($4.8 \times 10^{5}$ in the baseline). The sign of a foreign halt's effect does not survive: under first differencing the foreign contribution is $-0.0063$ $[-0.0090, -0.0041]$, and no composition with nonnegative weights matches the record. A longer bootstrap block leaves the intervals nearly unchanged.
 
 \paragraph{Scale and the registered holdout.} At daily frequency the lagged price impact is small ($\kappa = 0.0038$) and feedback contributes $0.0017$ to a budget of $0.97$, so Table~\ref{tab:taiwan} illustrates the \emph{relative} identification gap between uniform and targeted interventions; we do not claim that daily institutional flows destabilize Taiwanese equities. Our registered 2019--2023 out-of-sample holdout (Section~\ref{S-sec:p1t}) asks whether the price deviation improves out-of-sample forecasts of a class's own tagged flow beyond the flow's two lags. Its statistic $\bar R^2_{\mathrm{OOS}}$, the mean across stocks of the proportional reduction in out-of-sample MSE, was registered as $D$, which is how the quoted text writes it. The check replaces $x_t$ by its residual from a fit-period regression on $x_{t-1}$ and lagged reported flows. In the words fixed before the holdout was opened: ``$D = 0.0426$ $[0.0206, 0.0643]$, $p = 0.000$, meets the registered supportive criterion. The pre-specified reverse-causality check gives $D = -0.0065$ $[-0.0316, 0.0165]$, which does not meet it. The registered verdict is `supportive'. Read with its pre-specified diagnostic, the test does not provide evidence of feedback beyond prices revealing past flow.'' The reported $p = 0.000$ is rounded: no centred bootstrap resample out of $9{,}999$ reached the observed $\bar R^2_{\mathrm{OOS}}$, so $p < 10^{-4}$. Among the other registered outcomes (Table~\ref{S-tab:p1t_all}), the price deviation worsens out-of-sample forecasts of investment-trust flow ($\bar R^2_{\mathrm{OOS}} = -0.0493$, $[-0.0950, -0.0114]$) and does not improve those of dealers' own flow ($\bar R^2_{\mathrm{OOS}} = -0.0025$), so the trust response in Table~\ref{tab:taiwan} has no out-of-sample support. Figure~\ref{fig:twse_sensitivity}A also shows two post hoc analyses, which are not registered. In the words fixed before the holdout was opened: ``We do not claim that tagged flow in Taiwan responds to price deviations. The registered test is supportive, but its pre-specified diagnostic attributes the gain to reverse causality.'' A post hoc simulation, not registered (Section~\ref{S-sec:p1t}), draws panels of the holdout's size from the estimates of Table~\ref{tab:taiwan} and applies the registered statistic and check. Against foreign feedback of the estimated size, their expected values are $0.0038$ and $-0.0011$, so at the realized standard errors ($0.011$ and $0.012$) their power was about $10\%$ and $4\%$. Where feedback shares $\kappa\sum_i q_i$ are economically larger, as in Table~\ref{tab:stakes}, the same $(\Delta\eta)^{-(4K-2)}$ barrier carries direct prudential weight.
+
+\paragraph{Economic takeaway.} When feedback is a large share of the budget, a halt chosen from prices misses the ceiling by $0.024$ to $0.084$ of budget in Table~\ref{tab:stakes}, while the uniform cut meets it. In daily Taiwan data feedback is small, but tags carry about $5 \times 10^5$ times the information of prices about composition per stock-day, which is the gap the separation is about.
 
 \section{Scope and Conclusion}\label{sec:conclusion}
 
