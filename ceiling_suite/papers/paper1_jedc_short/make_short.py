@@ -35,6 +35,7 @@ import revision_1128b  # noqa: E402  (second part: development checks, stakes ta
 import polish_1128  # noqa: E402  (final editorial pass)
 import restructure_1128  # noqa: E402  (shorter main text)
 import language_1129  # noqa: E402  (language pass)
+import voice_1129  # noqa: E402  (voice pass)
 
 MOVED = {}  # blocks moved to the supplement by sharpen_1127
 SRC = HERE / 'received' / 'Paper1_JEDC_final.tex'
@@ -743,6 +744,7 @@ $K = 3$ & $0.5 \pm 0.1$   & $0.8\text{--}1.4$  & $2.0 \times 10^8$ & $1.3 \times
     pre = t
     t = restructure_1128.main_text(t)
     t = language_1129.main_text(t)
+    t = voice_1129.main_text(t)
     MOVED.clear()
     MOVED.update(moved)
     MOVED['_main_tex'] = pre
