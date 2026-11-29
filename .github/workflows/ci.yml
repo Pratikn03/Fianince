@@ -5,7 +5,7 @@ permissions:
 
 on:
   push:
-    branches: [ main, master, paper2-information-safety, paper1-lean-closure ]
+    branches: [ main, master, paper2-information-safety, paper1-lean-closure, paper1-four-proof-gaps ]
   pull_request:
     branches: [ main, master, paper2-information-safety ]
   workflow_dispatch:
@@ -71,6 +71,7 @@ jobs:
           lake env lean ../paper1_publication_revision/PublicationRevision18.lean
           lake env lean ../paper1_publication_revision/PublicationRevision19.lean
           lake env lean ../paper1_publication_revision/PublicationRevision23.lean
+          lake env lean -DwarningAsError=true ../paper1_publication_revision/PublicationRevision24.lean
           lake env bash -e <<'LEAN_CHECK'
           proof_build=$(mktemp -d)
           trap 'rm -rf "$proof_build"' EXIT
@@ -122,6 +123,8 @@ jobs:
           research_extension/paper1_publication_revision/validation/test_incoming.py
           research_extension/paper1_publication_revision/validation/test_notebook_candidate.py
           --junitxml=paper1_revision_tests.xml
+      - name: Check Paper 1 price-record, likelihood, and monitoring calculations
+        run: python ceiling_suite/p1_theory/test_four_proof_gaps.py -v
       - name: Check exact pooled reconstruction and high-precision information
         run: |
           python research_extension/paper1_publication_revision/validation/pooling_certificate_check.py
