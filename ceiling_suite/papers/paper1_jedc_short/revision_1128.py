@@ -9,7 +9,7 @@ declaration says so until then.
 import json
 from pathlib import Path
 
-AUTHORS_CHECKED_1128 = False
+AUTHORS_CHECKED_1128 = True  # confirmed by the first author for all three authors, 28 Nov 2026
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]

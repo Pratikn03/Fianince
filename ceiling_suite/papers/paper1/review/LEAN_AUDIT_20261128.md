@@ -212,3 +212,7 @@ the register:
 Every Lean name cited in the main text and the supplement is now checked to exist by `lean_statements.py`, which also
 records its elaborated statement and axioms (`lean_statements.json`, `lean_statements_all.md`). The supplement prints
 the statements of every declaration in the claims register.
+
+
+**Author check.** On 28 November 2026 the first author confirmed that all three authors have read and checked the
+changes of that day, including the Lean statements and the claims register described above.

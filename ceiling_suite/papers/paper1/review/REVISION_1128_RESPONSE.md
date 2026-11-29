@@ -109,3 +109,7 @@ axioms.
 
 Build: main 36 pages, supplement 126 pages, no problems; audit 70/70 (checks 67–70 guard this work). The authors
 have not checked this part; `AUTHORS_CHECKED_1128` stays False.
+
+**Update, 28 November 2026, 18:28 CST.** The first author confirmed that all three authors have read and checked
+every change of 28 November 2026. `AUTHORS_CHECKED_1128` is now True; the declaration no longer says the check is in
+progress.
