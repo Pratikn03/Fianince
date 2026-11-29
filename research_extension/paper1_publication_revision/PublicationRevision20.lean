@@ -37,4 +37,15 @@ theorem acov_from_return_acov (c : ℕ → ℝ) (h n : ℕ) (hc : ∀ i, h + n �
   rw [second_difference_sum, hc (h + n) le_rfl, hc (h + n + 1) (by omega)]
   ring
 
+/-- The numerical testing constant when the Kullback--Leibler divergence is at most one. -/
+theorem bretagnolle_huber_one_twelfth (kl : ℝ) (hkl : kl ≤ 1) :
+    1 / 12 ≤ Real.exp (-kl) / 4 := by
+  have hexp : Real.exp kl < 3 := (Real.exp_le_exp.mpr hkl).trans_lt Real.exp_one_lt_three
+  have hpos : 0 < Real.exp kl := Real.exp_pos _
+  rw [Real.exp_neg]
+  have hfrac : (1 : ℝ) / 3 ≤ (Real.exp kl)⁻¹ := by
+    rw [inv_eq_one_div]
+    exact one_div_le_one_div_of_le hpos hexp.le
+  linarith
+
 end Paper1RawPrice
