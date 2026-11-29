@@ -182,6 +182,7 @@ def main_text(t):
     t = rep(t, TAIWAN_CAPTION_OLD, TAIWAN_CAPTION_NEW)
     t = rep(t, EQUAL_OLD, equal_new())
     t = rep(t, SPEC_OLD, spec_new())
+    t = working_paper_main(t)
     return t
 
 
@@ -325,4 +326,57 @@ def supplement(doc, main_tex):
     t = rep(t, r'\usepackage{xcolor}', r'\usepackage{xcolor}' + '\n' + r'\usepackage{listings}')
     t = rep(t, r"All nineteen revision files are audited under the same strict axiom scan; counts are not a measure of manuscript semantic coverage.",
             r"The nineteen standalone files \nolinkurl{PublicationRevision*.lean} are compiled by CI against the same Mathlib; every declaration from them cited here was elaborated again and depends only on the three standard axioms (Section~\ref{sec:leanstatements}). Declaration counts are not a measure of how much of the manuscript is covered.")
+    t = working_paper_supp(t)
+    return t
+
+
+
+# ============================================================================ working-paper (SSRN) form ===========
+# No repository link, a short AI-use declaration, and a "Working Paper" line on the title page.
+
+GH = r'\url{https://github.com/Pratikn03/Fianince}'
+
+
+def _short_ai_decl():
+    import revision_1128 as _r
+    s = (r"\textbf{Declaration of generative AI and AI-assisted technologies in the research and writing process.} "
+         r"During the preparation of this work the authors used generative AI tools (Claude, ChatGPT and Gemini) to assist with "
+         r"code, Lean~4 formalization and language editing. After using these tools, the authors reviewed and edited the content as "
+         r"needed and take full responsibility for the content of the publication.")
+    if not _r.AUTHORS_CHECKED_1128:
+        s += r" Results added on 28 November 2026 are still being checked by the authors."
+    return s + (r" Lean~4 checks certify the formal statements listed in Supplement Table~\ref{S-tab:claims}, not their "
+                r"correspondence with the prose, empirical validity, or novelty.")
+
+
+def _bib_no_link(t):
+    for d in ('5 November 2026, ', '13 November 2026, ', '21 November 2026, ', ''):
+        t = t.replace('Working paper, ' + d + GH + '.', 'Working paper' + (', ' + d[:-2] if d else '') + '.')
+    return t
+
+
+def working_paper_main(t):
+    t = rep(t, r"\thispagestyle{empty}" + "\n" + r"\begin{center}" + "\n",
+            r"\thispagestyle{empty}" + "\n" + r"\begin{center}" + "\n" + r"  {\large\scshape Working Paper\par}" + "\n" + r"  \vspace{1.2em}" + "\n")
+    t = rep(t, r" The replication archive is " + GH + r" (version of 28 November 2026).",
+            r" Replication files are available from the authors on request.")
+    t = rep(t, r"Empirical protocols, executors, results files, numerical checks and Lean~4 files are at " + GH + r".",
+            r"Empirical protocols, executors, results files, numerical checks and Lean~4 files are available from the authors on request.")
+    t = rep(t, "All four are unpublished working papers in the repository cited below,", "All four are unpublished working papers,")
+    t = rep(t, r"software (numerical scripts, empirical executors and Lean~4 files, written with the AI assistance described below)",
+            r"software (numerical scripts, empirical executors and Lean~4 files)")
+    a = t.index(r"\textbf{Declaration of generative AI and AI-assisted technologies")
+    b = t.index("novelty.", a) + len("novelty.")
+    t = t[:a] + _short_ai_decl() + t[b:]
+    t = _bib_no_link(t)
+    assert 'github' not in t.lower(), 'github link left in main text'
+    return t
+
+
+def working_paper_supp(t):
+    a = t.index(r"\paragraph{Research use of AI tools.}")
+    b = t.index(r"Table~\ref{tab:claims} gives the status of every main-text result.", a)
+    t = t[:a] + r"\paragraph{Research use of AI tools.} Generative AI tools assisted with the numerical scripts and the Lean~4 files, including the formal statements, and with checking formal against prose statements; the authors reviewed the output (Main Declarations). " + t[b:]
+    t = _bib_no_link(t)
+    assert 'github' not in t.lower(), 'github link left in supplement'
     return t

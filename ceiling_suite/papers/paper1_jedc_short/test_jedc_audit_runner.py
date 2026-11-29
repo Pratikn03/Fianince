@@ -180,7 +180,9 @@ def run_audit_checks():
           "flagged in the verification dossier" not in main_text
           and "Lean~4 checks certify the formal statements" in main_text
           and "referee reports" not in main_text
-          and (("the authors' own check of them is in progress" in main_text and "dated up to 27 November 2026" in main_text)
+          and "github" not in main_text.lower() and "github" not in supp_text.lower()
+          and "take full responsibility for the content of the publication" in main_text
+          and (("Results added on 28 November 2026 are still being checked by the authors." in main_text)
                != __import__('revision_1128').AUTHORS_CHECKED_1128),
           "Confirmed author-verified 21-27 November 2026 declaration with Lean/probabilistic scope boundaries")
 
