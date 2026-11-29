@@ -72,8 +72,6 @@ def g(x, d=2):
         v = float(s)
         dec = max(0, d - 1 - e)
         return f'{v:.{dec}f}'
-    if m.endswith('.0'):
-        m = m[:-2]
     return f'{m} \\times 10^{{{e}}}'
 
 
@@ -276,7 +274,7 @@ def _lit(chars):
          'ϕ': r'$\phi$', 'ℚ': r'$\mathbb{Q}$', 'ᵒ': r'$^{o}$', 'ᵈ': r'$^{d}$', '⨆': r'$\bigsqcup$', '⨅': r'$\bigsqcap$',
          '⁅': '[', '⁆': ']', 'ℍ': r'$\mathbb{H}$', '𝓝': r'$\mathcal{N}$', '≪': r'$\ll$', '≫': r'$\gg$', 'ℙ': r'$\mathbb{P}$',
          '𝔼': r'$\mathbb{E}$', '∠': r'$\angle$', '⌜': '', '⌝': '', '⇒': r'$\Rightarrow$', '♯': r'$\sharp$', '−': '-',
-         '₃': r'$_3$', '₄': r'$_4$', '₅': r'$_5$', 'ᴴ': r'$^{H}$', '†': r'$\dagger$', '⋆': r'$\star$', '⬝': r'$\cdot$'}
+         '₃': r'$_3$', '₄': r'$_4$', '₅': r'$_5$', 'ᴴ': r'$^{H}$', '†': r'$\dagger$', '⋆': r'$\star$', '⬝': r'$\cdot$', 'ᵥ': r'$_v$', '⁺': r'$^{+}$', 'ᶠ': r'$^{f}$', '⨯': r'$\times$', '↦': r'$\mapsto$', '∆': r'$\Delta$', 'ᴬ': r'$^{A}$', 'ᵣ': r'$_r$', '⋃': r'$\bigcup$', '⋂': r'$\bigcap$', 'ˢ': r'$^{s}$', '⊓': r'$\sqcap$', '⊔': r'$\sqcup$', '≥': r'$\ge$'}
     unknown = sorted(c for c in chars if c not in m)
     assert not unknown, ('unmapped characters in Lean statements', unknown)
     UNI.update(m)
@@ -296,7 +294,7 @@ def lean_statement_section(names):
         _lit(chars)
         ax = ', '.join(v['axioms']) if v['axioms'] else 'none'
         src = v['source'].replace('research_extension/current_manuscript_lean_20261008/', '').replace('research_extension/', '')
-        blocks.append(r"\noindent\texttt{" + v['name'].replace('_', r'\_') + r"} \hfill {\scriptsize \nolinkurl{" + src + r"}; axioms: " + ax + "}\n"
+        blocks.append(r"\needspace{3\baselineskip}\noindent\texttt{" + v['name'].replace('_', r'\_') + r"}\\*{\scriptsize\color{black!60} \nolinkurl{" + src + r"}; axioms: " + ax + "}\n"
                       + r"\begin{lstlisting}" + "\n" + _esc(ty) + "\n" + r"\end{lstlisting}")
     nonstd = LST['nonstandard_axioms']
     pub = sum(1 for n in LST['statements'].values() if n['kind'].startswith('standalone'))

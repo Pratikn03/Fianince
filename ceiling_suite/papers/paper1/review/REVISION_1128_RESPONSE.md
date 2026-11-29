@@ -60,6 +60,52 @@ and the scope of each statement are in `LEAN_AUDIT_20261128.md`.
    Theorem 4.4 (fragility), Theorem 6.1 (forecast mismatch), Corollary 7.5, Lemma 7.8, Figure 2 and the
    instruments paragraph to the supplement; and drop from the supplement the sections no main-text result uses
    (noise injection, latency and batch auctions, margin buffers, rational inattention, pre-averaging).
-5. Optional data runs (Colab, development data 2013–2016, no registration issue): equal-impact test with intervals,
-   class-specific-impact Table 3, information gap and ranges under the first-differenced and limit-excluded
-   specifications, Table 3 at block length 60.
+5. Done (second part below): the development-period checks were run in Colab and are in the paper.
+
+
+## Second part (28 November 2026, evening)
+
+Written by Claude Opus 5.5. Every number below is read from a results file; nothing was rerun or redefined.
+
+**Development-period checks** (`p1_dev_checks.py`, run once in Colab by the author; 2013–2016 only; not registered).
+- Equal impacts are rejected: Wald χ²₂ p = 1.8e−49, bootstrap p = 0.001 (the floor for 999 resamples), block 60
+  p = 1.4e−46. κ_F 0.0035, κ_T 0.012, κ_D −0.00037. With class-specific impacts, the foreign and trust contributions
+  (0.0013 each) cannot be ranked, so **the ranking in the Taiwan table (now Table 4) rests on the rejected restriction**. The main text now
+  says so. The total (0.0026) stays small.
+- The information gap survives both alternative specifications: the tag/price ratio is 6.4e5 with limit days
+  excluded and 4.4e6 under first differencing (4.8e5 baseline). But under first differencing the foreign
+  contribution is negative (−0.0063 [−0.0090, −0.0041]), no nonnegative composition matches the record, and the tags
+  would give power minus size up to 0.73. The sign of a foreign halt's effect is not robust; the main text says so.
+- Block 60: widths change by at most 27% (w_D); no interval changes sign.
+- Ranges under the new specifications: `p1_dev_ranges.py` (P1M-A1 search, unchanged). On the re-extracted baseline it
+  gives the published ranges to within 5%.
+- Main text: the "we have not tested equal impacts" and "we have not recomputed" sentences are replaced. Supplement:
+  a "Development-period checks" paragraph and a rebuilt Table S5 (estimates, information, ranges).
+
+**What is at stake** (`p1_theory/stakes_table.py`, no data). New main-text paragraph and Table 3 after Figure 2. With
+budgets matched exactly, a halt chosen from prices misses the ceiling by 0.024 (S = 0.5) to 0.084 (S = 0.99); the
+variance after the miss is 3% to 19% higher. The passive record needed falls only from 8.4e8 to 5.8e7 observations.
+In variance terms the stakes are moderate. The first version of the script did not match the two budgets exactly,
+which made the record shrink much faster near S = 1 and would have contradicted Supplement Proposition nearcrit;
+that was fixed before anything went in the paper. The conclusion's "that cost does not fall as the market nears
+instability" was an overstatement and now reads "lowers that cost by at most a bounded factor".
+
+**Lean.** `Paper1ChoiceTargetK.lean` (31 theorems): Supplement Proposition `prop:choice` in full, and the
+deterministic parts of `prop:targetK`(ii)–(iii). Receipt: 1,454 declarations, strict axiom audit pass. `lem:cm` stays
+on paper (spectral theorem plus the completely-monotone characterization); `prop:dealers` and `thm:quantity` are not
+in the JEDC version. Details in `LEAN_AUDIT_20261128.md`.
+
+**Exact Lean statements.** New Supplement Section S24 prints the elaborated statement, file and axioms of every
+declaration in the claims register (83). `lean_statements.py` records all 296 Lean names cited anywhere in the paper
+(`lean_statements.json`, `lean_statements_all.md`): all exist, all elaborate, all use only the three standard
+axioms.
+
+**Corrections found on the way.**
+- The register and Table S2 cited `p1_every_k_halt`, which exists in no Lean file. Replaced with the real
+  declarations.
+- The closure extension committed earlier the same day from another session listed Theorem 4.4's square-root fold
+  asymptotics as fully in Lean. The Lean statement assumes the quadratic bounds near the fold. The register now
+  lists them as hypotheses, and the Taylor step as on paper.
+
+Build: main 36 pages, supplement 126 pages, no problems; audit 70/70 (checks 67–70 guard this work). The authors
+have not checked this part; `AUTHORS_CHECKED_1128` stays False.

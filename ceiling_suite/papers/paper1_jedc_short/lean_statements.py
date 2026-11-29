@@ -11,6 +11,7 @@ Run from the repository root after a build:  python3 ceiling_suite/papers/paper1
 Writes lean_statements.json (every cited name) and lean_statements_all.md (the same, readable). A cited name with no
 declaration anywhere is recorded as missing; the build fails if any is missing.
 """
+import hashlib
 import json
 import os
 import re
@@ -60,7 +61,7 @@ def elaborate(f, ns, names):
     res = {}
     for n in names:
         full = (ns + '.' if ns else '') + n
-        m = re.search(r'^' + re.escape(full) + r' : (.*?)\n(?=\S)', out, re.M | re.S)
+        m = re.search(r'^@?' + re.escape(full) + r'(?:\.\{[^}]*\})? : (.*?)\n(?=\S)', out, re.M | re.S)
         a = re.search(r"^'" + re.escape(full) + r"' (?:depends on axioms: \[(.*?)\]|does not depend on any axioms)", out, re.M)
         res[n] = {'name': full, 'type': m.group(1).rstrip() if m else None,
                   'axioms': ([x.strip() for x in a.group(1).split(',')] if a and a.group(1) else []) if a else None,
@@ -87,9 +88,18 @@ def main():
         else:
             missing.append(n)
     all_errors = {}
+    old = json.loads((HERE / 'lean_statements.json').read_text())['statements'] if (HERE / 'lean_statements.json').exists() else {}
     for (f, ns), ns_names in sorted(todo.items()):
-        print('elaborating', f.name, len(ns_names), flush=True)
-        res, errs = elaborate(f, ns, ns_names)
+        sha = hashlib.sha256(f.read_bytes()).hexdigest()
+        cached = {n: old[n] for n in ns_names if n in old and old[n].get('source_sha256') == sha and old[n].get('type')}
+        rest = [n for n in ns_names if n not in cached]
+        out.update(cached)
+        if not rest:
+            continue
+        print('elaborating', f.name, len(rest), flush=True)
+        res, errs = elaborate(f, ns, rest)
+        for v in res.values():
+            v['source_sha256'] = sha
         out.update(res)
         if errs:
             all_errors[f.name] = errs
