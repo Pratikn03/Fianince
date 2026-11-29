@@ -161,7 +161,7 @@ def supplement(doc, main_tex):
     i = doc.index(r"\section{Which questions prices answer cheaply}\label{app:questions}")
     j = doc.index(r"\section{", i + 10)
     blk = F._to_supp(MOVED['sep'], main_labels)
-    blk = re.sub(r"Theorem~\\ref\{n:questions\}\(ii\)", r"Proposition~\ref{prop:parametric}", blk).replace(r"\ref{n:questions}", r"\ref{thm:questions}")
+    blk = re.sub(r"Theorem~\\ref\{n:questions\}\(ii\)", r"Proposition~\\ref{prop:parametric}", blk).replace(r"\ref{n:questions}", r"\ref{thm:questions}")
     doc = doc[:j] + blk + "\n\n" + doc[j:]
     doc = put(doc, 'dual', r"\section{Detection, local-cluster recovery, and uniform log-loss}\label{app:incoming}" + "\n")
     strat = (r"\section{Minimax policy, tags and strategic traders}\label{app:strategic}" + "\n\n"

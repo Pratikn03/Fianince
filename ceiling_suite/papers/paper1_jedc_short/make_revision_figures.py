@@ -127,7 +127,7 @@ def make_twse_sensitivity_figure():
 
 
 def make_fragility_figure():
-    # Exact Theorem 4.4 (`thm:fragility`) equilibrium fixed point: D = 1 - lambda * kappa_-(D) * S_M(D)
+    # Exact fragility theorem (`thm:fragility`) equilibrium fixed point: D = 1 - lambda * kappa_-(D) * S_M(D)
     A, sF, sXi, abar, r, w = 0.5, 0.25, 0.35, 0.30, 0.50, 1.0
     D_min = abar + 2 * A * sF * sXi
     D_lo = max(D_min, r) + 1e-4
@@ -166,7 +166,7 @@ def make_fragility_figure():
     ax1.set_xlim(0, lam_crit * 1.08)
     ax1.set_xlabel(r"Feedback intensity scale $\lambda$")
     ax1.set_ylabel(r"Effective market depth $D / \kappa$")
-    ax1.set_title("Panel A: Square-Root Liquidity Collapse (Theorem 4.4)")
+    ax1.set_title("Panel A: Square-Root Liquidity Collapse near the Threshold")
     ax1.legend(frameon=False, fontsize=7.4, loc=(0.03, 0.36))
     ax1.grid(True, linestyle=":", alpha=0.4)
 
@@ -224,7 +224,7 @@ def make_surveillance_and_adaptive_figure():
     ax2.loglog(ns, ref_line, ":", color="#7f8c8d", linewidth=1.2, label=r"$O(n^{-1/2})$ reference slope")
     ax2.set_xlabel(r"Passive sample size $n$")
     ax2.set_ylabel("Quadratic-cost incidence RMSE")
-    ax2.set_title("Panel B: Adaptive Passive Truncation (Sec. S23)")
+    ax2.set_title("Panel B: Adaptive Passive Truncation")
     ax2.legend(frameon=False, fontsize=7.3, loc="upper right")
     ax2.grid(True, which="both", linestyle=":", alpha=0.4)
 
