@@ -1,4 +1,8 @@
-import Mathlib
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.MeanInequalities
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Push
+import Mathlib.Tactic.Ring
 
 /-!
 # Paper 1, 29 November 2026: pricing-error autocovariances from return autocovariances (Paper 1, raw-price calibration)

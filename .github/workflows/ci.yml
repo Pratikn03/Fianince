@@ -70,12 +70,14 @@ jobs:
           lake env lean ../paper1_publication_revision/PublicationRevision17.lean
           lake env lean ../paper1_publication_revision/PublicationRevision18.lean
           lake env lean ../paper1_publication_revision/PublicationRevision19.lean
-          lake env lean ../paper1_publication_revision/PublicationRevision20.lean
           lake env bash -e <<'LEAN_CHECK'
           proof_build=$(mktemp -d)
           trap 'rm -rf "$proof_build"' EXIT
           lean --root=../paper1_publication_revision -o "$proof_build/PublicationRevision14.olean" ../paper1_publication_revision/PublicationRevision14.lean
-          LEAN_PATH="$proof_build:$LEAN_PATH" lean --root=../paper1_publication_revision ../paper1_publication_revision/PublicationRevision21.lean
+          lean --root=../paper1_publication_revision -o "$proof_build/PublicationRevision20.olean" ../paper1_publication_revision/PublicationRevision20.lean
+          export LEAN_PATH="$proof_build:$LEAN_PATH"
+          lean --root=../paper1_publication_revision ../paper1_publication_revision/PublicationRevision21.lean
+          lean --root=../paper1_publication_revision ../paper1_publication_revision/PublicationRevision22.lean
           LEAN_CHECK
 
       - name: Run Formal Verification Script

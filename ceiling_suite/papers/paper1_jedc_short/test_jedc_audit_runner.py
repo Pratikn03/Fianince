@@ -487,14 +487,19 @@ def run_audit_checks():
           and "p1_eq_stability_K" in supp_text.replace("\\_\\allowbreak{}", "_").replace("\\_", "_"),
           "Verified self-contained Perron--Frobenius + Lean stability argument")
 
-    # Check 72: exact-rate theorem, its proofs, its numerical record and its Lean inversion (29 Nov)
-    _er = Path(__file__).resolve().parents[2] / "p1_theory/exact_rate_check_results.json"
-    _lst = json.loads((Path(__file__).resolve().parent / "lean_statements.json").read_text())
-    check(72, "Exact-rate / raw-price theorem with proofs, numerics and Lean inversion",
-          "\\label{n:exactrate}" in main_text and "\\label{sec:exactrate}" in supp_text
-          and "Lemma A (lower bound on the modulus)" in supp_text and _er.exists()
-          and "acov_from_return_acov" in _lst["statements"],
-          "Theorem n:exactrate in main text, Section sec:exactrate in supplement, results JSON and Lean statement present")
+    # Check 72: exact-rate statement, S18 proofs, numeric record and cited Lean declarations.
+    exact_results = HERE.parents[1] / "p1_theory/exact_rate_check_results.json"
+    exact_lean_names = {
+        "geometric_acov_inversion", "geometric_acov_truncation", "joukowski_slit_distance",
+        "post_cut_root_error", "modulus_tradeoff", "bretagnolle_huber_one_twelfth",
+    }
+    check(72, "Exact-rate theorem and its stated Lean verification scope",
+          r"\label{n:exactrate}" in main_text and r"\label{sec:exactrate}" in supp_text
+          and r"D \ge \max(D_{\min},\bar r)+\mu" in main_text
+          and "Lemma A (lower bound on the modulus)" in supp_text and exact_results.exists()
+          and exact_lean_names <= lst.get("statements", {}).keys()
+          and all(name in supp_text and name.replace("_", r"\_") in lean_doc for name in exact_lean_names),
+          "Pre-cut margin, S18, numerical record and Lean companion correspondence checked")
 
     print("=" * 80)
     passed = sum(1 for _, _, s, _ in results if s == "PASS")
