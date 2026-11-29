@@ -190,7 +190,7 @@ def RESEARCH_USE_TAIL():
     if _r.AUTHORS_CHECKED_1128:
         return r"the authors validated the proofs, the Lean formalizations and the empirical calculations (Main Declarations)."
     return (r"the authors validated the proofs, the Lean formalizations and the empirical calculations through 27 November 2026; "
-            r"those added on 28 November 2026 are being checked by the authors (Main Declarations).")
+            r"the authors' check of those added on 28 November 2026 is in progress (Main Declarations).")
 
 
 NEWLEAN_ROWS = (

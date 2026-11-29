@@ -177,9 +177,11 @@ def run_audit_checks():
 
     # Check 26: Epistemic honesty declaration with author-verified 21-27 November 2026 scope (authors confirmed 27 Nov)
     check(26, "Epistemic honesty declaration",
-          "through 27 November 2026" in main_text and "flagged in the verification dossier" not in main_text
+          "flagged in the verification dossier" not in main_text
           and "Lean~4 checks certify the formal statements" in main_text
-          and (("is being checked by the authors" in main_text) != __import__('revision_1128').AUTHORS_CHECKED_1128),
+          and "referee reports" not in main_text
+          and (("the authors' own check of them is in progress" in main_text and "dated up to 27 November 2026" in main_text)
+               != __import__('revision_1128').AUTHORS_CHECKED_1128),
           "Confirmed author-verified 21-27 November 2026 declaration with Lean/probabilistic scope boundaries")
 
     # Check 27: MPV Resolution Limit Theorem (Theorem 5.2) present in Section 5

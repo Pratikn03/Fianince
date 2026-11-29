@@ -406,9 +406,22 @@ def main():
         pages[s] = int(re.search(r'Pages:\s+(\d+)', out).group(1))
     combined = HERE / 'Paper1_JEDC_main_and_supplement.pdf'
     subprocess.run(['pdfunite', str(HERE / (MAIN + '.pdf')), str(HERE / (SUPP + '.pdf')), str(combined)], check=True)
+    # SSRN file: main text then supplement, with document metadata and an outline entry for each part
+    import pypdf
+    ssrn = HERE / 'Paper1_SSRN.pdf'
+    w = pypdf.PdfWriter()
+    w.append(str(HERE / (MAIN + '.pdf')), outline_item='Main text')
+    w.append(str(HERE / (SUPP + '.pdf')), outline_item='Online Supplement')
+    w.add_metadata({'/Title': 'Observationally Equivalent Algorithms: What Prices Reveal About Trader Populations, and What Supervisors Need',
+                    '/Author': 'Pratik Niroula, Prashant Niroula, Sujan Khatiwada',
+                    '/Subject': 'Main text and Online Supplement',
+                    '/Keywords': 'algorithmic trading; feedback trading; aggregate response; observational equivalence; market supervision; disclosure; JEL C32, D83, G14, G18'})
+    with open(ssrn, 'wb') as fh:
+        w.write(fh)
+    combined_files = (combined.name, ssrn.name)
     for dest in (ROOT / 'pdf_delivered', ROOT / 'ceiling_suite/papers/pdf_delivered'):
         dest.mkdir(exist_ok=True)
-        for f in (MAIN + '.pdf', SUPP + '.pdf', combined.name):
+        for f in (MAIN + '.pdf', SUPP + '.pdf') + combined_files:
             shutil.copy(HERE / f, dest / f)
     print(f'delivered: main {pages[MAIN]} pages, supplement {pages[SUPP]} pages')
 
