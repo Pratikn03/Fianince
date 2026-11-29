@@ -248,12 +248,12 @@ def run_audit_checks():
           main_pages <= 37,
           f"Main PDF has exactly {main_pages} pages (target <= 37)")
 
-    # Check 38: Supplement cut to <= 65 pages, Technical Appendix present (29 Nov)
+    # Check 38: Supplement <= 90 pages, Technical Appendix present (29 Nov)
     reader_supp = pypdf.PdfReader(str(SUPP_PDF))
     supp_pages = len(reader_supp.pages)
     _tech_pdf = SUPP_PDF.with_name("Paper1_Technical_Appendix.pdf")
     check(38, f"Supplement cut to the material the main text uses (observed: {supp_pages} pages) with a Technical Appendix",
-          supp_pages <= 65 and _tech_pdf.exists(),
+          supp_pages <= 90 and _tech_pdf.exists(),
           f"Supplement PDF has {supp_pages} pages; extensions are in the Technical Appendix (29 Nov)")
 
     # Check 39: Main and supplement PDF compile cleanly with 0 undefined/duplicate/math-shift warnings

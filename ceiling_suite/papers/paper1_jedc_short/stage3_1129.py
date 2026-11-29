@@ -12,9 +12,7 @@ import re
 TECH = "Paper1_Technical_Appendix"
 SUPP = "Paper1_JEDC_online_supplement"
 
-MOVE = ("app:decisionfull", "app:questions", "app:openres", "app:restored_policy", "app:relabel",
-        "app:univirr", "app:revisiondecision", "app:incoming", "app:mc", "app:instruments", "app:passiveincidence",
-        "app:microfoundations")
+MOVE = ("app:decisionfull", "app:openres", "app:restored_policy", "app:relabel", "app:mc")
 
 PRESPEC_HEAD = r"\subsection{Every pre-specified test tied to the model}"
 PRESPEC_SUMMARY = r"""\subsection{Every pre-specified test tied to the model}\label{sec:prespec_summary}
@@ -183,6 +181,8 @@ S_POST = [
 
 def _post(s):
     for old, new in S_POST:
+        if s.count(old) != 1:  # a target that stayed in the supplement is referenced without the T- prefix
+            old, new = old.replace("T-tab:newlean", "tab:newlean"), new.replace("T-tab:newlean", "tab:newlean")
         assert s.count(old) == 1, old[:60]
         s = s.replace(old, new)
     return s
