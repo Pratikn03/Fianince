@@ -1,0 +1,21 @@
+import PublicationRevision27
+
+#print axioms Paper1Revision27.covariance_section_eq_of_stationary
+#print axioms Paper1Revision27.observed_return_covariance
+#print axioms Paper1Revision27.observed_return_section
+#print axioms Paper1Revision27.observed_covariance_inversion
+#print axioms Paper1Revision27.shift_product_entry
+#print axioms Paper1Revision27.mixed_toeplitz_shift_trace
+#print axioms Paper1Revision27.closed_shift_trace_eq_width
+#print axioms Paper1Revision27.mixed_shift_normalized_trace_limit
+#print axioms Paper1Revision27.finite_shift_expansion_normalized_trace_limit
+#print axioms Paper1Revision27.centered_slit_joukowski_preimage
+#print axioms Paper1Revision27.distance_to_centered_slit
+#print axioms Paper1Revision27.monitoring_best_response_exists
+#print axioms Paper1Revision27.monitoring_zero_not_minimizer
+#print axioms Paper1Revision27.monitoring_upper_not_minimizer
+#print axioms Paper1Revision27.monitoring_uniform_high_stakes_localization
+#print axioms Paper1Revision27.monitoring_power_premium_bound
+#print axioms Paper1Revision27.filter_covariance_decay
+#print axioms Paper1Revision27.truncated_return_inversion_error
+#print axioms Paper1Revision27.guarded_estimator_failure_le
