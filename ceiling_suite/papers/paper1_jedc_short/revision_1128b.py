@@ -17,7 +17,7 @@ ROOT = HERE.parents[2]
 DEV = json.loads((ROOT / 'ceiling_suite/p1_empirics/results/p1_dev_checks_results.json').read_text())
 RNG = json.loads((ROOT / 'ceiling_suite/p1_empirics/results/p1_dev_ranges_results.json').read_text())['configs']
 STK = json.loads((ROOT / 'ceiling_suite/p1_theory/stakes_table_results.json').read_text())
-LST = json.loads((HERE / 'lean_statements.json').read_text())
+LST = json.loads((HERE / 'lean_statements.json').read_text()) if (HERE / 'lean_statements.json').exists() else None
 
 
 A1 = json.loads((ROOT / 'ceiling_suite/p1_empirics/results/p1m_a1_partA_results.json').read_text())['configs']
@@ -68,7 +68,7 @@ def g(x, d=2):
     s = f'{x:.{d - 1}e}'
     m, e = s.split('e')
     e = int(e)
-    if -3 <= e <= 3:
+    if -4 <= e <= 3:
         v = float(s)
         dec = max(0, d - 1 - e)
         return f'{v:.{dec}f}'
@@ -158,7 +158,7 @@ EQUAL_OLD = r"With the class-specific impacts the price equation estimates as a 
 def equal_new():
     e, e60 = _ei('block20'), _ei('block60')
     c = e['ci']
-    return (r"The data reject the common impact. With class-specific impacts the price equation gives $" + g(c['kappa_Foreign']['est']) + r"$ $" + iv(c['kappa_Foreign']['ci95']) + r"$ (foreign), $" + g(c['kappa_Trust']['est']) + r"$ $" + iv(c['kappa_Trust']['ci95']) + r"$ (trusts) and $" + g(c['kappa_Dealers']['est'], 1) + r"$ $" + iv(c['kappa_Dealers']['ci95']) + r"$ (dealers), and the Wald test of equal impacts with the bootstrap covariance has $p = " + g(e['p_chi2'], 1) + r"$ ($\chi^2_2$; the bootstrap $p$ is $" + f"{e['p_bootstrap']:.3f}" + r"$, the smallest $" + f"{e['B_used']:,}".replace(',', '{,}') + r"$ resamples allow, and with mean block 60 the $\chi^2_2$ value is $" + g(e60['p_chi2'], 1) + r"$; Supplement Section~\ref{S-app:barrier}). With these impacts the contributions are $" + g(c['H_Foreign_class_impact']['est']) + r"$ $" + iv(c['H_Foreign_class_impact']['ci95']) + r"$ (foreign), $" + g(c['H_Trust_class_impact']['est']) + r"$ $" + iv(c['H_Trust_class_impact']['ci95']) + r"$ (trusts) and $" + g(c['H_Dealers_class_impact']['est']) + r"$ $" + iv(c['H_Dealers_class_impact']['ci95']) + r"$ (dealers), so the foreign and trust contributions cannot be ranked and the ranking in Table~\ref{tab:taiwan} rests on the rejected restriction; the total, $" + g(c['U_class_impact']['est']) + r"$ $" + iv(c['U_class_impact']['ci95']) + r"$, stays small.")
+    return (r"The data reject the common impact. With class-specific impacts the price equation gives $" + g(c['kappa_Foreign']['est']) + r"$ $" + iv(c['kappa_Foreign']['ci95']) + r"$ (foreign), $" + g(c['kappa_Trust']['est']) + r"$ $" + iv(c['kappa_Trust']['ci95']) + r"$ (trusts) and $" + g(c['kappa_Dealers']['est']) + r"$ $" + iv(c['kappa_Dealers']['ci95']) + r"$ (dealers), and the Wald test of equal impacts with the bootstrap covariance has $p = " + g(e['p_chi2'], 1) + r"$ ($\chi^2_2$; the bootstrap $p$ is $" + f"{e['p_bootstrap']:.3f}" + r"$, the smallest $" + f"{e['B_used']:,}".replace(',', '{,}') + r"$ resamples allow, and with mean block 60 the $\chi^2_2$ $p$-value is $" + g(e60['p_chi2'], 1) + r"$; Supplement Section~\ref{S-app:barrier}). With these impacts the contributions are $" + g(c['H_Foreign_class_impact']['est']) + r"$ $" + iv(c['H_Foreign_class_impact']['ci95']) + r"$ (foreign), $" + g(c['H_Trust_class_impact']['est']) + r"$ $" + iv(c['H_Trust_class_impact']['ci95']) + r"$ (trusts) and $" + g(c['H_Dealers_class_impact']['est']) + r"$ $" + iv(c['H_Dealers_class_impact']['ci95']) + r"$ (dealers), so the foreign and trust contributions cannot be ranked and the ranking in Table~\ref{tab:taiwan} rests on the rejected restriction; the total, $" + g(c['U_class_impact']['est']) + r"$ $" + iv(c['U_class_impact']['ci95']) + r"$, stays small.")
 
 
 SPEC_OLD = r"Third, we have not recomputed the information measures and ranges under the first-differenced and limit-excluded specifications, where the responses change sign (footnote~\ref{fn:persist})."
@@ -174,7 +174,7 @@ def spec_new():
         if r.get('empty'):
             return r"no composition in that class matches the record"
         return (r"the foreign contribution ranges over $" + iv([r['H_Foreign']['min'], r['H_Foreign']['max']]) + r"$ and the uniform cut over $" + iv([r['U']['min'], r['U']['max']]) + r"$")
-    return (r"Third, the information gap survives the specifications under which the responses change sign (footnote~\ref{fn:persist}; Supplement Table~\ref{S-tab:p1m_sensitivity}; development data, not registered). One stock-day of tags carries $" + g(_ratio('limit_excluded')) + r"$ times the information of one stock-day of prices with price-limit days excluded and $" + g(_ratio('first_differenced')) + r"$ times under first differencing ($" + g(_ratio('baseline')) + r"$ in the baseline). On the nonnegative class, " + rng_txt(rp_le) + r" with limit days excluded; under first differencing " + rng_txt(rp_fd) + r". Under first differencing, however, the tagged panel would allow power minus size up to $" + f"{fd['Q1']['power_minus_size_bound_tags']:.2f}" + r"$ (against $" + f"{_spec('baseline')['Q1']['power_minus_size_bound_tags']:.2f}" + r"$ in the baseline), and the foreign contribution is negative, $" + g(fd['effects']['H'][0]) + r"$ $" + iv(fd['bootstrap']['ci']['H_Foreign']['ci95']) + r"$, so the sign of the effect a foreign halt would have does not survive the specification. The intervals do not depend on the bootstrap block: with mean block 60 the foreign contribution's interval is $" + iv(b60) + r"$, against $" + iv(b20) + r"$ with block 20 on the same panel.")
+    return (r"Third, the information gap survives the specifications under which the responses change sign (footnote~\ref{fn:persist}; Supplement Table~\ref{S-tab:p1m_sensitivity}; development data, not registered). One stock-day of tags carries $" + g(_ratio('limit_excluded')) + r"$ times the information of one stock-day of prices with price-limit days excluded and $" + g(_ratio('first_differenced')) + r"$ times under first differencing ($" + g(_ratio('baseline')) + r"$ in the baseline). On the nonnegative class, " + rng_txt(rp_le) + r" with limit days excluded; under first differencing " + rng_txt(rp_fd) + r". Under first differencing, however, the tagged panel would allow power minus size up to $" + f"{fd['Q1']['power_minus_size_bound_tags']:.2f}" + r"$ (against $" + f"{_spec('baseline')['Q1']['power_minus_size_bound_tags']:.2f}" + r"$ in the baseline), and the foreign contribution is negative, $" + g(fd['effects']['H'][0]) + r"$ $" + iv(fd['bootstrap']['ci']['H_Foreign']['ci95']) + r"$, so the sign of the effect a foreign halt would have does not survive the specification. The intervals barely change with the bootstrap block: with mean block 60 the foreign contribution's interval is $" + iv(b60) + r"$, against $" + iv(b20) + r"$ with block 20 on the same panel.")
 
 
 def main_text(t):

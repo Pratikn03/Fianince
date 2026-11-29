@@ -371,7 +371,7 @@ theorem p1_group_activity_close {s ω W d Δ : ℝ} (hW : 0 ≤ W) (hΔ : 0 ≤ 
         div_le_div_of_nonneg_left (mul_nonneg hW hΔ) (mul_pos hd hpos) (mul_le_mul_of_nonneg_left hlow hd.le)
 
 /-- Functions within `ε` of each other have largest values within `ε`. -/
-theorem p1_sup'_close {τ : Type*} (t : Finset τ) (ht : t.Nonempty) (f g : τ → ℝ) {ε : ℝ}
+theorem p1_sup_close {τ : Type*} (t : Finset τ) (ht : t.Nonempty) (f g : τ → ℝ) {ε : ℝ}
     (h : ∀ i ∈ t, |f i - g i| ≤ ε) : |t.sup' ht f - t.sup' ht g| ≤ ε := by
   rw [abs_le]
   constructor
@@ -385,7 +385,7 @@ theorem p1_sup'_close {τ : Type*} (t : Finset τ) (ht : t.Nonempty) (f g : τ �
     linarith
 
 /-- Scaling by a nonnegative constant commutes with the largest value. -/
-theorem p1_sup'_const_mul {τ : Type*} (t : Finset τ) (ht : t.Nonempty) (f : τ → ℝ) {c : ℝ} (hc : 0 ≤ c) :
+theorem p1_sup_const_mul {τ : Type*} (t : Finset τ) (ht : t.Nonempty) (f : τ → ℝ) {c : ℝ} (hc : 0 ≤ c) :
     t.sup' ht (fun i => c * f i) = c * t.sup' ht f := by
   apply le_antisymm
   · exact sup'_le ht _ fun i hi => mul_le_mul_of_nonneg_left (le_sup' f hi) hc
@@ -403,9 +403,9 @@ theorem p1_targetK_largest_group (t : Finset ι) (ht : t.Nonempty) (s ω : ι �
   have hω1 : ∀ i ∈ t, ω i ≤ 1 := fun i hi => by
     rw [← hmass]; exact single_le_sum hω hi
   have e : W * t.sup' ht ω / d = t.sup' ht (fun i => W / d * ω i) := by
-    rw [p1_sup'_const_mul t ht ω (div_nonneg hW hd.le)]; ring
+    rw [p1_sup_const_mul t ht ω (div_nonneg hW hd.le)]; ring
   rw [e]
-  apply p1_sup'_close
+  apply p1_sup_close
   intro i hi
   have := p1_group_activity_close hW hΔ hΔd (hs i hi) (hω i hi) (hω1 i hi)
   calc |W * ω i / (d - Δ * s i) - W / d * ω i| = |W * ω i / (d - Δ * s i) - W * ω i / d| := by

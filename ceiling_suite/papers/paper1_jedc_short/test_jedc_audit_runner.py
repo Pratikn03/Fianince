@@ -450,6 +450,25 @@ def run_audit_checks():
           and not missing_closure,
           f"Missing closure declarations: {missing_closure}")
 
+    # 67-70: revision of 28 November 2026, second part
+    lst_path = Path(__file__).resolve().parent / "lean_statements.json"
+    lst = json.loads(lst_path.read_text()) if lst_path.exists() else {}
+    check(67, "Every Lean name cited in the main text and supplement exists and elaborates with standard axioms",
+          bool(lst) and not lst.get("missing") and not lst.get("not_elaborated") and not lst.get("nonstandard_axioms")
+          and "p1\\_every\\_k\\_halt" not in supp_text and "p1\\_\\allowbreak{}every" not in supp_text,
+          f"missing={lst.get('missing')}, not_elaborated={lst.get('not_elaborated')}, nonstd={lst.get('nonstandard_axioms')}")
+    check(68, "Exact Lean statements of the claims register printed in the supplement",
+          r"\label{sec:leanstatements}" in supp_text and supp_text.count(r"\begin{lstlisting}") >= 40,
+          f"{supp_text.count(chr(92) + 'begin{lstlisting}')} statements printed")
+    check(69, "Development-period checks (equal impacts, specifications, block 60) reported; old disclaimers removed",
+          "we have not tested equal impacts" not in main_text and "we have not recomputed the information measures" not in main_text
+          and "The data reject the common impact" in main_text and r"\paragraph{Development-period checks (not registered).}" in supp_text,
+          "development-check text missing or stale disclaimer present")
+    check(70, "What-is-at-stake table in the main text; prop:choice and prop:targetK modules imported",
+          r"\label{tab:stakes}" in main_text and "import CurrentProofs.Paper1ChoiceTargetK" in root_src
+          and "CurrentMM.p1_targetK_separation" in decls and "CurrentMM.p1_gap_superlevel_interval" in decls,
+          "stakes table or Lean module missing")
+
     print("=" * 80)
     passed = sum(1 for _, _, s, _ in results if s == "PASS")
     total = len(results)

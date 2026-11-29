@@ -156,3 +156,59 @@ Updated full verification (`verify_formalization.py`): status `NAMED_PROOFS_BUIL
   Stationary-record mixing CLT (`Proposition prop:tagged`) remains on paper.
 - **Lemma `lem:micro`:** `p1_micro_sign_condition_from_primitives` (derives `n_H < 0 < n_B` from primitives), `p1_kalman_minimizer_exists_unique` (`r_0 \in (0,1)`),
   and `p1_kalman_profit_loss_taylor_cubic_bound` (explicit cubic remainder `O(|r - r_0|^3)`). Nothing remains on paper.
+
+---
+
+## Supplement Propositions `prop:choice` and `prop:targetK` (28 November 2026, later the same day)
+
+Written by Claude Opus 5.5 at the first author's request ("Lean leftovers"). Same caveats as above.
+
+`CurrentProofs/Paper1ChoiceTargetK.lean`: 31 theorems, 3 definitions, no `sorry`, no warnings, imported in
+`CurrentProofs.lean`.
+
+**`prop:choice`, all three parts, for every `n ≥ 2`** (the paper has `n = 4K − 2`). The attribution times are written
+`c_p/x^n` and `c_t/x²` with `c_p = T̄ x_p^n`, `c_t = T̄ x_t²`, which is the paper's definition of `Δη_p`, `Δη_t`.
+- (i) `p1_choice_prefers_iff`: `𝓛_disc < 𝓛_price ↔ F/M + c < ℓG`.
+- (ii) `p1_gap_eq_zero`, `p1_gap_eq_mid`, `p1_gap_eq_high`, `p1_gap_mono_mid`, `p1_gap_strictAnti_high` (decreasing
+  wherever positive beyond `x_p`, by `u_w^n − u_y^n ≥ u_y^{n−2}(u_w² − u_y²)`, `p1_pow_sub_ge`), `p1_gap_neg_iff`
+  (negative exactly when `c_p < c_t x^{n−2}`), `p1_gap_max`, `p1_gap_max_pos`, `p1_gap_superlevel_interval`,
+  `p1_gap_superlevel_gt_xt`.
+- (iii) `p1_choice_nonempty_iff`, `p1_choice_Mstar_iff`, `p1_choice_never`, `p1_choice_widens`.
+- Nothing stays on paper. The paper's proof uses the derivative of `G`; Lean uses the algebraic step instead.
+
+**`prop:targetK`(ii)–(iii), the deterministic steps**, for any two rules with unit mass, nodes in `[−1, 1]` and equal
+moments of degree `< n`:
+- `p1_inv_sub_expansion` (exact remainder of `1/(d − e)`), `p1_activity_split`, `p1_activity_remainder_le`,
+  `p1_targetK_budget_gap`: `|S¹ − S²| ≤ 2κW(Δη)^n/(d^n(d − Δη))`, `d = 1 − r_c`.
+- `p1_group_activity_close`, `p1_sup_close`, `p1_sup_const_mul`, `p1_targetK_largest_group`.
+- `p1_targetK_separation`: `R¹ − R² ≥ κW[(v₂ − v₁)/d − 2Δη/(d(d − Δη)) − 2(Δη)^n/(d^n(d − Δη))]`;
+  `p1_targetK_margin_eventually_pos` (positive for all small spacings when `v₁ < v₂`); `p1_targetK_ceiling`.
+- `p1_targetK_record_length`: from `N ≥ (2zσ/h)²` and `h ≤ C_U(Δη)^n` to `N ≥ (2z/C_U)²σ²(Δη)^{−2n}`.
+- On paper: part (i) (the response bounds of Theorem `thm:kcohort`) and the Gaussian testing bound
+  `N ≥ (2Φ⁻¹(0.75)σ/‖h¹ − h²‖)²`, which the record-length lemma takes as its input. Lemma `lem:everyK`(i)–(ii) is
+  covered for quasi-orthogonal rules by `p1_quasi_orthog_quadrature_exact` (added in the closure extension above).
+
+**Not formalized, and why.** `lem:cm` (the mixture representation) needs the spectral theorem for the symmetrized
+transition and the completely-monotone characterization; neither step is short in Mathlib. `prop:dealers` and
+`thm:quantity` are not in the JEDC version.
+
+## Check of the closure extension above (Claude Opus 5.5, 28 November 2026)
+
+The closure extension was committed from another session. I read the elaborated statement of every declaration it
+cites against the claims register row it is cited for. Most hold as stated, for example general-`K` Gauss–Radau
+existence, McMillan minimality, quasi-orthogonal exactness and finite-support duality. Two corrections were made in
+the register:
+
+- `p1_fragility_sqrt_fold_asymptotics` takes as hypotheses the two-sided quadratic bounds
+  `m₂/2 (D − D_crit)² ≤ (λ_crit − λ) g_max` and `(λ_crit − λ) g_min ≤ M₂/2 (D − D_crit)²`, plus a bound on `F_D`, and
+  derives the square-root rates from them. The step from `F_DD > 0` to those bounds (the Taylor expansion at the fold)
+  is not in Lean. The register said "Lean hypotheses: —; on paper: —"; it now lists the bounds as hypotheses and the
+  Taylor step as on paper.
+- `p1_micro_sign_condition_from_primitives` assumes `b_H/φ_H < λ_ext < b_B/φ_B`. That is the condition in the paper's
+  Lemma `lem:micro`(i) itself, so the row stands.
+- The register and Table S2 cited `p1_every_k_halt`, which exists in no Lean file. The declaration is
+  `p1_largest_weight_not_constant`. Corrected.
+
+Every Lean name cited in the main text and the supplement is now checked to exist by `lean_statements.py`, which also
+records its elaborated statement and axioms (`lean_statements.json`, `lean_statements_all.md`). The supplement prints
+the statements of every declaration in the claims register.
