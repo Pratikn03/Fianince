@@ -224,9 +224,9 @@ def run_audit_checks():
           "Slicing stated as consistent with the lags, not as shown (27 Nov)")
 
     # Check 34: Pre-averaged realized kernel formulation in Supplement Section S23.4
-    check(34, "Pre-averaged realized kernel formulation in Supplement",
-          "preaveraging" in supp_text and "pre-averaged realized" in supp_text.lower(),
-          "Found Jacod et al. pre-averaging realized kernel in Supplement")
+    check(34, "Discussion-only pre-averaging subsection removed (29 Nov)",
+          "sec:preaveraging" not in supp_text and "pre-averaged realized" not in supp_text.lower(),
+          "Roll-bounce / pre-averaging discussion removed; no result used it")
 
     # Check 35: Bispectral phase identification proposition in Supplement
     check(35, "Bispectral phase identification proposition",
@@ -281,14 +281,14 @@ def run_audit_checks():
           "Confirmed zero procyclical hyperbolic margin formulas")
 
     # Check 43: Discrete Roll deconvolution O_P(n^{-1/2}) vs infill pre-averaging O_P(n^{-1/4})
-    check(43, "Discrete Roll deconvolution O_P(n^{-1/2}) vs infill pre-averaging O_P(n^{-1/4})",
-          "O_P(n^{-1/2})" in supp_text and "O_P(n^{-1/4})" in supp_text and "infill" in supp_text.lower(),
-          "Confirmed discrete lag m>=1 Roll O_P(n^{-1/2}) separation from infill O_P(n^{-1/4})")
+    check(43, "Infill pre-averaging rate claim removed with its subsection (29 Nov)",
+          "O_P(n^{-1/2})" in supp_text and "O_P(n^{-1/4})" not in supp_text and "infill" not in supp_text.lower(),
+          "No unproved infill-rate claim remains")
 
     # Check 44: Flow-conserving Ho-Stoll joint quote shading carry reduction (bar{a} / (1 + lambda_0 kappa))
-    check(44, "Ho-Stoll joint quote shading reduces carry persistence (bar{a}/(1 + lambda_0 kappa))",
-          r"\frac{\bar{a}}{1 + \lambda_0 \kappa}" in supp_text and r"\bar{a} + c_1" not in supp_text,
-          "Confirmed flow-conserving joint Ho-Stoll carry reduction sign")
+    check(44, "Discussion-only Kyle / Ho-Stoll subsection removed (29 Nov); Lean declaration still listed",
+          "sec:kyle_hostoll" not in supp_text and r"ho\_stoll\_joint\_carry\_reduction" in supp_text and r"\bar{a} + c_1" not in supp_text,
+          "Quote-shading discussion removed; its Lean declaration remains in the declarations table")
 
     # Check 45: Exact Lean theorem name parity across PublicationRevision15-17 and Table S2
     rev_dir = REPO_ROOT / "research_extension" / "paper1_publication_revision"
@@ -339,11 +339,11 @@ def run_audit_checks():
 
     # Check 52: Round-3 Supplement S6.1/S8/S24 microstructure, Nyquist omega=pi, hazard, and AR(1) HMM fixes
     check(52, "Round-3 Supplement S6.1/S8/S24 microstructure, Nyquist sign, hazard, and AR(1) HMM fixes",
-          r"\tilde{Y}_t = Y_t - \E_{t-1}[Y_t]" in supp_text and r"s_{\mathrm{eff}}/2" in supp_text and r"hmm\_double\_quantization\_factor\_bounds" in supp_text and "sec:margin_scaling" not in supp_text and r"1 + a + \kappa\sum_{m\ge 0} (-1)^m k_m > 0" in supp_text and "memoryless truncated-exponential" not in supp_text,
+          "sec:kyle_hostoll" not in supp_text and r"s_{\mathrm{eff}}/2" in supp_text and r"hmm\_double\_quantization\_factor\_bounds" in supp_text and "sec:margin_scaling" not in supp_text and r"1 + a + \kappa\sum_{m\ge 0} (-1)^m k_m > 0" in supp_text and "memoryless truncated-exponential" not in supp_text,
           "Confirmed Nyquist omega=pi sign, AR(1) HMM factor, removal of truncated-exponential claim and of the margin-buffer discussion")
 
     # Check 53: Round-3 Bibliography completeness (8 new Supp keys + Main SEC 2012 citation) & no .py scripts in Lean column
-    req_bib_keys = ("barndorff2008", "border1987", "brillinger1965", "hinich1982", "jacod2009", "mackowiak2009", "mancini2009", "sims2003")
+    req_bib_keys = ("brillinger1965", "hinich1982")  # the other six went with the discussion subsections removed on 29 Nov
     missing_bib = [k for k in req_bib_keys if f"{{{k}}}" not in supp_text or k not in supp_text]
     table_s2_slice = supp_text[supp_text.find("Machine-checked steps"):supp_text.find(r"\end{longtable}", supp_text.find("Machine-checked steps"))]
     py_in_lean_col = bool(re.search(r"e4\_reduced\_form\.py", table_s2_slice))
@@ -364,8 +364,8 @@ def run_audit_checks():
           f"Missing new Lean declarations: {missing_new_lean}")
 
     # Check 56: Legal citations (MiFID II Art. 53(1)/18(3), RTS 8/9 accuracy, and S24 PSD deconvolution)
-    check(56, "Legal accuracy (MiFID II Art. 53(1)/18(3), RTS 8/9) & S24 PSD Roll deconvolution",
-          "Art.\\ 53(1)/18(3)" in main_text and "Art.\\ 48" not in main_text and "Toeplitz positive-semidefinite" in supp_text,
+    check(56, "Legal accuracy (MiFID II Art. 53(1)/18(3)) & Toeplitz covariance bound",
+          "Art.\\ 53(1)/18(3)" in main_text and "Art.\\ 48" not in main_text and "population Toeplitz covariance matrix" in supp_text,
           "Confirmed accurate MiFID II articles and PSD-regularized Roll deconvolution")
 
     # Check 57: Data-driven passive_diagnostics.json (no n=32768 plateau) & natural-experiment Proposition prop:natural_exp

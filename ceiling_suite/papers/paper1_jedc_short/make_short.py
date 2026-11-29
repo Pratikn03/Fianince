@@ -36,6 +36,7 @@ import polish_1128  # noqa: E402  (final editorial pass)
 import restructure_1128  # noqa: E402  (shorter main text)
 import language_1129  # noqa: E402  (language pass)
 import voice_1129  # noqa: E402  (voice pass)
+import cut_1129  # noqa: E402  (supplement cut)
 
 MOVED = {}  # blocks moved to the supplement by sharpen_1127
 SRC = HERE / 'received' / 'Paper1_JEDC_final.tex'
