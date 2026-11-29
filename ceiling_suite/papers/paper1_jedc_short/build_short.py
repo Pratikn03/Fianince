@@ -390,6 +390,8 @@ def main():
     doc = make_short.revision_1128_supp.supplement(doc, make_short.MOVED['_main_tex'])
     doc = make_short.revision_1128b.supplement(doc, make_short.MOVED['_main_tex'])
     doc = make_short.polish_1128.supplement(doc)
+    doc = make_short.restructure_1128.supplement(doc, make_short.MOVED['_main_tex_final'])
+    doc = make_short.language_1129.supplement(doc, make_short.MOVED['_main_tex_final'])
     (HERE / (SUPP + '.tex')).write_text(doc)
     print(f'supplement: {n} references to the main text rewritten; {len(dropped)} uncited references dropped')
     for _ in range(3):

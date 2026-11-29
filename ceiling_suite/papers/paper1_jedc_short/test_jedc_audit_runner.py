@@ -69,12 +69,12 @@ def run_audit_checks():
 
     # Check 6: Theorem 5.2(iii) limsup precision
     check(6, "Theorem 5.2(iii) limsup precision",
-          r"\limsup_{r \uparrow 1}" in main_text,
+          r"\limsup_{r \uparrow 1}" in main_text + supp_text or r"\limsup_{r\uparrow1}" in supp_text,
           "Found limsup_{r uparrow 1} instead of lim")
 
     # Check 7: Section 7.2 u_d >= 0 nonnegativity
     check(7, "Section 7.2 u_d >= 0 nonnegativity",
-          r"u_d = \kappa q_d \ge 0" in main_text or r"u_d \ge 0" in main_text,
+          any(x in main_text + supp_text for x in (r"u_d = \kappa q_d \ge 0", r"u_d \ge 0")),
           "Confirmed nonnegativity of desk feedback contributions")
 
     # Check 8: Supplement Lemma S7.1 PSD property
@@ -155,8 +155,8 @@ def run_audit_checks():
 
     # Check 22: Theorem 4.2 (thm:fragility) presence & proof
     check(22, "Theorem 4.2 (thm:fragility) presence & proof",
-          r"\label{thm:fragility}" in main_text and "Proof of Theorem~\\ref{M-thm:fragility}" in supp_text,
-          "Fragility theorem in the main text; proof in Supplement S7 (since 27 Nov)")
+          r"\label{thm:fragility}" in supp_text and "Proof of Theorem~\\ref{thm:fragility}" in supp_text and "S-thm:fragility" in main_text,
+          "Fragility theorem stated and proved in the supplement, cited from the main text (since 28 Nov)")
 
     # Check 23: Corollary 7.3 (cor:posthaltflip) presence & proof
     check(23, "Corollary 7.3 (cor:posthaltflip) presence & proof",
@@ -196,15 +196,15 @@ def run_audit_checks():
           "thm:batch_restoration" in supp_text and "Frequent batch auctions restore kernel sufficiency" in supp_text,
           "Found Theorem thm:batch_restoration in Supplement Section S6")
 
-    # Check 29: State-contingent volatility auction with jittered clocks in Section 7.1
-    check(29, "State-contingent volatility auction with jittered clocks",
-          "jittered" in main_text.lower() and "jittered_auctions" in supp_text,
-          "Found randomized volatility interruptions with jittered clocks in main text and supplement")
+    # Check 29: discussion-only randomized-interruption subsection removed
+    check(29, "Randomized-interruption discussion removed",
+          "jittered_auctions" not in supp_text and "Subrahmanyam, 1994" in main_text,
+          "Discussion-only randomized-interruption subsection removed (29 Nov); magnet-run citation kept")
 
-    # Check 30: Countercyclical pre-funded APC margin buffers linked to S
-    check(30, "Countercyclical APC margin buffer linked to S",
-          "margin_scaling" in supp_text and "b_{\\mathrm{APC}}" in supp_text and "no result in the paper uses it" in supp_text,
-          "Found BCBS-CPMI-IOSCO countercyclical APC margin schedule in main and supplement")
+    # Check 30: discussion-only margin-buffer subsection removed
+    check(30, "Margin-buffer discussion removed",
+          "margin_scaling" not in supp_text and "apc\\_margin\\_buffer\\_bounds" in supp_text,
+          "Discussion-only margin-buffer subsection removed (29 Nov); Lean declarations still listed")
 
     # Check 31: Removal of un-defensible HFT / sub-millisecond claims from Abstract & Section 1
     abs_match = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", main_text, re.S)
@@ -327,10 +327,10 @@ def run_audit_checks():
           "minimax_partial_tags_strict_unique" in supp_text and r"Price only, $K=3$ (H3)$^\dagger$" in supp_text,
           "Confirmed Table S2 minimaxtags qualification and Table S1 Gaussian-control marker")
 
-    # Check 50: Prop 7.9 ASA v. SEC / TRS / intra-LEI netting caveats
-    check(50, "Prop 7.9 and S15 ASA v. SEC, TRS, and intra-LEI pod-netting disclosures",
-          "American Securities Association v." in main_text and "American Securities Association v." in supp_text and r"\gamma_{\mathrm{TRS}}" in main_text,
-          "Confirmed Eleventh Circuit ASA v. SEC and synthetic swap caveats in Main and Supplement")
+    # Check 50: TRS caveat kept, dated CAT litigation removed
+    check(50, "TRS and intra-LEI pod-netting caveats; no dated litigation",
+          "American Securities Association" not in main_text + supp_text and r"\gamma_{\mathrm{TRS}}" in supp_text,
+          "Synthetic swap caveat kept; dated CAT litigation news removed (29 Nov)")
 
     # Check 51: TWSE institutional regime, DealerOwn, P1M-A1 lag profile, and P1T Rule 4 holdout table
     check(51, "TWSE institutional details, DealerOwn, P1M-A1 lag -1.235, and P1T Rule 4 table",
@@ -339,21 +339,21 @@ def run_audit_checks():
 
     # Check 52: Round-3 Supplement S6.1/S8/S24 microstructure, Nyquist omega=pi, hazard, and AR(1) HMM fixes
     check(52, "Round-3 Supplement S6.1/S8/S24 microstructure, Nyquist sign, hazard, and AR(1) HMM fixes",
-          r"\tilde{Y}_t = Y_t - \E_{t-1}[Y_t]" in supp_text and r"s_{\mathrm{eff}}/2" in supp_text and r"hmm\_double\_quantization\_factor\_bounds" in supp_text and r"m_{\mathrm{VaR},99}" in supp_text and r"1 + a + \kappa\sum_{m\ge 0} (-1)^m k_m > 0" in supp_text and "memoryless truncated-exponential" not in supp_text,
-          "Confirmed Nyquist omega=pi sign, stress-thresholded hazard, AR(1) HMM factor, and removal of truncated-exponential claim")
+          r"\tilde{Y}_t = Y_t - \E_{t-1}[Y_t]" in supp_text and r"s_{\mathrm{eff}}/2" in supp_text and r"hmm\_double\_quantization\_factor\_bounds" in supp_text and "sec:margin_scaling" not in supp_text and r"1 + a + \kappa\sum_{m\ge 0} (-1)^m k_m > 0" in supp_text and "memoryless truncated-exponential" not in supp_text,
+          "Confirmed Nyquist omega=pi sign, AR(1) HMM factor, removal of truncated-exponential claim and of the margin-buffer discussion")
 
-    # Check 53: Round-3 Bibliography completeness (8 new Supp keys + Main SEC 2025 citation) & no .py scripts in Lean column
+    # Check 53: Round-3 Bibliography completeness (8 new Supp keys + Main SEC 2012 citation) & no .py scripts in Lean column
     req_bib_keys = ("barndorff2008", "border1987", "brillinger1965", "hinich1982", "jacod2009", "mackowiak2009", "mancini2009", "sims2003")
     missing_bib = [k for k in req_bib_keys if f"{{{k}}}" not in supp_text or k not in supp_text]
     table_s2_slice = supp_text[supp_text.find("Machine-checked steps"):supp_text.find(r"\end{longtable}", supp_text.find("Machine-checked steps"))]
     py_in_lean_col = bool(re.search(r"e4\_reduced\_form\.py", table_s2_slice))
     check(53, "Supplement 8 bibliography entries cited & Table S2 Lean column free of Python scripts",
-          len(missing_bib) == 0 and not py_in_lean_col and "Securities and Exchange Commission, 2025" in main_text[:main_text.find(r"\section*{References}")],
+          len(missing_bib) == 0 and not py_in_lean_col and "Securities and Exchange Commission, 2012" in main_text[:main_text.find(r"\section*{References}")],
           f"Missing bib keys: {missing_bib}; py in Lean col: {py_in_lean_col}")
 
     # Check 54: Round-3 Theorem fixes (7.4(ii) max interval, Cor 7.3(ii) q_max^(2), Cor OLG timing, TWSE March 2020 & provenance)
     check(54, "Round-3 Theorem 7.4(ii), Cor 7.3(ii), OLG timing, and TWSE 23 March 2020 / provenance fixes",
-          r"a + \sum_d \max(0, u_d)" in main_text and r"\kappa q_{\max}^{(2)} < 1 - \bar{s}" in supp_text and "23~March~2020" in main_text and "23~March~2020" in supp_text and "first-differenced checks appear in Supplement" not in main_text,
+          r"a + \sum_d \max(0, u_d)" in main_text + supp_text and r"\kappa q_{\max}^{(2)} < 1 - \bar{s}" in supp_text and "23~March~2020" in main_text and "23~March~2020" in supp_text and "first-differenced checks appear in Supplement" not in main_text,
           "Confirmed Main & Supplement structural, minimax, and TWSE provenance repairs")
 
     # Check 55: Extended Lean Revision 15 & 17 new theorem names synced with Table S2

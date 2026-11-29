@@ -33,6 +33,8 @@ import revision_1128  # noqa: E402  (revision of 28 November 2026: responses to 
 import revision_1128_supp  # noqa: E402
 import revision_1128b  # noqa: E402  (second part: development checks, stakes table, Lean statements)
 import polish_1128  # noqa: E402  (final editorial pass)
+import restructure_1128  # noqa: E402  (shorter main text)
+import language_1129  # noqa: E402  (language pass)
 
 MOVED = {}  # blocks moved to the supplement by sharpen_1127
 SRC = HERE / 'received' / 'Paper1_JEDC_final.tex'
@@ -738,9 +740,13 @@ $K = 3$ & $0.5 \pm 0.1$   & $0.8\text{--}1.4$  & $2.0 \times 10^8$ & $1.3 \times
     t = revision_1128.main_text(t)
     t = revision_1128b.main_text(t)
     t = polish_1128.main_text(t)
+    pre = t
+    t = restructure_1128.main_text(t)
+    t = language_1129.main_text(t)
     MOVED.clear()
     MOVED.update(moved)
-    MOVED['_main_tex'] = t
+    MOVED['_main_tex'] = pre
+    MOVED['_main_tex_final'] = t
     return t
 
 
