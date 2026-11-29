@@ -56,11 +56,11 @@
 | 42 | `proposition` | `prop:passive0` | Passive distinction with zero controlled quantity | `p1_appendix.tex:248` | `CurrentMM.p1_prop_passive0_three_step_blocks` (L260) | `MachineMarkets.p1_prop_passive0_distinction` (L79) |
 | 43 | `theorem` | `thm:rents` | Rents from a misjudged aggregate response | `p1_appendix.tex:394` | `CurrentMM.p1_rents_symmetrize, CurrentMM.p1_rents_optimum, CurrentMM.p1_rents_value` (L101) | `NOT_SEPARATELY_FORMALIZED` (LNone) |
 | 44 | `theorem` | `thm:eqhalt` | Targeted intervention in equilibrium | `p1_appendix.tex:408` | `CurrentMM.p1_halt_kernel_gap, CurrentMM.p1_halt_kernel_bound` (L153) | `NOT_SEPARATELY_FORMALIZED` (LNone) |
-| 45 | `lemma` | `fhc:capacity` | Sharp prior bounds and exact prefunded capacity | `p1_appendix.tex:1145` | `CurrentMM.p1_fhc_capacity` (L749) | `MachineMarkets.p1_fhc_capacity` (L279) |
-| 46 | `lemma` | `fhc:nodata-chance` | No data at the same error budget | `p1_appendix.tex:1198` | `CurrentMM.p1_fhc_nodata_chance` (L761) | `MachineMarkets.p1_fhc_nodata_chance` (L284) |
-| 47 | `theorem` | `fhc:decision` | Uniform cost-aware finite-horizon decision | `p1_appendix.tex:1223` | `CurrentMM.p1_fhc_decision` (L773) | `MachineMarkets.p1_fhc_decision` (L291) |
-| 48 | `theorem` | `fhc:pair` | A two-cohort identification obstruction under the same observations | `p1_appendix.tex:1302` | `CurrentMM.p1_fhc_pair` (L781) | `MachineMarkets.p1_fhc_pair` (L296) |
-| 49 | `corollary` | `fhc:priced` | A priced separation | `p1_appendix.tex:1372` | `CurrentMM.p1_fhc_priced` (L794) | `MachineMarkets.p1_fhc_priced` (L304) |
+| 45 | `lemma` | `fhc:capacity` | Sharp prior bounds and exact prefunded capacity | `p1_appendix.tex:1144` | `CurrentMM.p1_fhc_capacity` (L749) | `MachineMarkets.p1_fhc_capacity` (L279) |
+| 46 | `lemma` | `fhc:nodata-chance` | No data at the same error budget | `p1_appendix.tex:1197` | `CurrentMM.p1_fhc_nodata_chance` (L761) | `MachineMarkets.p1_fhc_nodata_chance` (L284) |
+| 47 | `theorem` | `fhc:decision` | Uniform cost-aware finite-horizon decision | `p1_appendix.tex:1222` | `CurrentMM.p1_fhc_decision` (L773) | `MachineMarkets.p1_fhc_decision` (L291) |
+| 48 | `theorem` | `fhc:pair` | A two-cohort identification obstruction under the same observations | `p1_appendix.tex:1301` | `CurrentMM.p1_fhc_pair` (L781) | `MachineMarkets.p1_fhc_pair` (L296) |
+| 49 | `corollary` | `fhc:priced` | A priced separation | `p1_appendix.tex:1371` | `CurrentMM.p1_fhc_priced` (L794) | `MachineMarkets.p1_fhc_priced` (L304) |
 
 ## Paper 2 — Transient Amplification & Summed-Gain Guard (`paper2/`)
 

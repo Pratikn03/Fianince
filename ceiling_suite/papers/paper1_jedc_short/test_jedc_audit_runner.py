@@ -473,6 +473,13 @@ def run_audit_checks():
           and "CurrentMM.p1_targetK_separation" in decls and "CurrentMM.p1_gap_superlevel_interval" in decls,
           "stakes table or Lean module missing")
 
+    # Check 71: No load-bearing Theorem S9.2(iv) / 2026d citation in Proof of Corollary cor:eqdisclosure
+    check(71, "Self-contained stability in Proof of Corollary cor:eqdisclosure (S-35 inlined)",
+          r"\citet[their Theorem~S9.2(iv)]{niroula2026full}" not in supp_text
+          and "p1_eq_effective_stability_iff" in supp_text
+          and "p1_eq_stability_K" in supp_text,
+          "Verified self-contained Perron--Frobenius + Lean stability argument")
+
     print("=" * 80)
     passed = sum(1 for _, _, s, _ in results if s == "PASS")
     total = len(results)

@@ -365,6 +365,12 @@ def supplement(doc, main_tex):
         t = t[:second] + r'The proof of Main Proposition~\ref{M-n:relabel} is in Section~\ref{app:proofs}.' + t[e:]
     # label collisions with the full working paper
     t = re.sub(r'\\(citealp|citet)\[(Theorem|Proposition|Section|Lemma|Corollary)~S', r'\\\1[their \2~S', t)
+    # inline the remaining load-bearing stability step in Proof of Corollary cor:eqdisclosure (no external 2026d dependency)
+    t = rep(
+        t,
+        r'\item It is stable by \citet[their Theorem~S9.2(iv)]{niroula2026full}.',
+        r'\item Since $\kappa > 0$, $w_i > 0$, $r_i \in [0, 1)$, $\bar a \in [0, 1)$, and $D > \max_i r_i$, the equilibrium equations of Theorem~\ref{thm:inventory}(i) give $D = 1 - \kappa S_M(D) < 1$ and $\kappa(D-\bar a) = AVD > 0$ (hence $D > \bar a$), so $a^* \ge 0$, $\kappa^* > 0$, and $\tilde w_i > 0$. The closed-loop transition matrix in $(x_t,\tilde u_{1,t},\ldots,\tilde u_{K,t})$ is entrywise nonnegative, so by Perron--Frobenius its spectral radius is strictly below $1$ if and only if $a^* + \kappa^*\sum_i \tilde w_i/(1-r_i) < 1$, equivalently $\kappa\sum_i g_i/(1-r_i) < 1$ with $g_i = w_i/(D-r_i)$ (\nolinkurl{p1_eq_effective_stability_iff}); since $1-r_i > 1-D > 0$ and $\kappa\sum_i g_i = 1-D$, this inequality holds unconditionally (\nolinkurl{p1_eq_stability_K}, \nolinkurl{Paper1EquilibriumExtras.lean}; matching Theorem~\ref{thm:inventory}(i)).',
+    )
     # cross-reference and residue fixes
     t = rep(t, r"whereas tiny daily shares ($\Delta S \approx 2\times 10^{-4}$ in Table~\ref{M-tab:taiwan})",
             r"whereas tiny daily feedback contributions ($0.0017$ in total in Main Table~\ref{M-tab:taiwan})")
