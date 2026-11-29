@@ -44,7 +44,7 @@ README = """Replication archive: Prices Reveal How Much, Not Who: Trading Algori
 pdf_delivered/                 main text, Online Supplement, Technical Appendix, Lean statements
 ceiling_suite/papers/          LaTeX sources; `python paper1_jedc_short/build_short.py` rebuilds every PDF
                                (needs pdflatex and pypdf) and `python paper1_jedc_short/test_jedc_audit_runner.py`
-                               runs the 71 consistency checks
+                               runs the 72 consistency checks
 ceiling_suite/p1_empirics/     registered protocols and amendments, executors, Colab notebooks, results files and
                                SHA-256 manifests for every empirical exercise (Taiwan calibration and holdout, CFTC,
                                Binance, noise injection, Korea power check, the P1H draft)

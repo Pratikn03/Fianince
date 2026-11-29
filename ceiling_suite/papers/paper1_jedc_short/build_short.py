@@ -396,10 +396,13 @@ def main():
     doc = make_short.voice_1129.supplement(doc)
     doc = make_short.cut_1129.supplement(doc)
     doc = make_short.stage1_1129.supplement(doc)
+    import exactrate_1129
+    doc = exactrate_1129.supplement(doc)
     print('cut_1129 dropped bib entries:', make_short.cut_1129.DROPPED_BIB)
     import stage3_1129
     main_tex = (HERE / (MAIN + '.tex')).read_text()
     doc, tech_doc, main_tex = stage3_1129.split(doc, main_tex)
+    doc, tech_doc = exactrate_1129.registers(doc, tech_doc)
     print('stage3 split:', stage3_1129.STATS)
     doc = make_short.flagship_1129.retitle(doc)
     tech_doc = make_short.flagship_1129.retitle(tech_doc)

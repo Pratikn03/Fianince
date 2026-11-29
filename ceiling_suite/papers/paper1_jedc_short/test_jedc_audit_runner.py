@@ -248,12 +248,12 @@ def run_audit_checks():
           main_pages <= 37,
           f"Main PDF has exactly {main_pages} pages (target <= 37)")
 
-    # Check 38: Supplement <= 90 pages, Technical Appendix present (29 Nov)
+    # Check 38: Supplement <= 93 (90 plus the proofs of Theorem n:exactrate) pages, Technical Appendix present (29 Nov)
     reader_supp = pypdf.PdfReader(str(SUPP_PDF))
     supp_pages = len(reader_supp.pages)
     _tech_pdf = SUPP_PDF.with_name("Paper1_Technical_Appendix.pdf")
     check(38, f"Supplement cut to the material the main text uses (observed: {supp_pages} pages) with a Technical Appendix",
-          supp_pages <= 90 and _tech_pdf.exists(),
+          supp_pages <= 93 and _tech_pdf.exists(),
           f"Supplement PDF has {supp_pages} pages; extensions are in the Technical Appendix (29 Nov)")
 
     # Check 39: Main and supplement PDF compile cleanly with 0 undefined/duplicate/math-shift warnings
@@ -486,6 +486,15 @@ def run_audit_checks():
           and "p1_eq_effective_stability_iff" in supp_text.replace("\\_\\allowbreak{}", "_").replace("\\_", "_")
           and "p1_eq_stability_K" in supp_text.replace("\\_\\allowbreak{}", "_").replace("\\_", "_"),
           "Verified self-contained Perron--Frobenius + Lean stability argument")
+
+    # Check 72: exact-rate theorem, its proofs, its numerical record and its Lean inversion (29 Nov)
+    _er = Path(__file__).resolve().parents[2] / "p1_theory/exact_rate_check_results.json"
+    _lst = json.loads((Path(__file__).resolve().parent / "lean_statements.json").read_text())
+    check(72, "Exact-rate / raw-price theorem with proofs, numerics and Lean inversion",
+          "\\label{n:exactrate}" in main_text and "\\label{sec:exactrate}" in supp_text
+          and "Lemma A (lower bound on the modulus)" in supp_text and _er.exists()
+          and "acov_from_return_acov" in _lst["statements"],
+          "Theorem n:exactrate in main text, Section sec:exactrate in supplement, results JSON and Lean statement present")
 
     print("=" * 80)
     passed = sum(1 for _, _, s, _ in results if s == "PASS")
