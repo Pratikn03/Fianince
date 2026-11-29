@@ -1,7 +1,7 @@
 # Observationally Equivalent Algorithms & Machine Markets
 
 [![CI](https://github.com/Pratikn03/Fianince/actions/workflows/ci.yml/badge.svg)](https://github.com/Pratikn03/Fianince/actions/workflows/ci.yml)
-[![Lean 4.34.1](https://img.shields.io/badge/Lean_4.34.1-1%2C289_theorems_(0_sorry)-blue.svg)](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json)
+[![Lean 4.34.1](https://img.shields.io/badge/Lean_4.34.1-1%2C454_theorems_(0_sorry)-blue.svg)](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
 
 Public replication archive, LaTeX manuscript sources, pre-registered empirical pipelines, and Lean 4 formalizations for the **Machine Markets** research program by **Pratik Niroula**, **Prashant Niroula**, **Sujan Khatiwada**, and coauthors.
@@ -13,9 +13,10 @@ Public replication archive, LaTeX manuscript sources, pre-registered empirical p
 ### 1. Paper 1 (*JEDC* Submission) — *Observationally Equivalent Algorithms: What Prices Reveal About Trader Populations, and What Supervisors Need*
 **Authors:** Pratik Niroula, Prashant Niroula, and Sujan Khatiwada (November 2026)
 
-- **Main Manuscript (35 pp.):** [`pdf_delivered/Paper1_JEDC_main.pdf`](pdf_delivered/Paper1_JEDC_main.pdf)
-- **Online Supplement (83 pp.):** [`pdf_delivered/Paper1_JEDC_online_supplement.pdf`](pdf_delivered/Paper1_JEDC_online_supplement.pdf)
-- **Combined Manuscript + Supplement (118 pp.):** [`pdf_delivered/Paper1_JEDC_main_and_supplement.pdf`](pdf_delivered/Paper1_JEDC_main_and_supplement.pdf)
+- **Main Manuscript (28 pp.):** [`pdf_delivered/Paper1_JEDC_main.pdf`](pdf_delivered/Paper1_JEDC_main.pdf)
+- **Online Supplement (107 pp.):** [`pdf_delivered/Paper1_JEDC_online_supplement.pdf`](pdf_delivered/Paper1_JEDC_online_supplement.pdf)
+- **Combined Manuscript + Supplement (135 pp.):** [`pdf_delivered/Paper1_JEDC_main_and_supplement.pdf`](pdf_delivered/Paper1_JEDC_main_and_supplement.pdf)
+- **Lean Statements Companion (23 pp.):** [`pdf_delivered/Paper1_Lean_Statements.pdf`](pdf_delivered/Paper1_Lean_Statements.pdf)
 - **Companion Working Papers:**
   - Extended SSRN Working Paper: [`pdf_delivered/Paper1_ssrn_complete.pdf`](pdf_delivered/Paper1_ssrn_complete.pdf)
   - Full Archival Working Paper: [`pdf_delivered/Paper1_full_working_paper.pdf`](pdf_delivered/Paper1_full_working_paper.pdf)
@@ -44,7 +45,7 @@ Public replication archive, LaTeX manuscript sources, pre-registered empirical p
 
 Deterministic algebraic, combinatorial, game-theoretic, and spectral-approximation steps are machine-checked in **Lean 4.34.1** against pinned Mathlib (`d13f23b723b8a846827a245b89c10fc7d3f11612`), recorded in [`formal_verification_receipt.json`](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json):
 
-- **Audited Proof Inventory:** `1306 named theorems` across `CurrentProofs/` and 18 `PublicationRevision*.lean` modules (`3,178` project constants scanned; zero `sorry`; standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound` only).
+- **Audited Proof Inventory:** `1454 named theorems` across `CurrentProofs/` (`156` modules) and `19` `PublicationRevision*.lean` modules (`3,763` project constants scanned; zero `sorry`; standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound` only).
 - **Explicit Coverage Boundary:** [`COVERAGE.md`](COVERAGE.md) classifies 76 environments across the baseline suite (30 `full`, 27 `conditional`, 19 `arithmetic`), and Paper 1 Online Supplement Table S2 documents the exact division between machine-checked deterministic lemmas and paper-proved probabilistic steps (Gaussian KL chain rule, Whittle asymptotics, Pinsker's inequality, and central limit theorems).
 
 ---
@@ -54,18 +55,19 @@ Deterministic algebraic, combinatorial, game-theoretic, and spectral-approximati
 ```text
 .
 ├── pdf_delivered/                                  # Canonical compiled PDFs & Colab replication notebook
-│   ├── Paper1_JEDC_main.pdf                        # Paper 1 JEDC main manuscript (35 pp.)
-│   ├── Paper1_JEDC_online_supplement.pdf           # Paper 1 JEDC Online Supplement (83 pp.)
-│   ├── Paper1_JEDC_main_and_supplement.pdf         # Combined main + supplement (118 pp.)
+│   ├── Paper1_JEDC_main.pdf                        # Paper 1 JEDC main manuscript (28 pp.)
+│   ├── Paper1_JEDC_online_supplement.pdf           # Paper 1 JEDC Online Supplement (107 pp.)
+│   ├── Paper1_JEDC_main_and_supplement.pdf         # Combined main + supplement (135 pp.)
+│   ├── Paper1_Lean_Statements.pdf                  # Elaborated Lean statements companion (23 pp.)
 │   └── P1_Round3_Referee_Sensitivity_Colab.ipynb   # Self-contained TWSE sensitivity & regime-split notebook
 ├── ceiling_suite/
-│   ├── papers/paper1_jedc_short/                   # Paper 1 JEDC builders (make_short.py, build_short.py) & 57-check audit
+│   ├── papers/paper1_jedc_short/                   # Paper 1 JEDC builders (make_short.py, build_short.py) & 71-check audit
 │   ├── p1_empirics/                                # TWSE T86/MI_INDEX executors, pre-registered specs, & unit tests
 │   ├── paper1/ & paper2/                           # Modular working-paper LaTeX sources
 │   └── REPLICATION_README.md                       # Guide to empirical notebooks and archived outputs
 ├── research_extension/
 │   ├── current_manuscript_lean_20261008/           # Primary Lean 4.34.1 + Mathlib project & strict axiom auditor
-│   └── paper1_publication_revision/                # PublicationRevision1–17.lean & passive/paradox numerical suites
+│   └── paper1_publication_revision/                # PublicationRevision1–19.lean & passive/paradox numerical suites
 ├── lean_proofs/                                    # Plain-Lean exact rational arithmetic verification suite
 ├── margin_monitor/                                 # Standalone Python package & pytest suite
 ├── thesis/                                         # Thesis LaTeX sources & provenance verification scripts
@@ -77,7 +79,7 @@ Deterministic algebraic, combinatorial, game-theoretic, and spectral-approximati
 ## Quick-Start Reproduction Commands
 
 ```bash
-# 1. Build Paper 1 JEDC Main (35 pp.) + Online Supplement (83 pp.) and run all 57 audit checks:
+# 1. Build Paper 1 JEDC Main (28 pp.) + Online Supplement (107 pp.) and run all 71 audit checks:
 .venv/bin/python ceiling_suite/papers/paper1_jedc_short/build_short.py
 .venv/bin/python ceiling_suite/papers/paper1_jedc_short/test_jedc_audit_runner.py
 
