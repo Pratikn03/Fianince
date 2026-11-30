@@ -9,7 +9,9 @@ from scipy.optimize import brentq, minimize_scalar
 from scipy.special import ndtr, ndtri
 
 from equilibrium_uniform_cut_check import ar_coeffs, post_cut_from_phi, reduced, roots, simulate_ar
-from exact_rate_check import gamma, harm, price_record_ceiling_decision, price_record_cut_budget
+from exact_rate_check import (
+    gamma, harm, price_record_ceiling_decision, price_record_cut_budget, price_record_log_depths,
+)
 
 
 class FourProofGaps(unittest.TestCase):
@@ -78,6 +80,17 @@ class FourProofGaps(unittest.TestCase):
         x = simulate_ar(phi, n, rng, sigma=model["kappa_star"])
         prices = x + np.cumsum(rng.standard_normal(n))
         estimate, root, _ = price_record_cut_budget(prices, primitives, theta, 0.5, margin, 14)
+        order, depth = price_record_log_depths(len(prices) - 1, 0.5, 0.6)
+        self.assertGreaterEqual(depth, order + 1)
+        self.assertEqual(depth, 14)
+        automatic = price_record_cut_budget(
+            prices, primitives, theta, 0.5, margin, covariance_radius=0.6,
+        )
+        np.testing.assert_equal(automatic[:2], (estimate, root))
+        self.assertIs(price_record_ceiling_decision(
+            prices, primitives, theta, 0.5, margin,
+            covariance_radius=0.6, radius=0.0, ceiling=estimate + 0.01,
+        ), True)
         self.assertLess(abs(estimate - truth), 0.10)
         self.assertLess(abs(root - post), 0.02)
         self.assertTrue(np.isnan(

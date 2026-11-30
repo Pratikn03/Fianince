@@ -1,0 +1,28 @@
+import PublicationRevision34
+
+#print axioms Paper1Revision34.fit_order_bounds
+#print axioms Paper1Revision34.geometric_tail_at_fit_order
+#print axioms Paper1Revision34.eventual_log_depth_bounds
+#print axioms Paper1Revision34.finite_grid_witness
+#print axioms Paper1Revision34.interval_stieltjes_signed_certificate
+#print axioms Paper1Revision34.eventual_logarithmic_tap_bound
+#print axioms Paper1Revision34.reconstruction_radius_of_transform
+#print axioms Paper1Revision34.extrapolation_power_pos
+#print axioms Paper1Revision34.eventual_logarithmic_reconstruction
+#print axioms Paper1Revision34.uniform_population_inverse_envelope
+#print axioms Paper1Revision34.budget_radius_of_reconstruction
+#print axioms Paper1Revision34.population_innovation_variance_band
+#print axioms Paper1Revision34.uniform_finite_population_price_rate
+#print axioms Paper1Revision34.annulus_two_constants
+#print axioms Paper1Revision34.approximation_error_of_two_constants
+#print axioms Paper1Revision34.interval_signed_certificate_full_moments
+#print axioms Paper1Revision34.hardy_series_polynomial_truncation
+#print axioms Paper1Revision34.hardy_polynomial_of_holomorphic_disk
+#print axioms Paper1Revision34.rounded_annulus_degree
+#print axioms Paper1Revision34.approximation_modulus_tradeoff
+#print axioms Paper1Revision34.hardy_polynomial_of_cauchy_quotient
+#print axioms Paper1Revision34.search_floor_exponent_mono
+#print axioms Paper1Revision34.full_cut_budget
+#print axioms Paper1Revision34.finite_polynomial_disk_bound
+#print axioms Paper1Revision34.annular_residual_modulus
+#print axioms Paper1Revision34.annulus_approximation_upper_rate

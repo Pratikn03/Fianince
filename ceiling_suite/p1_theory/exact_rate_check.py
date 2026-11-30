@@ -19,7 +19,7 @@ Writes exact_rate_check_results.json next to this file.
 """
 import json
 from fractions import Fraction
-from math import isqrt
+from math import ceil, isqrt, log
 import time
 import warnings
 from pathlib import Path
@@ -92,10 +92,29 @@ def acov(y, L):
 
 
 
-def price_record_cut_budget(prices, prim, theta, rbar, margin, return_lag_depth):
+def price_record_log_depths(return_count, rbar, covariance_radius):
+    """Return the Yule–Walker order and covariance inversion depth in Theorem 7.4(i).
+
+    covariance_radius is a common geometric covariance radius for the model class.
+    """
+    if return_count < 2 or not 0 < rbar < 1 or not 0 < covariance_radius < 1:
+        raise ValueError("require at least two returns and both radii in (0, 1)")
+    order = _logarithmic_order(return_count, rbar)
+    depth = max(order + 1, _logarithmic_order(return_count, covariance_radius))
+    return order, depth
+
+
+def _logarithmic_order(return_count, radius):
+    return ceil(log(return_count) / (-2 * log(radius)))
+
+
+def price_record_cut_budget(
+    prices, prim, theta, rbar, margin, return_lag_depth=None, *, covariance_radius=None,
+):
     """Theorem 7.4(i) plug-in from a price record with known dealer primitives.
 
-    Set return_lag_depth to the deterministic L' chosen for the model class.
+    Supply the deterministic return_lag_depth or a common covariance_radius
+    to compute it from the record length.
     Returns (budget, post-cut root, pre-cut root), with NaNs on fallback.
     """
     from scipy.linalg import LinAlgError, solve, toeplitz
@@ -111,7 +130,14 @@ def price_record_cut_budget(prices, prim, theta, rbar, margin, return_lag_depth)
 
     returns = np.diff(prices)
     T = len(returns)
-    L = int(np.ceil(np.log(T) / (2 * np.log(1 / rbar))))
+    if return_lag_depth is None:
+        if covariance_radius is None:
+            raise ValueError("supply return_lag_depth or covariance_radius")
+        L, return_lag_depth = price_record_log_depths(T, rbar, covariance_radius)
+    else:
+        if covariance_radius is not None:
+            raise ValueError("supply only one of return_lag_depth and covariance_radius")
+        L = _logarithmic_order(T, rbar)
     if not L + 1 <= return_lag_depth < T:
         raise ValueError("return_lag_depth must be at least L + 1 and shorter than the return record")
     dmin = abar + 2 * A * np.sqrt(sF2 * sX2)
@@ -131,7 +157,8 @@ def price_record_cut_budget(prices, prim, theta, rbar, margin, return_lag_depth)
     return post_cut_from_phi(phi, prim, theta, search_floor=floor, grid_points=max(4001, isqrt(T) + 1))
 
 def price_record_ceiling_decision(
-    prices, prim, theta, rbar, margin, return_lag_depth, *, radius, ceiling,
+    prices, prim, theta, rbar, margin, return_lag_depth=None, *,
+    radius, ceiling, covariance_radius=None,
 ):
     """Return True for below the ceiling, False for above, or None to abstain.
 
@@ -140,7 +167,10 @@ def price_record_ceiling_decision(
     radius, ceiling = float(radius), float(ceiling)
     if not np.isfinite(radius) or radius < 0 or not np.isfinite(ceiling):
         raise ValueError("radius must be finite and nonnegative, and ceiling must be finite")
-    budget, _, _ = price_record_cut_budget(prices, prim, theta, rbar, margin, return_lag_depth)
+    budget, _, _ = price_record_cut_budget(
+        prices, prim, theta, rbar, margin, return_lag_depth,
+        covariance_radius=covariance_radius,
+    )
     if not np.isfinite(budget):
         return None
 
