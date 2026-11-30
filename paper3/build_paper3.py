@@ -62,6 +62,18 @@ def main():
     body = re.sub(r'\\begin\{proof\}(?:\[[^\]]*\])?.*?\\end\{proof\}',move_proof,body,flags=re.S)
     numerical_macros = ROOT/'thesis/checks/multiasset_numbers.tex'
     body = body.replace('\\input{checks/multiasset_numbers}', numerical_macros.read_text())
+    # Thesis-internal sections (evidence chapter, conclusion) are not part of the stand-alone draft: point to the thesis.
+    defined = set(re.findall(r'\\label\{([^}]+)\}', body + '\n'.join(proofs)))
+    thesis_labels = set()
+    for chapter in (ROOT/'thesis').glob('*.tex'):
+        thesis_labels |= set(re.findall(r'\\label\{([^}]+)\}', chapter.read_text()))
+    def thesis_pointer(m):
+        key = m.group(2)
+        if key in defined or key.startswith(('p1:', 'p2:', 'app:paper3proof')) or key not in thesis_labels:
+            return m[0]
+        return 'the companion thesis'
+    body = re.sub(r'(?:Chapter~|Section~|Sections~)?\\(ref|eqref)\{([^}]+)\}', thesis_pointer, body)
+    body = re.sub(r'([.!?]\s+)the companion thesis', r'\1The companion thesis', body)
     if re.search(r'\\(?:ref|eqref)\{(?:p1:|p2:|ch:)',body):
         raise ValueError('Unresolved cross-document reference')
     template_hash = sha(ROOT/'thesis/thesis.tex')
@@ -76,6 +88,11 @@ def main():
     bib = bib.replace('\\end{thebibliography}',companions+'\\end{thebibliography}')
     front = (HERE/'frontmatter.tex').read_text()
     tex = preamble+'\\begin{document}\n'+front+'\n'+body+'\n\\appendix\n\\section{Proofs}\n'+'\n'.join(proofs)+'\n'+bib+'\n\\end{document}\n'
+    def inline(m):
+        path = ROOT/'thesis'/(m.group(1) if m.group(1).endswith('.tex') else m.group(1)+'.tex')
+        return path.read_text() if path.exists() else m[0]
+    for _ in range(3):
+        tex = re.sub(r'\\input\{(checks/[^}]+)\}', inline, tex)
     if re.search(r'\\(?:input|include)\{', tex):
         raise RuntimeError('Stand-alone TeX still has an external input dependency')
     (HERE/'paper3.tex').write_text('% GENERATED: edit thesis/ch4_paper3.tex or paper3/frontmatter.tex.\n'+tex)
