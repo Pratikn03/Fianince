@@ -1,0 +1,15 @@
+import PublicationRevision28
+
+#print axioms Paper1Revision28.gaussian_power_saturation
+#print axioms Paper1Revision28.gaussian_saturation_event
+#print axioms Paper1Revision28.gaussian_shift_diverges
+#print axioms Paper1Revision28.gaussian_monitoring_localization
+#print axioms Paper1Revision28.monitoring_commitment_payoff_event
+#print axioms Paper1Revision28.no_pure_monitoring_equilibrium
+#print axioms Paper1Revision28.gaussian_monitoring_no_pure_event
+#print axioms Paper1Revision28.observed_return_symbol_interval
+#print axioms Paper1Revision28.gaussian_record_joint_lag_failure
+#print axioms Paper1Revision28.spectral_functional_limit_of_polynomials
+#print axioms Paper1Revision28.inverse_log_spectral_limits
+#print axioms Paper1Revision28.finite_innovation_filter_gaussian
+#print axioms Paper1Revision28.finite_innovation_filter_covariance

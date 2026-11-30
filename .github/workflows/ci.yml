@@ -5,7 +5,7 @@ permissions:
 
 on:
   push:
-    branches: [ main, master, paper2-information-safety ]
+    branches: [ main, master, paper2-information-safety, paper1-lean-closure, paper1-four-proof-gaps, paper1-revision28, paper1-revision29, paper1-revision30, paper1-revision31, paper1-revision32, paper1-revision33 ]
   pull_request:
     branches: [ main, master, paper2-information-safety ]
   workflow_dispatch:
@@ -65,13 +65,56 @@ jobs:
           lake env lean ../paper1_publication_revision/PublicationRevision11.lean
           lake env lean ../paper1_publication_revision/PublicationRevision12.lean
           lake env lean ../paper1_publication_revision/PublicationRevision13.lean
-          lake env lean ../paper1_publication_revision/PublicationRevision14.lean
           lake env lean ../paper1_publication_revision/PublicationRevision15.lean
           lake env lean ../paper1_publication_revision/PublicationRevision16.lean
           lake env lean ../paper1_publication_revision/PublicationRevision17.lean
           lake env lean ../paper1_publication_revision/PublicationRevision18.lean
           lake env lean ../paper1_publication_revision/PublicationRevision19.lean
-          lake env lean ../paper1_publication_revision/PublicationRevision20.lean
+          lake build +Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
+          lake build +CurrentProofs.Paper1Pinsker +Mathlib.Analysis.Complex.Polynomial.Basic +Mathlib.MeasureTheory.Measure.LevyConvergence +Mathlib.Analysis.Normed.Group.Tannery +Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv +Mathlib.Analysis.Calculus.Deriv.MeanValue +Mathlib.Analysis.Normed.Module.HahnBanach
+          lake env bash -e <<'LEAN_CHECK'
+          set -o pipefail
+          proof_build=$(mktemp -d)
+          trap 'rm -rf "$proof_build"' EXIT
+          lean --root=../paper1_publication_revision -o "$proof_build/PublicationRevision14.olean" ../paper1_publication_revision/PublicationRevision14.lean
+          lean --root=../paper1_publication_revision -o "$proof_build/PublicationRevision20.olean" ../paper1_publication_revision/PublicationRevision20.lean
+          lean -DwarningAsError=true --root=../paper1_publication_revision -o "$proof_build/PublicationRevision24.olean" ../paper1_publication_revision/PublicationRevision24.lean
+          lean --root=../paper1_publication_revision -o "$proof_build/PublicationRevision23.olean" ../paper1_publication_revision/PublicationRevision23.lean
+          export LEAN_PATH="$proof_build:$LEAN_PATH"
+          lean -DwarningAsError=true --root=../paper1_publication_revision -o "$proof_build/PublicationRevision25.olean" ../paper1_publication_revision/PublicationRevision25.lean
+          lean -DwarningAsError=true --root=../paper1_publication_revision -o "$proof_build/PublicationRevision26.olean" ../paper1_publication_revision/PublicationRevision26.lean
+          lean --root=../paper1_publication_revision ../paper1_publication_revision/PublicationRevision21.lean
+          lean --root=../paper1_publication_revision -o "$proof_build/PublicationRevision22.olean" ../paper1_publication_revision/PublicationRevision22.lean
+          lean -DwarningAsError=true --root=../paper1_publication_revision -o "$proof_build/PublicationRevision27.olean" ../paper1_publication_revision/PublicationRevision27.lean
+          lean -DwarningAsError=true --root=../paper1_publication_revision ../paper1_publication_revision/PublicationRevision27Axioms.lean | tee "$proof_build/revision27-axioms.txt"
+          lean -DwarningAsError=true --root=../paper1_publication_revision -o "$proof_build/PublicationRevision28.olean" ../paper1_publication_revision/PublicationRevision28.lean
+          lean -DwarningAsError=true --root=../paper1_publication_revision ../paper1_publication_revision/PublicationRevision28Axioms.lean | tee "$proof_build/revision28-axioms.txt"
+          lean -DwarningAsError=true --root=../paper1_publication_revision -o "$proof_build/PublicationRevision29.olean" ../paper1_publication_revision/PublicationRevision29.lean
+          lean -DwarningAsError=true --root=../paper1_publication_revision ../paper1_publication_revision/PublicationRevision29Axioms.lean | tee "$proof_build/revision29-axioms.txt"
+          lean -DwarningAsError=true --root=../paper1_publication_revision -o "$proof_build/PublicationRevision30.olean" ../paper1_publication_revision/PublicationRevision30.lean
+          lean -DwarningAsError=true --root=../paper1_publication_revision ../paper1_publication_revision/PublicationRevision30Axioms.lean | tee "$proof_build/revision30-axioms.txt"
+          lean -DwarningAsError=true --root=../paper1_publication_revision -o "$proof_build/PublicationRevision31.olean" ../paper1_publication_revision/PublicationRevision31.lean
+          lean -DwarningAsError=true --root=../paper1_publication_revision ../paper1_publication_revision/PublicationRevision31Axioms.lean | tee "$proof_build/revision31-axioms.txt"
+          lean -DwarningAsError=true --root=../paper1_publication_revision -o "$proof_build/PublicationRevision32.olean" ../paper1_publication_revision/PublicationRevision32.lean
+          lean -DwarningAsError=true --root=../paper1_publication_revision ../paper1_publication_revision/PublicationRevision32Axioms.lean | tee "$proof_build/revision32-axioms.txt"
+          lean -DwarningAsError=true --root=../paper1_publication_revision -o "$proof_build/PublicationRevision33.olean" ../paper1_publication_revision/PublicationRevision33.lean
+          lean -DwarningAsError=true --root=../paper1_publication_revision ../paper1_publication_revision/PublicationRevision33Axioms.lean | tee "$proof_build/revision33-axioms.txt"
+          python - "$proof_build" <<'PY_AUDIT'
+          import re
+          import sys
+          from pathlib import Path
+
+          for revision in (27, 28, 29, 30, 31, 32, 33):
+              source = Path(f"../paper1_publication_revision/PublicationRevision{revision}.lean").read_text()
+              declarations = {f"Paper1Revision{revision}." + name for name in re.findall(r"^theorem (\w+)", source, re.M)}
+              receipt = (Path(sys.argv[1]) / f"revision{revision}-axioms.txt").read_text()
+              audited = set(re.findall(r"'([^']+)' (?:depends|does)", receipt))
+              used = {name.strip() for group in re.findall(r"axioms: \[([^\]]*)\]", receipt)
+                      for name in group.split(",") if name.strip()}
+              assert audited == declarations, (declarations - audited, audited - declarations)
+              assert used <= {"propext", "Classical.choice", "Quot.sound"}, used
+          PY_AUDIT
+          LEAN_CHECK
 
       - name: Run Formal Verification Script
         working-directory: research_extension/current_manuscript_lean_20261008
@@ -114,6 +157,8 @@ jobs:
           research_extension/paper1_publication_revision/validation/test_incoming.py
           research_extension/paper1_publication_revision/validation/test_notebook_candidate.py
           --junitxml=paper1_revision_tests.xml
+      - name: Check Paper 1 price-record, likelihood, and monitoring calculations
+        run: python ceiling_suite/p1_theory/test_four_proof_gaps.py -v
       - name: Check exact pooled reconstruction and high-precision information
         run: |
           python research_extension/paper1_publication_revision/validation/pooling_certificate_check.py

@@ -18,6 +18,8 @@ Checks, all on the setting of Main Theorem n:eqcut(iv):
 Writes exact_rate_check_results.json next to this file.
 """
 import json
+from fractions import Fraction
+from math import isqrt
 import time
 import warnings
 from pathlib import Path
@@ -87,6 +89,68 @@ def acov(y, L):
     n = len(y)
     f = np.fft.rfft(y, 2 * n)
     return np.fft.irfft(f * np.conj(f))[:L + 1] / n
+
+
+
+def price_record_cut_budget(prices, prim, theta, rbar, margin, return_lag_depth):
+    """Theorem 7.4(i) plug-in from a price record with known dealer primitives.
+
+    Set return_lag_depth to the deterministic L' chosen for the model class.
+    Returns (budget, post-cut root, pre-cut root), with NaNs on fallback.
+    """
+    from scipy.linalg import LinAlgError, solve, toeplitz
+
+    prices = np.asarray(prices, dtype=float)
+    if prices.ndim != 1 or prices.size < 3 or not np.isfinite(prices).all():
+        raise ValueError("prices must be a finite one-dimensional record of length at least three")
+    if not 0 <= theta < 1 or not (0 < rbar < 1 and margin > 0):
+        raise ValueError("theta must lie in [0, 1), with 0 < rbar < 1 and a positive margin")
+    abar, A, sF2, sX2 = prim
+    if theta == 0:
+        return abar, 1.0, np.nan
+
+    returns = np.diff(prices)
+    T = len(returns)
+    L = int(np.ceil(np.log(T) / (2 * np.log(1 / rbar))))
+    if not L + 1 <= return_lag_depth < T:
+        raise ValueError("return_lag_depth must be at least L + 1 and shorter than the return record")
+    dmin = abar + 2 * A * np.sqrt(sF2 * sX2)
+    floor = max(dmin, rbar) + margin
+    if not floor < 1:
+        raise ValueError("the dealer and memory margins must allow a nonempty root interval")
+
+    # The FFT computes the lagged products with denominator T; rescale to T-i.
+    lags = np.arange(return_lag_depth + 1)
+    covariance = acov(returns, return_lag_depth) * (T / (T - lags))
+    c = np.array([-np.dot(lags[h + 1:] - h, covariance[h + 1:]) for h in range(L + 1)])
+    try:
+        phi = solve(toeplitz(c[:L]), c[1:], assume_a="pos")
+    except LinAlgError:
+        return np.nan, np.nan, np.nan
+    # Refinement eventually puts a grid point inside the fixed left-hand slope interval.
+    return post_cut_from_phi(phi, prim, theta, search_floor=floor, grid_points=max(4001, isqrt(T) + 1))
+
+def price_record_ceiling_decision(
+    prices, prim, theta, rbar, margin, return_lag_depth, *, radius, ceiling,
+):
+    """Return True for below the ceiling, False for above, or None to abstain.
+
+    The caller supplies the confidence radius for the estimated budget.
+    """
+    radius, ceiling = float(radius), float(ceiling)
+    if not np.isfinite(radius) or radius < 0 or not np.isfinite(ceiling):
+        raise ValueError("radius must be finite and nonnegative, and ceiling must be finite")
+    budget, _, _ = price_record_cut_budget(prices, prim, theta, rbar, margin, return_lag_depth)
+    if not np.isfinite(budget):
+        return None
+
+    # Exact comparisons of the supplied binary floats preserve strict endpoints.
+    estimate, error, threshold = map(Fraction, (float(budget), radius, ceiling))
+    if estimate + error < threshold:
+        return True
+    if threshold < estimate - error:
+        return False
+    return None
 
 
 def main():

@@ -1,0 +1,26 @@
+import PublicationRevision29
+
+#print axioms Paper1Revision29.innovation_filter_L2
+#print axioms Paper1Revision29.innovation_filter_covariance_L2
+#print axioms Paper1Revision29.principal_root_exists_and_bound
+#print axioms Paper1Revision29.uniform_gaussian_power_expansions
+#print axioms Paper1Revision29.joukowski_exterior_unique
+#print axioms Paper1Revision29.two_point_minimax_probability
+#print axioms Paper1Revision29.record_covariance_failure
+#print axioms Paper1Revision29.gaussian_real_of_L2_limit
+#print axioms Paper1Revision29.infinite_innovation_filter_gaussian
+#print axioms Paper1Revision29.finite_covariance_section_shifts
+#print axioms Paper1Revision29.finite_band_covariance_mixed_trace
+#print axioms Paper1Revision29.ceiling_decision_sound
+#print axioms Paper1Revision29.ceiling_decision_error_le
+#print axioms Paper1Revision29.ceiling_decision_with_margin
+#print axioms Paper1Revision29.uniform_gaussian_shift_at_minimizers
+#print axioms Paper1Revision29.monitoring_payoff_remainder
+#print axioms Paper1Revision29.centered_gaussian_filter_law
+#print axioms Paper1Revision29.principal_root_rule_certified
+#print axioms Paper1Revision29.equal_mass_nonnegative_alternatives
+#print axioms Paper1Revision29.gaussian_filter_toeplitz_section
+#print axioms Paper1Revision29.normalized_eigen_trace_norm_le
+#print axioms Paper1Revision29.normalized_logdet_eq_eigen_trace
+#print axioms Paper1Revision29.gaussian_monitoring_minimizers_small_shift
+#print axioms Paper1Revision29.gaussian_premium_first_order

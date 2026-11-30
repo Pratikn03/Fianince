@@ -21,6 +21,7 @@ from pathlib import Path
 
 import numpy as np
 from numpy.polynomial.legendre import leggauss
+from scipy.optimize import brentq
 
 OUT = Path(__file__).with_name('equilibrium_uniform_cut_check_results.json')
 
@@ -119,25 +120,52 @@ def SM_from_phi(z, phi, D, prim):
     return (k0 + (D - z) * SMt) / (D - abar)
 
 
-def post_cut_from_phi(phi, prim, th):
+def post_cut_from_phi(phi, prim, th, *, search_floor=None, grid_points=4001):
+    """Return (budget, post-cut root, pre-cut root), with NaN on an undefined fit.
+
+    With a search floor supplied, use the manuscript's compact branch interval.
+    Historical simulations omit it and search from the unprojected pre-cut root.
+    """
     abar = prim[0]
     D = 1 + abar - phi[0]
-    f = lambda d: d - 1 + th * kappa_minus(d, *prim) * SM_from_phi(d, phi, D, prim)
-    grid = np.linspace(D, 1.0, 4001)
-    vals = np.array([f(d) for d in grid])
-    idx = [i for i in range(len(grid) - 1) if np.isfinite(vals[i]) and vals[i] * vals[i + 1] < 0]
-    if not idx:
+    if th == 0:
+        return abar, 1.0, D
+    if not np.isfinite(D):
         return np.nan, np.nan, D
-    i = idx[-1]                                   # principal branch: the largest root below one
-    a, b = grid[i], grid[i + 1]
-    for _ in range(100):
-        m = 0.5 * (a + b)
-        if f(a) * f(m) <= 0:
-            b = m
-        else:
-            a = m
-    Dt = 0.5 * (a + b)
-    S = 1 - (1 - abar / Dt) * SM_from_phi(1.0, phi, D, prim) / SM_from_phi(Dt, phi, D, prim)
+
+    lo = D if search_floor is None else search_floor
+    if search_floor is not None:
+        D = float(np.clip(D, search_floor, 1.0))
+
+    def residual(z, transform):
+        return z - 1 + th * kappa_minus(z, *prim) * transform
+
+    grid = np.linspace(lo, 1.0, grid_points)
+    abar, A, sF2, sX2 = prim
+    dmin = abar + 2 * A * np.sqrt(sF2 * sX2)
+    if not dmin < D <= 1 or lo >= 1 or lo < dmin:
+        return np.nan, np.nan, D
+    transforms = np.array([SM_from_phi(z, phi, D, prim) for z in grid])
+    values = np.array([residual(z, transform) for z, transform in zip(grid, transforms)])
+    finite = np.isfinite(values[:-1]) & np.isfinite(values[1:])
+    sign_changes = finite & (np.sign(values[:-1]) * np.sign(values[1:]) < 0)
+    candidates = np.flatnonzero(sign_changes | (values[:-1] == 0))
+    if values[-1] == 0:
+        Dt = 1.0
+    elif candidates.size:
+        last = candidates[-1]
+        Dt = grid[last] if values[last] == 0 else brentq(
+            lambda z: residual(z, SM_from_phi(z, phi, D, prim)),
+            grid[last], grid[last + 1],
+        )
+    else:
+        return np.nan, np.nan, D
+
+    s_root = SM_from_phi(Dt, phi, D, prim)
+    s_one = transforms[-1]
+    if not (np.isfinite(s_root) and np.isfinite(s_one) and min(s_root, s_one) > 0):
+        return np.nan, np.nan, D
+    S = 1 - (1 - abar / Dt) * s_one / s_root
     return S, Dt, D
 
 

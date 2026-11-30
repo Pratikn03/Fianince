@@ -1,0 +1,27 @@
+import PublicationRevision30
+
+#print axioms Paper1Revision30.uniform_gaussian_monitoring_asymptotics
+#print axioms Paper1Revision30.compact_gaussian_cutoff_bounds
+#print axioms Paper1Revision30.full_band_covariance_mixed_trace
+#print axioms Paper1Revision30.full_band_covariance_fourier_trace
+#print axioms Paper1Revision30.inverse_trace_eq_weighted_reciprocals
+#print axioms Paper1Revision30.normalized_weighted_trace_norm_le
+#print axioms Paper1Revision30.normalized_inverse_trace_eq
+#print axioms Paper1Revision30.normalized_weighted_monomial_eq
+#print axioms Paper1Revision30.inverse_log_limits_of_monomials
+#print axioms Paper1Revision30.covariance_weighted_spectral_limit
+#print axioms Paper1Revision30.covariance_inverse_trace_logdet_limits
+#print axioms Paper1Revision30.record_yule_walker_certified
+#print axioms Paper1Revision30.pilot_budget_from_taps
+#print axioms Paper1Revision30.joint_pilot_budget_failure
+#print axioms Paper1Revision30.record_budget_confidence
+#print axioms Paper1Revision30.gaussian_record_budget_confidence
+#print axioms Paper1Revision30.two_record_pilot_ceiling_error
+#print axioms Paper1Revision30.pilot_correction_root_lipschitz
+#print axioms Paper1Revision30.toeplitz_section_frobenius_bound
+#print axioms Paper1Revision30.gaussian_log_contrast_quadratic
+#print axioms Paper1Revision30.gaussian_whitened_unit_kl
+#print axioms Paper1Revision30.gaussian_record_kl_rate
+#print axioms Paper1Revision30.post_cut_target_separation
+#print axioms Paper1Revision30.likelihood_limit_of_exponential_tails
+#print axioms Paper1Revision30.gaussian_prefix_likelihood_limit

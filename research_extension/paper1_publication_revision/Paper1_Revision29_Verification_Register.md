@@ -1,0 +1,18 @@
+# Paper 1 Revision 29 verification register
+
+Revision 29 extends the Lean verification of the Revision 28 manuscript at b97e8920c24e80bffc45b08003939eb3607ff118. It uses Lean 4.34.1 and the repository's pinned Mathlib revision. The written arguments and theorem statements remain in Revision 28.
+
+| Proof chain | Checked in Revision 29 | Remaining end-to-end proof |
+| --- | --- | --- |
+| Stationary law and Whittle limit | The summable causal filter exists in L² and its sample-path series converges almost surely at each date. Gaussianity passes from the actual truncations to all finite sections of the limit. Independent centered Gaussian innovations give the covariance convolution and actual Toeplitz sections at every offset. Finite-band sections have the proved mixed trace limit. The actual normalized log determinant equals evaluation of the normalized spectral trace at log, and that functional has norm at most one. | Identify the limiting mixed spectral moments of the full-band covariance sequences and control the inverse trace for the same sections. Connect the observed-return model and the almost-sure likelihood limit to these actual operators. |
+| Record to policy | The Gaussian lag failure bound propagates through the observed-return inversion to the entire fitted covariance vector. The principal-root rule returns the largest fitted root from the full search interval when the residual and local branch satisfy the certified bounds. The actual interval policy's wrong-declaration event is contained in the budget confidence-failure event. It declares the correct side on the good event when the true gap exceeds twice the radius. | Prove the whitening norm calibration from the actual return covariance, compose the Yule–Walker fit with the reconstructed transform, and discharge the two-record pilot and budget confidence bounds for the concrete estimators. The root selector is the ideal largest-zero rule in the manuscript. The Python root search has its separate numerical implementation. |
+| Theorem 7.4 | Every point off the centered slit has exactly one exterior Joukowski preimage. A finite signed perturbation with zero mass produces nonnegative equal-mass alternatives. Pinsker's inequality gives the stated 1/12 estimation-error probability for every measurable estimator once the two laws have KL at most one and the targets are separated. | Prove the analytic annulus uniformization, Hardy approximation, and dual modulus construction. Verify the branch admissibility, Gaussian KL, and target separation for the alternatives supplied by that construction. |
+| Monitoring and crowding | The actual one-sided and two-sided Gaussian premiums have uniform linear and quadratic expansions. Under the stated cutoff and stakes margins, the information shift goes to zero uniformly over all minimizing responses. The first-order condition holds at every interior Gaussian best response. A quantitative payoff-remainder inequality relates the normalized derivative coefficients, premium coefficients and first-order condition. | Combine the uniform estimates and the exact first-order condition to finish the uniform optimizer scaling and payoff asymptotic equivalents. |
+
+The CI block builds the revision files with warnings treated as errors and checks every public theorem's transitive axioms. The numerical regressions are in ceiling_suite/p1_theory/test_four_proof_gaps.py.
+
+## Verification receipt
+
+- Revision 29 compiled with warnings treated as errors using Lean 4.34.1.
+- All 24 public theorems passed the transitive axiom audit. The only reported axioms were propext, Classical.choice, and Quot.sound.
+- All seven numerical regressions passed.
