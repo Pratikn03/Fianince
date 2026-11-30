@@ -383,6 +383,54 @@ def check(stem):
     return problems
 
 
+
+def join_review_pdfs(main_name, supplement_name, output, metadata):
+    """Bind named links to pages in the combined file, including cross-document links."""
+    from pypdf import PdfReader, PdfWriter
+    from pypdf.generic import ArrayObject, NameObject
+
+    writer = PdfWriter()
+    sources = {}
+    for name, label in ((main_name, 'Main text'), (supplement_name, 'Online Supplement')):
+        reader = PdfReader(HERE / name)
+        sources[name.replace('_anon.pdf', '.pdf')] = reader, len(writer.pages), reader.named_destinations
+        writer.append(reader, outline_item=label)
+
+    for source in sources.values():
+        reader, offset, _ = source
+        for page in writer.pages[offset:offset + len(reader.pages)]:
+            for ref in page.get('/Annots', []):
+                action = ref.get_object().get('/A')
+                if not action:
+                    continue
+                action = action.get_object()
+                name = action.get('/D')
+                if not isinstance(name, str):
+                    continue
+                if action.get('/S') == '/GoTo':
+                    target = source
+                elif action.get('/S') == '/GoToR':
+                    filename = str(action.get('/F')).replace('_anon.pdf', '.pdf')
+                    if filename not in sources:
+                        continue
+                    target = sources[filename]
+                    action[NameObject('/S')] = NameObject('/GoTo')
+                    action.pop('/F')
+                else:
+                    continue
+                target_reader, target_offset, destinations = target
+                dest = destinations[name]
+                page_number = target_reader.get_destination_page_number(dest)
+                if page_number is None or page_number < 0:
+                    raise ValueError(f'Invalid PDF destination {name!r}')
+                action[NameObject('/D')] = ArrayObject([
+                    writer.pages[target_offset + page_number].indirect_reference,
+                    *dest.dest_array[1:],
+                ])
+    writer.add_metadata(metadata)
+    with output.open('wb') as handle:
+        writer.write(handle)
+
 def main():
     (HERE / (MAIN + '.tex')).write_text(make_short.build(make_short.SRC.read_text()))
     doc, n, dropped = supplement_tex()
@@ -418,6 +466,10 @@ def main():
     # companion document: the exact Lean statements of the claims register
     aux = (HERE / (SUPP + '.aux')).read_text()
     claims_no = re.search(r'\\newlabel\{tab:claims\}\{\{([^}]*)\}', aux).group(1)
+    claims_start = tech_doc.index(r'\label{tab:claims_full}')
+    claims_end = tech_doc.index(r'\end{longtable}', claims_start)
+    lean_names = make_short.revision_1128b.lean_names_of_claims(tech_doc[claims_start:claims_end])
+    lean_body = make_short.revision_1128b.lean_statement_section(lean_names)
     lean_doc = (r'''\documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{lmodern}
@@ -430,7 +482,7 @@ def main():
 \begin{center}{\large\scshape Companion to the Online Supplement}\\[6pt]
 {\Large\bfseries Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision}\\[6pt]
 Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{center}
-''' + make_short.revision_1128b.LEAN_DOC[0].replace('__CLAIMSNO__', claims_no) + '\n\\end{document}\n')
+''' + lean_body.replace('__CLAIMSNO__', claims_no) + '\n\\end{document}\n')
     (HERE / (LEAN + '.tex')).write_text(lean_doc)
     pdflatex(LEAN)
     pdflatex(LEAN)
@@ -446,19 +498,14 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
         out = subprocess.run(['pdfinfo', str(HERE / (s + '.pdf'))], capture_output=True, text=True).stdout
         pages[s] = int(re.search(r'Pages:\s+(\d+)', out).group(1))
     combined = HERE / 'Paper1_JEDC_main_and_supplement.pdf'
-    subprocess.run(['pdfunite', str(HERE / (MAIN + '.pdf')), str(HERE / (SUPP + '.pdf')), str(combined)], check=True)
-    # SSRN file: main text then supplement, with document metadata and an outline entry for each part
-    import pypdf
     ssrn = HERE / 'Paper1_SSRN.pdf'
-    w = pypdf.PdfWriter()
-    w.append(str(HERE / (MAIN + '.pdf')), outline_item='Main text')
-    w.append(str(HERE / (SUPP + '.pdf')), outline_item='Online Supplement')
-    w.add_metadata({'/Title': 'Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision',
-                    '/Author': 'Pratik Niroula, Prashant Niroula, Sujan Khatiwada',
-                    '/Subject': 'Main text and Online Supplement',
-                    '/Keywords': 'algorithmic trading; feedback trading; aggregate response; observational equivalence; market supervision; disclosure; JEL C32, D83, G14, G18'})
-    with open(ssrn, 'wb') as fh:
-        w.write(fh)
+    join_review_pdfs(MAIN + '.pdf', SUPP + '.pdf', ssrn, {
+        '/Title': 'Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision',
+        '/Author': 'Pratik Niroula, Prashant Niroula, Sujan Khatiwada',
+        '/Subject': 'Main text and Online Supplement',
+        '/Keywords': 'algorithmic trading; feedback trading; aggregate response; observational equivalence; market supervision; disclosure; JEL C32, D83, G14, G18',
+    })
+    shutil.copyfile(ssrn, combined)
     combined_files = (combined.name, ssrn.name)
     for dest in (ROOT / 'pdf_delivered', ROOT / 'ceiling_suite/papers/pdf_delivered'):
         dest.mkdir(exist_ok=True)
@@ -475,12 +522,10 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
     if any(anon_bad.values()):
         raise SystemExit(f'anonymous copies failed validation: {anon_bad}')
     anon = HERE / 'Paper1_JEDC_anonymous_submission.pdf'
-    w = pypdf.PdfWriter()
-    w.append(str(HERE / (MAIN + '_anon.pdf')), outline_item='Main text')
-    w.append(str(HERE / (SUPP + '_anon.pdf')), outline_item='Online Supplement')
-    w.add_metadata({'/Title': 'Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision', '/Author': ''})
-    with open(anon, 'wb') as fh:
-        w.write(fh)
+    join_review_pdfs(MAIN + '_anon.pdf', SUPP + '_anon.pdf', anon, {
+        '/Title': 'Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision',
+        '/Author': '',
+    })
     for dest in (ROOT / 'pdf_delivered', ROOT / 'ceiling_suite/papers/pdf_delivered'):
         shutil.copy(anon, dest / anon.name)
     print(f'delivered: main {pages[MAIN]} pages, supplement {pages[SUPP]} pages, technical appendix {pages[TECH]} pages; anonymous copy written')

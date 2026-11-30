@@ -1,5 +1,5 @@
 {
- "cited": 216,
+ "cited": 234,
  "missing": [],
  "not_elaborated": [],
  "nonstandard_axioms": {},
@@ -16,9 +16,31 @@
    "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1EquilibriumCut.lean",
    "kind": "Lean project (receipt)"
   },
+  "p1_anylinear_iff": {
+   "name": "CurrentMM.p1_anylinear_iff",
+   "type": "∀ {J J' : ℕ} (κ : Fin J → ℕ → ℝ) (κ' : Fin J' → ℕ → ℝ) (T : ℕ),\n  (∀ (s : ℕ → ℝ), ∀ t ≤ T, CurrentMM.linPopFlow κ s t = CurrentMM.linPopFlow κ' s t) ↔\n    ∀ m < T, CurrentMM.linPopKernel κ m = CurrentMM.linPopKernel κ' m",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1CoreExtensions.lean",
+   "kind": "Lean project (receipt)"
+  },
   "p1_causal_path_is_eqMarketPath": {
    "name": "CurrentMM.p1_causal_path_is_eqMarketPath",
    "type": "∀ {K : ℕ} (w r : Fin K → ℝ) (v : ℝ) (z : ℕ → ℝ) (X : ℕ → ℝ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ) (Pr : ℕ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)\n  (S : ℕ → (ℕ → ℝ) → ℝ),\n  CurrentMM.EqCausal X Pr S →\n    CurrentMM.EqMarketPath w r v z X Pr S (fun t => (CurrentMM.causalPathPair w r v z X Pr S t).1) fun t =>\n      (CurrentMM.causalPathPair w r v z X Pr S t).2",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1EquilibriumAndMinimalityClosure.lean",
+   "kind": "Lean project (receipt)"
+  },
+  "p1_cayley_hamilton_impulse_rational": {
+   "name": "CurrentMM.p1_cayley_hamilton_impulse_rational",
+   "type": "∀ {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) (b' c' : Fin d → ℝ) (d0 : ℝ) (h : ℕ → ℝ),\n  h 0 = d0 →\n    (∀ (t : ℕ), h (t + 1) = c' ⬝ᵥ (A ^ t).mulVec b') →\n      ∃ P Q, Polynomial.eval 0 Q = 1 ∧ Q ≠ 0 ∧ Q.natDegree ≤ d ∧ P.natDegree ≤ d ∧ PowerSeries.mk h * ↑Q = ↑P",
    "axioms": [
     "propext",
     "Classical.choice",
@@ -71,6 +93,17 @@
    "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1EquilibriumCut.lean",
    "kind": "Lean project (receipt)"
   },
+  "p1_eqAggFlow_kernel": {
+   "name": "CurrentMM.p1_eqAggFlow_kernel",
+   "type": "∀ {K : ℕ} (w r : Fin K → ℝ) (s : ℕ → ℝ) (t : ℕ),\n  CurrentMM.eqAggFlow w r s t = ∑ m ∈ Finset.range t, CurrentMM.eqKernel w r m * s (t - 1 - m)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1EquilibriumInvariance.lean",
+   "kind": "Lean project (receipt)"
+  },
   "p1_eq_nash_and_solution_equivalence": {
    "name": "CurrentMM.p1_eq_nash_and_solution_equivalence",
    "type": "∀ {K K' : ℕ} (w r : Fin K → ℝ) (w' r' : Fin K' → ℝ) (T : ℕ),\n  (∀ m < T, CurrentMM.eqKernel w r m = CurrentMM.eqKernel w' r' m) →\n    ∀ (S : ℕ → (ℕ → ℝ) → ℝ) {StratI : Type u_1} {StratD : Type u_2} {Omega : Type u_3} (vOf : Omega → ℝ)\n      (zOf : Omega → ℕ → ℝ) (Xof : StratI → ℕ → ℝ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ) (Prof : StratD → ℕ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ),\n      (∀ (si : StratI) (sd : StratD), CurrentMM.EqCausal (Xof si) (Prof sd) S) →\n        ∀ (uD : ℝ → (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ) → ℝ) (E : (Omega → ℝ) → ℝ),\n          have UI := fun si sd => E fun ω => CurrentMM.realizedInsiderPayoff w r T (vOf ω) (zOf ω) S (Xof si) (Prof sd);\n          have UD := fun si sd =>\n            E fun ω => CurrentMM.realizedDealerPayoff w r T (vOf ω) (zOf ω) S uD (Xof si) (Prof sd);\n          have UI' := fun si sd =>\n            E fun ω => CurrentMM.realizedInsiderPayoff w' r' T (vOf ω) (zOf ω) S (Xof si) (Prof sd);\n          have UD' := fun si sd =>\n            E fun ω => CurrentMM.realizedDealerPayoff w' r' T (vOf ω) (zOf ω) S uD (Xof si) (Prof sd);\n          (UI = UI' ∧ UD = UD') ∧\n            (∀ (prof : StratI × StratD),\n                CurrentMM.IsTwoPlayerNash UI UD prof ↔ CurrentMM.IsTwoPlayerNash UI' UD' prof) ∧\n              ∀ (Sol : (StratI → StratD → ℝ) × (StratI → StratD → ℝ) → Set (StratI × StratD)),\n                Sol (UI, UD) = Sol (UI', UD')",
@@ -80,6 +113,28 @@
     "Quot.sound"
    ],
    "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1EquilibriumAndMinimalityClosure.lean",
+   "kind": "Lean project (receipt)"
+  },
+  "p1_eq_realize_D": {
+   "name": "CurrentMM.p1_eq_realize_D",
+   "type": "∀ {K : ℕ} (as ks W D : ℝ) (wt r : Fin K → ℝ),\n  ∑ i, wt i = W →\n    1 - as ≠ 0 →\n      D ≠ 0 →\n        D = 1 - ks * W / (1 - as) →\n          (∀ (i : Fin K), D - r i ≠ 0) → D + ks * D * ∑ i, wt i * (D - r i) / (D - as * D) / (D - r i) = 1",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1EquilibriumReducedForm.lean",
+   "kind": "Lean project (receipt)"
+  },
+  "p1_eq_scaled_cohort": {
+   "name": "CurrentMM.p1_eq_scaled_cohort",
+   "type": "∀ (ab D r w u x : ℝ), (D - ab) / (D - r) * (r * u + w * x) = r * ((D - ab) / (D - r) * u) + (D - ab) * w / (D - r) * x",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1EquilibriumReducedForm.lean",
    "kind": "Lean project (receipt)"
   },
   "p1_eq_unbounded_horizon_merged": {
@@ -368,6 +423,28 @@
    "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean",
    "kind": "Lean project (receipt)"
   },
+  "p1_inventory_foc": {
+   "name": "CurrentMM.p1_inventory_foc",
+   "type": "∀ {K : ℕ} (A V ab κ D : ℝ) (w r β u : Fin K → ℝ) (Hprev ξ : ℝ),\n  D ≠ 0 →\n    (∀ (i : Fin K), β i * (D - r i) = κ) →\n      D = 1 - ∑ i, β i * w i →\n        κ * (D - ab) = A * V * D →\n          have H := ab * Hprev - ∑ i, u i - ξ;\n          have x := (-κ * H + ∑ i, β i * r i * u i) / D;\n          have u' := fun i => r i * u i + w i * x;\n          have H' := ab * H - ∑ i, u' i;\n          have x' := (-κ * H' + ∑ i, β i * r i * u' i) / D;\n          x' - x = A * V * H",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1InventoryEquilibrium.lean",
+   "kind": "Lean project (receipt)"
+  },
+  "p1_inventory_small_feedback": {
+   "name": "CurrentMM.p1_inventory_small_feedback",
+   "type": "∀ (A sF2 sX2 ab k0 : ℝ) (g : ℝ → ℝ) (g' : ℝ),\n  HasStrictDerivAt g g' 1 →\n    A * (sF2 + k0 ^ 2 * sX2) = k0 * (1 - ab) →\n      1 - ab - 2 * A * k0 * sX2 ≠ 0 →\n        ∃ U ∈ nhds (k0, 1),\n          ∃ sol,\n            sol 0 = (k0, 1) ∧\n              (∀ᶠ (ε : ℝ) in nhds 0,\n                  sol ε ∈ U ∧\n                    (sol ε).2 + ε * (sol ε).1 * g (sol ε).2 - 1 = 0 ∧\n                      (sol ε).1 * ((sol ε).2 - ab) * (sol ε).2 - A * (sF2 * (sol ε).2 ^ 2 + (sol ε).1 ^ 2 * sX2) = 0 ∧\n                        ∀ q ∈ U,\n                          q.2 + ε * q.1 * g q.2 - 1 = 0 →\n                            q.1 * (q.2 - ab) * q.2 - A * (sF2 * q.2 ^ 2 + q.1 ^ 2 * sX2) = 0 → q = sol ε) ∧\n                HasDerivAt (fun ε => (sol ε).2) (-(k0 * g 1)) 0 ∧\n                  HasDerivAt (fun ε => (sol ε).1) (k0 ^ 2 * (ab + 2 * A * k0 * sX2) * g 1 / (1 - ab - 2 * A * k0 * sX2))\n                    0",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1InventoryIFT.lean",
+   "kind": "Lean project (receipt)"
+  },
   "p1_inventory_small_feedback_uniform": {
    "name": "CurrentMM.p1_inventory_small_feedback_uniform",
    "type": "∀ (A sF sXi abar δ M0 M1 M2 ε : ℝ),\n  0 < A →\n    0 < sF →\n      0 < sXi →\n        0 ≤ abar →\n          0 < δ →\n            abar + 2 * A * sF * sXi < 1 - δ →\n              (∀ D ∈ Set.Icc (1 - δ) (1 + δ), |CurrentMM.p1_kappaMinus A sF sXi abar D| ≤ M0) →\n                (∀ D ∈ Set.Icc (1 - δ) (1 + δ), |CurrentMM.p1_kappaMinusDeriv A sF sXi abar D| ≤ M1) →\n                  (∀ D ∈ Set.Icc (1 - δ) (1 + δ), |CurrentMM.p1_kappaMinusSecondDeriv A sF sXi abar D| ≤ M2) →\n                    0 < M0 →\n                      0 ≤ M1 →\n                        0 ≤ M2 →\n                          0 ≤ ε →\n                            M0 * ε ≤ δ →\n                              (M0 + M1) * ε < 1 →\n                                ∀ (SM SM' : ℝ → ℝ),\n                                  (∀ D ∈ Set.Icc (1 - δ) (1 + δ), HasDerivAt SM (SM' D) D) →\n                                    (∀ D ∈ Set.Icc (1 - δ) (1 + δ), |SM D| + |SM' D| ≤ ε) →\n                                      have k0 := CurrentMM.p1_kappaMinus A sF sXi abar 1;\n                                      have lam0 := CurrentMM.p1_fragilityDisc A sF sXi abar 1;\n                                      ∃! Dstar,\n                                        Dstar ∈ Set.Icc (1 - δ) (1 + δ) ∧\n                                          Dstar = 1 - CurrentMM.p1_kappaMinus A sF sXi abar Dstar * SM Dstar ∧\n                                            |Dstar - (1 - k0 * SM 1)| ≤ M0 * (M0 + M1) * ε ^ 2 ∧\n                                              |CurrentMM.p1_kappaMinus A sF sXi abar Dstar -\n                                                    (k0 + k0 ^ 2 * (abar + 2 * A * k0 * sXi ^ 2) / √lam0 * SM 1)| ≤\n                                                (M1 * M0 * (M0 + M1) + M2 * M0 ^ 2 / 2) * ε ^ 2",
@@ -423,6 +500,17 @@
    "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean",
    "kind": "Lean project (receipt)"
   },
+  "p1_kalman_state_first_minimal_dimension": {
+   "name": "CurrentMM.p1_kalman_state_first_minimal_dimension",
+   "type": "∀ {K d : ℕ} (a κ : ℝ) (q rate : Fin K → ℝ),\n  a ≠ 0 →\n    κ ≠ 0 →\n      (∀ (i : Fin K), 0 < rate i) →\n        (∀ (i : Fin K), rate i < 1) →\n          (∀ (i : Fin K), q i ≠ 0) →\n            Function.Injective rate →\n              ∀ (J : Matrix (Fin d) (Fin d) ℝ) (b' c' : Fin d → ℝ),\n                (∀ (t : ℕ), CurrentMM.actualCohortImpulse a κ q rate t = c' ⬝ᵥ (J ^ t).mulVec b') → K + 1 ≤ d",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1EquilibriumAndMinimalityClosure.lean",
+   "kind": "Lean project (receipt)"
+  },
   "p1_kcohort_response_l2_lower_bound": {
    "name": "CurrentMM.p1_kcohort_response_l2_lower_bound",
    "type": "∀ {K K' : ℕ} (n T : ℕ) (a κ c d : ℝ) (q rate : Fin K → ℝ) (q' rate' : Fin K' → ℝ) (w sn : Fin K → ℝ)\n  (w' sn' : Fin K' → ℝ),\n  (∀ (i : Fin K), 1 - rate i = c + d * sn i) →\n    (∀ (j : Fin K'), 1 - rate' j = c + d * sn' j) →\n      (∀ (i : Fin K), q i * rate i = w i) →\n        (∀ (j : Fin K'), q' j * rate' j = w' j) →\n          (∀ j < n, ∑ i, w i * sn i ^ j = ∑ j', w' j' * sn' j' ^ j) →\n            0 ≤ d →\n              n + 2 ≤ T →\n                have h := CurrentMM.actualCohortImpulse a κ q rate;\n                have h' := CurrentMM.actualCohortImpulse a κ q' rate';\n                have Mgap := |∑ i, w i * sn i ^ n - ∑ j', w' j' * sn' j' ^ n|;\n                κ ^ 2 * Mgap * d ^ n ≤ √(∑ t ∈ Finset.range T, (h t - h' t) ^ 2)",
@@ -465,6 +553,17 @@
     "Quot.sound"
    ],
    "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1EveryKHalt.lean",
+   "kind": "Lean project (receipt)"
+  },
+  "p1_log_horizon_tail_bound": {
+   "name": "CurrentMM.p1_log_horizon_tail_bound",
+   "type": "∀ (r_bar α T : ℝ) (L : ℕ), 0 < r_bar → r_bar < 1 → 1 ≤ T → α * Real.log T / -Real.log r_bar ≤ ↑L → r_bar ^ L ≤ T ^ (-α)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean",
    "kind": "Lean project (receipt)"
   },
   "p1_micro_sign_condition_from_primitives": {
@@ -764,6 +863,17 @@
    "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1EquilibriumCut.lean",
    "kind": "Lean project (receipt)"
   },
+  "p1_taggedJointProfile_sum_sq": {
+   "name": "CurrentMM.p1_taggedJointProfile_sum_sq",
+   "type": "∀ (K T : ℕ),\n  0 < K →\n    0 < T →\n      ∀ (a κ : ℝ) (q rate q' rate' : Fin K → ℝ),\n        ∑ m ∈ Finset.range ((K + 1) * T),\n            (CurrentMM.p1TaggedJointProfile K T a κ q rate m - CurrentMM.p1TaggedJointProfile K T a κ q' rate' m) ^ 2 =\n          ∑ t ∈ Finset.range T,\n              (CurrentMM.actualCohortImpulse a κ q rate t - CurrentMM.actualCohortImpulse a κ q' rate' t) ^ 2 +\n            ∑ i,\n              ∑ t ∈ Finset.range T,\n                (q i * CurrentMM.cohortImpulseMemory a κ q rate i t -\n                    q' i * CurrentMM.cohortImpulseMemory a κ q' rate' i t) ^\n                  2",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean",
+   "kind": "Lean project (receipt)"
+  },
   "p1_tap_tail": {
    "name": "CurrentMM.p1_tap_tail",
    "type": "∀ {ι : Type u_1} (s : Finset ι) (w r : ι → ℝ) (κ rbar Wbar : ℝ) (L : ℕ),\n  0 ≤ κ →\n    (∀ i ∈ s, 0 ≤ w i) →\n      ∑ i ∈ s, w i ≤ Wbar →\n        (∀ i ∈ s, 0 ≤ r i ∧ r i ≤ rbar) →\n          0 ≤ rbar →\n            rbar < 1 →\n              HasSum (fun j => κ * ∑ i ∈ s, w i * r i ^ (j + L)) (κ * ∑ i ∈ s, w i * r i ^ L / (1 - r i)) ∧\n                κ * ∑ i ∈ s, w i * r i ^ L / (1 - r i) ≤ κ * Wbar * rbar ^ L / (1 - rbar)",
@@ -789,6 +899,17 @@
   "p1_targetK_largest_group": {
    "name": "CurrentMM.p1_targetK_largest_group",
    "type": "∀ {ι : Type u_1} (t : Finset ι) (ht : t.Nonempty) (s ω : ι → ℝ) {W d Δ : ℝ},\n  0 ≤ W →\n    0 ≤ Δ →\n      Δ < d →\n        (∀ i ∈ t, |s i| ≤ 1) →\n          (∀ i ∈ t, 0 ≤ ω i) →\n            ∑ i ∈ t, ω i = 1 →\n              |(t.sup' ht fun i => W * ω i / (d - Δ * s i)) - W * t.sup' ht ω / d| ≤ W * Δ / (d * (d - Δ))",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1ChoiceTargetK.lean",
+   "kind": "Lean project (receipt)"
+  },
+  "p1_targetK_margin_eventually_pos": {
+   "name": "CurrentMM.p1_targetK_margin_eventually_pos",
+   "type": "∀ {v₁ v₂ d : ℝ} (n : ℕ),\n  n ≠ 0 → 0 < d → v₁ < v₂ → ∃ δ > 0, ∀ (Δ : ℝ), 0 ≤ Δ → Δ < δ → 0 < CurrentMM.p1TargetKMargin v₁ v₂ d Δ n",
    "axioms": [
     "propext",
     "Classical.choice",
@@ -852,6 +973,17 @@
    "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean",
    "kind": "Lean project (receipt)"
   },
+  "p1_thm_prony_upper_bound": {
+   "name": "CurrentMM.p1_thm_prony_upper_bound",
+   "type": "∀ {K : ℕ},\n  1 ≤ K →\n    ∀ (a κ : ℝ),\n      κ ≠ 0 →\n        ∀ (S : Set (Fin K → ℝ)),\n          IsCompact S →\n            ∀ (γ : ℝ),\n              0 < γ →\n                (∀ s ∈ S, ∀ (i j : Fin K), i < j → γ ≤ s j - s i) →\n                  (∀ s ∈ S, ∀ (i : Fin K), |s i| ≤ 1) →\n                    ∀ (ωmin ωmax : ℝ),\n                      0 < ωmin →\n                        ωmin ≤ ωmax →\n                          ∀ (rc : ℝ),\n                            |rc| < 1 →\n                              ∃ c₀ > 0,\n                                ∃ Cst > 0,\n                                  ∀ (Δ : ℝ),\n                                    0 < Δ →\n                                      Δ ≤ 1 - |rc| →\n                                        ∀ s ∈ S,\n                                          ∀ (ω : Fin K → ℝ),\n                                            (∀ (i : Fin K), ω i ∈ Set.Icc ωmin ωmax) →\n                                              ∀ (h : ℕ → ℝ),\n                                                h 0 = κ →\n                                                  (∀ (t : ℕ),\n                                                      h (t + 1) =\n                                                        a * h t +\n                                                          κ *\n                                                            ∑ j ∈ Finset.range (t + 1),\n                                                              (∑ i, ω i * (rc + Δ * s i) ^ j) * h (t - j)) →\n                                                    ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω]\n                                                      (P : MeasureTheory.Measure Ω)\n                                                      [MeasureTheory.IsProbabilityMeasure P] {N : ℕ},\n                                                      0 < N →\n                                                        ∀ (ξ : Fin N → ℕ → Ω → ℝ) (v : NNReal),\n                                                          0 < v →\n                                                            (∀ (t : ℕ),\n                                                                ProbabilityTheory.iIndepFun (fun n => ξ n t) P) →\n                                                              (∀ (n : Fin N) (t : ℕ),\n                                                                  ProbabilityTheory.HasSubgaussianMGF (ξ n t) v P) →\n                                                                ∀ (β : ℝ),\n                                                                  0 < β →\n                                                                    β < 1 →\n                                                                      √↑v / √↑N * (Δ ^ (2 * K - 1))⁻¹ ≤\n                                                                          c₀ / √(Real.log (4 * ↑K / β)) →\n                                                                        P.real\n                                                                            {ω' |\n                                                                              ¬((∃ x, ⋯) ∧\n                                                                                  ∀ (x : CurrentMM.PronyParam K), ⋯)} ≤\n                                                                          β",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1PronyUpper.lean",
+   "kind": "Lean project (receipt)"
+  },
   "p1_thm_reset_budget": {
    "name": "CurrentMM.p1_thm_reset_budget",
    "type": "∀ {ι : Type u_1} (s : Finset ι) (w r : ι → ℝ) (a κ rbar Wbar m ρ0 ε β : ℝ) (h : ℕ → ℝ) {Ω : Type u_2}\n  [inst : MeasurableSpace Ω] (P : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P] {N L : ℕ}\n  (ξ : Fin N × Fin L → Ω → ℝ) (v : NNReal),\n  0 ≤ a →\n    0 < κ →\n      (∀ i ∈ s, 0 ≤ w i) →\n        ∑ i ∈ s, w i ≤ Wbar →\n          0 < Wbar →\n            (∀ i ∈ s, 0 ≤ r i ∧ r i ≤ rbar) →\n              0 < rbar →\n                rbar < 1 →\n                  0 < m →\n                    a + κ * ∑ i ∈ s, w i / (1 - r i) ≤ 1 - m →\n                      h 0 = κ →\n                        (∀ (t : ℕ),\n                            h (t + 1) =\n                              a * h t + κ * ∑ j ∈ Finset.range (t + 1), (∑ i ∈ s, w i * r i ^ j) * h (t - j)) →\n                          ρ0 = 1 + min (m / (2 * (a + 4 * κ * Wbar / (1 - rbar) ^ 2))) ((1 + 1 / rbar) / 2 - 1) →\n                            0 < ε →\n                              ε ≤ 2 →\n                                0 < β →\n                                  ρ0⁻¹ ^ L / (1 - ρ0⁻¹) ≤ ε / 8 →\n                                    0 < L →\n                                      0 < N →\n                                        128 * ↑L * ↑v * Real.log (2 / β) / (κ ^ 2 * ε ^ 2) ≤ ↑N →\n                                          0 < v →\n                                            ProbabilityTheory.iIndepFun ξ P →\n                                              (∀ (p : Fin N × Fin L), ProbabilityTheory.HasSubgaussianMGF (ξ p) v P) →\n                                                P.real\n                                                    {ω |\n                                                      ε <\n                                                        |1 - κ / (∑ t ∈ Finset.range L, h t + (∑ p, ξ p ω) / ↑N) -\n                                                            (a + κ * ∑ i ∈ s, w i / (1 - r i))|} ≤\n                                                  β",
@@ -863,6 +995,17 @@
    "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1ResetBudget.lean",
    "kind": "Lean project (receipt)"
   },
+  "p1_thm_tagged_rate_recovery": {
+   "name": "CurrentMM.p1_thm_tagged_rate_recovery",
+   "type": "∀ {K : ℕ} (N : ℕ),\n  0 < N →\n    ∀ (a κ : ℝ),\n      κ ≠ 0 →\n        ∀ (q rate : Fin K → ℝ) (i : Fin K) (ωmin ωmax B : ℝ),\n          0 < ωmin →\n            ωmin ≤ q i * rate i →\n              q i * rate i ≤ ωmax →\n                |1 - rate i| ≤ 1 →\n                  |CurrentMM.actualCohortImpulse a κ q rate 1| ≤ B →\n                    ∀ (v : NNReal) (e : ℝ),\n                      0 < e →\n                        e ≤ ωmin * |κ| / 2 →\n                          (MeasureTheory.Measure.pi fun j =>\n                                MeasureTheory.Measure.pi fun x =>\n                                  ProbabilityTheory.gaussianReal\n                                    (![q i * CurrentMM.cohortImpulseMemory a κ q rate i 0,\n                                        q i * CurrentMM.cohortImpulseMemory a κ q rate i 1,\n                                        CurrentMM.actualCohortImpulse a κ q rate 1]\n                                      j)\n                                    v)\n                              {x |\n                                (2 * (ωmax * |κ| + ωmax * (|κ| + B)) / (ωmin ^ 2 * |κ|) + 1) / |κ| * e <\n                                  |((∑ n, x 1 n) / ↑N * κ / ((∑ n, x 0 n) / ↑N) - (∑ n, x 2 n) / ↑N) / κ -\n                                      (1 - rate i)|} ≤\n                            3 * ENNReal.ofReal (↑v / (↑N * e ^ 2))",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1TaggedRates.lean",
+   "kind": "Lean project (receipt)"
+  },
   "p1_thm_tagged_rate_two_point_lower_bound": {
    "name": "CurrentMM.p1_thm_tagged_rate_two_point_lower_bound",
    "type": "∀ (K : ℕ),\n  1 ≤ K →\n    ∀ (a κ W c Δη s : ℝ),\n      κ ≠ 0 →\n        0 < W →\n          0 ≤ c →\n            0 < Δη →\n              c + ↑K * Δη < 1 →\n                |a| + |κ| * (W / (1 - (c + ↑K * Δη))) ≤ s →\n                  s < 1 →\n                    ∃ q rate q' rate' C_joint,\n                      0 < C_joint ∧\n                        (∀ (i : Fin K), 0 < rate i ∧ rate i < 1 ∧ 0 < rate' i ∧ rate' i < 1) ∧\n                          (∀ (i j : Fin K), i ≠ j → Δη ≤ |rate i - rate j| ∧ Δη ≤ |rate' i - rate' j|) ∧\n                            (∃ i0, |rate i0 - rate' i0| = Δη / 2) ∧\n                              (∀ (i : Fin K), q i * rate i = W / ↑K ∧ q' i * rate' i = W / ↑K) ∧\n                                ∀ (N T : ℕ) (variance : NNReal),\n                                  variance ≠ 0 →\n                                    ∀ (α₀ β₀ : ℝ),\n                                      α₀ + β₀ ≤ 1 →\n                                        ∀ (Ev : Set (CurrentMM.ObservationRecord (N * ((K + 1) * T)))),\n                                          MeasurableSet Ev →\n                                            (CurrentMM.gaussianRecordLaw (N * ((K + 1) * T))\n                                                      (CurrentMM.p1RepeatedMean N ((K + 1) * T)\n                                                        (CurrentMM.p1TaggedJointProfile K T a κ q rate))\n                                                      variance).real\n                                                  Ev ≤\n                                                α₀ →\n                                              (CurrentMM.gaussianRecordLaw (N * ((K + 1) * T))\n                                                        (CurrentMM.p1RepeatedMean N ((K + 1) * T)\n                                                          (CurrentMM.p1TaggedJointProfile K T a κ q' rate'))\n                                                        variance).real\n                                                    Evᶜ ≤\n                                                  β₀ →\n                                                4 * ↑variance * (1 - α₀ - β₀) ^ 2 ≤ ↑N * (C_joint * Δη) ^ 2",
@@ -872,6 +1015,17 @@
     "Quot.sound"
    ],
    "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1QuadratureAndStatisticalClosure.lean",
+   "kind": "Lean project (receipt)"
+  },
+  "p1_thm_tagged_recovery_all_classes": {
+   "name": "CurrentMM.p1_thm_tagged_recovery_all_classes",
+   "type": "∀ {K : ℕ} (N : ℕ),\n  0 < N →\n    ∀ (a κ : ℝ),\n      κ ≠ 0 →\n        ∀ (q rate : Fin K → ℝ) (v : NNReal) (ε : ℝ),\n          0 < ε →\n            (MeasureTheory.Measure.pi fun i =>\n                  MeasureTheory.Measure.pi fun x =>\n                    ProbabilityTheory.gaussianReal (q i * CurrentMM.cohortImpulseMemory a κ q rate i 0) v)\n                (⋃ i, {x | ε ≤ |(∑ e, x i e) / ↑N / κ - q i * rate i|}) ≤\n              ↑K * ENNReal.ofReal (↑v / (↑N * κ ^ 2 * ε ^ 2))",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/current_manuscript_lean_20261008/CurrentProofs/Paper1Tagged.lean",
    "kind": "Lean project (receipt)"
   },
   "p1_transfer_factor_error": {
@@ -2043,9 +2197,9 @@
    "source_sha256": "efc73e4965fec289250741edb78840a1009026f201361cba05d70026116aaa16",
    "kind": "standalone file compiled by CI"
   },
-  "acov_from_return_acov": {
-   "name": "Paper1RawPrice.acov_from_return_acov",
-   "type": "∀ (c : ℕ → ℝ) (h n : ℕ),\n  (∀ (i : ℕ), h + n ≤ i → c i = 0) →\n    c h = -∑ j ∈ Finset.range n, (↑j + 1) * (2 * c (h + 1 + j) - c (h + j) - c (h + j + 2))",
+  "bretagnolle_huber_one_twelfth": {
+   "name": "Paper1RawPrice.bretagnolle_huber_one_twelfth",
+   "type": "∀ kl ≤ 1, 1 / 12 ≤ Real.exp (-kl) / 4",
    "axioms": [
     "propext",
     "Classical.choice",
@@ -2053,11 +2207,11 @@
    ],
    "source": "research_extension/paper1_publication_revision/PublicationRevision20.lean",
    "kind": "standalone file compiled by CI",
-   "source_sha256": "3c66fed8f0c2f9c3eb907add1e2f804f6f467a00ff20e052fc748082d71a4e36"
+   "source_sha256": "00c6a957b3eda234b162086510951a3c5e2e25aaea0831543b42c80dd257d1f4"
   },
-  "second_difference_sum": {
-   "name": "Paper1RawPrice.second_difference_sum",
-   "type": "∀ (c : ℕ → ℝ) (h n : ℕ),\n  ∑ j ∈ Finset.range n, (↑j + 1) * (2 * c (h + 1 + j) - c (h + j) - c (h + j + 2)) =\n    -c h + (↑n + 1) * c (h + n) - ↑n * c (h + n + 1)",
+  "modulus_tradeoff": {
+   "name": "Paper1RawPrice.modulus_tradeoff",
+   "type": "∀ (eta B s h q : ℝ),\n  0 < eta →\n    eta ≤ B →\n      1 ≤ s →\n        0 ≤ h →\n          h ≤ 1 →\n            0 ≤ q → q * (1 - h) = h → min (1 / 2) (2 ^ (-q)) * (eta ^ h * B ^ (1 - h)) ≤ eta * (s - 1) + B * s ^ (-q)",
    "axioms": [
     "propext",
     "Classical.choice",
@@ -2065,7 +2219,55 @@
    ],
    "source": "research_extension/paper1_publication_revision/PublicationRevision20.lean",
    "kind": "standalone file compiled by CI",
-   "source_sha256": "3c66fed8f0c2f9c3eb907add1e2f804f6f467a00ff20e052fc748082d71a4e36"
+   "source_sha256": "00c6a957b3eda234b162086510951a3c5e2e25aaea0831543b42c80dd257d1f4"
+  },
+  "geometric_acov_inversion": {
+   "name": "Paper1RawPrice.geometric_acov_inversion",
+   "type": "∀ (c : ℕ → ℝ) (C rho : ℝ),\n  0 ≤ rho →\n    rho < 1 →\n      (∀ (i : ℕ), |c i| ≤ C * rho ^ i) →\n        ∀ (h : ℕ), HasSum (fun j => (↑j + 1) * (2 * c (h + 1 + j) - c (h + j) - c (h + j + 2))) (-c h)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision22.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "37f05f24831a1ddfe52f9486b037c6203df60dbe19a83ac604a3cf9fd19b97e2"
+  },
+  "geometric_acov_truncation": {
+   "name": "Paper1RawPrice.geometric_acov_truncation",
+   "type": "∀ (c : ℕ → ℝ) (C rho : ℝ),\n  (∀ (i : ℕ), |c i| ≤ C * rho ^ i) →\n    ∀ (h n : ℕ),\n      |c h + ∑ j ∈ Finset.range n, (↑j + 1) * (2 * c (h + 1 + j) - c (h + j) - c (h + j + 2))| ≤\n        C * ((↑n + 1) * rho ^ (h + n) + ↑n * rho ^ (h + n + 1))",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision22.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "37f05f24831a1ddfe52f9486b037c6203df60dbe19a83ac604a3cf9fd19b97e2"
+  },
+  "joukowski_slit_distance": {
+   "name": "Paper1RawPrice.joukowski_slit_distance",
+   "type": "∀ (a : ℝ),\n  0 ≤ a → ∀ (u v : ℂ), ‖u‖ = 1 → 1 ≤ ‖v‖ → a / (2 * ‖v‖) * (‖v‖ - 1) ^ 2 ≤ ‖↑a / 2 * (v + v⁻¹) - ↑a / 2 * (u + u⁻¹)‖",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision22.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "37f05f24831a1ddfe52f9486b037c6203df60dbe19a83ac604a3cf9fd19b97e2"
+  },
+  "post_cut_root_error": {
+   "name": "Paper1RawPrice.post_cut_root_error",
+   "type": "∀ {F Fhat : ℝ → ℝ} {lo hi D Dhat m e : ℝ},\n  D ∈ Set.Icc lo hi →\n    Dhat ∈ Set.Icc lo hi →\n      0 < m →\n        DifferentiableOn ℝ F (Set.Icc lo hi) →\n          (∀ z ∈ Set.Ioo lo hi, m ≤ deriv F z) → F D = 0 → Fhat Dhat = 0 → |Fhat Dhat - F Dhat| ≤ e → |Dhat - D| ≤ e / m",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision22.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "37f05f24831a1ddfe52f9486b037c6203df60dbe19a83ac604a3cf9fd19b97e2"
   },
   "hide_best_response": {
    "name": "Paper1Revision3.hide_best_response",
