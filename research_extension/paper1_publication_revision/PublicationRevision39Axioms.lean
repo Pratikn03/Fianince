@@ -1,0 +1,18 @@
+import PublicationRevision39
+
+#print axioms Paper1Revision39.filterSymbol_complex
+#print axioms Paper1Revision39.filter_toeplitzSection
+#print axioms Paper1Revision39.transfer_neg
+#print axioms Paper1Revision39.filterSymbol_even
+#print axioms Paper1Revision39.transfer_band
+#print axioms Paper1Revision39.filterSymbol_band
+#print axioms Paper1Revision39.stable_filter_whittle_limit
+#print axioms Paper1Revision39.stationary_filter_record_law
+#print axioms Paper1Revision39.cohort_filter_hypotheses
+#print axioms Paper1Revision39.passive_class_whittle_limit
+#print axioms Paper1Revision39.passive_gauss_radau_whittle_limit
+#print axioms Paper1Revision39.eqreduced_passive_whittle_limit
+#print axioms Paper1Revision39.stable_filter_whittle_limit_actual
+#print axioms Paper1Revision39.half_haar_eq_paper
+#print axioms Paper1Revision39.passive_class_whittle_rate_paper
+#print axioms Paper1Revision39.eqreduced_passive_whittle_rate_paper

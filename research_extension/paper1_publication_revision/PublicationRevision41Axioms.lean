@@ -1,0 +1,6 @@
+import PublicationRevision41
+
+#print axioms Paper1Revision41.tapAvg_observed
+#print axioms Paper1Revision41.tap_noise_failure
+#print axioms Paper1Revision41.one_atom_pilot_succeeds
+#print axioms Paper1Revision41.thm_7_5_iii_one_atom

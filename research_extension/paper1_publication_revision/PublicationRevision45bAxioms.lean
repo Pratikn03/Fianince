@@ -1,0 +1,19 @@
+import PublicationRevision45b
+
+#print axioms Paper1Revision45.LRTestExponents
+#print axioms Paper1Revision45.continuous_symbol_lr_exponents
+#print axioms Paper1Revision45.continuous_symbol_lr_bracket
+#print axioms Paper1Revision45.stable_filter_lr_exponents
+#print axioms Paper1Revision45.passive_class_lr_exponents
+#print axioms Paper1Revision45.steinOpt
+#print axioms Paper1Revision45.steinOpt_le
+#print axioms Paper1Revision45.le_steinOpt
+#print axioms Paper1Revision45.stein_exponent_limit
+#print axioms Paper1Revision45.whittle_rate_nonneg
+#print axioms Paper1Revision45.chernoffInfo
+#print axioms Paper1Revision45.continuous_symbol_chernoff_info
+#print axioms Paper1Revision45.PassiveErrorExponents
+#print axioms Paper1Revision45.passive_class_error_exponents
+#print axioms Paper1Revision45.passive_delta_pair_exponents
+#print axioms Paper1Revision45.passive_tau_pair_exponents
+#print axioms Paper1Revision45.passive_gauss_radau_exponents

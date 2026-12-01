@@ -1,0 +1,3 @@
+import PublicationRevision38e
+
+#print axioms Paper1Revision38.slit_pair_alternatives

@@ -1,0 +1,7 @@
+import PublicationRevision37g
+
+#print axioms Paper1Revision37.adaptiveConst_pos
+#print axioms Paper1Revision37.adaptive_conditions_eventually
+#print axioms Paper1Revision37.adaptive_rate_core
+#print axioms Paper1Revision37.price_record_adaptive_rate
+#print axioms Paper1Revision37.error_record_adaptive_rate

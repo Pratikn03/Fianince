@@ -1,0 +1,18 @@
+import PublicationRevision40b
+
+#print axioms Paper1Revision40b.window_matrix_hermitian
+#print axioms Paper1Revision40b.window_matrix_evaluation
+#print axioms Paper1Revision40b.window_matrix_trace
+#print axioms Paper1Revision40b.frobSq_sum_single_le
+#print axioms Paper1Revision40b.rowIdx_injective
+#print axioms Paper1Revision40b.window_matrix_frobSq_le
+#print axioms Paper1Revision40b.frobSq_eq_norm_sq
+#print axioms Paper1Revision40b.mulVec_norm_sq_le_frobSq
+#print axioms Paper1Revision40b.ols_error_of_events
+#print axioms Paper1Revision40b.even_lag
+#print axioms Paper1Revision40b.ols_gram_symm
+#print axioms Paper1Revision40b.residual_matrix_hermitian
+#print axioms Paper1Revision40b.residual_matrix_evaluation
+#print axioms Paper1Revision40b.residual_matrix_trace
+#print axioms Paper1Revision40b.residual_matrix_frobSq_le
+#print axioms Paper1Revision40b.ols_tap_confidence

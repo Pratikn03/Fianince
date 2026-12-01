@@ -1,0 +1,5 @@
+import PublicationRevision41j
+
+#print axioms Paper1Revision41.gauss_rule
+#print axioms Paper1Revision41.gauss_radau_paper_pair
+#print axioms Paper1Revision41.prop_7_2_iii_horizon_gauss_paper

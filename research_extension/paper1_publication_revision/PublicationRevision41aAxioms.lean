@@ -1,0 +1,15 @@
+import PublicationRevision41a
+
+#print axioms Paper1Revision41.summedTaps_observed
+#print axioms Paper1Revision41.record_sum_failure
+#print axioms Paper1Revision41.scaled_record_failure
+#print axioms Paper1Revision41.pilot_truncation
+#print axioms Paper1Revision41.population_truncation
+#print axioms Paper1Revision41.pilot_effect_succeeds
+#print axioms Paper1Revision41.pilot_effect_failure
+#print axioms Paper1Revision41.gaussian_noise_subgaussian
+#print axioms Paper1Revision41.pilot_effect_failure_gaussian
+#print axioms Paper1Revision41.pilot_depth
+#print axioms Paper1Revision41.pilot_count
+#print axioms Paper1Revision41.thm_7_5_ii_pilot_effect
+#print axioms Paper1Revision41.pilot_post_budget_ceiling

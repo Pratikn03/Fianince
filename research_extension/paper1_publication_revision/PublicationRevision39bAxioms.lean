@@ -1,0 +1,14 @@
+import PublicationRevision39b
+
+#print axioms Paper1Revision39.gaussian_kl_le_frobenius
+#print axioms Paper1Revision39.fourier_nat_pow
+#print axioms Paper1Revision39.shiftedLag_comp
+#print axioms Paper1Revision39.shiftedLag_support
+#print axioms Paper1Revision39.shiftedLag_inj
+#print axioms Paper1Revision39.shiftedLag_summable
+#print axioms Paper1Revision39.shiftedLag_sq_tsum
+#print axioms Paper1Revision39.shiftedLag_fourier
+#print axioms Paper1Revision39.ar_record_symbol
+#print axioms Paper1Revision39.stationary_ar_record_kl_le
+#print axioms Paper1Revision39.stationary_ar_observed_kl_le
+#print axioms Paper1Revision39.stationary_ar_price_kl_le

@@ -1,0 +1,7 @@
+import PublicationRevision41d
+
+#print axioms Paper1Revision41.kernel_centring_true
+#print axioms Paper1Revision41.kernel_centring_perturb
+#print axioms Paper1Revision41.kernel_prony_deterministic
+#print axioms Paper1Revision41.pilot_composition_succeeds
+#print axioms Paper1Revision41.thm_7_5_iii_general

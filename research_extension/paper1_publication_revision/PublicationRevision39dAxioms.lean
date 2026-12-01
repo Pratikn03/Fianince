@@ -1,0 +1,3 @@
+import PublicationRevision39d
+
+#print axioms Paper1Revision39.continuous_symbol_likelihood_as_limit

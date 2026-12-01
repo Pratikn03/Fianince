@@ -1,0 +1,8 @@
+import PublicationRevision39c
+
+#print axioms Paper1Revision39.whittle_integrand_quadratic_lower
+#print axioms Paper1Revision39.ar_whittle_limit
+#print axioms Paper1Revision39.ar_whittle_rate_bounds
+#print axioms Paper1Revision39.cohort_ar_form
+#print axioms Paper1Revision39.passive_class_whittle_order
+#print axioms Paper1Revision39.passive_gauss_radau_exact_order

@@ -1,0 +1,10 @@
+import PublicationRevision38d
+
+#print axioms Paper1Revision38.signed_stieltjes_bounds
+#print axioms Paper1Revision38.alternative_stieltjes
+#print axioms Paper1Revision38.alternative_class
+#print axioms Paper1Revision38.finiteStieltjes_continuousOn
+#print axioms Paper1Revision38.stieltjes_one_bound
+#print axioms Paper1Revision38.positive_above_root
+#print axioms Paper1Revision38.dealerImpact_pos
+#print axioms Paper1Revision38.postRes_continuousOn

@@ -1,0 +1,27 @@
+import PublicationRevision39a
+
+#print axioms Paper1Revision39.cCoeff_sub
+#print axioms Paper1Revision39.symbolCoeff_sub
+#print axioms Paper1Revision39.cCoeff_neg_real
+#print axioms Paper1Revision39.symbolCoeff_neg
+#print axioms Paper1Revision39.toeplitzSection_sub
+#print axioms Paper1Revision39.toeplitzSection_isHermitian
+#print axioms Paper1Revision39.cCoeff_fourier
+#print axioms Paper1Revision39.toeplitz_quadratic_bounds
+#print axioms Paper1Revision39.toeplitz_eigenvalues_in_band
+#print axioms Paper1Revision39.toeplitz_weights_in_band
+#print axioms Paper1Revision39.toeplitz_opNorm_le
+#print axioms Paper1Revision39.normalized_trace_abs_le
+#print axioms Paper1Revision39.mixed_power_norm_le
+#print axioms Paper1Revision39.even_symbol_trig_approx
+#print axioms Paper1Revision39.continuous_mixed_moment_limit
+#print axioms Paper1Revision39.continuous_weighted_spectral_limit
+#print axioms Paper1Revision39.toeplitzSection_one
+#print axioms Paper1Revision39.toeplitzSection_posDef
+#print axioms Paper1Revision39.continuous_inverse_trace_limit
+#print axioms Paper1Revision39.continuous_logdet_limit
+#print axioms Paper1Revision39.whittle_integral_split
+#print axioms Paper1Revision39.continuous_whittle_kl_limit
+#print axioms Paper1Revision39.factTwoPiPos
+#print axioms Paper1Revision39.haar_integral_eq_interval
+#print axioms Paper1Revision39.paper_whittle_kl_limit

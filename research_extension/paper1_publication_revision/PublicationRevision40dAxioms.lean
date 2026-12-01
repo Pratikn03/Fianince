@@ -1,0 +1,8 @@
+import PublicationRevision40d
+
+#print axioms Paper1Revision40d.geometric_depth
+#print axioms Paper1Revision40d.passive_budget_accuracy
+#print axioms Paper1Revision40d.passive_budget_record_length
+#print axioms Paper1Revision40d.prony_recovers_mono
+#print axioms Paper1Revision40d.passive_prony_recovery
+#print axioms Paper1Revision40d.passive_prony_record_length

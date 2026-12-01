@@ -1,0 +1,10 @@
+import PublicationRevision41k
+
+#print axioms Paper1Revision41.self_mul_pow_le
+#print axioms Paper1Revision41.log_depth_exists
+#print axioms Paper1Revision41.pronyRecovers_mono
+#print axioms Paper1Revision41.div_sqrt_le
+#print axioms Paper1Revision41.thm_7_1_ii_upper_log
+#print axioms Paper1Revision41.passiveRadius_le
+#print axioms Paper1Revision41.pilot_passive_effect_rate
+#print axioms Paper1Revision41.thm_7_5_iv_power_rate

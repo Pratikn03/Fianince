@@ -1,0 +1,12 @@
+import PublicationRevision45a
+
+#print axioms Paper1Revision45.chernoffLog
+#print axioms Paper1Revision45.gaussian_chernoff_bound
+#print axioms Paper1Revision45.chernoffExponent
+#print axioms Paper1Revision45.symbolCoeff_lincomb
+#print axioms Paper1Revision45.toeplitzSection_lincomb
+#print axioms Paper1Revision45.chernoffLog_limit
+#print axioms Paper1Revision45.bhattacharyya_integrand_lower
+#print axioms Paper1Revision45.chernoffExponent_le
+#print axioms Paper1Revision45.chernoffExponent_half_ge
+#print axioms Paper1Revision45.continuous_symbol_chernoff

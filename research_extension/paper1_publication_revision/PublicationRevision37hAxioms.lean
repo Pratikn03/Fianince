@@ -1,0 +1,9 @@
+import PublicationRevision37h
+
+#print axioms Paper1Revision37.rate_comparisons_sharp
+#print axioms Paper1Revision37.rate_log_bound_sharp
+#print axioms Paper1Revision37.G_rate_bound_sharp
+#print axioms Paper1Revision37.numeric_eventually_sharp
+#print axioms Paper1Revision37.eventually_loglog_le
+#print axioms Paper1Revision37.sharp_logarithmic_tap_bound
+#print axioms Paper1Revision37.uniform_price_record_tap_event_sharp

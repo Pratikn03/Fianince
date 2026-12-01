@@ -1,0 +1,4 @@
+import PublicationRevision41h
+
+#print axioms Paper1Revision41.radau_pair
+#print axioms Paper1Revision41.prop_7_2_iii_horizon_paper

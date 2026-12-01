@@ -1,0 +1,7 @@
+import PublicationRevision37
+
+#print axioms Paper1Revision37.abs_sum_mul_le_sqrt
+#print axioms Paper1Revision37.stieltjes_estimate_from_taps
+#print axioms Paper1Revision37.harmonic_power_floor
+#print axioms Paper1Revision37.stieltjes_estimate_window
+#print axioms Paper1Revision37.stage_two_root_error

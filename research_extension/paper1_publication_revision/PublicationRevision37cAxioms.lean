@@ -1,0 +1,7 @@
+import PublicationRevision37c
+
+#print axioms Paper1Revision37.cert_second_deriv_bound
+#print axioms Paper1Revision37.cert_deriv_lower_bound
+#print axioms Paper1Revision37.cert_taylor_segment
+#print axioms Paper1Revision37.abs_log_sub_log_le
+#print axioms Paper1Revision37.hSlit_bounds_and_lipschitz

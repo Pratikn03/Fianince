@@ -1,0 +1,9 @@
+import PublicationRevision37j
+
+#print axioms Paper1Revision37.searchCeiling_lt_one
+#print axioms Paper1Revision37.hSlit_mem_Ioo_of_cert
+#print axioms Paper1Revision37.exists_sharp_exponent
+#print axioms Paper1Revision37.adaptive_conditions_eventually_sharp
+#print axioms Paper1Revision37.adaptive_rate_core_sharp
+#print axioms Paper1Revision37.price_record_exact_rate
+#print axioms Paper1Revision37.error_record_exact_rate

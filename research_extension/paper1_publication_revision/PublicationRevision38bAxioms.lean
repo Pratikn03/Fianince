@@ -1,0 +1,15 @@
+import PublicationRevision38b
+
+#print axioms Paper1Revision38.effectiveMass_popWeight
+#print axioms Paper1Revision38.popWeight_effectiveMass
+#print axioms Paper1Revision38.stieltjes_popWeight
+#print axioms Paper1Revision38.populationTap_popWeight
+#print axioms Paper1Revision38.correction_solution
+#print axioms Paper1Revision38.pairMass_sum
+#print axioms Paper1Revision38.refMass_sum
+#print axioms Paper1Revision38.pairMass_tv
+#print axioms Paper1Revision38.equal_mass_pair_exact
+#print axioms Paper1Revision38.dealerImpact_differentiableAt
+#print axioms Paper1Revision38.dealerImpact_bounds
+#print axioms Paper1Revision38.dealerImpact_continuousOn
+#print axioms Paper1Revision38.perturbed_residual_margins

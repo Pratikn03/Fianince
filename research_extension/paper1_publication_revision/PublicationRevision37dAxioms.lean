@@ -1,0 +1,6 @@
+import PublicationRevision37d
+
+#print axioms Paper1Revision37.gridNode_mono
+#print axioms Paper1Revision37.gridRoot_error
+#print axioms Paper1Revision37.adaptive_stieltjes_error
+#print axioms Paper1Revision37.adaptive_price_cut_certified

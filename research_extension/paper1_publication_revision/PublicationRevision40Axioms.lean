@@ -1,0 +1,17 @@
+import PublicationRevision40
+
+#print axioms Paper1Revision40.eventual_error_reconstruction
+#print axioms Paper1Revision40.tap_tail_mass_le
+#print axioms Paper1Revision40.population_ols_event
+#print axioms Paper1Revision40.equilibrium_tap_error_rate
+#print axioms Paper1Revision40.uniform_finite_population_error_rate
+#print axioms Paper1Revision40.passive_target_column
+#print axioms Paper1Revision40.passive_theta_fit_eq
+#print axioms Paper1Revision40.passive_ar_nonneg
+#print axioms Paper1Revision40.kernel_tap_le
+#print axioms Paper1Revision40.passive_ar_hasSum
+#print axioms Paper1Revision40.abs_sum_le_sqrt_card_norm
+#print axioms Paper1Revision40.passive_record_rate
+#print axioms Paper1Revision40.actual_error_record_law
+#print axioms Paper1Revision40.causal_inverse_spec
+#print axioms Paper1Revision40.full_cut_error_budget

@@ -1,0 +1,10 @@
+import PublicationRevision40a
+
+#print axioms Paper1Revision40a.standard_normal_moments
+#print axioms Paper1Revision40a.centred_square_memLp
+#print axioms Paper1Revision40a.centred_square_moments
+#print axioms Paper1Revision40a.weighted_chi_square_second_moment
+#print axioms Paper1Revision40a.gaussian_quadratic_second_moment
+#print axioms Paper1Revision40a.frobSq_nonneg
+#print axioms Paper1Revision40a.whitened_energy_le
+#print axioms Paper1Revision40a.gaussian_quadratic_second_moment_le

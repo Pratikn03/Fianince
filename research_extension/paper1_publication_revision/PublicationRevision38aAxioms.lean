@@ -1,0 +1,17 @@
+import PublicationRevision38a
+
+#print axioms Paper1Revision38.polyEval_differentiable
+#print axioms Paper1Revision38.polyEval_ofReal
+#print axioms Paper1Revision38.cert_collar_le_one
+#print axioms Paper1Revision38.cert_b_nonneg
+#print axioms Paper1Revision38.cert_residual_tradeoff
+#print axioms Paper1Revision38.cert_hSlit_mem
+#print axioms Paper1Revision38.cert_signed_certificate
+#print axioms Paper1Revision38.one_sub_exp_neg_ge
+#print axioms Paper1Revision38.annular_exponent_bounds
+#print axioms Paper1Revision38.modulus_choice_bound
+#print axioms Paper1Revision38.exp_lt_one_of_neg
+#print axioms Paper1Revision38.subtype_weights_to_real
+#print axioms Paper1Revision38.exists_tail_depth
+#print axioms Paper1Revision38.center_signed_at_endpoint
+#print axioms Paper1Revision38.lemmaA_signed_measure

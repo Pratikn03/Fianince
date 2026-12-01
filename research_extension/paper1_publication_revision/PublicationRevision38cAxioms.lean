@@ -1,0 +1,17 @@
+import PublicationRevision38c
+
+#print axioms Paper1Revision38.dealerImpact_contDiffAt
+#print axioms Paper1Revision38.cutQ_hasStrictDerivAt
+#print axioms Paper1Revision38.strictDeriv_local_lower
+#print axioms Paper1Revision38.priceCutBudget_eq_cutQ
+#print axioms Paper1Revision38.plus_root_exists
+#print axioms Paper1Revision38.causalInverse_zero
+#print axioms Paper1Revision38.causalInverse_rec
+#print axioms Paper1Revision38.covarianceFourier_apply
+#print axioms Paper1Revision38.tsum_shiftSeq
+#print axioms Paper1Revision38.shiftSeq_summable
+#print axioms Paper1Revision38.fourier_one_pow
+#print axioms Paper1Revision38.arSymbol_sub_eq
+#print axioms Paper1Revision38.stable_record_facts
+#print axioms Paper1Revision38.stable_records_kl
+#print axioms Paper1Revision38.stable_records_minimax

@@ -1,0 +1,4 @@
+import PublicationRevision37b
+
+#print axioms Paper1Revision37.price_record_tap_event
+#print axioms Paper1Revision37.uniform_price_record_tap_event

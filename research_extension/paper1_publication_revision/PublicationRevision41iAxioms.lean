@@ -1,0 +1,13 @@
+import PublicationRevision41i
+
+#print axioms Paper1Revision41.effTap_eq_population
+#print axioms Paper1Revision41.effTap_term_le
+#print axioms Paper1Revision41.effTap_bounds
+#print axioms Paper1Revision41.eff_tap_fit_error
+#print axioms Paper1Revision41.eff_correction_tail
+#print axioms Paper1Revision41.eff_correction_root
+#print axioms Paper1Revision41.pilot_arith_correction
+#print axioms Paper1Revision41.pilot_arith_final
+#print axioms Paper1Revision41.removed_moment_on_event
+#print axioms Paper1Revision41.fitSeq_error
+#print axioms Paper1Revision41.thm_7_5_iv_removed_moment_rate

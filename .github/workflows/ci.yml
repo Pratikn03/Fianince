@@ -73,6 +73,7 @@ jobs:
           lake build +Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
           lake build +CurrentProofs.Paper1Pinsker +Mathlib.Analysis.Complex.Polynomial.Basic +Mathlib.MeasureTheory.Measure.LevyConvergence +Mathlib.Analysis.Normed.Group.Tannery +Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv +Mathlib.Analysis.Calculus.Deriv.MeanValue +Mathlib.Analysis.Normed.Module.HahnBanach
           lake build +Mathlib.Analysis.Complex.Hadamard +Mathlib.Analysis.Complex.CauchyIntegral +Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+          lake build +CurrentProofs.Paper1ChoiceTargetK +CurrentProofs.Paper1EquilibriumAndMinimalityClosure +CurrentProofs.Paper1MatchedPair +CurrentProofs.Paper1MergedModel +CurrentProofs.Paper1MergedSeparation +CurrentProofs.Paper1PassiveCost +CurrentProofs.Paper1PassiveKCohort +CurrentProofs.Paper1PronyUpper +CurrentProofs.Paper1QuadratureAndStatisticalClosure +CurrentProofs.Paper1RecordValue +CurrentProofs.Paper1ResetBudget +Mathlib.Algebra.Order.Chebyshev +Mathlib.Probability.ProductMeasure
           lake env bash -e <<'LEAN_CHECK'
           set -o pipefail
           proof_build=$(mktemp -d)
@@ -102,6 +103,14 @@ jobs:
           lean -DwarningAsError=true --root=../paper1_publication_revision ../paper1_publication_revision/PublicationRevision33Axioms.lean | tee "$proof_build/revision33-axioms.txt"
           lean -DwarningAsError=true --root=../paper1_publication_revision -o "$proof_build/PublicationRevision34.olean" ../paper1_publication_revision/PublicationRevision34.lean
           lean -DwarningAsError=true --root=../paper1_publication_revision ../paper1_publication_revision/PublicationRevision34Axioms.lean | tee "$proof_build/revision34-axioms.txt"
+          # Revisions 35-45: Lean closure of Theorems 5.4, 6.1-6.2, 7.1-7.5 and 7.7 (dependency order)
+          for f in 35 36a 36b 36c 36d 36e 36f 36g 36h 36i 36j 36 37a 37 37b 37c 37d 37e 40a 40b 40c 40 37f 37g 37h 37i 37j 37k 38a 38b 38c 38d 38e 38f 38 38g 38h 38i 39a 39 39b 39c 39d 39e 39f 39g 41a 41b 41 41d 40d 41c 41e 41f 41g 41h 41i 41j 41k 42a 42b 42 45a 45b 45c; do
+            lean -DwarningAsError=true --root=../paper1_publication_revision -o "$proof_build/PublicationRevision$f.olean" ../paper1_publication_revision/PublicationRevision$f.lean
+            if [ -f ../paper1_publication_revision/PublicationRevision${f}Axioms.lean ]; then
+              lean -DwarningAsError=true --root=../paper1_publication_revision ../paper1_publication_revision/PublicationRevision${f}Axioms.lean | tee "$proof_build/revision$f-axioms.txt"
+            fi
+          done
+          lean -DwarningAsError=true --root=../paper1_publication_revision ../paper1_publication_revision/PublicationRevisionClosureAudit.lean | tee "$proof_build/closure-audit.txt"
           python - "$proof_build" <<'PY_AUDIT'
           import re
           import sys
@@ -116,6 +125,18 @@ jobs:
                       for name in group.split(",") if name.strip()}
               assert audited == declarations, (declarations - audited, audited - declarations)
               assert used <= {"propext", "Classical.choice", "Quot.sound"}, used
+
+          # Revisions 35-45: every axiom receipt lists only the three standard axioms, and no source uses forbidden tokens.
+          receipts = sorted(Path(sys.argv[1]).glob("revision[34][0-9]*-axioms.txt"))
+          for receipt_path in receipts:
+              receipt = receipt_path.read_text()
+              used = {name.strip() for group in re.findall(r"axioms: \[([^\]]*)\]", receipt)
+                      for name in group.split(",") if name.strip()}
+              assert "sorryAx" not in receipt, receipt_path
+              assert used <= {"propext", "Classical.choice", "Quot.sound"}, (receipt_path, used)
+          for source_path in sorted(Path("../paper1_publication_revision").glob("PublicationRevision[34][0-9]*.lean")):
+              code = re.sub(r"/-.*?-/|--[^\n]*", "", source_path.read_text(), flags=re.S)
+              assert not re.search(r"\b(sorry|admit|native_decide|implemented_by|unsafe)\b|^\s*axiom\s", code, re.M), source_path
           PY_AUDIT
           LEAN_CHECK
 

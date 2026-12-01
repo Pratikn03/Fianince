@@ -1,0 +1,9 @@
+import PublicationRevision38h
+
+#print axioms Paper1Revision38.pairMass2_sum
+#print axioms Paper1Revision38.refMass_sum'
+#print axioms Paper1Revision38.pairMass2_tv
+#print axioms Paper1Revision38.equal_mass_pair_two_atoms
+#print axioms Paper1Revision38.pair_provider_of_nondegenerate
+#print axioms Paper1Revision38.slit_pair_alternatives_of_provider
+#print axioms Paper1Revision38.main_theorem_7_4_ii_general

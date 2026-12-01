@@ -1,0 +1,10 @@
+import PublicationRevision45c
+
+#print axioms Paper1Revision45.tsum_sq_le_sq_tsum'
+#print axioms Paper1Revision45.passive_class_record_kl_le
+#print axioms Paper1Revision45.passive_class_sample_bound
+#print axioms Paper1Revision45.samples_of_bound
+#print axioms Paper1Revision45.passive_delta_pair_sample_bound
+#print axioms Paper1Revision45.passive_tau_pair_sample_bound
+#print axioms Paper1Revision45.passive_gauss_radau_sample_bound
+#print axioms Paper1Revision45.eqreduced_iv_explicit

@@ -1,0 +1,87 @@
+-- Audit of Revisions 35-45: every theorem in these modules depends only on propext, Classical.choice and Quot.sound.
+import PublicationRevision35
+import PublicationRevision36a
+import PublicationRevision36b
+import PublicationRevision36c
+import PublicationRevision36d
+import PublicationRevision36e
+import PublicationRevision36f
+import PublicationRevision36g
+import PublicationRevision36h
+import PublicationRevision36i
+import PublicationRevision36j
+import PublicationRevision36
+import PublicationRevision37a
+import PublicationRevision37
+import PublicationRevision37b
+import PublicationRevision37c
+import PublicationRevision37d
+import PublicationRevision37e
+import PublicationRevision40a
+import PublicationRevision40b
+import PublicationRevision40c
+import PublicationRevision40
+import PublicationRevision37f
+import PublicationRevision37g
+import PublicationRevision37h
+import PublicationRevision37i
+import PublicationRevision37j
+import PublicationRevision37k
+import PublicationRevision38a
+import PublicationRevision38b
+import PublicationRevision38c
+import PublicationRevision38d
+import PublicationRevision38e
+import PublicationRevision38f
+import PublicationRevision38
+import PublicationRevision38g
+import PublicationRevision38h
+import PublicationRevision38i
+import PublicationRevision39a
+import PublicationRevision39
+import PublicationRevision39b
+import PublicationRevision39c
+import PublicationRevision39d
+import PublicationRevision39e
+import PublicationRevision39f
+import PublicationRevision39g
+import PublicationRevision41a
+import PublicationRevision41b
+import PublicationRevision41
+import PublicationRevision41d
+import PublicationRevision40d
+import PublicationRevision41c
+import PublicationRevision41e
+import PublicationRevision41f
+import PublicationRevision41g
+import PublicationRevision41h
+import PublicationRevision41i
+import PublicationRevision41j
+import PublicationRevision41k
+import PublicationRevision42a
+import PublicationRevision42b
+import PublicationRevision42
+import PublicationRevision45a
+import PublicationRevision45b
+import PublicationRevision45c
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let targets : List Name := [`PublicationRevision35, `PublicationRevision36a, `PublicationRevision36b, `PublicationRevision36c, `PublicationRevision36d, `PublicationRevision36e, `PublicationRevision36f, `PublicationRevision36g, `PublicationRevision36h, `PublicationRevision36i, `PublicationRevision36j, `PublicationRevision36, `PublicationRevision37a, `PublicationRevision37, `PublicationRevision37b, `PublicationRevision37c, `PublicationRevision37d, `PublicationRevision37e, `PublicationRevision40a, `PublicationRevision40b, `PublicationRevision40c, `PublicationRevision40, `PublicationRevision37f, `PublicationRevision37g, `PublicationRevision37h, `PublicationRevision37i, `PublicationRevision37j, `PublicationRevision37k, `PublicationRevision38a, `PublicationRevision38b, `PublicationRevision38c, `PublicationRevision38d, `PublicationRevision38e, `PublicationRevision38f, `PublicationRevision38, `PublicationRevision38g, `PublicationRevision38h, `PublicationRevision38i, `PublicationRevision39a, `PublicationRevision39, `PublicationRevision39b, `PublicationRevision39c, `PublicationRevision39d, `PublicationRevision39e, `PublicationRevision39f, `PublicationRevision39g, `PublicationRevision41a, `PublicationRevision41b, `PublicationRevision41, `PublicationRevision41d, `PublicationRevision40d, `PublicationRevision41c, `PublicationRevision41e, `PublicationRevision41f, `PublicationRevision41g, `PublicationRevision41h, `PublicationRevision41i, `PublicationRevision41j, `PublicationRevision41k, `PublicationRevision42a, `PublicationRevision42b, `PublicationRevision42, `PublicationRevision45a, `PublicationRevision45b, `PublicationRevision45c]
+  let mut n : Nat := 0
+  let mut bad : Array String := #[]
+  for (c, info) in env.constants.toList do
+    match env.getModuleIdxFor? c with
+    | none => pure ()
+    | some idx =>
+      let m := env.header.moduleNames[idx.toNat]!
+      if targets.contains m then
+        if let .thmInfo _ := info then
+          if !c.isInternal then
+            n := n + 1
+            let axs ← liftCoreM (Lean.collectAxioms c)
+            for a in axs do
+              if !([`propext, `Classical.choice, `Quot.sound].contains a) then
+                bad := bad.push s!"{c}: {a}"
+  if !bad.isEmpty || n < 800 then throwError s!"closure audit failed: {n} theorems, nonstandard axioms {bad}"
+  logInfo s!"theorems audited: {n}; nonstandard axioms: {bad}"

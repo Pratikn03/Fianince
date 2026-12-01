@@ -1,0 +1,4 @@
+import PublicationRevision38i
+
+#print axioms Paper1Revision38.main_theorem_7_4_ii_unconditional
+#print axioms Paper1Revision38.main_theorem_7_4_ii_example_unconditional

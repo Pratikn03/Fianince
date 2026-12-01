@@ -1,0 +1,3 @@
+import PublicationRevision38
+
+#print axioms Paper1Revision38.main_theorem_7_4_ii

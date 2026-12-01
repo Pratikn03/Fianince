@@ -1,0 +1,28 @@
+import PublicationRevision37a
+
+#print axioms Paper1Revision37.certAnnulus_isOpen
+#print axioms Paper1Revision37.cert_R_pos
+#print axioms Paper1Revision37.mem_certAnnulus
+#print axioms Paper1Revision37.cert_differentiableAt
+#print axioms Paper1Revision37.cert_deriv_differentiableAt
+#print axioms Paper1Revision37.cert_deriv_bound
+#print axioms Paper1Revision37.norm_le_of_mem_slitSet
+#print axioms Paper1Revision37.cert_near_slit
+#print axioms Paper1Revision37.cauchyKernel_differentiableAt
+#print axioms Paper1Revision37.mem_closed_annulus_of
+#print axioms Paper1Revision37.mem_open_annulus_of
+#print axioms Paper1Revision37.cauchyKernel_deform
+#print axioms Paper1Revision37.cauchyKernel_residue
+#print axioms Paper1Revision37.hasDerivAt_circleIntegral_mul_inv_sub
+#print axioms Paper1Revision37.projF_differentiableOn
+#print axioms Paper1Revision37.inner_contour_bound
+#print axioms Paper1Revision37.one_add_inv_pow_le_exp
+#print axioms Paper1Revision37.rescaled_hardy
+#print axioms Paper1Revision37.degree_approximant
+#print axioms Paper1Revision37.lemmaB_rate_arith
+#print axioms Paper1Revision37.annularCoord_mem
+#print axioms Paper1Revision37.rpow_one_sub_annularCoord
+#print axioms Paper1Revision37.lemmaBConst_nonneg
+#print axioms Paper1Revision37.degree_bound
+#print axioms Paper1Revision37.lemmaB_upper_modulus_annulus
+#print axioms Paper1Revision37.lemmaB_upper_modulus

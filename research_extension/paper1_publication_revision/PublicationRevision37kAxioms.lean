@@ -1,0 +1,5 @@
+import PublicationRevision37k
+
+#print axioms Paper1Revision37.lemmaB_upper_modulus_unconditional
+#print axioms Paper1Revision37.price_record_exact_rate_unconditional
+#print axioms Paper1Revision37.error_record_exact_rate_unconditional

@@ -1,0 +1,5 @@
+import PublicationRevision37f
+
+#print axioms Paper1Revision37.mul_le_of_le_div_succ
+#print axioms Paper1Revision37.numeric_eventually
+#print axioms Paper1Revision37.adaptive_population_step

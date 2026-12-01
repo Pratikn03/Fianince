@@ -1,0 +1,6 @@
+import PublicationRevision40c
+
+#print axioms Paper1Revision40c.causal_error_section_margins
+#print axioms Paper1Revision40c.yule_walker_tail_of_summable
+#print axioms Paper1Revision40c.causal_ols_tap_confidence
+#print axioms Paper1Revision40c.causal_ols_tap_rate

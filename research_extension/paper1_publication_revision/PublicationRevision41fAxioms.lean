@@ -1,0 +1,8 @@
+import PublicationRevision41f
+
+#print axioms Paper1Revision41.passive_budget_failure
+#print axioms Paper1Revision41.marginal_fst_le
+#print axioms Paper1Revision41.marginal_snd_le
+#print axioms Paper1Revision41.pilot_passive_effect
+#print axioms Paper1Revision41.passive_prony_recovery
+#print axioms Paper1Revision41.pilot_equilibrium_budget_rate

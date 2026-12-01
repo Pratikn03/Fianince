@@ -1,0 +1,7 @@
+import PublicationRevision41e
+
+#print axioms Paper1Revision41.cohort_ar_facts
+#print axioms Paper1Revision41.stationary_matched_length
+#print axioms Paper1Revision41.prop_7_2_iii_horizon_stationary
+#print axioms Paper1Revision41.prop_7_2_ii_halt_everyK_stationary
+#print axioms Paper1Revision41.cohort_stationary_record_law

@@ -1,0 +1,9 @@
+import PublicationRevision41b
+
+#print axioms Paper1Revision41.passive_matched_length
+#print axioms Paper1Revision41.reset_matched_count
+#print axioms Paper1Revision41.horizon_of_rules
+#print axioms Paper1Revision41.prop_7_2_iii_horizon
+#print axioms Paper1Revision41.prop_7_2_ii_halt_matched
+#print axioms Paper1Revision41.gr_sup_weights
+#print axioms Paper1Revision41.prop_7_2_ii_halt_two
