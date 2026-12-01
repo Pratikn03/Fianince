@@ -275,7 +275,7 @@ def _lit(chars):
          'ϕ': r'$\phi$', 'ℚ': r'$\mathbb{Q}$', 'ᵒ': r'$^{o}$', 'ᵈ': r'$^{d}$', '⨆': r'$\bigsqcup$', '⨅': r'$\bigsqcap$',
          '⁅': '[', '⁆': ']', 'ℍ': r'$\mathbb{H}$', '𝓝': r'$\mathcal{N}$', '≪': r'$\ll$', '≫': r'$\gg$', 'ℙ': r'$\mathbb{P}$',
          '𝔼': r'$\mathbb{E}$', '∠': r'$\angle$', '⌜': '', '⌝': '', '⇒': r'$\Rightarrow$', '♯': r'$\sharp$', '−': '-',
-         '₃': r'$_3$', '₄': r'$_4$', '₅': r'$_5$', 'ᴴ': r'$^{H}$', '†': r'$\dagger$', '⋆': r'$\star$', '⬝': r'$\cdot$', 'ᵥ': r'$_v$', '⁺': r'$^{+}$', 'ᶠ': r'$^{f}$', '⨯': r'$\times$', '↦': r'$\mapsto$', '∆': r'$\Delta$', 'ᴬ': r'$^{A}$', 'ᵣ': r'$_r$', '⋃': r'$\bigcup$', '⋂': r'$\bigcap$', 'ˢ': r'$^{s}$', '⊓': r'$\sqcap$', '⊔': r'$\sqcup$', '≥': r'$\ge$'}
+         '₃': r'$_3$', '₄': r'$_4$', '₅': r'$_5$', 'ᴴ': r'$^{H}$', '†': r'$\dagger$', '⋆': r'$\star$', '⬝': r'$\cdot$', 'ᵥ': r'$_v$', '⁺': r'$^{+}$', 'ᶠ': r'$^{f}$', '⨯': r'$\times$', '↦': r'$\mapsto$', '∆': r'$\Delta$', 'ᴬ': r'$^{A}$', 'ᵣ': r'$_r$', '⋃': r'$\bigcup$', '⋂': r'$\bigcap$', 'ˢ': r'$^{s}$', '⊓': r'$\sqcap$', '⊔': r'$\sqcup$', '⊕': r'$\oplus$', '≥': r'$\ge$'}
     unknown = sorted(c for c in chars if c not in m)
     assert not unknown, ('unmapped characters in Lean statements', unknown)
     UNI.update(m)
@@ -293,14 +293,16 @@ def lean_statement_section(names):
         ty = v['type']
         chars |= {c for c in ty if ord(c) > 127}
         _lit(chars)
-        ax = ', '.join(v['axioms']) if v['axioms'] else 'none'
+        ax = ', '.join(v['axioms']) if v['axioms'] else ('none' if v['axioms'] is not None else 'no receipt found yet')
         src = v['source'].replace('research_extension/current_manuscript_lean_20261008/', '').replace('research_extension/', '')
+        ax = ax + ('; as written in the source' if v.get('source_only') else '')
         blocks.append(r"\needspace{3\baselineskip}\noindent\texttt{" + v['name'].replace('_', r'\_') + r"}\\*{\scriptsize\color{black!60} \nolinkurl{" + src + r"}; axioms: " + ax + "}\n"
                       + r"\begin{lstlisting}" + "\n" + _esc(ty) + "\n" + r"\end{lstlisting}")
     nonstd = LST['nonstandard_axioms']
     pub = sum(1 for n in LST['statements'].values() if n['kind'].startswith('standalone'))
     head = (r"\section*{Lean statements of the claims register}" + "\n\n"
-            r"This document prints, for every declaration cited in the full claims register referenced by Online Supplement Table __CLAIMSNO__, the statement Lean elaborates, as Lean prints it, with the file and the axioms it depends on. A reader can compare each statement with the prose result it is cited for; the register records where they differ. Declarations of the Lean project are read from its receipt (\nolinkurl{checked_theorem_types.json}); declarations in the standalone files \nolinkurl{PublicationRevision*.lean}, which CI compiles against the same pinned Mathlib, were elaborated again with \texttt{\#check} and \texttt{\#print axioms} by \nolinkurl{ceiling_suite/papers/paper1_jedc_short/lean_statements.py}. The same script records all " + f"{LST['cited']}" + r" Lean declarations cited in the main text, this supplement, and the full claims register (" + f"{pub}" + r" of them in the standalone files) in \nolinkurl{lean_statements_all.md}; " + ("every one depends only on \\texttt{propext}, \\texttt{Classical.choice} and \\texttt{Quot.sound}" if not nonstd else "the ones with other axioms are listed there") + r". Binders in braces, such as $\{x : \mathbb{R}\}$, are implicit arguments; a statement holds for all values of its arguments satisfying its hypotheses." + "\n\n")
+            r"This document prints, for every declaration cited in the full claims register referenced by Online Supplement Table __CLAIMSNO__, the statement Lean elaborates, as Lean prints it, with the file and the axioms it depends on. A reader can compare each statement with the prose result it is cited for; the register records where they differ. Declarations of the Lean project are read from its receipt (\nolinkurl{checked_theorem_types.json}); declarations in the standalone files \nolinkurl{PublicationRevision*.lean}, which CI compiles against the same pinned Mathlib, were elaborated again with \texttt{\#check} and \texttt{\#print axioms} by \nolinkurl{ceiling_suite/papers/paper1_jedc_short/lean_statements.py}. The same script records all " + f"{LST['cited']}" + r" Lean declarations cited in the main text, this supplement, and the full claims register (" + f"{pub}" + r" of them in the standalone files) in \nolinkurl{lean_statements_all.md}; " + ("every one depends only on \\texttt{propext}, \\texttt{Classical.choice} and \\texttt{Quot.sound}" if not nonstd and not LST.get('not_elaborated') else "the ones with other axioms, or without an axiom receipt, are listed there") + r"." + (
+        (" The " + f"{len(LST['source_only'])}" + r" declarations marked \emph{as written in the source} are printed from their source files, with the axioms printed by the \texttt{\#print axioms} receipts of their builds; they have not yet been elaborated again by the script.") if LST.get('source_only') else "") + r" Binders in braces, such as $\{x : \mathbb{R}\}$, are implicit arguments; a statement holds for all values of its arguments satisfying its hypotheses." + "\n\n")
     _lit(chars)
     pre = (r"\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,"
            r"aboveskip=2pt,belowskip=8pt,xleftmargin=1em,frame=none,upquote=true,escapeinside={(*@}{@*)}}" + "\n")

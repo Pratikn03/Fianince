@@ -451,6 +451,9 @@ def main():
     main_tex = (HERE / (MAIN + '.tex')).read_text()
     doc, tech_doc, main_tex = stage3_1129.split(doc, main_tex)
     doc, tech_doc = exactrate_1129.registers(doc, tech_doc)
+    import lean_closure_1201
+    doc = lean_closure_1201.supplement(doc)
+    doc, tech_doc = lean_closure_1201.registers(doc, tech_doc)
     print('stage3 split:', stage3_1129.STATS)
     doc = make_short.flagship_1129.retitle(doc)
     tech_doc = make_short.flagship_1129.retitle(tech_doc)

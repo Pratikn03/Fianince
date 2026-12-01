@@ -10,6 +10,12 @@ Run from the repository root after a build:  python3 ceiling_suite/papers/paper1
 
 Writes lean_statements.json (every cited name) and lean_statements_all.md (the same, readable). A cited name with no
 declaration anywhere is recorded as missing; the build fails if any is missing.
+
+With --no-lean nothing is compiled (use it while another build holds the Lean lock). A standalone declaration that is
+not already in lean_statements.json with an elaborated statement is then recorded from its source file: the statement
+as written there, and the axioms printed by the `#print axioms` receipt of the file's build (searched in RECEIPTS).
+Such entries are listed under 'source_only'; one whose receipt is not found has no axioms and counts as not
+elaborated. Run the script again without --no-lean to replace them by elaborated statements.
 """
 import hashlib
 import json
@@ -25,6 +31,9 @@ ROOT = HERE.parents[2]
 LEAN = ROOT / 'research_extension/current_manuscript_lean_20261008'
 PUB = ROOT / 'research_extension/paper1_publication_revision'
 DOCS = ('Paper1_JEDC_main.tex', 'Paper1_JEDC_online_supplement.tex')
+# axiom receipts of builds of the standalone files (outputs of `lean PublicationRevisionXAxioms.lean`)
+RECEIPTS = [Path(p) for p in os.environ.get('PAPER1_LEAN_RECEIPTS', '').split(':') if p] or [
+    ROOT.parent / 'leanbuild/fresh', ROOT.parent / 'leanbuild/olean', *sorted((ROOT.parent / 'leanbuild').glob('scratch_*'))]
 
 
 def cited_names():
@@ -51,16 +60,32 @@ def pub_declarations():
     return out
 
 
+FRESH_OLEANS = ROOT.parent / 'leanbuild/fresh/olean'
+
+
 def elaborate(f, ns, names):
-    src = f.read_text() + '\n\nset_option pp.proofs false\n' + ''.join(
+    """Elaborate `#check`/`#print axioms` for `names` by importing the already compiled module `f`.
+
+    The module and its dependencies must be compiled into FRESH_OLEANS (the from-scratch chain build); otherwise the
+    file is compiled from source together with its numbered dependencies, as before."""
+    checks = '\n\nset_option pp.proofs false\n' + ''.join(
         f'#check @{ns + "." if ns else ""}{n}\n#print axioms {ns + "." if ns else ""}{n}\n' for n in names)
     env = dict(os.environ, PATH=str(Path.home() / '.elan/bin') + ':' + os.environ['PATH'])
-    dependencies = re.findall(r'^import (PublicationRevision\d*)$', src, re.M)
-    with tempfile.TemporaryDirectory(prefix='paper1-lean-') as tmp:
-        path = Path(tmp) / 'Check.lean'
-        path.write_text(src)
-        r = subprocess.run(
-            ['lake', 'env', 'bash', '-e', '-c', r'''proof_dir=$1
+    if (FRESH_OLEANS / (f.stem + '.olean')).exists():
+        with tempfile.TemporaryDirectory(prefix='paper1-lean-') as tmp:
+            path = Path(tmp) / 'Check.lean'
+            path.write_text(f'import {f.stem}' + checks)
+            r = subprocess.run(
+                ['lake', 'env', 'bash', '-e', '-c', 'export LEAN_PATH="$1:$LEAN_PATH"; lean "$2"', 'lean-statements',
+                 str(FRESH_OLEANS), str(path)], cwd=LEAN, capture_output=True, text=True, timeout=1800, env=env)
+    else:
+        src = f.read_text() + checks
+        dependencies = re.findall(r'^import (PublicationRevision\d*)$', src, re.M)
+        with tempfile.TemporaryDirectory(prefix='paper1-lean-') as tmp:
+            path = Path(tmp) / 'Check.lean'
+            path.write_text(src)
+            r = subprocess.run(
+                ['lake', 'env', 'bash', '-e', '-c', r'''proof_dir=$1
 shift
 source_file=$1
 shift
@@ -71,7 +96,7 @@ for dep in "$@"; do
     lean --root="$pub" -o "$proof_dir/$dep.olean" "$pub/$dep.lean"
 done
 lean "$source_file"''', 'lean-statements', tmp, str(path), str(PUB), *dependencies],
-            cwd=LEAN, capture_output=True, text=True, timeout=1800, env=env)
+                cwd=LEAN, capture_output=True, text=True, timeout=1800, env=env)
     out = r.stdout
     res = {}
     for n in names:
@@ -87,7 +112,49 @@ lean "$source_file"''', 'lean-statements', tmp, str(path), str(PUB), *dependenci
     return res, errors
 
 
+def _source_statement(text, name):
+    """The declaration `theorem name ...` as written, up to the `:=` that starts its proof."""
+    m = re.search(r'^(?:theorem|lemma)\s+' + re.escape(name) + r'(?![\w\'])', text, re.M)
+    if not m:
+        return None
+    i = m.end()
+    for k in re.finditer(r':=', text[i:]):
+        j = i + k.start()
+        line = text[text.rfind('\n', 0, j) + 1:j]
+        if re.search(r'\blet\s+[^\s:]+(?:\s*:[^=]*)?\s*$', line) or re.search(r'\b(?:let|have)\b', line):
+            continue
+        return ' '.join(text[i:j].split())
+    return None
+
+
+def _receipt_axioms(full):
+    pat = re.compile(r"^'" + re.escape(full) + r"' (?:depends on axioms: \[(.*?)\]|does not depend on any axioms)", re.M)
+    for d in RECEIPTS:
+        if not d.is_dir():
+            continue
+        for f in sorted(d.iterdir()):
+            if f.suffix not in ('.txt', '.log', '.out') or not f.is_file() or f.stat().st_size > 5_000_000:
+                continue
+            a = pat.search(f.read_text(errors='replace'))
+            if a:
+                return ([x.strip() for x in a.group(1).split(',')] if a.group(1) else []), str(f)
+    return None, None
+
+
+def from_source(f, ns, names):
+    text = f.read_text()
+    res = {}
+    for n in names:
+        full = (ns + '.' if ns else '') + n
+        axioms, receipt = _receipt_axioms(full)
+        res[n] = {'name': full, 'type': _source_statement(text, n), 'axioms': axioms,
+                  'source': str(f.relative_to(ROOT)), 'source_only': True, 'receipt': receipt,
+                  'kind': 'standalone file compiled by CI; statement as written in the source, axioms from the build receipt'}
+    return res
+
+
 def main():
+    no_lean = '--no-lean' in sys.argv[1:]
     names = cited_names()
     receipt = {x['name'].split('.')[-1]: x for x in json.loads((LEAN / 'checked_theorem_types.json').read_text())}
     srcs = {x['name'].split('.')[-1]: x['source'] for x in json.loads((LEAN / 'named_declarations.json').read_text())}
@@ -108,13 +175,18 @@ def main():
     old = json.loads((HERE / 'lean_statements.json').read_text())['statements'] if (HERE / 'lean_statements.json').exists() else {}
     for (f, ns), ns_names in sorted(todo.items()):
         sha = hashlib.sha256(f.read_bytes()).hexdigest()
-        cached = {n: old[n] for n in ns_names if n in old and old[n].get('source_sha256') == sha and old[n].get('type')}
+        cached = {n: old[n] for n in ns_names if n in old and old[n].get('source_sha256') == sha and old[n].get('type')
+                  and not old[n].get('source_only')}
         rest = [n for n in ns_names if n not in cached]
         out.update(cached)
         if not rest:
             continue
-        print('elaborating', f.name, len(rest), flush=True)
-        res, errs = elaborate(f, ns, rest)
+        if no_lean:
+            print('from source (no Lean)', f.name, len(rest), flush=True)
+            res, errs = from_source(f, ns, rest), []
+        else:
+            print('elaborating', f.name, len(rest), flush=True)
+            res, errs = elaborate(f, ns, rest)
         for v in res.values():
             v['source_sha256'] = sha
         out.update(res)
@@ -123,19 +195,24 @@ def main():
     bad = [n for n, v in out.items() if v['type'] is None or v['axioms'] is None]
     nonstd = {n: v['axioms'] for n, v in out.items()
               if v['axioms'] and not set(v['axioms']) <= {'propext', 'Classical.choice', 'Quot.sound'}}
+    source_only = sorted(n for n, v in out.items() if v.get('source_only'))
     rec = {'cited': len(names), 'missing': missing, 'not_elaborated': bad, 'nonstandard_axioms': nonstd,
-           'compile_errors': all_errors, 'statements': out}
+           'source_only': source_only, 'compile_errors': all_errors, 'statements': out}
     (HERE / 'lean_statements.json').write_text(json.dumps(rec, indent=1, ensure_ascii=False))
     md = ['# Lean statements cited by Paper 1 and its full claims register', '',
           f'Generated by `lean_statements.py`. {len(names)} cited names; missing: {missing or "none"}; '
           f'not elaborated: {bad or "none"}; non-standard axioms: {nonstd or "none"}.', '']
+    if source_only:
+        md += [f'{len(source_only)} declarations are printed as written in their source files, with the axioms of their '
+               'build receipts; they have not been elaborated again by this script: ' + ', '.join(source_only) + '.', '']
     for n in names:
         if n in out:
             v = out[n]
             md += [f'## `{v["name"]}`', '', f'{v["kind"]}: `{v["source"]}`; axioms: {", ".join(v["axioms"] or []) or "none"}',
                    '', '```lean', v['type'] or '(not elaborated)', '```', '']
     (HERE / 'lean_statements_all.md').write_text('\n'.join(md))
-    print(f'{len(names)} cited; {len(out)} found; missing {missing}; not elaborated {bad}; nonstandard {nonstd}')
+    print(f'{len(names)} cited; {len(out)} found; missing {missing}; not elaborated {bad}; nonstandard {nonstd}; '
+          f'from source only {len(source_only)}')
     if all_errors:
         print('compile errors:', json.dumps(all_errors, indent=1)[:3000])
     return int(bool(missing or bad or nonstd or all_errors))
