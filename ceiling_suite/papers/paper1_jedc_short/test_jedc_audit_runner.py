@@ -563,6 +563,22 @@ def run_audit_checks():
     check(75, "Taiwan numbers (main Section 8.2, Tables S-p1m_sensitivity and S-p1t_all) match the saved outputs",
           tw_ok, tw_detail)
 
+    # Theorems 7.3 and 7.4: every deterministic value quoted in their numerical checks is certified by ball arithmetic
+    # (certify_numerics_1202.py, Arb at 200 bits), and each certified printed value appears in the supplement.
+    cert_path = HERE.parents[1] / "p1_theory" / "certify_numerics_1202_results.json"
+    cert_ok, cert_detail = False, "certify_numerics_1202_results.json missing"
+    if cert_path.exists():
+        cert = json.loads(cert_path.read_text())
+        printed = []
+        for rec in cert.get("h_gamma_pairs", []) + cert.get("modulus_points", []):
+            printed += [(rec["gamma_printed"], rec["gamma_certified"]), (rec["h_printed"], rec["h_certified"])]
+        for part in cert.get("theorem_7_3", {}).values():
+            printed += [(r["printed"], r["certified"]) for r in part.values()]
+        cert_ok = (cert.get("all_certified") is True and len(printed) >= 34 and all(c for _, c in printed)
+                   and all(p in supp_text for p, _ in printed))
+        cert_detail = f"{len(printed)} printed values certified by ball arithmetic and present in the supplement"
+    check(76, "Numerical checks of Theorems 7.3 and 7.4 certified by ball arithmetic", cert_ok, cert_detail)
+
     print("=" * 80)
     passed = sum(1 for _, _, s, _ in results if s == "PASS")
     total = len(results)
