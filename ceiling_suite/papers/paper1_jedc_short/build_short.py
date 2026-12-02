@@ -458,6 +458,8 @@ def main():
     doc, tech_doc = lean_closure_1202.registers(doc, tech_doc)
     import ssrn_1202
     doc, tech_doc = ssrn_1202.registers(doc, tech_doc)
+    import closure_1202b
+    doc, tech_doc = closure_1202b.registers(doc, tech_doc)
     print('stage3 split:', stage3_1129.STATS)
     doc = make_short.flagship_1129.retitle(doc)
     tech_doc = make_short.flagship_1129.retitle(tech_doc)

@@ -1,0 +1,24 @@
+import PublicationRevision55b
+
+#print axioms Paper1Revision55b.kernels_agree_low
+#print axioms Paper1Revision55b.kernel_gap_le_all
+#print axioms Paper1Revision55b.choose3_partial_le
+#print axioms Paper1Revision55b.kernel_gap_l1_le
+#print axioms Paper1Revision55b.kernel_gap_tsum_le
+#print axioms Paper1Revision55b.dealerS_isDealerPath
+#print axioms Paper1Revision55b.volterra_bound
+#print axioms Paper1Revision55b.dealer_residual
+#print axioms Paper1Revision55b.dealer_path_bound
+#print axioms Paper1Revision55b.dealer_change_diff
+#print axioms Paper1Revision55b.dealer_price_diff
+#print axioms Paper1Revision55b.eqhalt_ii_prices
+#print axioms Paper1Revision55b.weighted_gap_le
+#print axioms Paper1Revision55b.eqhalt_ii_realized
+#print axioms Paper1Revision55b.eqhalt_ii_schedule
+#print axioms Paper1Revision55b.eqhalt_ii_values
+#print axioms Paper1Revision55b.posthalt_kernels
+#print axioms Paper1Revision55b.eqhalt_iii_budgets
+#print axioms Paper1Revision55b.eqhalt_iii_response
+#print axioms Paper1Revision55b.sSup_image_close
+#print axioms Paper1Revision55b.insiderJ_bddAbove
+#print axioms Paper1Revision55b.eqhalt_ii_value_sup

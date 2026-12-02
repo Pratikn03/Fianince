@@ -1,0 +1,29 @@
+import PublicationRevision55c
+
+#print axioms Paper1Revision55c.PosEq.D_pos
+#print axioms Paper1Revision55c.PosEq.V_pos
+#print axioms Paper1Revision55c.PosEq.D_gt_ab
+#print axioms Paper1Revision55c.PosEq.D_le_one
+#print axioms Paper1Revision55c.PosEq.β_mul
+#print axioms Paper1Revision55c.PosEq.D_eq_beta
+#print axioms Paper1Revision55c.PosEq.astar_nonneg
+#print axioms Paper1Revision55c.PosEq.astar_lt_one
+#print axioms Paper1Revision55c.PosEq.kstar_pos
+#print axioms Paper1Revision55c.PosEq.wt_pos
+#print axioms Paper1Revision55c.PosEq.effective_stable
+#print axioms Paper1Revision55c.eqPath_exists
+#print axioms Paper1Revision55c.eqPath_reduced
+#print axioms Paper1Revision55c.eqPath_scaled
+#print axioms Paper1Revision55c.eqPath_reset
+#print axioms Paper1Revision55c.eqPath_reset_taps
+#print axioms Paper1Revision55c.eq_tagged_weight_recovery
+#print axioms Paper1Revision55c.eq_tagged_rate_recovery
+#print axioms Paper1Revision55c.PosEq.exists_of_rates
+#print axioms Paper1Revision55c.cor_eqdisclosure_i
+#print axioms Paper1Revision55c.eq_tagged_inversion
+#print axioms Paper1Revision55c.wt_comparable
+#print axioms Paper1Revision55c.eq_tagged_weight_sample_size
+#print axioms Paper1Revision55c.eq_tagged_rate_sample_size
+#print axioms Paper1Revision55c.eq_disclosure_factors
+#print axioms Paper1Revision55c.eq_discvalue_ratio
+#print axioms Paper1Revision55c.cor_eqdisclosure_ii_pair

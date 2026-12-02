@@ -1,5 +1,5 @@
 {
- "cited": 310,
+ "cited": 379,
  "missing": [],
  "not_elaborated": [],
  "nonstandard_axioms": {},
@@ -2558,18 +2558,6 @@
    "kind": "standalone file compiled by CI",
    "source_sha256": "dd63e6b71d28ef37d7c5f2f754f0299aa1bf4c964365004bf5e1df563c7d2ffe"
   },
-  "dual_end_to_end": {
-   "name": "Paper1Revision4.dual_end_to_end",
-   "type": "∀ {T : ℕ} (σ2 : ℝ),\n  0 < σ2 →\n    ∀ (V kl : Fin T → ℝ) (KL tv α β : ℝ),\n      (∀ (t : Fin T), kl t = V t / (2 * σ2)) →\n        KL = ∑ t, kl t →\n          2 * tv ^ 2 ≤ KL → 1 - tv ≤ α + β → α < 1 / 4 → β < 1 / 4 → KL = (∑ t, V t / σ2) / 2 ∧ 1 < ∑ t, V t / σ2",
-   "axioms": [
-    "propext",
-    "Classical.choice",
-    "Quot.sound"
-   ],
-   "source": "research_extension/paper1_publication_revision/PublicationRevision4.lean",
-   "source_sha256": "9b90be2c63a45d35d9196ea46b66ed6599946cbd79cb38604a11563744dedb1b",
-   "kind": "standalone file compiled by CI"
-  },
   "gap_antitone_gain": {
    "name": "Paper1Revision4.gap_antitone_gain",
    "type": "∀ (a γ b b' : ℝ),\n  0 < a → 0 < γ → 0 < b → b < b' → a * γ / (b' * (2 * a + b')) < a * γ / (b * (2 * a + b))",
@@ -3386,6 +3374,870 @@
    "kind": "standalone file compiled by CI",
    "source_sha256": "05177ff555abb6e16304c2caa80d1697346be10a4eea0ba3b8dd48e6caa48d64"
   },
+  "condExp_eq_of_kernel": {
+   "name": "Paper1Revision51.condExp_eq_of_kernel",
+   "type": "∀ {K K' : ℕ} {StratI : Type u_1} {StratD : Type u_2} {Omega : Type u_3}\n  [inst : MeasurableSpace Omega] (w r : Fin K → ℝ) (w' r' : Fin K' → ℝ) (T : ℕ),\n  (∀ m < T, CurrentMM.eqKernel w r m = CurrentMM.eqKernel w' r' m) →\n    ∀ (S : ℕ → (ℕ → ℝ) → ℝ) (vOf : Omega → ℝ) (zOf : Omega → ℕ → ℝ) (Xof : StratI → ℕ → ℝ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)\n      (Prof : StratD → ℕ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ),\n      (∀ (si : StratI) (sd : StratD), CurrentMM.EqCausal (Xof si) (Prof sd) S) →\n        ∀ (μ : MeasureTheory.Measure Omega) (prof : StratI × StratD),\n          ∀ t ≤ T,\n            ∀ (f : Omega → ℝ),\n              μ[f | Paper1Revision51.publicSigma w r S vOf zOf Xof Prof prof t] =\n                  μ[f | Paper1Revision51.publicSigma w' r' S vOf zOf Xof Prof prof t] ∧\n                ∀ (g : Omega → ℝ),\n                  Paper1Revision51.IsCondExpVersion μ (Paper1Revision51.publicSigma w r S vOf zOf Xof Prof prof t) f g ↔\n                    Paper1Revision51.IsCondExpVersion μ (Paper1Revision51.publicSigma w' r' S vOf zOf Xof Prof prof t) f\n                      g",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision51a.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "5ece206f205b0939fe22bae83d372e594e5655b06aa4e9f60280b8e14cb4fde8"
+  },
+  "thm_4_1_information_invariance": {
+   "name": "Paper1Revision51.thm_4_1_information_invariance",
+   "type": "∀ {K K' : ℕ} {StratI : Type u_1} {StratD : Type u_2}\n  {Omega : Type u_3} [inst : MeasurableSpace Omega] (w r : Fin K → ℝ) (w' r' : Fin K' → ℝ) (T : ℕ),\n  (∀ m < T, CurrentMM.eqKernel w r m = CurrentMM.eqKernel w' r' m) →\n    ∀ (S : ℕ → (ℕ → ℝ) → ℝ) (vOf : Omega → ℝ) (zOf : Omega → ℕ → ℝ) (Xof : StratI → ℕ → ℝ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)\n      (Prof : StratD → ℕ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ),\n      (∀ (si : StratI) (sd : StratD), CurrentMM.EqCausal (Xof si) (Prof sd) S) →\n        ∀ (uD : ℝ → (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ) → ℝ) (E : (Omega → ℝ) → ℝ),\n          have uI := fun si sd ω => CurrentMM.realizedInsiderPayoff w r T (vOf ω) (zOf ω) S (Xof si) (Prof sd);\n          have uDr := fun si sd ω => CurrentMM.realizedDealerPayoff w r T (vOf ω) (zOf ω) S uD (Xof si) (Prof sd);\n          have uI' := fun si sd ω => CurrentMM.realizedInsiderPayoff w' r' T (vOf ω) (zOf ω) S (Xof si) (Prof sd);\n          have uDr' := fun si sd ω => CurrentMM.realizedDealerPayoff w' r' T (vOf ω) (zOf ω) S uD (Xof si) (Prof sd);\n          have UI := fun si sd => E fun ω => CurrentMM.realizedInsiderPayoff w r T (vOf ω) (zOf ω) S (Xof si) (Prof sd);\n          have UD := fun si sd =>\n            E fun ω => CurrentMM.realizedDealerPayoff w r T (vOf ω) (zOf ω) S uD (Xof si) (Prof sd);\n          have UI' := fun si sd =>\n            E fun ω => CurrentMM.realizedInsiderPayoff w' r' T (vOf ω) (zOf ω) S (Xof si) (Prof sd);\n          have UD' := fun si sd =>\n            E fun ω => CurrentMM.realizedDealerPayoff w' r' T (vOf ω) (zOf ω) S uD (Xof si) (Prof sd);\n          have H := fun prof t => Paper1Revision51.publicHistory w r S vOf zOf Xof Prof prof ↑t;\n          have H' := fun prof t => Paper1Revision51.publicHistory w' r' S vOf zOf Xof Prof prof ↑t;\n          have F := fun prof t => Paper1Revision51.publicSigma w r S vOf zOf Xof Prof prof ↑t;\n          have F' := fun prof t => Paper1Revision51.publicSigma w' r' S vOf zOf Xof Prof prof ↑t;\n          have G := fun prof t => Paper1Revision51.insiderSigma w r S vOf zOf Xof Prof prof ↑t;\n          have G' := fun prof t => Paper1Revision51.insiderSigma w' r' S vOf zOf Xof Prof prof ↑t;\n          ((UI = UI' ∧ UD = UD') ∧\n              (∀ (prof : StratI × StratD),\n                  CurrentMM.IsTwoPlayerNash UI UD prof ↔ CurrentMM.IsTwoPlayerNash UI' UD' prof) ∧\n                ∀ (Sol : (StratI → StratD → ℝ) × (StratI → StratD → ℝ) → Set (StratI × StratD)),\n                  Sol (UI, UD) = Sol (UI', UD')) ∧\n            (uI = uI' ∧ uDr = uDr') ∧\n              H = H' ∧\n                (F = F' ∧ G = G' ∧ ∀ (prof : StratI × StratD), Monotone (F prof)) ∧\n                  (∀ (μ : MeasureTheory.Measure Omega) (prof : StratI × StratD) (t : Fin (T + 1)),\n                      (∀ (f : Omega → ℝ),\n                          μ[f | F prof t] = μ[f | F' prof t] ∧\n                            μ[f | G prof t] = μ[f | G' prof t] ∧\n                              ∀ (g : Omega → ℝ),\n                                (Paper1Revision51.IsCondExpVersion μ (F prof t) f g ↔\n                                    Paper1Revision51.IsCondExpVersion μ (F' prof t) f g) ∧\n                                  (Paper1Revision51.IsCondExpVersion μ (G prof t) f g ↔\n                                    Paper1Revision51.IsCondExpVersion μ (G' prof t) f g)) ∧\n                        μ[uI prof.1 prof.2 | F prof t] = μ[uI' prof.1 prof.2 | F' prof t] ∧\n                          μ[uDr prof.1 prof.2 | F prof t] = μ[uDr' prof.1 prof.2 | F' prof t] ∧\n                            μ[uI prof.1 prof.2 | G prof t] = μ[uI' prof.1 prof.2 | G' prof t]) ∧\n                    (∀\n                        (Sol :\n                          (StratI → StratD → ℝ) × (StratI → StratD → ℝ) →\n                            (StratI → StratD → Omega → ℝ) × (StratI → StratD → Omega → ℝ) →\n                              (StratI × StratD → (t : Fin (T + 1)) → Omega → Fin (↑t + 1) → ℝ × ℝ) →\n                                Set (StratI × StratD)),\n                        Sol (UI, UD) (uI, uDr) H = Sol (UI', UD') (uI', uDr') H') ∧\n                      ∀\n                        (Sol :\n                          (StratI → StratD → ℝ) × (StratI → StratD → ℝ) →\n                            (StratI → StratD → Omega → ℝ) × (StratI → StratD → Omega → ℝ) →\n                              (StratI × StratD → Fin (T + 1) → MeasurableSpace Omega) →\n                                (StratI × StratD → Fin (T + 1) → MeasurableSpace Omega) → Set (StratI × StratD)),\n                        Sol (UI, UD) (uI, uDr) F G = Sol (UI', UD') (uI', uDr') F' G'",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision51a.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "5ece206f205b0939fe22bae83d372e594e5655b06aa4e9f60280b8e14cb4fde8"
+  },
+  "thm_4_1_information_invariance_linear": {
+   "name": "Paper1Revision51.thm_4_1_information_invariance_linear",
+   "type": "∀ {StratI : Type u_1} {StratD : Type u_2} {Omega : Type u_3}\n  [inst : MeasurableSpace Omega] {J J' : ℕ} (κ : Fin J → ℕ → ℝ) (κ' : Fin J' → ℕ → ℝ) (T : ℕ),\n  (∀ m < T, CurrentMM.linPopKernel κ m = CurrentMM.linPopKernel κ' m) →\n    ∀ (S : ℕ → (ℕ → ℝ) → ℝ) (vOf : Omega → ℝ) (zOf : Omega → ℕ → ℝ) (Xof : StratI → ℕ → ℝ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)\n      (Prof : StratD → ℕ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ),\n      (∀ (si : StratI) (sd : StratD), CurrentMM.EqCausal (Xof si) (Prof sd) S) →\n        ∀ (uD : ℝ → (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ) → ℝ) (E : (Omega → ℝ) → ℝ),\n          have F := CurrentMM.linPopFlow κ;\n          have F' := CurrentMM.linPopFlow κ';\n          have uI := fun si sd ω => Paper1Revision51.flowInsiderPayoff F T (vOf ω) (zOf ω) S (Xof si) (Prof sd);\n          have uDr := fun si sd ω => Paper1Revision51.flowDealerPayoff F T (vOf ω) (zOf ω) S uD (Xof si) (Prof sd);\n          have uI' := fun si sd ω => Paper1Revision51.flowInsiderPayoff F' T (vOf ω) (zOf ω) S (Xof si) (Prof sd);\n          have uDr' := fun si sd ω => Paper1Revision51.flowDealerPayoff F' T (vOf ω) (zOf ω) S uD (Xof si) (Prof sd);\n          have UI := fun si sd => E (uI si sd);\n          have UD := fun si sd => E (uDr si sd);\n          have UI' := fun si sd => E (uI' si sd);\n          have UD' := fun si sd => E (uDr' si sd);\n          have H := fun prof t => Paper1Revision51.flowPublicHistory F S vOf zOf Xof Prof prof ↑t;\n          have H' := fun prof t => Paper1Revision51.flowPublicHistory F' S vOf zOf Xof Prof prof ↑t;\n          have G0 := fun prof t => Paper1Revision51.flowPublicSigma F S vOf zOf Xof Prof prof ↑t;\n          have G0' := fun prof t => Paper1Revision51.flowPublicSigma F' S vOf zOf Xof Prof prof ↑t;\n          have G := fun prof t => Paper1Revision51.flowInsiderSigma F S vOf zOf Xof Prof prof ↑t;\n          have G' := fun prof t => Paper1Revision51.flowInsiderSigma F' S vOf zOf Xof Prof prof ↑t;\n          ((UI = UI' ∧ UD = UD') ∧\n              (∀ (prof : StratI × StratD),\n                  CurrentMM.IsTwoPlayerNash UI UD prof ↔ CurrentMM.IsTwoPlayerNash UI' UD' prof) ∧\n                ∀ (Sol : (StratI → StratD → ℝ) × (StratI → StratD → ℝ) → Set (StratI × StratD)),\n                  Sol (UI, UD) = Sol (UI', UD')) ∧\n            (uI = uI' ∧ uDr = uDr') ∧\n              H = H' ∧\n                (G0 = G0' ∧ G = G') ∧\n                  (∀ (μ : MeasureTheory.Measure Omega) (prof : StratI × StratD) (t : Fin (T + 1)),\n                      (∀ (f : Omega → ℝ),\n                          μ[f | G0 prof t] = μ[f | G0' prof t] ∧\n                            μ[f | G prof t] = μ[f | G' prof t] ∧\n                              ∀ (g : Omega → ℝ),\n                                (Paper1Revision51.IsCondExpVersion μ (G0 prof t) f g ↔\n                                    Paper1Revision51.IsCondExpVersion μ (G0' prof t) f g) ∧\n                                  (Paper1Revision51.IsCondExpVersion μ (G prof t) f g ↔\n                                    Paper1Revision51.IsCondExpVersion μ (G' prof t) f g)) ∧\n                        μ[uI prof.1 prof.2 | G0 prof t] = μ[uI' prof.1 prof.2 | G0' prof t] ∧\n                          μ[uDr prof.1 prof.2 | G0 prof t] = μ[uDr' prof.1 prof.2 | G0' prof t] ∧\n                            μ[uI prof.1 prof.2 | G prof t] = μ[uI' prof.1 prof.2 | G' prof t]) ∧\n                    (∀\n                        (Sol :\n                          (StratI → StratD → ℝ) × (StratI → StratD → ℝ) →\n                            (StratI → StratD → Omega → ℝ) × (StratI → StratD → Omega → ℝ) →\n                              (StratI × StratD → (t : Fin (T + 1)) → Omega → Fin (↑t + 1) → ℝ × ℝ) →\n                                Set (StratI × StratD)),\n                        Sol (UI, UD) (uI, uDr) H = Sol (UI', UD') (uI', uDr') H') ∧\n                      ∀\n                        (Sol :\n                          (StratI → StratD → ℝ) × (StratI → StratD → ℝ) →\n                            (StratI → StratD → Omega → ℝ) × (StratI → StratD → Omega → ℝ) →\n                              (StratI × StratD → Fin (T + 1) → MeasurableSpace Omega) →\n                                (StratI × StratD → Fin (T + 1) → MeasurableSpace Omega) → Set (StratI × StratD)),\n                        Sol (UI, UD) (uI, uDr) G0 G = Sol (UI', UD') (uI', uDr') G0' G'",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision51a.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "5ece206f205b0939fe22bae83d372e594e5655b06aa4e9f60280b8e14cb4fde8"
+  },
+  "recordLaw_eq_stationaryRecordLaw": {
+   "name": "Paper1Revision51.recordLaw_eq_stationaryRecordLaw",
+   "type": "∀ {K : ℕ} (n : ℕ) (a κ : ℝ),\n  κ ≠ 0 →\n    ∀ (q rate w r : Fin K → ℝ),\n      (∀ (i : Fin K), q i * rate i = w i) →\n        (∀ (i : Fin K), 1 - rate i = r i) →\n          ∀ (σ : ℝ) (ψ : ℕ → ℝ),\n            ψ 0 = 1 →\n              (∀ (j : ℕ),\n                  ψ (j + 1) =\n                    ∑ k ∈ Finset.range (j + 1), Paper1Revision40.passiveAR Finset.univ w r a κ k * ψ (j - k)) →\n                Paper1Revision41.recordLaw n ψ σ = Paper1Revision41.stationaryRecordLaw a κ q rate σ n",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision51b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "141dbe38b84d0b21c921ec98d02e017457465307025be50541b47a0ae03f3a60"
+  },
+  "thm_7_1_ii_one_law": {
+   "name": "Paper1Revision51.thm_7_1_ii_one_law",
+   "type": "∀ (K : ℕ),\n  2 ≤ K →\n    ∃ s₁ ω₁ s₂ ω₂,\n      StrictMono s₁ ∧\n        StrictMono s₂ ∧\n          (∀ (i : Fin K), |s₁ i| ≤ 1) ∧\n            (∀ (i : Fin K), |s₂ i| ≤ 1) ∧\n              (∀ (i : Fin K), 0 < ω₁ i) ∧\n                (∀ (i : Fin K), 0 < ω₂ i) ∧\n                  ∑ i, ω₁ i = 1 ∧\n                    ∑ i, ω₂ i = 1 ∧\n                      (∀ j < 2 * K - 1, ∑ i, ω₁ i * s₁ i ^ j = ∑ i, ω₂ i * s₂ i ^ j) ∧\n                        (∀ (hne : Finset.univ.Nonempty), Finset.univ.sup' hne ω₁ < Finset.univ.sup' hne ω₂) ∧\n                          ∀ (a κ W μ s rc σ : ℝ),\n                            0 ≤ a →\n                              0 < κ →\n                                0 < W →\n                                  0 < μ →\n                                    0 < rc →\n                                      rc < 1 - μ →\n                                        a + κ * (W / μ) ≤ s →\n                                          s < 1 →\n                                            0 < σ →\n                                              ∃ δ > 0,\n                                                ∃ A > 0,\n                                                  ∃ B > 0,\n                                                    ∀ (Δ : ℝ),\n                                                      0 < Δ →\n                                                        Δ < δ →\n                                                          Δ ≤ rc →\n                                                            rc + Δ ≤ 1 - μ →\n                                                              ∃ L,\n                                                                ∃ (hL : 0 < L),\n                                                                  ↑L ≤ A * (1 + Real.log (1 / Δ)) ∧\n                                                                    ∀ (q rate q' rate' : Fin K → ℝ),\n                                                                      (∀ (i : Fin K), 1 - rate i = rc + Δ * s₁ i) →\n                                                                        (∀ (i : Fin K), 1 - rate' i = rc + Δ * s₂ i) →\n                                                                          (∀ (i : Fin K), q i * rate i = W * ω₁ i) →\n                                                                            (∀ (i : Fin K), q' i * rate' i = W * ω₂ i) →\n                                                                              ∀ (hne : Finset.univ.Nonempty),\n                                                                                |Paper1Revision41.econBudget a κ q -\n                                                                                        Paper1Revision41.econBudget a κ\n                                                                                          q'| ≤\n                                                                                    2 * κ * W * Δ ^ (2 * K - 1) /\n                                                                                      μ ^ (2 * K) ∧\n                                                                                  Paper1Revision41.econBudget a κ q' -\n                                                                                        κ * Finset.univ.sup' hne q' <\n                                                                                      Paper1Revision41.econBudget a κ\n                                                                                          q -\n                                                                                        κ * Finset.univ.sup' hne q ∧\n                                                                                    (∀ (sbar : ℝ),\n                                                                                        Paper1Revision41.econBudget a κ\n                                                                                                q' -\n                                                                                              κ *\n                                                                                                Finset.univ.sup' hne\n                                                                                                  q' ≤\n                                                                                            sbar →\n                                                                                          ⋯) ∧\n                                                                                      (∀ (n : ℕ), ⋯) ∧ ∀ (β : ℝ), ⋯",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision51b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "141dbe38b84d0b21c921ec98d02e017457465307025be50541b47a0ae03f3a60"
+  },
+  "horizon_node_margin": {
+   "name": "Paper1Revision51.horizon_node_margin",
+   "type": "∀ {K : ℕ} (hK : 2 ≤ K) (sG ωG sR ωR : Fin K → ℝ),\n  StrictMono sG →\n    StrictMono sR →\n      sR ⟨0, ⋯⟩ = -1 →\n        -1 < sG ⟨0, ⋯⟩ →\n          (∀ (i : Fin K), 0 < ωG i) →\n            (∀ (i : Fin K), 0 < ωR i) →\n              (∀ j < 2 * K - 1, ∑ i, ωG i * sG i ^ j = ∑ i, ωR i * sR i ^ j) →\n                0 < (1 + sG ⟨0, ⋯⟩) / 2 ∧\n                  (∀ (i : Fin K), (1 + sG ⟨0, ⋯⟩) / 2 ≤ |(1 - sG ⟨0, ⋯⟩) / 2 + sG i|) ∧\n                    ∀ (i : Fin K), (1 + sG ⟨0, ⋯⟩) / 2 ≤ |(1 - sG ⟨0, ⋯⟩) / 2 + sR i|",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision51c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "f0a5960a45303b1209afa93e2ee0cf3016f846686e212665e4ab4cb62b74c0f1"
+  },
+  "thm_7_1_ii_horizon_hard_pair_decides": {
+   "name": "Paper1Revision51.thm_7_1_ii_horizon_hard_pair_decides",
+   "type": "∀ (K : ℕ) (hK : 2 ≤ K),\n  ∃ sG ωG sR ωR,\n    StrictMono sG ∧\n      StrictMono sR ∧\n        sR ⟨0, ⋯⟩ = -1 ∧\n          (∀ (i : Fin K), -1 < sG i ∧ sG i < 1) ∧\n            (∀ (i : Fin K), |sG i| ≤ 1) ∧\n              (∀ (i : Fin K), |sR i| ≤ 1) ∧\n                (∀ (i : Fin K), 0 < ωG i) ∧\n                  (∀ (i : Fin K), 0 < ωR i) ∧\n                    ∑ i, ωG i = 1 ∧\n                      ∑ i, ωR i = 1 ∧\n                        (∀ j < 2 * K - 1, ∑ i, ωG i * sG i ^ j = ∑ i, ωR i * sR i ^ j) ∧\n                          ωR ⟨0, ⋯⟩ = 1 / ↑K ^ 2 ∧\n                            (∀ (i : Fin K), i ≠ ⟨0, ⋯⟩ → sG ⟨0, ⋯⟩ < sR i) ∧\n                              0 < (1 + sG ⟨0, ⋯⟩) / 2 ∧\n                                ∀ (a κ W μ s : ℝ),\n                                  0 ≤ a →\n                                    0 < κ →\n                                      0 < W →\n                                        0 < μ →\n                                          μ < 1 →\n                                            a + κ * (W / μ) ≤ s →\n                                              s < 1 →\n                                                ∃ δ > 0,\n                                                  ∃ A > 0,\n                                                    ∃ B > 0,\n                                                      ∀ (Δ : ℝ),\n                                                        0 < Δ →\n                                                          Δ < δ →\n                                                            ∃ L,\n                                                              ∃ (hL : 0 < L),\n                                                                ↑L ≤ A * (1 + Real.log (1 / Δ)) ∧\n                                                                  ∀ (rhat : ℝ),\n                                                                    Δ ≤ rhat →\n                                                                      rhat + 2 * Δ ≤ 1 - μ →\n                                                                        (∀ (i : Fin K),\n                                                                            (1 + sG ⟨0, ⋯⟩) / 2 * Δ ≤\n                                                                              |Paper1Revision51.horizonCentre\n                                                                                      (sG ⟨0, ⋯⟩) rhat Δ +\n                                                                                    Δ * sG i -\n                                                                                  rhat|) ∧\n                                                                          (∀ (i : Fin K),\n                                                                              (1 + sG ⟨0, ⋯⟩) / 2 * Δ ≤\n                                                                                |Paper1Revision51.horizonCentre\n                                                                                        (sG ⟨0, ⋯⟩) rhat Δ +\n                                                                                      Δ * sR i -\n                                                                                    rhat|) ∧\n                                                                            κ * W / (2 * ↑K ^ 2) ≤\n                                                                                Paper1Revision48.horizonBudget a κ\n                                                                                    (Paper1Revision51.horizonCentre\n                                                                                      (sG ⟨0, ⋯⟩) rhat Δ)\n                                                                                    Δ rhat (sG, fun i => W * ωG i) -\n                                                                                  Paper1Revision48.horizonBudget a κ\n                                                                                    (Paper1Revision51.horizonCentre\n                                                                                      (sG ⟨0, ⋯⟩) rhat Δ)\n                                                                                    Δ rhat (sR, fun i => W * ωR i) ∧\n                                                                              ∀ (β : ℝ),\n                                                                                0 < β → β ≤ 1 → ∀ (n : ℕ), ⋯ → ⋯",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision51c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "f0a5960a45303b1209afa93e2ee0cf3016f846686e212665e4ab4cb62b74c0f1"
+  },
+  "thm_7_1_ii_horizon_one_law": {
+   "name": "Paper1Revision51.thm_7_1_ii_horizon_one_law",
+   "type": "∀ (K : ℕ) (hK : 2 ≤ K),\n  ∃ sG ωG sR ωR,\n    StrictMono sG ∧\n      StrictMono sR ∧\n        sR ⟨0, ⋯⟩ = -1 ∧\n          (∀ (i : Fin K), -1 < sG i ∧ sG i < 1) ∧\n            (∀ (i : Fin K), |sG i| ≤ 1) ∧\n              (∀ (i : Fin K), |sR i| ≤ 1) ∧\n                (∀ (i : Fin K), 0 < ωG i) ∧\n                  (∀ (i : Fin K), 0 < ωR i) ∧\n                    ∑ i, ωG i = 1 ∧\n                      ∑ i, ωR i = 1 ∧\n                        (∀ j < 2 * K - 1, ∑ i, ωG i * sG i ^ j = ∑ i, ωR i * sR i ^ j) ∧\n                          ωR ⟨0, ⋯⟩ = 1 / ↑K ^ 2 ∧\n                            0 < (1 + sG ⟨0, ⋯⟩) / 2 ∧\n                              ∀ (a κ W μ s σ : ℝ),\n                                0 ≤ a →\n                                  0 < κ →\n                                    0 < W →\n                                      0 < μ →\n                                        μ < 1 →\n                                          a + κ * (W / μ) ≤ s →\n                                            s < 1 →\n                                              0 < σ →\n                                                ∃ δ > 0,\n                                                  ∃ A > 0,\n                                                    ∃ B > 0,\n                                                      ∀ (Δ : ℝ),\n                                                        0 < Δ →\n                                                          Δ < δ →\n                                                            ∃ L,\n                                                              ∃ (hL : 0 < L),\n                                                                ↑L ≤ A * (1 + Real.log (1 / Δ)) ∧\n                                                                  ∀ (rhat : ℝ),\n                                                                    Δ ≤ rhat →\n                                                                      rhat + 2 * Δ ≤ 1 - μ →\n                                                                        ∀ (q rate q' rate' : Fin K → ℝ),\n                                                                          (∀ (i : Fin K),\n                                                                              1 - rate i =\n                                                                                rhat + Δ * (1 - sG ⟨0, ⋯⟩) / 2 +\n                                                                                  Δ * sG i) →\n                                                                            (∀ (i : Fin K),\n                                                                                1 - rate' i = rhat + ⋯ / 2 + Δ * sR i) →\n                                                                              (∀ (i : Fin K), q i * rate i = W * ωG i) →\n                                                                                (∀ (i : Fin K),\n                                                                                    q' i * rate' i = W * ωR i) →\n                                                                                  (∀ (i : Fin K),\n                                                                                      rhat - Δ ≤ 1 - rate i ∧\n                                                                                        1 - rate i ≤ rhat + 2 * Δ) ∧\n                                                                                    (∀ (i : Fin K), ⋯) ∧ ⋯ ∧ ⋯",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision51c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "f0a5960a45303b1209afa93e2ee0cf3016f846686e212665e4ab4cb62b74c0f1"
+  },
+  "gaussian_tail_sharp": {
+   "name": "Paper1Revision52.gaussian_tail_sharp",
+   "type": "∀ (t : ℝ),\n  0 ≤ t → (ProbabilityTheory.gaussianReal 0 1).real {x | t ≤ x} ≤ Real.exp (-t ^ 2 / 2) / 2",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision52a.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "7282fdeebdf5971660e0dce73ebba877761f9b97cee0026504798b301d21680c"
+  },
+  "pinsker_tvDist": {
+   "name": "Paper1Revision52.pinsker_tvDist",
+   "type": "∀ {α : Type u_1} [inst : MeasurableSpace α] (P Q : MeasureTheory.Measure α)\n  [MeasureTheory.IsProbabilityMeasure P] [MeasureTheory.IsProbabilityMeasure Q],\n  ENNReal.ofReal (2 * Paper1Revision52.tvDist P Q ^ 2) ≤ InformationTheory.klDiv P Q",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision52a.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "7282fdeebdf5971660e0dce73ebba877761f9b97cee0026504798b301d21680c"
+  },
+  "tvDist_le_sqrt_klDiv": {
+   "name": "Paper1Revision52.tvDist_le_sqrt_klDiv",
+   "type": "∀ {α : Type u_1} [inst : MeasurableSpace α] (P Q : MeasureTheory.Measure α)\n  [MeasureTheory.IsProbabilityMeasure P] [MeasureTheory.IsProbabilityMeasure Q],\n  InformationTheory.klDiv P Q ≠ ⊤ → Paper1Revision52.tvDist P Q ≤ √((InformationTheory.klDiv P Q).toReal / 2)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision52a.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "7282fdeebdf5971660e0dce73ebba877761f9b97cee0026504798b301d21680c"
+  },
+  "decision_loss_chain": {
+   "name": "Paper1Revision52.decision_loss_chain",
+   "type": "∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (b c : ℝ),\n  0 < b →\n    0 < c →\n      ∀ (P0 P1 : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P0]\n        [MeasureTheory.IsProbabilityMeasure P1] (φ : Ω → ℝ),\n        Measurable φ →\n          (∀ (x : Ω), 0 ≤ φ x) →\n            (∀ (x : Ω), φ x ≤ 1) →\n              min b c / 2 * (1 - Paper1Revision52.tvDist P0 P1) ≤ Paper1Revision52.decisionLoss b c P0 P1 φ ∧\n                min b c / 2 * Paper1Revision52.pinskerOverlap (InformationTheory.klDiv P0 P1) ≤\n                  min b c / 2 * (1 - Paper1Revision52.tvDist P0 P1)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision52b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "f9e234fbf7a0e282e2a744daa0de2d0094e7edfcaf9935b659bf6b7bd6a73aec"
+  },
+  "decision_record_length_kl": {
+   "name": "Paper1Revision52.decision_record_length_kl",
+   "type": "∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (b c ε C T Δ : ℝ) (K : ℕ),\n  0 < b →\n    0 < c →\n      ε < 1 / 2 →\n        0 < C * Δ ^ (4 * K - 2) →\n          ∀ (P0 P1 : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P0]\n            [MeasureTheory.IsProbabilityMeasure P1],\n            InformationTheory.klDiv P0 P1 ≤ ENNReal.ofReal (C * T * Δ ^ (4 * K - 2)) →\n              ∀ (φ : Ω → ℝ),\n                Measurable φ →\n                  (∀ (x : Ω), 0 ≤ φ x) →\n                    (∀ (x : Ω), φ x ≤ 1) →\n                      Paper1Revision52.decisionLoss b c P0 P1 φ ≤ ε * min b c →\n                        2 * (1 - 2 * ε) ^ 2 / (C * Δ ^ (4 * K - 2)) ≤ T",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision52b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "f9e234fbf7a0e282e2a744daa0de2d0094e7edfcaf9935b659bf6b7bd6a73aec"
+  },
+  "decision_tag_loss_lr": {
+   "name": "Paper1Revision52.decision_tag_loss_lr",
+   "type": "∀ (b c : ℝ),\n  0 < b →\n    ∀ (N m : ℕ),\n      0 < N →\n        ∀ (μ0 μ1 : Fin m → ℝ),\n          μ0 ≠ μ1 →\n            ∀ (τ2 : NNReal),\n              τ2 ≠ 0 →\n                Paper1Revision52.decisionLoss b c\n                    (CurrentMM.gaussianRecordLaw (N * m) (Paper1Revision52.tagMean N m μ0) τ2)\n                    (CurrentMM.gaussianRecordLaw (N * m) (Paper1Revision52.tagMean N m μ1) τ2)\n                    (Paper1Revision52.lrRule (N * m) (Paper1Revision52.tagMean N m μ0) (Paper1Revision52.tagMean N m μ1)\n                      τ2) ≤\n                  max b c / 2 * Real.exp (-(↑N * ∑ t, (μ1 t - μ0 t) ^ 2) / (8 * ↑τ2))",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision52b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "f9e234fbf7a0e282e2a744daa0de2d0094e7edfcaf9935b659bf6b7bd6a73aec"
+  },
+  "interv_rule_same": {
+   "name": "Paper1Revision52.interv_rule_same",
+   "type": "∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {Pop : Type u_2} {Flow : Type u_3}\n  (F : Pop → Flow) (law : Flow → MeasureTheory.Measure Ω) (act : Ω → ℝ) (A B : Pop),\n  F A = F B →\n    ∫ (x : Ω), act x ∂law (F A) = ∫ (x : Ω), act x ∂law (F B) ∧ Paper1Revision52.tvDist (law (F A)) (law (F B)) = 0",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision52b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "f9e234fbf7a0e282e2a744daa0de2d0094e7edfcaf9935b659bf6b7bd6a73aec"
+  },
+  "interv_rule_tv": {
+   "name": "Paper1Revision52.interv_rule_tv",
+   "type": "∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (Psafe Punsafe : MeasureTheory.Measure Ω)\n  [MeasureTheory.IsProbabilityMeasure Psafe] [MeasureTheory.IsProbabilityMeasure Punsafe] {δ : ℝ},\n  Paper1Revision52.tvDist Psafe Punsafe ≤ δ →\n    ∀ (act : Ω → ℝ),\n      Measurable act →\n        (∀ (x : Ω), 0 ≤ act x) → (∀ (x : Ω), act x ≤ 1) → ∫ (x : Ω), act x ∂Psafe - δ ≤ ∫ (x : Ω), act x ∂Punsafe",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision52b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "f9e234fbf7a0e282e2a744daa0de2d0094e7edfcaf9935b659bf6b7bd6a73aec"
+  },
+  "record_value_le_sqrt_kl": {
+   "name": "Paper1Revision52.record_value_le_sqrt_kl",
+   "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] {Θ : Type u_2}\n  [inst_1 : TopologicalSpace Θ] [CompactSpace Θ] [Nonempty Θ] [inst_4 : MeasurableSpace Θ] [OpensMeasurableSpace Θ]\n  (W0 W1 : Θ → ℝ),\n  Continuous W0 →\n    Continuous W1 →\n      ∀ (P0 P1 : MeasureTheory.Measure X) [MeasureTheory.IsProbabilityMeasure P0]\n        [MeasureTheory.IsProbabilityMeasure P1] (pol : X → Θ),\n        Measurable pol →\n          InformationTheory.klDiv P1 P0 ≠ ⊤ →\n            (∫ (x : X), W0 (pol x) ∂P0 + ∫ (x : X), W1 (pol x) ∂P1) / 2 - Paper1Revision52.welfareNoInfo W0 W1 ≤\n                Paper1Revision52.tvDist P0 P1 * Paper1Revision52.valueOfState W0 W1 ∧\n              Paper1Revision52.tvDist P0 P1 * Paper1Revision52.valueOfState W0 W1 ≤\n                Paper1Revision52.valueOfState W0 W1 * √((InformationTheory.klDiv P1 P0).toReal / 2)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision52c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "843807088075e19578be89c55773394174583d591dcc49c5dbce1b6d8d81491f"
+  },
+  "record_value_le_tv": {
+   "name": "Paper1Revision52.record_value_le_tv",
+   "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] {Θ : Type u_2}\n  [inst_1 : TopologicalSpace Θ] [CompactSpace Θ] [Nonempty Θ] [inst_4 : MeasurableSpace Θ] [OpensMeasurableSpace Θ]\n  (W0 W1 : Θ → ℝ),\n  Continuous W0 →\n    Continuous W1 →\n      ∀ (P0 P1 : MeasureTheory.Measure X) [MeasureTheory.IsProbabilityMeasure P0]\n        [MeasureTheory.IsProbabilityMeasure P1] (pol : X → Θ),\n        Measurable pol →\n          (∫ (x : X), W0 (pol x) ∂P0 + ∫ (x : X), W1 (pol x) ∂P1) / 2 - Paper1Revision52.welfareNoInfo W0 W1 ≤\n            Paper1Revision52.tvDist P0 P1 * Paper1Revision52.valueOfState W0 W1",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision52c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "843807088075e19578be89c55773394174583d591dcc49c5dbce1b6d8d81491f"
+  },
+  "certifies_parametric": {
+   "name": "Paper1Revision52.certifies_parametric",
+   "type": "∀ (a : ℕ → ℝ),\n  (Summable fun t => a t ^ 2) →\n    ∀ (Wbar rbar : ℝ),\n      0 ≤ rbar →\n        rbar < 1 →\n          ∀ (σ2 : NNReal),\n            σ2 ≠ 0 →\n              ∀ (ε α : ℝ),\n                0 < ε →\n                  0 < α →\n                    ∀ (T : ℕ),\n                      Wbar * √(∑' (t : ℕ), a t ^ 2) * rbar ^ T / (1 - rbar) ≤ ε / 2 →\n                        0 < ∑ t ∈ Finset.range T, a t ^ 2 →\n                          ∀ (N : ℕ),\n                            0 < N →\n                              (8 * ↑σ2 * ∑' (t : ℕ), a t ^ 2) * Real.log (1 / α) / ε ^ 2 ≤ ↑N →\n                                Paper1Revision52.Certifies N T σ2 (fun k => ∑' (t : ℕ), a t * k t) ε α\n                                  (Paper1Revision52.tapEnvelope Wbar rbar)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision52d.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "3463b08194cec5cfe9867e478f8877041ed7bc659b09f599a82eb14f838a4e73"
+  },
+  "pair_taps_mem_envelope": {
+   "name": "Paper1Revision52.pair_taps_mem_envelope",
+   "type": "∀ (L : ℕ) (W c d Wbar rbar : ℝ),\n  0 < W →\n    0 ≤ d →\n      d ≤ c →\n        c + d ≤ rbar →\n          W ≤ Wbar →\n            Paper1Revision52.pairTapsA L W c d ∈ Paper1Revision52.tapEnvelope Wbar rbar ∧\n              Paper1Revision52.pairTapsB L W c d ∈ Paper1Revision52.tapEnvelope Wbar rbar",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision52d.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "3463b08194cec5cfe9867e478f8877041ed7bc659b09f599a82eb14f838a4e73"
+  },
+  "sep_composed": {
+   "name": "Paper1Revision52.sep_composed",
+   "type": "∀ (L : ℕ) (W c d : ℝ),\n  0 ≤ c →\n    0 < d →\n      d ≤ (1 - c) / 2 →\n        0 < W →\n          ∀ (T : ℕ) (σ2 : NNReal),\n            σ2 ≠ 0 →\n              ∀ (coef : ℕ → ℝ),\n                0 < ∑ t ∈ Finset.range T, coef t ^ 2 →\n                  ∀ (ε α φ : ℝ),\n                    0 < ε →\n                      0 < α →\n                        α < 1 / 2 →\n                          φ < ↑L / 4 ^ L →\n                            ε ^ 2 ≤ (2 * ↑σ2 * ∑ t ∈ Finset.range T, coef t ^ 2) * Real.log (1 / α) →\n                              ∀ (Nw : ℕ) (est : CurrentMM.ObservationRecord (Nw * T) → Fin (L + 1) → ℝ),\n                                (∀ (i : Fin (L + 1)), Measurable fun x => est x i) →\n                                  1 - α ≤\n                                      (Paper1Revision52.tapLaw Nw T (Paper1Revision52.pairTapsA L W c d) σ2).real\n                                        (Paper1Revision52.recoverEvent est (Paper1Revision52.pairWeightA L W) (φ * W)) →\n                                    1 - α ≤\n                                        (Paper1Revision52.tapLaw Nw T (Paper1Revision52.pairTapsB L W c d) σ2).real\n                                          (Paper1Revision52.recoverEvent est (Paper1Revision52.pairWeightB L W)\n                                            (φ * W)) →\n                                      Paper1Revision52.Certifies\n                                          (Paper1Revision52.certCount σ2 (∑ t ∈ Finset.range T, coef t ^ 2) α ε) T σ2\n                                          (fun k => ∑ t ∈ Finset.range T, coef t * k t) ε α Set.univ ∧\n                                        ∀ (Ng : ℕ),\n                                          0 < Ng →\n                                            Ng ≤ Paper1Revision52.certCount σ2 (∑ t ∈ Finset.range T, coef t ^ 2) α ε →\n                                              (1 - 2 * α) ^ 2 * ((1 - c) / 2) ^ (4 * L + 4) /\n                                                      ((4 * W ^ 2 * ∑ t ∈ Finset.range T, coef t ^ 2) *\n                                                        Real.log (1 / α)) *\n                                                    ε ^ 2 /\n                                                  d ^ (4 * L + 2) ≤\n                                                ↑Nw / ↑Ng",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision52d.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "3463b08194cec5cfe9867e478f8877041ed7bc659b09f599a82eb14f838a4e73"
+  },
+  "sep_composed_parametric": {
+   "name": "Paper1Revision52.sep_composed_parametric",
+   "type": "∀ (L : ℕ) (W c d : ℝ),\n  0 ≤ c →\n    0 < d →\n      d ≤ (1 - c) / 2 →\n        0 < W →\n          ∀ (a : ℕ → ℝ),\n            (Summable fun t => a t ^ 2) →\n              ∀ (Wbar rbar : ℝ),\n                0 ≤ rbar →\n                  rbar < 1 →\n                    ∀ (σ2 : NNReal),\n                      σ2 ≠ 0 →\n                        ∀ (ε α φ : ℝ),\n                          0 < ε →\n                            0 < α →\n                              α < 1 / 2 →\n                                φ < ↑L / 4 ^ L →\n                                  ∀ (T : ℕ),\n                                    Wbar * √(∑' (t : ℕ), a t ^ 2) * rbar ^ T / (1 - rbar) ≤ ε / 2 →\n                                      0 < ∑ t ∈ Finset.range T, a t ^ 2 →\n                                        ε ^ 2 ≤ (8 * ↑σ2 * ∑' (t : ℕ), a t ^ 2) * Real.log (1 / α) →\n                                          ∀ (Nw : ℕ) (est : CurrentMM.ObservationRecord (Nw * T) → Fin (L + 1) → ℝ),\n                                            (∀ (i : Fin (L + 1)), Measurable fun x => est x i) →\n                                              1 - α ≤\n                                                  (Paper1Revision52.tapLaw Nw T (Paper1Revision52.pairTapsA L W c d)\n                                                        σ2).real\n                                                    (Paper1Revision52.recoverEvent est\n                                                      (Paper1Revision52.pairWeightA L W) (φ * W)) →\n                                                1 - α ≤\n                                                    (Paper1Revision52.tapLaw Nw T (Paper1Revision52.pairTapsB L W c d)\n                                                          σ2).real\n                                                      (Paper1Revision52.recoverEvent est\n                                                        (Paper1Revision52.pairWeightB L W) (φ * W)) →\n                                                  Paper1Revision52.Certifies\n                                                      (Paper1Revision52.certCountParam σ2 (∑' (t : ℕ), a t ^ 2) α ε) T\n                                                      σ2 (fun k => ∑' (t : ℕ), a t * k t) ε α\n                                                      (Paper1Revision52.tapEnvelope Wbar rbar) ∧\n                                                    ∀ (Ng : ℕ),\n                                                      0 < Ng →\n                                                        Ng ≤\n                                                            Paper1Revision52.certCountParam σ2 (∑' (t : ℕ), a t ^ 2) α\n                                                              ε →\n                                                          (1 - 2 * α) ^ 2 * ((1 - c) / 2) ^ (4 * L + 4) /\n                                                                  ((16 * W ^ 2 * ∑' (t : ℕ), a t ^ 2) *\n                                                                    Real.log (1 / α)) *\n                                                                ε ^ 2 /\n                                                              d ^ (4 * L + 2) ≤\n                                                            ↑Nw / ↑Ng",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision52d.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "3463b08194cec5cfe9867e478f8877041ed7bc659b09f599a82eb14f838a4e73"
+  },
+  "weights_recovery_count": {
+   "name": "Paper1Revision52.weights_recovery_count",
+   "type": "∀ (L : ℕ) (W c d : ℝ),\n  0 ≤ c →\n    0 < d →\n      c + d < 1 →\n        0 < W →\n          ∀ (N T : ℕ) (σ2 : NNReal),\n            σ2 ≠ 0 →\n              ∀ (φ α : ℝ),\n                φ < ↑L / 4 ^ L →\n                  α < 1 / 2 →\n                    ∀ (est : CurrentMM.ObservationRecord (N * T) → Fin (L + 1) → ℝ),\n                      (∀ (i : Fin (L + 1)), Measurable fun x => est x i) →\n                        1 - α ≤\n                            (Paper1Revision52.tapLaw N T (Paper1Revision52.pairTapsA L W c d) σ2).real\n                              (Paper1Revision52.recoverEvent est (Paper1Revision52.pairWeightA L W) (φ * W)) →\n                          1 - α ≤\n                              (Paper1Revision52.tapLaw N T (Paper1Revision52.pairTapsB L W c d) σ2).real\n                                (Paper1Revision52.recoverEvent est (Paper1Revision52.pairWeightB L W) (φ * W)) →\n                            ↑σ2 * (1 - 2 * α) ^ 2 * (1 - (c + d)) ^ (4 * L + 4) / (W ^ 2 * d ^ (4 * L + 2)) ≤ ↑N",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision52d.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "3463b08194cec5cfe9867e478f8877041ed7bc659b09f599a82eb14f838a4e73"
+  },
+  "klDiv_newsLaw": {
+   "name": "Paper1Revision53a.klDiv_newsLaw",
+   "type": "∀ {I : Type} [inst : MeasurableSpace I] (μ0 : MeasureTheory.Measure I)\n  [MeasureTheory.IsProbabilityMeasure μ0] (ν : MeasureTheory.Measure ℝ) [inst_2 : MeasureTheory.IsProbabilityMeasure ν]\n  (m m' : (t : ℕ) → Paper1Revision53a.Hist I ℝ t → ℝ) (hm : ∀ (t : ℕ), Measurable (m t))\n  (hm' : ∀ (t : ℕ), Measurable (m' t)) (T : ℕ),\n  InformationTheory.klDiv (Paper1Revision53a.newsLaw μ0 ν m hm T) (Paper1Revision53a.newsLaw μ0 ν m' hm' T) =\n    ∑ t ∈ Finset.range T,\n      ∫⁻ (h : Paper1Revision53a.Hist I ℝ t),\n        Paper1Revision53a.locDiv ν (m t h - m' t h) ∂Paper1Revision53a.newsLaw μ0 ν m hm t",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision53a.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "2d485612f3bbe1c65a5e9cdcb529cf0e576da2f813fdb738cf0beaee05001631"
+  },
+  "thm_S15_1": {
+   "name": "Paper1Revision53b.thm_S15_1",
+   "type": "∀ {I : Type} [inst : MeasurableSpace I] (μ0 : MeasureTheory.Measure I)\n  [MeasureTheory.IsProbabilityMeasure μ0] (σ2 : NNReal),\n  σ2 ≠ 0 →\n    ∀ (κc : ℝ) (b F F' : (t : ℕ) → Paper1Revision53a.Hist I (ℝ × ℝ) t → ℝ) (hb : ∀ (t : ℕ), Measurable (b t))\n      (hF : ∀ (t : ℕ), Measurable (F t)) (hF' : ∀ (t : ℕ), Measurable (F' t))\n      (ρ : (t : ℕ) → ProbabilityTheory.Kernel (Paper1Revision53a.Hist I (ℝ × ℝ) t) ℝ)\n      [∀ (t : ℕ), ProbabilityTheory.IsMarkovKernel (ρ t)] (T : ℕ),\n      (∀ t < T,\n          MeasureTheory.Integrable (fun h => (F t h - F' t h) ^ 2)\n            (Paper1Revision53b.probeLaw μ0 (ProbabilityTheory.gaussianReal 0 σ2) κc b F hb hF ρ t)) →\n        have P := Paper1Revision53b.probeLaw μ0 (ProbabilityTheory.gaussianReal 0 σ2) κc b F hb hF ρ;\n        have P' := Paper1Revision53b.probeLaw μ0 (ProbabilityTheory.gaussianReal 0 σ2) κc b F' hb hF' ρ;\n        have V := Paper1Revision53b.excessV P κc F F';\n        have Λ := Paper1Revision53b.snr (↑σ2) V T;\n        (∀ t < T,\n            ∫ (p : Paper1Revision53a.Hist I (ℝ × ℝ) (t + 1)),\n                  (p.2.2 - (b t p.1 + κc * (F' t p.1 + p.2.1))) ^ 2 ∂P (t + 1) =\n                ∫ (p : Paper1Revision53a.Hist I (ℝ × ℝ) (t + 1)),\n                    (p.2.2 - (b t p.1 + κc * (F t p.1 + p.2.1))) ^ 2 ∂P (t + 1) +\n                  V t ∧\n              ∫ (p : Paper1Revision53a.Hist I (ℝ × ℝ) (t + 1)),\n                  (p.2.2 - (b t p.1 + κc * (F t p.1 + p.2.1))) ^ 2 ∂P (t + 1) =\n                ↑σ2) ∧\n          InformationTheory.klDiv (P T) (P' T) = ENNReal.ofReal (Λ / 2) ∧\n            (∀ (A : Set (Paper1Revision53a.Hist I (ℝ × ℝ) T)),\n                MeasurableSet A → (P T).real A < 1 / 4 → (P' T).real Aᶜ < 1 / 4 → 1 < Λ) ∧\n              (∀ (φ : Paper1Revision53a.Hist I (ℝ × ℝ) T → ℝ),\n                  Measurable φ →\n                    (∀ (x : Paper1Revision53a.Hist I (ℝ × ℝ) T), 0 ≤ φ x) →\n                      (∀ (x : Paper1Revision53a.Hist I (ℝ × ℝ) T), φ x ≤ 1) →\n                        ∫ (x : Paper1Revision53a.Hist I (ℝ × ℝ) T), φ x ∂P T < 1 / 4 →\n                          ∫ (x : Paper1Revision53a.Hist I (ℝ × ℝ) T), 1 - φ x ∂P' T < 1 / 4 → 1 < Λ) ∧\n                ∀ (ι : Type) (π : ι → ℝ) (q : ι → Paper1Revision53a.Hist I (ℝ × ℝ) T → ℝ) (j : ι),\n                  (∀ (i : ι), 0 ≤ π i) →\n                    (∀ (i : ι) (x : Paper1Revision53a.Hist I (ℝ × ℝ) T), 0 ≤ q i x) →\n                      0 < π j →\n                        ∀ (x : Paper1Revision53a.Hist I (ℝ × ℝ) T),\n                          (Summable fun i => π i * q i x) →\n                            0 < q j x → Real.log (q j x) - Real.log (∑' (i : ι), π i * q i x) ≤ Real.log (1 / π j)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision53b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "ec06da83cbf372a2395da338ed96d6babe897865f5fb502f130f81f4acbdf157"
+  },
+  "thm_S15_1_bounded": {
+   "name": "Paper1Revision53b.thm_S15_1_bounded",
+   "type": "∀ {I : Type} [inst : MeasurableSpace I] (μ0 : MeasureTheory.Measure I)\n  [MeasureTheory.IsProbabilityMeasure μ0] (σ2 : NNReal),\n  σ2 ≠ 0 →\n    ∀ (κc : ℝ) (b F F' : (t : ℕ) → Paper1Revision53a.Hist I (ℝ × ℝ) t → ℝ) (hb : ∀ (t : ℕ), Measurable (b t))\n      (hF : ∀ (t : ℕ), Measurable (F t)) (hF' : ∀ (t : ℕ), Measurable (F' t))\n      (ρ : (t : ℕ) → ProbabilityTheory.Kernel (Paper1Revision53a.Hist I (ℝ × ℝ) t) ℝ)\n      [∀ (t : ℕ), ProbabilityTheory.IsMarkovKernel (ρ t)] (T : ℕ) (M : ℝ),\n      (∀ (t : ℕ) (h : Paper1Revision53a.Hist I (ℝ × ℝ) t), |F t h - F' t h| ≤ M) →\n        InformationTheory.klDiv (Paper1Revision53b.probeLaw μ0 (ProbabilityTheory.gaussianReal 0 σ2) κc b F hb hF ρ T)\n            (Paper1Revision53b.probeLaw μ0 (ProbabilityTheory.gaussianReal 0 σ2) κc b F' hb hF' ρ T) =\n          ENNReal.ofReal\n            (Paper1Revision53b.snr (↑σ2)\n                (Paper1Revision53b.excessV\n                  (Paper1Revision53b.probeLaw μ0 (ProbabilityTheory.gaussianReal 0 σ2) κc b F hb hF ρ) κc F F')\n                T /\n              2)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision53b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "ec06da83cbf372a2395da338ed96d6babe897865f5fb502f130f81f4acbdf157"
+  },
+  "thm_S15_1_ennreal": {
+   "name": "Paper1Revision53b.thm_S15_1_ennreal",
+   "type": "∀ {I : Type} [inst : MeasurableSpace I] (μ0 : MeasureTheory.Measure I)\n  [MeasureTheory.IsProbabilityMeasure μ0] (σ2 : NNReal),\n  σ2 ≠ 0 →\n    ∀ (κc : ℝ) (b F F' : (t : ℕ) → Paper1Revision53a.Hist I (ℝ × ℝ) t → ℝ) (hb : ∀ (t : ℕ), Measurable (b t))\n      (hF : ∀ (t : ℕ), Measurable (F t)) (hF' : ∀ (t : ℕ), Measurable (F' t))\n      (ρ : (t : ℕ) → ProbabilityTheory.Kernel (Paper1Revision53a.Hist I (ℝ × ℝ) t) ℝ)\n      [∀ (t : ℕ), ProbabilityTheory.IsMarkovKernel (ρ t)] (T : ℕ),\n      have P := Paper1Revision53b.probeLaw μ0 (ProbabilityTheory.gaussianReal 0 σ2) κc b F hb hF ρ;\n      have P' := Paper1Revision53b.probeLaw μ0 (ProbabilityTheory.gaussianReal 0 σ2) κc b F' hb hF' ρ;\n      (∀ (t : ℕ),\n          ∫⁻ (p : Paper1Revision53a.Hist I (ℝ × ℝ) (t + 1)),\n                ENNReal.ofReal ((p.2.2 - (b t p.1 + κc * (F' t p.1 + p.2.1))) ^ 2) ∂P (t + 1) =\n              ∫⁻ (p : Paper1Revision53a.Hist I (ℝ × ℝ) (t + 1)),\n                  ENNReal.ofReal ((p.2.2 - (b t p.1 + κc * (F t p.1 + p.2.1))) ^ 2) ∂P (t + 1) +\n                ∫⁻ (h : Paper1Revision53a.Hist I (ℝ × ℝ) t), ENNReal.ofReal ((κc * (F t h - F' t h)) ^ 2) ∂P t ∧\n            ∫⁻ (p : Paper1Revision53a.Hist I (ℝ × ℝ) (t + 1)),\n                ENNReal.ofReal ((p.2.2 - (b t p.1 + κc * (F t p.1 + p.2.1))) ^ 2) ∂P (t + 1) =\n              ENNReal.ofReal ↑σ2) ∧\n        InformationTheory.klDiv (P T) (P' T) =\n            ∑ t ∈ Finset.range T,\n              ∫⁻ (h : Paper1Revision53a.Hist I (ℝ × ℝ) t),\n                ENNReal.ofReal ((κc * (F t h - F' t h)) ^ 2 / (2 * ↑σ2)) ∂P t ∧\n          ∀ (A : Set (Paper1Revision53a.Hist I (ℝ × ℝ) T)),\n            MeasurableSet A →\n              (P T).real A < 1 / 4 →\n                (P' T).real Aᶜ < 1 / 4 → ENNReal.ofReal (1 / 2) < InformationTheory.klDiv (P T) (P' T)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision53b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "ec06da83cbf372a2395da338ed96d6babe897865f5fb502f130f81f4acbdf157"
+  },
+  "lemma_S7_2": {
+   "name": "Paper1Revision53c.lemma_S7_2",
+   "type": "∀ (ν : MeasureTheory.Measure ℝ) [inst : MeasureTheory.IsProbabilityMeasure ν]\n  (σ2 : NNReal),\n  σ2 ≠ 0 →\n    MeasureTheory.Integrable (fun e => e ^ 2) ν →\n      ∫ (e : ℝ), e ∂ν = 0 →\n        ∫ (e : ℝ), e ^ 2 ∂ν = ↑σ2 →\n          ∀ (Cf : ℝ),\n            0 ≤ Cf →\n              (∀ (u : ℝ), Paper1Revision53a.locDiv ν u ≤ ENNReal.ofReal (Cf * u ^ 2)) →\n                ∀ (b₀ b₁ : (t : ℕ) → Fin t → ℝ) (c₀ c₁ : ℕ → ℝ) (T : ℕ),\n                  InformationTheory.klDiv (Paper1Revision53c.linLaw ν b₁ c₁ T) (Paper1Revision53c.linLaw ν b₀ c₀ T) ≤\n                    ENNReal.ofReal (2 * ↑σ2 * Cf) *\n                      InformationTheory.klDiv (Paper1Revision53c.linLaw (ProbabilityTheory.gaussianReal 0 σ2) b₁ c₁ T)\n                        (Paper1Revision53c.linLaw (ProbabilityTheory.gaussianReal 0 σ2) b₀ c₀ T)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision53c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "b779fb6d8ae20c6ef3446121e418de0e7f27dd00f6a025ef2c6c104ea7d1bbd4"
+  },
+  "lemma_S7_2_testing": {
+   "name": "Paper1Revision53c.lemma_S7_2_testing",
+   "type": "∀ (ν : MeasureTheory.Measure ℝ) [inst : MeasureTheory.IsProbabilityMeasure ν]\n  (σ2 : NNReal),\n  σ2 ≠ 0 →\n    MeasureTheory.Integrable (fun e => e ^ 2) ν →\n      ∫ (e : ℝ), e ∂ν = 0 →\n        ∫ (e : ℝ), e ^ 2 ∂ν = ↑σ2 →\n          ∀ (Cf : ℝ),\n            0 ≤ Cf →\n              (∀ (u : ℝ), Paper1Revision53a.locDiv ν u ≤ ENNReal.ofReal (Cf * u ^ 2)) →\n                ∀ (b₀ b₁ : (t : ℕ) → Fin t → ℝ) (c₀ c₁ : ℕ → ℝ) (T : ℕ) (A : Set (Paper1Revision53a.Hist Unit ℝ T)),\n                  MeasurableSet A →\n                    ∀ (α β : ℝ),\n                      α + β ≤ 1 →\n                        (Paper1Revision53c.linLaw ν b₁ c₁ T).real A ≤ α →\n                          (Paper1Revision53c.linLaw ν b₀ c₀ T).real Aᶜ ≤ β →\n                            ENNReal.ofReal (2 * (1 - α - β) ^ 2) ≤\n                              ENNReal.ofReal (2 * ↑σ2 * Cf) *\n                                InformationTheory.klDiv\n                                  (Paper1Revision53c.linLaw (ProbabilityTheory.gaussianReal 0 σ2) b₁ c₁ T)\n                                  (Paper1Revision53c.linLaw (ProbabilityTheory.gaussianReal 0 σ2) b₀ c₀ T)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision53c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "b779fb6d8ae20c6ef3446121e418de0e7f27dd00f6a025ef2c6c104ea7d1bbd4"
+  },
+  "oneSided_power_envelope": {
+   "name": "Paper1Revision54.oneSided_power_envelope",
+   "type": "∀ {α : ℝ},\n  0 < α →\n    α < 1 / 2 →\n      ∀ (J : ℝ),\n        √2 * Paper1Revision42.stdPDF (Paper1Revision42.zq α) * min √J √(Paper1Revision42.zq α ^ 2 / 2) ≤\n          Paper1Revision54.Pd1 α J - α",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54a.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "81fcd243f74be6c76dcbb6860d8dccad7ba218fff303ffdf654bb4fde73182e7"
+  },
+  "pinsker_envelope": {
+   "name": "Paper1Revision54.pinsker_envelope",
+   "type": "∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (P0 P1 : MeasureTheory.Measure Ω)\n  [MeasureTheory.IsProbabilityMeasure P0] [MeasureTheory.IsProbabilityMeasure P1] {A : Set Ω},\n  MeasurableSet A →\n    ∀ {α J : ℝ}, P0.real A ≤ α → InformationTheory.klDiv P1 P0 ≤ ENNReal.ofReal J → P1.real A - α ≤ √(J / 2)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54a.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "81fcd243f74be6c76dcbb6860d8dccad7ba218fff303ffdf654bb4fde73182e7"
+  },
+  "twoSided_power_envelope": {
+   "name": "Paper1Revision54.twoSided_power_envelope",
+   "type": "∀ {α : ℝ},\n  0 < α →\n    α < 1 →\n      ∀ {J : ℝ}, 0 ≤ J → Paper1Revision54.beta2 α * min J (Paper1Revision54.Jbar2 α) ≤ Paper1Revision54.Pd2 α J - α",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54a.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "81fcd243f74be6c76dcbb6860d8dccad7ba218fff303ffdf654bb4fde73182e7"
+  },
+  "mpPower_eq": {
+   "name": "Paper1Revision54.mpPower_eq",
+   "type": "∀ {α : ℝ},\n  0 < α → α < 1 → ∀ (J : ℝ), Paper1Revision54.mpPower α J = Paper1Revision54.Pd1 α J",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "3b986c5507ae595ee437a56e4d13704393829cfd5a20243c920e7194b288af5b"
+  },
+  "neyman_pearson": {
+   "name": "Paper1Revision54.neyman_pearson",
+   "type": "∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)\n  {p0 p1 : Ω → ℝ},\n  Measurable p0 →\n    Measurable p1 →\n      (∀ (x : Ω), 0 ≤ p0 x) →\n        (∀ (x : Ω), 0 ≤ p1 x) →\n          ∀ (P0 P1 : MeasureTheory.Measure Ω) [MeasureTheory.IsFiniteMeasure P0] [MeasureTheory.IsFiniteMeasure P1],\n            (P0 = μ.withDensity fun x => ENNReal.ofReal (p0 x)) →\n              (P1 = μ.withDensity fun x => ENNReal.ofReal (p1 x)) →\n                ∀ {k : ℝ},\n                  0 ≤ k →\n                    ∀ {φ : Ω → ℝ},\n                      Measurable φ →\n                        (∀ (x : Ω), 0 ≤ φ x) →\n                          (∀ (x : Ω), φ x ≤ 1) →\n                            ∫ (x : Ω), φ x ∂P0 ≤ ∫ (x : Ω), Paper1Revision54.npTest p0 p1 k x ∂P0 →\n                              ∫ (x : Ω), φ x ∂P1 ≤ ∫ (x : Ω), Paper1Revision54.npTest p0 p1 k x ∂P1",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "3b986c5507ae595ee437a56e4d13704393829cfd5a20243c920e7194b288af5b"
+  },
+  "oneSided_most_powerful": {
+   "name": "Paper1Revision54.oneSided_most_powerful",
+   "type": "∀ {α t : ℝ},\n  0 < α →\n    α < 1 →\n      0 < t →\n        ∀ {φ : ℝ → ℝ},\n          Measurable φ →\n            (∀ (x : ℝ), 0 ≤ φ x) →\n              (∀ (x : ℝ), φ x ≤ 1) →\n                ∫ (x : ℝ), φ x ∂ProbabilityTheory.gaussianReal 0 1 ≤ α →\n                  ∫ (x : ℝ), φ x ∂ProbabilityTheory.gaussianReal t 1 ≤ Paper1Revision42.P1 α t",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "3b986c5507ae595ee437a56e4d13704393829cfd5a20243c920e7194b288af5b"
+  },
+  "S11_2_i_lowStakes": {
+   "name": "Paper1Revision54.S11_2_i_lowStakes",
+   "type": "∀ {k L d₀ c n α : ℝ},\n  0 < α →\n    α < 1 / 2 →\n      0 < k →\n        0 < L →\n          0 < d₀ →\n            0 < c →\n              0 < n →\n                L * (1 - α) < k * d₀ ^ 2 →\n                  (∀ ε > 0,\n                      ∀ᶠ (N : ℕ) in Filter.atTop,\n                        ∀ (d : ℝ),\n                          Paper1Revision42.IsBestResponse (Paper1Revision54.P1meas α) k L d₀ c n N d → d₀ - ε < d) ∧\n                    ∀ η > 0,\n                      ∀ᶠ (N : ℕ) in Filter.atTop,\n                        ∀ (d : ℝ),\n                          Paper1Revision42.IsBestResponse (Paper1Revision54.P1meas α) k L d₀ c n N d →\n                            1 - η < Paper1Revision54.P1meas α (Paper1Revision42.snr c n N d)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "105663c62d2ad47becb6a353eb88f6dddb9177c8dbdcf8ffde359a4625127b99"
+  },
+  "S11_2_i_oneSided": {
+   "name": "Paper1Revision54.S11_2_i_oneSided",
+   "type": "∀ {αmin αbar k L d₀ c n : ℝ},\n  0 < αmin →\n    αbar < 1 / 2 →\n      0 < k →\n        0 < L →\n          0 < d₀ →\n            0 < c →\n              2 < n →\n                k * d₀ ^ 2 < L * (1 - αbar) →\n                  ∀ {ε : ℝ},\n                    0 < ε →\n                      (∀ α ∈ Set.Icc αmin αbar,\n                          ∀ (s : ℝ),\n                            0 ≤ s → IsGreatest (Paper1Revision54.levelPowers α s) (Paper1Revision54.P1meas α s)) ∧\n                        ∀ᶠ (N : ℕ) in Filter.atTop,\n                          ∀ α ∈ Set.Icc αmin αbar,\n                            ∀ (d : ℝ),\n                              Paper1Revision42.IsBestResponse (Paper1Revision54.P1meas α) k L d₀ c n N d →\n                                0 < d ∧\n                                  d < d₀ ∧\n                                    |d / Paper1Revision42.dstar1 k L d₀ c n N α - 1| < ε ∧\n                                      |Paper1Revision42.info c n N d / Paper1Revision42.Jstar1 k L d₀ c n N α - 1| < ε ∧\n                                        |Paper1Revision54.P1meas α (Paper1Revision42.snr c n N d) - α| < ε ∧\n                                          |k * (d₀ - d) ^ 2 - k * d₀ ^ 2| < ε",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "105663c62d2ad47becb6a353eb88f6dddb9177c8dbdcf8ffde359a4625127b99"
+  },
+  "S11_2_i_theMinimizer": {
+   "name": "Paper1Revision54.S11_2_i_theMinimizer",
+   "type": "∀ {αmin αbar k L d₀ c n : ℝ},\n  0 < αmin →\n    αmin ≤ αbar →\n      αbar < 1 / 2 →\n        0 < k →\n          0 < L →\n            0 < d₀ →\n              0 < c →\n                2 < n →\n                  k * d₀ ^ 2 < L * (1 - αbar) →\n                    ∀ {ε : ℝ},\n                      0 < ε →\n                        ∀ᶠ (N : ℕ) in Filter.atTop,\n                          ∀ α ∈ Set.Icc αmin αbar,\n                            ∃ d,\n                              Paper1Revision42.IsBestResponse (Paper1Revision54.P1meas α) k L d₀ c n N d ∧\n                                (∀ (d' : ℝ),\n                                    Paper1Revision42.IsBestResponse (Paper1Revision54.P1meas α) k L d₀ c n N d' →\n                                      d' = d) ∧\n                                  0 < d ∧\n                                    d < d₀ ∧\n                                      |d / Paper1Revision42.dstar1 k L d₀ c n N α - 1| < ε ∧\n                                        |Paper1Revision42.info c n N d / Paper1Revision42.Jstar1 k L d₀ c n N α - 1| <\n                                            ε ∧\n                                          |Paper1Revision54.P1meas α (Paper1Revision42.snr c n N d) - α| < ε ∧\n                                            |k * (d₀ - d) ^ 2 - k * d₀ ^ 2| < ε",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "105663c62d2ad47becb6a353eb88f6dddb9177c8dbdcf8ffde359a4625127b99"
+  },
+  "S11_2_i_twoSided": {
+   "name": "Paper1Revision54.S11_2_i_twoSided",
+   "type": "∀ {αmin αbar k L d₀ c n : ℝ},\n  0 < αmin →\n    αmin ≤ αbar →\n      αbar < 1 / 2 →\n        0 < k →\n          0 < L →\n            0 < d₀ →\n              0 < c →\n                2 < n →\n                  k * d₀ ^ 2 < L * (1 - αbar) →\n                    ∀ {ε : ℝ},\n                      0 < ε →\n                        (∀ α ∈ Set.Icc αmin αbar,\n                            ∀ (s : ℝ),\n                              Paper1Revision54.P2meas α s =\n                                (ProbabilityTheory.gaussianReal s 1).real {x | Paper1Revision42.zq (α / 2) < |x|}) ∧\n                          ∀ᶠ (N : ℕ) in Filter.atTop,\n                            ∀ α ∈ Set.Icc αmin αbar,\n                              ∀ (d : ℝ),\n                                Paper1Revision42.IsBestResponse (Paper1Revision54.P2meas α) k L d₀ c n N d →\n                                  0 < d ∧\n                                    d < d₀ ∧\n                                      |d / (2 * k * d₀ / (n * L * Paper1Revision42.c2 α * (c * ↑N))) ^ (1 / (n - 1)) -\n                                              1| <\n                                          ε ∧\n                                        |Paper1Revision42.info c n N d / Paper1Revision42.Jstar2 k L d₀ c n N α - 1| <\n                                            ε ∧\n                                          |Paper1Revision54.P2meas α (Paper1Revision42.snr c n N d) - α| < ε ∧\n                                            |k * (d₀ - d) ^ 2 - k * d₀ ^ 2| < ε",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "105663c62d2ad47becb6a353eb88f6dddb9177c8dbdcf8ffde359a4625127b99"
+  },
+  "S11_2_ii_commitment": {
+   "name": "Paper1Revision54.S11_2_ii_commitment",
+   "type": "∀ {αmin αbar k L d₀ c n V cmin : ℝ} {C : ℝ → ℝ},\n  0 < αmin →\n    αbar < 1 / 2 →\n      0 < k →\n        0 < L →\n          0 < d₀ →\n            0 < c →\n              2 < n →\n                k * d₀ ^ 2 < L * (1 - αbar) →\n                  0 ≤ V →\n                    0 < cmin →\n                      (∀ α ∈ Set.Icc αmin αbar, cmin ≤ C α) →\n                        C 0 = 0 →\n                          ∀ᶠ (N : ℕ) in Filter.atTop,\n                            ∀ (sel : ℝ → ℝ),\n                              (∀ α ∈ insert 0 (Set.Icc αmin αbar),\n                                  Paper1Revision42.IsTraderBR Paper1Revision54.P1meas k L d₀ c n N α (sel α)) →\n                                ∀ α ∈ insert 0 (Set.Icc αmin αbar),\n                                  IsMaxOn (fun a => Paper1Revision42.supPay Paper1Revision54.P1meas V C c n N a (sel a))\n                                      (insert 0 (Set.Icc αmin αbar)) α ↔\n                                    α = 0",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "105663c62d2ad47becb6a353eb88f6dddb9177c8dbdcf8ffde359a4625127b99"
+  },
+  "S11_2_ii_jump_counterexample": {
+   "name": "Paper1Revision54.S11_2_ii_jump_counterexample",
+   "type": "∀ {αmin αbar k L d₀ c n V c₀ γ : ℝ},\n  0 < αmin →\n    αmin < αbar →\n      αbar < 1 / 2 →\n        0 < k →\n          0 < d₀ →\n            0 < c →\n              0 < n →\n                0 < V →\n                  0 < γ →\n                    c₀ + γ < V * (1 - αmin) →\n                      ∀ᶠ (N : ℕ) in Filter.atTop,\n                        ∀ (ι κ : Type) [inst : Fintype ι] [inst_1 : Fintype κ]\n                          (μ : Paper1Revision49.Mixture ι (insert 0 (Set.Icc αmin αbar)))\n                          (ν : Paper1Revision49.Mixture κ (Set.Icc 0 d₀)),\n                          ¬Paper1Revision49.IsMixedNash (insert 0 (Set.Icc αmin αbar)) Paper1Revision54.P2meas k L d₀ c\n                              n V\n                              (Paper1Revision49.jumpCost αmin c₀ γ\n                                (V * (1 / Paper1Revision42.stdPDF (Paper1Revision42.zq (αmin / 2)))))\n                              N μ ν",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "105663c62d2ad47becb6a353eb88f6dddb9177c8dbdcf8ffde359a4625127b99"
+  },
+  "S11_2_ii_simultaneous_oneSided": {
+   "name": "Paper1Revision54.S11_2_ii_simultaneous_oneSided",
+   "type": "∀ {αmin αbar k L d₀ c n V cmin : ℝ} {C : ℝ → ℝ},\n  0 < αmin →\n    αmin ≤ αbar →\n      αbar < 1 / 2 →\n        0 < k →\n          0 < L →\n            0 < d₀ →\n              0 < c →\n                2 < n →\n                  k * d₀ ^ 2 < L * (1 - αbar) →\n                    0 < cmin →\n                      (∀ α ∈ Set.Icc αmin αbar, cmin ≤ C α) →\n                        C 0 = 0 →\n                          C αmin < V * (1 - αmin) →\n                            (∀ α ∈ Set.Icc αmin αbar, C αmin ≤ C α) →\n                              ∀ᶠ (N : ℕ) in Filter.atTop,\n                                (¬∃ α ∈ insert 0 (Set.Icc αmin αbar),\n                                      ∃ d ∈ Set.Icc 0 d₀,\n                                        (∀ α' ∈ insert 0 (Set.Icc αmin αbar),\n                                            Paper1Revision42.supPay Paper1Revision54.P1meas V C c n N α' d ≤\n                                              Paper1Revision42.supPay Paper1Revision54.P1meas V C c n N α d) ∧\n                                          ∀ d' ∈ Set.Icc 0 d₀,\n                                            Paper1Revision42.traderLoss Paper1Revision54.P1meas k L d₀ c n N α d ≤\n                                              Paper1Revision42.traderLoss Paper1Revision54.P1meas k L d₀ c n N α d') ∧\n                                  (∀ (ι κ : Type) [inst : Fintype ι] [inst_1 : Fintype κ]\n                                      (μ : Paper1Revision49.Mixture ι (insert 0 (Set.Icc αmin αbar)))\n                                      (ν : Paper1Revision49.Mixture κ (Set.Icc 0 d₀)),\n                                      Paper1Revision49.IsMixedNash (insert 0 (Set.Icc αmin αbar))\n                                          Paper1Revision54.P1meas k L d₀ c n V C N μ ν →\n                                        ¬∃ α, ∀ (i : ι), 0 < μ.w i → μ.pt i = α) ∧\n                                    ∃ μ ν,\n                                      Paper1Revision49.IsMixedNash (insert 0 (Set.Icc αmin αbar))\n                                          Paper1Revision54.P1meas k L d₀ c n V C N μ ν ∧\n                                        μ.pt 0 = 0 ∧\n                                          μ.pt 1 = αmin ∧\n                                            0 < μ.w 1 ∧ μ.w 1 < 1 ∧ 0 < ν.w 0 ∧ 0 < ν.w 1 ∧ ν.pt 0 < ν.pt 1",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "105663c62d2ad47becb6a353eb88f6dddb9177c8dbdcf8ffde359a4625127b99"
+  },
+  "S11_2_ii_simultaneous_twoSided": {
+   "name": "Paper1Revision54.S11_2_ii_simultaneous_twoSided",
+   "type": "∀ {αmin αbar k L d₀ c n V cmin : ℝ} {C : ℝ → ℝ},\n  0 < αmin →\n    αmin ≤ αbar →\n      αbar < 1 / 2 →\n        0 < k →\n          0 < L →\n            0 < d₀ →\n              0 < c →\n                2 < n →\n                  k * d₀ ^ 2 < L * (1 - αbar) →\n                    0 < cmin →\n                      (∀ α ∈ Set.Icc αmin αbar, cmin ≤ C α) →\n                        C 0 = 0 →\n                          C αmin < V * (1 - αmin) →\n                            (∀ α ∈ Set.Icc αmin αbar, C αmin ≤ C α) →\n                              ∀ᶠ (N : ℕ) in Filter.atTop,\n                                (¬∃ α ∈ insert 0 (Set.Icc αmin αbar),\n                                      ∃ d ∈ Set.Icc 0 d₀,\n                                        (∀ α' ∈ insert 0 (Set.Icc αmin αbar),\n                                            Paper1Revision42.supPay Paper1Revision54.P2meas V C c n N α' d ≤\n                                              Paper1Revision42.supPay Paper1Revision54.P2meas V C c n N α d) ∧\n                                          ∀ d' ∈ Set.Icc 0 d₀,\n                                            Paper1Revision42.traderLoss Paper1Revision54.P2meas k L d₀ c n N α d ≤\n                                              Paper1Revision42.traderLoss Paper1Revision54.P2meas k L d₀ c n N α d') ∧\n                                  (∀ (ι κ : Type) [inst : Fintype ι] [inst_1 : Fintype κ]\n                                      (μ : Paper1Revision49.Mixture ι (insert 0 (Set.Icc αmin αbar)))\n                                      (ν : Paper1Revision49.Mixture κ (Set.Icc 0 d₀)),\n                                      Paper1Revision49.IsMixedNash (insert 0 (Set.Icc αmin αbar))\n                                          Paper1Revision54.P2meas k L d₀ c n V C N μ ν →\n                                        ¬∃ α, ∀ (i : ι), 0 < μ.w i → μ.pt i = α) ∧\n                                    ∃ μ ν,\n                                      Paper1Revision49.IsMixedNash (insert 0 (Set.Icc αmin αbar))\n                                          Paper1Revision54.P2meas k L d₀ c n V C N μ ν ∧\n                                        μ.pt 0 = 0 ∧\n                                          μ.pt 1 = αmin ∧\n                                            0 < μ.w 1 ∧ μ.w 1 < 1 ∧ 0 < ν.w 0 ∧ 0 < ν.w 1 ∧ ν.pt 0 < ν.pt 1",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "105663c62d2ad47becb6a353eb88f6dddb9177c8dbdcf8ffde359a4625127b99"
+  },
+  "paradox_oneSided": {
+   "name": "Paper1Revision54.paradox_oneSided",
+   "type": "∀ {α k L δ0 c N : ℝ} {n : ℕ},\n  0 < α →\n    α < 1 / 2 →\n      3 ≤ n →\n        0 < k →\n          0 < δ0 →\n            0 < L →\n              0 < c →\n                0 < N →\n                  (∃ δ, Paper1Revision54.IsOptimalDistance (Paper1Revision54.Pd1 α) k L δ0 c N n δ) ∧\n                    ∀ (δ : ℝ),\n                      Paper1Revision54.IsOptimalDistance (Paper1Revision54.Pd1 α) k L δ0 c N n δ →\n                        0 < δ ∧\n                          (3 * δ ≤ δ0 → 2 * k ^ 2 * δ0 ^ 2 / (2 ^ n * L ^ 2 * c * N) ≤ δ ^ (n - 2)) ∧\n                            (k * δ0 ^ 2 < L * Paper1Revision54.beta1 α * √(Paper1Revision54.Jbar1 α) →\n                              c * N * δ ^ n < Paper1Revision54.Jbar1 α ∧\n                                δ ^ (n - 2) ≤ 4 * k ^ 2 * δ0 ^ 2 / (L ^ 2 * Paper1Revision54.beta1 α ^ 2 * c * N))",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "105663c62d2ad47becb6a353eb88f6dddb9177c8dbdcf8ffde359a4625127b99"
+  },
+  "paradox_oneSided_asymptotics": {
+   "name": "Paper1Revision54.paradox_oneSided_asymptotics",
+   "type": "∀ {α k L δ0 c : ℝ} {n : ℕ},\n  0 < α →\n    α < 1 / 2 →\n      3 ≤ n →\n        0 < k →\n          0 < δ0 →\n            0 < L →\n              0 < c →\n                k * δ0 ^ 2 < L * Paper1Revision54.beta1 α * √(Paper1Revision54.Jbar1 α) →\n                  ∀ (δ : ℕ → ℝ),\n                    (∀ (N : ℕ), Paper1Revision54.IsOptimalDistance (Paper1Revision54.Pd1 α) k L δ0 c (↑N) n (δ N)) →\n                      Filter.Tendsto δ Filter.atTop (nhds 0) ∧\n                        Filter.Tendsto (fun N => c * ↑N * δ N ^ n) Filter.atTop (nhds 0) ∧\n                          Filter.Tendsto (fun N => Paper1Revision54.Pd1 α (c * ↑N * δ N ^ n)) Filter.atTop (nhds α) ∧\n                            Filter.Tendsto (fun N => k * (δ0 - δ N) ^ 2) Filter.atTop (nhds (k * δ0 ^ 2)) ∧\n                              ∀ᶠ (N : ℕ) in Filter.atTop,\n                                2 * k ^ 2 * δ0 ^ 2 / (2 ^ n * L ^ 2 * c) / ↑N ≤ δ N ^ (n - 2) ∧\n                                  δ N ^ (n - 2) ≤ 4 * k ^ 2 * δ0 ^ 2 / (L ^ 2 * Paper1Revision54.beta1 α ^ 2 * c) / ↑N",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "105663c62d2ad47becb6a353eb88f6dddb9177c8dbdcf8ffde359a4625127b99"
+  },
+  "paradox_twoSided": {
+   "name": "Paper1Revision54.paradox_twoSided",
+   "type": "∀ {α k L δ0 c N : ℝ} {n : ℕ},\n  0 < α →\n    α < 1 →\n      3 ≤ n →\n        0 < k →\n          0 < δ0 →\n            0 < L →\n              0 < c →\n                0 < N →\n                  (∃ δ, Paper1Revision54.IsOptimalDistance (Paper1Revision54.Pd2 α) k L δ0 c N n δ) ∧\n                    ∀ (δ : ℝ),\n                      Paper1Revision54.IsOptimalDistance (Paper1Revision54.Pd2 α) k L δ0 c N n δ →\n                        0 < δ ∧\n                          (3 * δ ≤ δ0 → 2 * k ^ 2 * δ0 ^ 2 / (2 ^ n * L ^ 2 * c * N) ≤ δ ^ (n - 2)) ∧\n                            (k * δ0 ^ 2 < L * Paper1Revision54.beta2 α * Paper1Revision54.Jbar2 α →\n                              δ ^ (n - 1) ≤ 2 * k * δ0 / (L * Paper1Revision54.beta2 α * c * N))",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "105663c62d2ad47becb6a353eb88f6dddb9177c8dbdcf8ffde359a4625127b99"
+  },
+  "tag_decoupling": {
+   "name": "Paper1Revision54.tag_decoupling",
+   "type": "∀ {π k L δ0 c N : ℝ} {n : ℕ},\n  0 < k → 0 ≤ L → 0 ≤ δ0 → ∀ (δ : ℝ), Paper1Revision54.IsOptimalDistance (fun x => π) k L δ0 c N n δ ↔ δ = δ0",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "105663c62d2ad47becb6a353eb88f6dddb9177c8dbdcf8ffde359a4625127b99"
+  },
+  "S9_5_ii_iii_gaussian": {
+   "name": "Paper1Revision54.S9_5_ii_iii_gaussian",
+   "type": "∀ {Θ : Type u_1} [inst : TopologicalSpace Θ] [CompactSpace Θ] [Nonempty Θ]\n  [inst_3 : MeasurableSpace Θ] [OpensMeasurableSpace Θ] {α k L δ0 c N : ℝ},\n  0 < α →\n    α < 1 / 2 →\n      0 < k →\n        0 < δ0 →\n          0 < L →\n            0 < c →\n              0 < N →\n                k * δ0 ^ 2 < L * Paper1Revision54.beta1 α * √(Paper1Revision54.Jbar1 α) →\n                  ∀ (W0 W1 : Θ → ℝ),\n                    Continuous W0 →\n                      Continuous W1 →\n                        (ProbabilityTheory.gaussianReal 0 1).real (Set.Ioi (Paper1Revision42.zq α)) = α ∧\n                          (∀ (J : ℝ),\n                              0 ≤ J →\n                                (ProbabilityTheory.gaussianReal (√(2 * J)) 1).real (Set.Ioi (Paper1Revision42.zq α)) =\n                                    Paper1Revision54.Pd1 α J ∧\n                                  InformationTheory.klDiv (ProbabilityTheory.gaussianReal (√(2 * J)) 1)\n                                      (ProbabilityTheory.gaussianReal 0 1) =\n                                    ENNReal.ofReal J) ∧\n                            (∃ δ, Paper1Revision54.IsOptimalDistance (Paper1Revision54.Pd1 α) k L δ0 c N 4 δ) ∧\n                              ∀ (δ : ℝ),\n                                Paper1Revision54.IsOptimalDistance (Paper1Revision54.Pd1 α) k L δ0 c N 4 δ →\n                                  δ ^ 2 ≤ 4 * k ^ 2 * δ0 ^ 2 / (L ^ 2 * Paper1Revision54.beta1 α ^ 2 * c * N) ∧\n                                    ∀ (pol : ℝ → Θ),\n                                      Measurable pol →\n                                        Paper1Revision54.gaussGain W0 W1 (c * N * δ ^ 4) pol ≤\n                                            2 * √2 * k ^ 2 * δ0 ^ 2 /\n                                                (L ^ 2 * Paper1Revision54.beta1 α ^ 2 * √(c * N)) *\n                                              Paper1Revision52.valueOfState W0 W1 ∧\n                                          (0 < Paper1Revision52.valueOfState W0 W1 →\n                                            Paper1Revision54.gaussGain W0 W1 (c * N * δ ^ 4) pol <\n                                                Paper1Revision52.valueOfState W0 W1 ∧\n                                              ∀ FA < Paper1Revision52.valueOfState W0 W1,\n                                                8 * k ^ 4 * δ0 ^ 4 * Paper1Revision52.valueOfState W0 W1 ^ 2 /\n                                                      (L ^ 4 * Paper1Revision54.beta1 α ^ 4 * c *\n                                                        (Paper1Revision52.valueOfState W0 W1 - FA) ^ 2) <\n                                                    N →\n                                                  Paper1Revision54.gaussGain W0 W1 (c * N * δ ^ 4) pol <\n                                                    Paper1Revision52.valueOfState W0 W1 - FA)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54d.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "1b4f7adc397a5807d6984bb6981b6749943835324c498b2cb97ad51d580f738b"
+  },
+  "recordvalue_ii_general": {
+   "name": "Paper1Revision54.recordvalue_ii_general",
+   "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] {Θ : Type u_2}\n  [inst_1 : TopologicalSpace Θ] [CompactSpace Θ] [Nonempty Θ] [inst_4 : MeasurableSpace Θ] [OpensMeasurableSpace Θ]\n  {P : ℝ → ℝ} {α β Jbar k L δ0 c N : ℝ} {n : ℕ},\n  3 ≤ n →\n    0 < k →\n      0 < δ0 →\n        0 < L →\n          0 < β →\n            0 < c →\n              0 < N →\n                P 0 = α →\n                  (∀ (J : ℝ), 0 ≤ J → β * min √J √Jbar ≤ P J - α) →\n                    k * δ0 ^ 2 < L * β * √Jbar →\n                      ∀ {δ : ℝ},\n                        Paper1Revision54.IsOptimalDistance P k L δ0 c N n δ →\n                          ∀ (W0 W1 : Θ → ℝ),\n                            Continuous W0 →\n                              Continuous W1 →\n                                ∀ (P0 P1 : MeasureTheory.Measure X) [MeasureTheory.IsProbabilityMeasure P0]\n                                  [MeasureTheory.IsProbabilityMeasure P1],\n                                  InformationTheory.klDiv P1 P0 ≤ ENNReal.ofReal (c * N * δ ^ n) →\n                                    ∀ (pol : X → Θ),\n                                      Measurable pol →\n                                        δ ^ (n - 2) ≤ 4 * k ^ 2 * δ0 ^ 2 / (L ^ 2 * β ^ 2 * c * N) ∧\n                                          Paper1Revision54.policyGain W0 W1 P0 P1 pol ≤\n                                            Paper1Revision52.valueOfState W0 W1 *\n                                              √(c * N *\n                                                    (4 * k ^ 2 * δ0 ^ 2 / (L ^ 2 * β ^ 2 * c * N)) ^ (↑n / (↑n - 2)) /\n                                                  2)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54d.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "1b4f7adc397a5807d6984bb6981b6749943835324c498b2cb97ad51d580f738b"
+  },
+  "recordvalue_ii_twoSided": {
+   "name": "Paper1Revision54.recordvalue_ii_twoSided",
+   "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] {Θ : Type u_2}\n  [inst_1 : TopologicalSpace Θ] [CompactSpace Θ] [Nonempty Θ] [inst_4 : MeasurableSpace Θ] [OpensMeasurableSpace Θ]\n  {P : ℝ → ℝ} {α β2 Jbar k L δ0 c N : ℝ} {n : ℕ},\n  2 ≤ n →\n    0 < k →\n      0 < δ0 →\n        0 < L →\n          0 < β2 →\n            0 < c →\n              0 < N →\n                P 0 = α →\n                  (∀ (J : ℝ), 0 ≤ J → β2 * min J Jbar ≤ P J - α) →\n                    k * δ0 ^ 2 < L * β2 * Jbar →\n                      ∀ {δ : ℝ},\n                        Paper1Revision54.IsOptimalDistance P k L δ0 c N n δ →\n                          ∀ (W0 W1 : Θ → ℝ),\n                            Continuous W0 →\n                              Continuous W1 →\n                                ∀ (P0 P1 : MeasureTheory.Measure X) [MeasureTheory.IsProbabilityMeasure P0]\n                                  [MeasureTheory.IsProbabilityMeasure P1],\n                                  InformationTheory.klDiv P1 P0 ≤ ENNReal.ofReal (c * N * δ ^ n) →\n                                    ∀ (pol : X → Θ),\n                                      Measurable pol →\n                                        δ ^ (n - 1) ≤ 2 * k * δ0 / (L * β2 * c * N) ∧\n                                          Paper1Revision54.policyGain W0 W1 P0 P1 pol ≤\n                                            Paper1Revision52.valueOfState W0 W1 / √2 *\n                                                (2 * k * δ0 / (L * β2)) ^ (↑n / (2 * (↑n - 1))) *\n                                              (c * N) ^ (-1 / (2 * (↑n - 1)))",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54d.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "1b4f7adc397a5807d6984bb6981b6749943835324c498b2cb97ad51d580f738b"
+  },
+  "recordvalue_iii": {
+   "name": "Paper1Revision54.recordvalue_iii",
+   "type": "∀ {X : Type u_1} [inst : MeasurableSpace X] {Θ : Type u_2}\n  [inst_1 : TopologicalSpace Θ] [CompactSpace Θ] [Nonempty Θ] [inst_4 : MeasurableSpace Θ] [OpensMeasurableSpace Θ]\n  {P : ℝ → ℝ} {α β Jbar k L δ0 c N FA : ℝ},\n  0 < k →\n    0 < δ0 →\n      0 < L →\n        0 < β →\n          0 < c →\n            0 < N →\n              P 0 = α →\n                (∀ (J : ℝ), 0 ≤ J → β * min √J √Jbar ≤ P J - α) →\n                  k * δ0 ^ 2 < L * β * √Jbar →\n                    ∀ {δ : ℝ},\n                      Paper1Revision54.IsOptimalDistance P k L δ0 c N 4 δ →\n                        ∀ (W0 W1 : Θ → ℝ),\n                          Continuous W0 →\n                            Continuous W1 →\n                              ∀ (P0 P1 : MeasureTheory.Measure X) [MeasureTheory.IsProbabilityMeasure P0]\n                                [MeasureTheory.IsProbabilityMeasure P1],\n                                InformationTheory.klDiv P1 P0 ≤ ENNReal.ofReal (c * N * δ ^ 4) →\n                                  ∀ (pol : X → Θ),\n                                    Measurable pol →\n                                      0 < Paper1Revision52.valueOfState W0 W1 →\n                                        FA < Paper1Revision52.valueOfState W0 W1 →\n                                          Paper1Revision54.policyGain W0 W1 P0 P1 pol <\n                                              Paper1Revision52.valueOfState W0 W1 ∧\n                                            (8 * k ^ 4 * δ0 ^ 4 * Paper1Revision52.valueOfState W0 W1 ^ 2 /\n                                                  (L ^ 4 * β ^ 4 * c * (Paper1Revision52.valueOfState W0 W1 - FA) ^ 2) <\n                                                N →\n                                              Paper1Revision54.policyGain W0 W1 P0 P1 pol <\n                                                Paper1Revision52.valueOfState W0 W1 - FA)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision54d.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "1b4f7adc397a5807d6984bb6981b6749943835324c498b2cb97ad51d580f738b"
+  },
+  "fold_quadratic_bounds": {
+   "name": "Paper1Revision55a.fold_quadratic_bounds",
+   "type": "∀ (g g' g'' : ℝ → ℝ) (Dc lc ρ0 : ℝ),\n  0 < ρ0 →\n    (∀ x ∈ Set.Icc Dc (Dc + ρ0), HasDerivAt g (g' x) x) →\n      (∀ x ∈ Set.Icc Dc (Dc + ρ0), HasDerivAt g' (g'' x) x) →\n        ContinuousAt g'' Dc →\n          0 < g Dc →\n            Dc - 1 + lc * g Dc = 0 →\n              1 + lc * g' Dc = 0 →\n                0 < lc * g'' Dc →\n                  ∃ δ m2 M2 gmin gmax,\n                    0 < δ ∧\n                      δ ≤ ρ0 ∧\n                        0 < m2 ∧\n                          m2 ≤ M2 ∧\n                            0 < gmin ∧\n                              gmin ≤ gmax ∧\n                                ∀ (D lam : ℝ),\n                                  D - 1 + lam * g D = 0 →\n                                    lam < lc →\n                                      Dc < D →\n                                        D < Dc + δ →\n                                          m2 / 2 * (D - Dc) ^ 2 ≤ (lc - lam) * gmax ∧\n                                            (lc - lam) * gmin ≤ M2 / 2 * (D - Dc) ^ 2 ∧\n                                              gmin ≤ g D ∧\n                                                g D ≤ gmax ∧\n                                                  m2 / 2 * (D - Dc) ≤ 1 + lam * g' D ∧ 1 + lam * g' D ≤ M2 * (D - Dc)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision55a.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "9ea1c39998b57f82a01eb3a2e714c506ecef8df88a981cbac44b78701d71cfe3"
+  },
+  "fold_sqrt_asymptotics": {
+   "name": "Paper1Revision55a.fold_sqrt_asymptotics",
+   "type": "∀ (g g' g'' : ℝ → ℝ) (Dc lc ρ0 : ℝ),\n  0 < ρ0 →\n    (∀ x ∈ Set.Icc Dc (Dc + ρ0), HasDerivAt g (g' x) x) →\n      (∀ x ∈ Set.Icc Dc (Dc + ρ0), HasDerivAt g' (g'' x) x) →\n        ContinuousAt g'' Dc →\n          0 < g Dc →\n            Dc - 1 + lc * g Dc = 0 →\n              1 + lc * g' Dc = 0 →\n                0 < lc * g'' Dc →\n                  ∃ δ c1 c2 c3 c6,\n                    0 < δ ∧\n                      δ ≤ ρ0 ∧\n                        0 < c1 ∧\n                          0 < c2 ∧\n                            0 < c3 ∧\n                              0 < c6 ∧\n                                ∀ (D lam : ℝ),\n                                  D - 1 + lam * g D = 0 →\n                                    lam < lc →\n                                      Dc < D →\n                                        D < Dc + δ →\n                                          c1 * √(lc - lam) ≤ D - Dc ∧\n                                            D - Dc ≤ c2 * √(lc - lam) ∧\n                                              0 < 1 + lam * g' D ∧\n                                                ∀ (Dfun : ℝ → ℝ) (D' : ℝ),\n                                                  Dfun lam = D →\n                                                    HasDerivAt Dfun D' lam →\n                                                      (∀ᶠ (μ : ℝ) in nhds lam, Dfun μ - 1 + μ * g (Dfun μ) = 0) →\n                                                        c3 / √(lc - lam) ≤ -D' ∧ -D' ≤ c6 / √(lc - lam)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision55a.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "9ea1c39998b57f82a01eb3a2e714c506ecef8df88a981cbac44b78701d71cfe3"
+  },
+  "thm_S8_1_ii_iii": {
+   "name": "Paper1Revision55a.thm_S8_1_ii_iii",
+   "type": "∀ {K : ℕ},\n  0 < K →\n    ∀ (A sF sXi abar Dstar Dc : ℝ) (w r : Fin K → ℝ),\n      0 < A →\n        0 < sF →\n          0 < sXi →\n            0 ≤ abar →\n              (∀ (i : Fin K), 0 < w i) →\n                abar + 2 * A * sF * sXi ≤ Dstar →\n                  (∀ (i : Fin K), r i ≤ Dstar) →\n                    Dc ∈ Set.Ioo Dstar 1 →\n                      (∀ D ∈ Set.Ioo Dstar 1,\n                          (1 - D) / Paper1Revision55a.fragG A sF sXi abar w r D ≤\n                            (1 - Dc) / Paper1Revision55a.fragG A sF sXi abar w r Dc) →\n                        have lc := (1 - Dc) / Paper1Revision55a.fragG A sF sXi abar w r Dc;\n                        0 < lc ∧\n                          Dc - 1 + lc * Paper1Revision55a.fragG A sF sXi abar w r Dc = 0 ∧\n                            1 + lc * Paper1Revision55a.fragG' A sF sXi abar w r Dc = 0 ∧\n                              0 < lc * Paper1Revision55a.fragG'' A sF sXi abar w r Dc ∧\n                                sF ^ 2 + (CurrentMM.p1_kappaMinus A sF sXi abar Dc / Dc) ^ 2 * sXi ^ 2 < 2 * sF ^ 2 ∧\n                                  abar / Dc +\n                                        CurrentMM.p1_kappaMinus A sF sXi abar Dc / Dc *\n                                          ∑ i, (Dc - abar) * (lc * w i / (Dc - r i)) / (1 - r i) <\n                                      1 ∧\n                                    ∃ δ c1 c2 c3 c4 c5 e1 e2 c6 c7 c8,\n                                      0 < δ ∧\n                                        0 < c1 ∧\n                                          0 < c2 ∧\n                                            0 < c3 ∧\n                                              0 < c4 ∧\n                                                0 < c5 ∧\n                                                  0 < e1 ∧\n                                                    0 < e2 ∧\n                                                      0 < c6 ∧\n                                                        0 < c7 ∧\n                                                          0 < c8 ∧\n                                                            ∀ (D lam : ℝ),\n                                                              D - 1 +\n                                                                    lam * Paper1Revision55a.fragG A sF sXi abar w r D =\n                                                                  0 →\n                                                                lam < lc →\n                                                                  Dc < D →\n                                                                    D < Dc + δ →\n                                                                      c1 * √(lc - lam) ≤ D - Dc ∧\n                                                                        D - Dc ≤ c2 * √(lc - lam) ∧\n                                                                          e1 * √(lc - lam) ≤\n                                                                              D /\n                                                                                  CurrentMM.p1_kappaMinus A sF sXi abar\n                                                                                    D -\n                                                                                Dc /\n                                                                                  CurrentMM.p1_kappaMinus A sF sXi abar\n                                                                                    Dc ∧\n                                                                            D /\n                                                                                    CurrentMM.p1_kappaMinus A sF sXi\n                                                                                      abar D -\n                                                                                  Dc /\n                                                                                    CurrentMM.p1_kappaMinus A sF sXi\n                                                                                      abar Dc ≤\n                                                                                e2 * √(lc - lam) ∧\n                                                                              ⋯",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision55a.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "9ea1c39998b57f82a01eb3a2e714c506ecef8df88a981cbac44b78701d71cfe3"
+  },
+  "eqhalt_ii_prices": {
+   "name": "Paper1Revision55b.eqhalt_ii_prices",
+   "type": "∀ (W c d σ lam : ℝ) (khat x z sG sR : ℕ → ℝ) (T : ℕ) (E : ℝ),\n  0 ≤ W →\n    σ ^ 2 = 1 / 3 →\n      0 ≤ σ →\n        |c| + |d| < 1 →\n          0 ≤ lam →\n            Paper1Revision55b.IsDealerPath lam (Paper1Revision55b.kG W c d σ) khat x z T sG →\n              Paper1Revision55b.IsDealerPath lam (Paper1Revision55b.kR W c d) khat x z T sR →\n                (∀ t < T, |x t + z t| ≤ E) →\n                  lam * ∑ m ∈ Finset.range (T - 1), |Paper1Revision55b.kG W c d σ m - khat m| < 1 →\n                    lam * ∑ m ∈ Finset.range (T - 1), |Paper1Revision55b.kR W c d m - khat m| < 1 →\n                      ∀ t < T,\n                        |Paper1Revision55b.pricePath sG t - Paper1Revision55b.pricePath sR t| ≤\n                            (lam ^ 2 * ↑T *\n                                  ∑ m ∈ Finset.range (T - 1),\n                                    |Paper1Revision55b.kG W c d σ m - Paper1Revision55b.kR W c d m|) *\n                                E /\n                              ((1 - lam * ∑ m ∈ Finset.range (T - 1), |Paper1Revision55b.kG W c d σ m - khat m|) *\n                                (1 - lam * ∑ m ∈ Finset.range (T - 1), |Paper1Revision55b.kR W c d m - khat m|)) ∧\n                          |Paper1Revision55b.pricePath sG t - Paper1Revision55b.pricePath sR t| ≤\n                            lam ^ 2 * ↑T * (2 * W * |d| ^ 3 / (1 - (|c| + |d|)) ^ 4) * E /\n                              ((1 - lam * ∑ m ∈ Finset.range (T - 1), |Paper1Revision55b.kG W c d σ m - khat m|) *\n                                (1 - lam * ∑ m ∈ Finset.range (T - 1), |Paper1Revision55b.kR W c d m - khat m|))",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision55b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "3df819c59dc5b2349f7a22efe9f1f3bca03975cfef9d89b2ddc85969ec95dae8"
+  },
+  "eqhalt_ii_value_sup": {
+   "name": "Paper1Revision55b.eqhalt_ii_value_sup",
+   "type": "∀ (W c d σ lam Sig0 : ℝ) (khat : ℕ → ℝ) (T : ℕ) (B : ℝ),\n  0 ≤ W →\n    σ ^ 2 = 1 / 3 →\n      0 ≤ σ →\n        |c| + |d| < 1 →\n          0 ≤ lam →\n            0 ≤ Sig0 →\n              0 ≤ B →\n                lam * ∑ m ∈ Finset.range (T - 1), |Paper1Revision55b.kG W c d σ m - khat m| < 1 →\n                  lam * ∑ m ∈ Finset.range (T - 1), |Paper1Revision55b.kR W c d m - khat m| < 1 →\n                    |Paper1Revision55b.insiderValue Sig0 lam (Paper1Revision55b.kG W c d σ) khat T B -\n                          Paper1Revision55b.insiderValue Sig0 lam (Paper1Revision55b.kR W c d) khat T B| ≤\n                      Sig0 *\n                        (↑T * B *\n                          (lam ^ 2 * ↑T * (2 * W * |d| ^ 3 / (1 - (|c| + |d|)) ^ 4) * B /\n                            ((1 - lam * ∑ m ∈ Finset.range (T - 1), |Paper1Revision55b.kG W c d σ m - khat m|) *\n                              (1 - lam * ∑ m ∈ Finset.range (T - 1), |Paper1Revision55b.kR W c d m - khat m|))))",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision55b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "3df819c59dc5b2349f7a22efe9f1f3bca03975cfef9d89b2ddc85969ec95dae8"
+  },
+  "eqhalt_iii_budgets": {
+   "name": "Paper1Revision55b.eqhalt_iii_budgets",
+   "type": "∀ (W c d σ : ℝ),\n  0 < W →\n    0 ≤ σ →\n      σ ≤ 1 →\n        |c| + |d| < 1 →\n          HasSum (fun m => W / 2 * (c - d * σ) ^ m) (W / 2 / (1 - (c - d * σ))) ∧\n            HasSum (fun m => W / 4 * (c - d) ^ m) (W / 4 / (1 - (c - d))) ∧\n              W / 2 * (c - d * σ) ^ 0 - W / 4 * (c - d) ^ 0 = W / 4 ∧\n                (|d| ≤ (1 - c) / 4 → 2 * W / (25 * (1 - c)) ≤ W / 2 / (1 - (c - d * σ)) - W / 4 / (1 - (c - d)))",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision55b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "3df819c59dc5b2349f7a22efe9f1f3bca03975cfef9d89b2ddc85969ec95dae8"
+  },
+  "eqhalt_iii_response": {
+   "name": "Paper1Revision55b.eqhalt_iii_response",
+   "type": "∀ (W c d σ lam : ℝ) (khat sG sR : ℕ → ℝ),\n  Paper1Revision55b.IsDealerPath lam (fun m => W / 2 * (c - d * σ) ^ m) khat (fun t => if t = 0 then 1 else 0)\n      (fun x => 0) 2 sG →\n    Paper1Revision55b.IsDealerPath lam (fun m => W / 4 * (c - d) ^ m) khat (fun t => if t = 0 then 1 else 0)\n        (fun x => 0) 2 sR →\n      Paper1Revision55b.pricePath sG 1 - Paper1Revision55b.pricePath sR 1 = lam ^ 2 * (W / 4)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision55b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "3df819c59dc5b2349f7a22efe9f1f3bca03975cfef9d89b2ddc85969ec95dae8"
+  },
+  "kernel_gap_l1_le": {
+   "name": "Paper1Revision55b.kernel_gap_l1_le",
+   "type": "∀ (W c d σ : ℝ),\n  0 ≤ W →\n    σ ^ 2 = 1 / 3 →\n      0 ≤ σ →\n        |c| + |d| < 1 →\n          ∀ (T : ℕ),\n            ∑ m ∈ Finset.range T, |Paper1Revision55b.kG W c d σ m - Paper1Revision55b.kR W c d m| ≤\n              2 * W * |d| ^ 3 / (1 - (|c| + |d|)) ^ 4",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision55b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "3df819c59dc5b2349f7a22efe9f1f3bca03975cfef9d89b2ddc85969ec95dae8"
+  },
+  "cor_eqdisclosure_i": {
+   "name": "Paper1Revision55c.cor_eqdisclosure_i",
+   "type": "∀ {K : ℕ} (P : Paper1Revision55c.PosEq K) {ξ Hs x : ℕ → ℝ} {u : Fin K → ℕ → ℝ},\n  Paper1Revision55c.IsEqPath P ξ Hs x u →\n    ∀ (sigma_f : ℝ),\n      0 < sigma_f →\n        (∀ (i : Fin K) (t : ℕ), u i (t + 1) = P.r i * u i t + P.w i * x t) ∧\n          (∀ (i : Fin K), 0 < P.w i) ∧\n            (∀ (t : ℕ),\n                x (t + 1) = P.astar * x t + P.kstar * (ξ (t + 1) + ∑ i, (P.D - P.ab) / (P.D - P.r i) * u i (t + 1))) ∧\n              (∀ (i : Fin K) (t : ℕ),\n                  (P.D - P.ab) / (P.D - P.r i) * u i (t + 1) =\n                    P.r i * ((P.D - P.ab) / (P.D - P.r i) * u i t) + P.wt i * x t) ∧\n                0 ≤ P.astar ∧\n                  P.astar < 1 ∧\n                    0 < P.kstar ∧\n                      (∀ (i : Fin K), 0 < P.wt i) ∧\n                        P.astar + P.kstar * ∑ i, P.wt i / (1 - P.r i) < 1 ∧\n                          ∀ (i : Fin K) (t : ℕ),\n                            u i (t + 1) - P.r i * u i t = P.w i * x t ∧ 0 < P.kstar ^ 2 * P.sX2 / sigma_f ^ 2",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision55c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "87f57910f7efa32a918c79a4850bb6b1cf9cbf6c2a025dc96f2c55689c8a2f5f"
+  },
+  "cor_eqdisclosure_ii_pair": {
+   "name": "Paper1Revision55c.cor_eqdisclosure_ii_pair",
+   "type": "∀ (L : ℕ) (as ks c d W s sF2 sX2 : ℝ) (N T : ℕ)\n  (qtilde rate qtilde' rate' : Fin (L + 1) → ℝ) (variance : NNReal),\n  variance ≠ 0 →\n    0 ≤ as →\n      as < 1 →\n        0 < ks →\n          0 < sF2 →\n            0 < sX2 →\n              0 < d →\n                d ≤ c →\n                  c + d < 1 →\n                    0 < W →\n                      |as| + |ks| * (W / (1 - (c + d))) ≤ s →\n                        s < 1 →\n                          (∀ (i : Fin (L + 1)), 1 - rate i = c + d * CurrentMM.gridNode L (2 * ↑i + 1)) →\n                            (∀ (i : Fin (L + 1)), 1 - rate' i = c + d * CurrentMM.gridNode L (2 * ↑i)) →\n                              (∀ (i : Fin (L + 1)),\n                                  qtilde i * rate i = W * ↑((2 * L + 1).choose (2 * ↑i + 1)) / 2 ^ (2 * L)) →\n                                (∀ (i : Fin (L + 1)),\n                                    qtilde' i * rate' i = W * ↑((2 * L + 1).choose (2 * ↑i)) / 2 ^ (2 * L)) →\n                                  ∃ P P',\n                                    P.A = P'.A ∧\n                                      P.sF2 = P'.sF2 ∧\n                                        P.sX2 = P'.sX2 ∧\n                                          P.ab = P'.ab ∧\n                                            P.κ = P'.κ ∧\n                                              P.D = P'.D ∧\n                                                (∀ (i : Fin (L + 1)), P.r i = 1 - rate i) ∧\n                                                  (∀ (i : Fin (L + 1)), P'.r i = 1 - rate' i) ∧\n                                                    P.astar = as ∧\n                                                      P.kstar = ks ∧\n                                                        P'.astar = as ∧\n                                                          P'.kstar = ks ∧\n                                                            (∀ (i : Fin (L + 1)), P.wt i = qtilde i * rate i) ∧\n                                                              (∀ (i : Fin (L + 1)), P'.wt i = qtilde' i * rate' i) ∧\n                                                                ∀ (α₀ β₀ : ℝ),\n                                                                  α₀ + β₀ < 1 →\n                                                                    ∀ (Ev : Set (CurrentMM.ObservationRecord (N * T))),\n                                                                      MeasurableSet Ev →\n                                                                        (CurrentMM.gaussianRecordLaw (N * T)\n                                                                                  (CurrentMM.p1RepeatedMean N T\n                                                                                    (CurrentMM.actualCohortImpulse as ks\n                                                                                      qtilde rate))\n                                                                                  variance).real\n                                                                              Ev ≤\n                                                                            α₀ →\n                                                                          (CurrentMM.gaussianRecordLaw (N * T)\n                                                                                    (CurrentMM.p1RepeatedMean N T\n                                                                                      (CurrentMM.actualCohortImpulse as\n                                                                                        ks qtilde' rate'))\n                                                                                    variance).real\n                                                                                Evᶜ ≤\n                                                                              β₀ →\n                                                                            4 * ↑variance * (1 - α₀ - β₀) ^ 2 /\n                                                                                  (2 * ks ^ 2 * W /\n                                                                                      ((1 - (c + d)) ^ (2 * L + 2) *\n                                                                                        (1 - s) ^ 2)) ^\n                                                                                    2 /\n                                                                                d ^ (4 * (L + 1) - 2) ≤\n                                                                              ↑N",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision55c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "87f57910f7efa32a918c79a4850bb6b1cf9cbf6c2a025dc96f2c55689c8a2f5f"
+  },
+  "eq_disclosure_factors": {
+   "name": "Paper1Revision55c.eq_disclosure_factors",
+   "type": "∀ (K : ℕ),\n  1 ≤ K →\n    ∀ (Δ c C Np : ℝ),\n      0 < Δ →\n        0 < c →\n          0 < C →\n            c / Δ ^ (4 * K - 2) ≤ Np →\n              (∀ (Nt : ℝ), 0 < Nt → Nt ≤ C → c / C / Δ ^ (4 * K - 2) ≤ Np / Nt) ∧\n                ∀ (Nt : ℝ), 0 < Nt → Nt ≤ C / Δ ^ 2 → c / C / Δ ^ (4 * K - 4) ≤ Np / Nt",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision55c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "87f57910f7efa32a918c79a4850bb6b1cf9cbf6c2a025dc96f2c55689c8a2f5f"
+  },
+  "eq_tagged_inversion": {
+   "name": "Paper1Revision55c.eq_tagged_inversion",
+   "type": "∀ {K : ℕ} (P : Paper1Revision55c.PosEq K) {Hs x : ℕ → ℝ} {u : Fin K → ℕ → ℝ},\n  Paper1Revision55c.IsEqPath P (fun t => if t = 0 then 1 else 0) Hs x u →\n    Hs 0 = 0 → (∀ (i : Fin K), u i 0 = 0) → ∀ (i : Fin K), P.w i = u i 1 / x 0 ∧ P.r i = (u i 2 / P.w i - x 1) / x 0",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision55c.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "87f57910f7efa32a918c79a4850bb6b1cf9cbf6c2a025dc96f2c55689c8a2f5f"
+  },
+  "lem_cm_of_recursion": {
+   "name": "Paper1Revision56.lem_cm_of_recursion",
+   "type": "∀ {n : ℕ} (a κ : ℝ) (q η : Fin n → ℝ),\n  0 ≤ a →\n    0 < κ →\n      (∀ (i : Fin n), 0 ≤ q i) →\n        (∀ (i : Fin n), 0 < η i) →\n          (∀ (i : Fin n), η i < 1) →\n            a + κ * ∑ i, q i < 1 →\n              ∀ (h : ℕ → ℝ),\n                h 0 = κ →\n                  (∀ (t : ℕ),\n                      h (t + 1) = a * h t + κ * ∑ m ∈ Finset.range (t + 1), CurrentMM.cohortKernel q η m * h (t - m)) →\n                    (∃ ω lam,\n                        (∀ (ℓ : Fin (n + 2)), 0 ≤ ω ℓ) ∧\n                          ∑ ℓ, ω ℓ = κ ∧\n                            (∀ (ℓ : Fin (n + 2)), 0 ≤ lam ℓ ∧ lam ℓ < 1) ∧ ∀ (j : ℕ), h j = ∑ ℓ, ω ℓ * lam ℓ ^ j) ∧\n                      Paper1Revision56.CompletelyMonotoneSeq h ∧ Antitone h ∧ ∀ (j : ℕ), h j ≤ h 0",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision56a.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "fe5dcc1370cc4b2c391673695671a40838c0966d2d35b1716b95c321eb8e98fd"
+  },
+  "lem_cm_positive_price_response": {
+   "name": "Paper1Revision56.lem_cm_positive_price_response",
+   "type": "∀ {n : ℕ} (a κ : ℝ) (q η : Fin n → ℝ),\n  0 ≤ a →\n    0 < κ →\n      (∀ (i : Fin n), 0 ≤ q i) →\n        (∀ (i : Fin n), 0 < η i) →\n          (∀ (i : Fin n), η i < 1) →\n            a + κ * ∑ i, q i < 1 →\n              (∃ ω lam,\n                  (∀ (ℓ : Fin (n + 2)), 0 ≤ ω ℓ) ∧\n                    ∑ ℓ, ω ℓ = κ ∧\n                      (∀ (ℓ : Fin (n + 2)), 0 ≤ lam ℓ ∧ lam ℓ < 1) ∧\n                        ∀ (j : ℕ), CurrentMM.actualCohortImpulse a κ q η j = ∑ ℓ, ω ℓ * lam ℓ ^ j) ∧\n                Paper1Revision56.CompletelyMonotoneSeq (CurrentMM.actualCohortImpulse a κ q η) ∧\n                  Antitone (CurrentMM.actualCohortImpulse a κ q η) ∧\n                    CurrentMM.actualCohortImpulse a κ q η 0 = κ ∧\n                      (∀ (j : ℕ), CurrentMM.actualCohortImpulse a κ q η j ≤ κ) ∧\n                        ⨆ t, ‖Paper1Revision56.priceRow a κ q η t‖ = 1",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision56a.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "fe5dcc1370cc4b2c391673695671a40838c0966d2d35b1716b95c321eb8e98fd"
+  },
+  "rents_exact_order": {
+   "name": "Paper1Revision56b.rents_exact_order",
+   "type": "∀ {T : ℕ} (Sig0 lam : ℝ) (dk : ℕ → ℝ),\n  0 ≤ Sig0 →\n    0 < lam →\n      lam * ↑T * Paper1Revision56b.kernelErr T dk ≤ (1 - lam * Paper1Revision56b.kernelErr T dk) / 4 →\n        ((∀ m ∈ Finset.range (T - 1), dk m ≤ 0) →\n            Sig0 * Paper1Revision56b.kernelErr T dk / (↑T + 1) ^ 2 -\n                Sig0 * lam * (25 * ↑T + 5) / 4 * Paper1Revision56b.kernelErr T dk ^ 2 ≤\n              Paper1Revision56b.rentValue T Sig0 lam dk - Paper1Revision56b.rentValue T Sig0 lam 0) ∧\n          ((∀ m ∈ Finset.range (T - 1), 0 ≤ dk m) →\n            Paper1Revision56b.rentValue T Sig0 lam dk - Paper1Revision56b.rentValue T Sig0 lam 0 ≤\n              -(Sig0 * Paper1Revision56b.kernelErr T dk / (↑T + 1) ^ 2) +\n                Sig0 * lam * (25 * ↑T + 5) / 4 * Paper1Revision56b.kernelErr T dk ^ 2)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision56b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "de83d3707d8e4d2da76af914b77c722eb40dfdc3147996eb798da398b5c65c4a"
+  },
+  "rents_part_i": {
+   "name": "Paper1Revision56b.rents_part_i",
+   "type": "∀ {T : ℕ} {Ω : Type u_1} [inst : MeasurableSpace Ω] (P : MeasureTheory.Measure Ω)\n  [MeasureTheory.IsProbabilityMeasure P] (lam : ℝ) (k kh : ℕ → ℝ) (Sig0 : ℝ),\n  0 < Sig0 →\n    ∀ (v : Ω → ℝ) (z : Ω → Fin T → ℝ) (s : (Fin T → ℝ) → Ω → Fin T → ℝ),\n      MeasureTheory.Integrable v P →\n        MeasureTheory.Integrable (fun ω => v ω ^ 2) P →\n          ∫ (ω : Ω), v ω ∂P = 0 →\n            ∫ (ω : Ω), v ω ^ 2 ∂P = Sig0 →\n              (∀ (t : Fin T), MeasureTheory.Integrable (fun ω => z ω t) P) →\n                ProbabilityTheory.IndepFun v z P →\n                  (∀ (b : Fin T → ℝ) (ω : Ω), Paper1Revision56b.IsDealerPath lam k kh (v ω • b) (z ω) (s b ω)) →\n                    (∀ (b : Fin T → ℝ),\n                        ∫ (ω : Ω), Paper1Revision56b.insiderProfit (v ω) (v ω • b) (s b ω) ∂P =\n                          Sig0 *\n                            (Paper1Revision56b.onesVec T ⬝ᵥ b -\n                              b ⬝ᵥ (Paper1Revision56b.rentA T lam (k - kh)).mulVec b)) ∧\n                      ((Paper1Revision56b.rentQ T lam (k - kh)).PosDef →\n                        have bs :=\n                          (1 / 2) • (Paper1Revision56b.rentQ T lam (k - kh))⁻¹.mulVec (Paper1Revision56b.onesVec T);\n                        (∀ (b : Fin T → ℝ),\n                            ∫ (ω : Ω), Paper1Revision56b.insiderProfit (v ω) (v ω • b) (s b ω) ∂P ≤\n                              ∫ (ω : Ω), Paper1Revision56b.insiderProfit (v ω) (v ω • bs) (s bs ω) ∂P) ∧\n                          (∀ (b : Fin T → ℝ),\n                              ∫ (ω : Ω), Paper1Revision56b.insiderProfit (v ω) (v ω • b) (s b ω) ∂P =\n                                  ∫ (ω : Ω), Paper1Revision56b.insiderProfit (v ω) (v ω • bs) (s bs ω) ∂P →\n                                b = bs) ∧\n                            ∫ (ω : Ω), Paper1Revision56b.insiderProfit (v ω) (v ω • bs) (s bs ω) ∂P =\n                              Sig0 / 4 *\n                                Paper1Revision56b.onesVec T ⬝ᵥ\n                                  (Paper1Revision56b.rentQ T lam (k - kh))⁻¹.mulVec (Paper1Revision56b.onesVec T))",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision56b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "de83d3707d8e4d2da76af914b77c722eb40dfdc3147996eb798da398b5c65c4a"
+  },
+  "rents_part_ii": {
+   "name": "Paper1Revision56b.rents_part_ii",
+   "type": "∀ {T : ℕ} (Sig0 lam : ℝ) (dk : ℕ → ℝ),\n  0 ≤ Sig0 →\n    0 < lam →\n      lam * ↑T * Paper1Revision56b.kernelErr T dk ≤ (1 - lam * Paper1Revision56b.kernelErr T dk) / 4 →\n        (Paper1Revision56b.rentQ T lam dk).PosDef ∧\n          |Paper1Revision56b.rentValue T Sig0 lam dk - Paper1Revision56b.rentValue T Sig0 lam 0| ≤\n            2 * Sig0 * ↑T ^ 2 * Paper1Revision56b.kernelErr T dk / (1 - lam * Paper1Revision56b.kernelErr T dk)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision56b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "de83d3707d8e4d2da76af914b77c722eb40dfdc3147996eb798da398b5c65c4a"
+  },
+  "rents_part_iii": {
+   "name": "Paper1Revision56b.rents_part_iii",
+   "type": "∀ {T : ℕ} (Sig0 lam : ℝ) (dk : ℕ → ℝ),\n  0 ≤ Sig0 →\n    0 < lam →\n      lam * ↑T * Paper1Revision56b.kernelErr T dk ≤ (1 - lam * Paper1Revision56b.kernelErr T dk) / 4 →\n        Paper1Revision56b.rentValue T Sig0 lam 0 = Sig0 * ↑T / (2 * lam * (↑T + 1)) ∧\n          (∀ m ∈ Finset.range (T - 1), 0 < Paper1Revision56b.rentWeight T m) ∧\n            |Paper1Revision56b.rentValue T Sig0 lam dk -\n                  (Paper1Revision56b.rentValue T Sig0 lam 0 -\n                    Sig0 * ∑ m ∈ Finset.range (T - 1), Paper1Revision56b.rentWeight T m * dk m)| ≤\n              Sig0 * lam * (25 * ↑T + 5) / 4 * Paper1Revision56b.kernelErr T dk ^ 2",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision56b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "de83d3707d8e4d2da76af914b77c722eb40dfdc3147996eb798da398b5c65c4a"
+  },
+  "rents_part_iv": {
+   "name": "Paper1Revision56b.rents_part_iv",
+   "type": "∀ {T : ℕ} {Ω : Type u_1} [inst : MeasurableSpace Ω] (P : MeasureTheory.Measure Ω)\n  (Sig0 lam : ℝ),\n  0 ≤ Sig0 →\n    0 < lam →\n      ∀ (dk : ℕ → Ω → ℕ → ℝ),\n        (∀ (η : ℝ),\n            0 < η → ∃ M N, ∀ n ≥ N, ENNReal.ofReal (1 - η) ≤ P {ω | Paper1Revision56b.kernelErr T (dk n ω) ≤ M / √↑n}) →\n          ∀ (η : ℝ),\n            0 < η →\n              ∃ M' N',\n                ∀ n ≥ N',\n                  ENNReal.ofReal (1 - η) ≤\n                    P\n                      {ω |\n                        |Paper1Revision56b.rentValue T Sig0 lam (dk n ω) - Paper1Revision56b.rentValue T Sig0 lam 0| ≤\n                          M' / √↑n}",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision56b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "de83d3707d8e4d2da76af914b77c722eb40dfdc3147996eb798da398b5c65c4a"
+  },
+  "interv_i_identified": {
+   "name": "Paper1Revision57.interv_i_identified",
+   "type": "∀ {Pop : Type u_1} {FlowMap : Type u_2} {Law : Type u_3} {Action : Type u_4}\n  (flow : Pop → FlowMap) (obs : FlowMap → Law) (ℓ : Action → FlowMap → ℝ) (loss : Action → Pop → ℝ) (c : ℝ),\n  Set.InjOn obs (Set.range flow) →\n    (∀ (a : Action) (p : Pop), loss a p = ℓ a (flow p)) →\n      ∃ G, ∀ (p : Pop), Paper1Revision57.safeSet loss c p = G (obs (flow p))",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision57.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "af562182ccc908ddd9f87520c486c4f0250f54bc10b58638002ac7f3f5d38d02"
+  },
+  "pinsker_envelope_randomized": {
+   "name": "Paper1Revision57.pinsker_envelope_randomized",
+   "type": "∀ {Ω : Type u_1} [inst : MeasurableSpace Ω]\n  (P0 P1 : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P0] [MeasureTheory.IsProbabilityMeasure P1]\n  (φ : Ω → ℝ),\n  Measurable φ →\n    (∀ (x : Ω), 0 ≤ φ x) →\n      (∀ (x : Ω), φ x ≤ 1) →\n        ∀ {α J : ℝ},\n          ∫ (x : Ω), φ x ∂P0 ≤ α → InformationTheory.klDiv P1 P0 ≤ ENNReal.ofReal J → ∫ (x : Ω), φ x ∂P1 - α ≤ √(J / 2)",
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "source": "research_extension/paper1_publication_revision/PublicationRevision57b.lean",
+   "kind": "standalone file compiled by CI",
+   "source_sha256": "9d6226b6680b3a9c1bb7cd4894a9d3c0445a4bc150feaef8ee0620922677e4e2"
+  },
   "compare_double": {
    "name": "Paper1Revision6.compare_double",
    "type": "∀ (k D0 D : ℝ),\n  0 ≤ k → 0 ≤ D → 3 * D ≤ D0 → k * D0 * D ≤ k * (D0 - D) ^ 2 - k * (D0 - 2 * D) ^ 2",
@@ -3521,30 +4373,6 @@
   "halt_guarantee_attained": {
    "name": "Paper1Revision8.halt_guarantee_attained",
    "type": "∀ {ι : Type u_1} [inst : Fintype ι] [inst_1 : Nonempty ι] [DecidableEq ι]\n  (H : ι → ℝ) (F : ι), ∃ σ, H (σ F) = Finset.univ.inf' ⋯ H",
-   "axioms": [
-    "propext",
-    "Classical.choice",
-    "Quot.sound"
-   ],
-   "source": "research_extension/paper1_publication_revision/PublicationRevision8.lean",
-   "source_sha256": "0483bac10a79c56bda060e9537006cea60e3a9c009da1a09a3e57acb3e115476",
-   "kind": "standalone file compiled by CI"
-  },
-  "interv_same": {
-   "name": "Paper1Revision8.interv_same",
-   "type": "∀ {Pop : Type u_1} {Flow : Type u_2} {Law : Type u_3} (F : Pop → Flow) (law : Flow → Law)\n  (act : Law → ℝ) (A B : Pop), F A = F B → act (law (F A)) = act (law (F B))",
-   "axioms": [
-    "propext",
-    "Classical.choice",
-    "Quot.sound"
-   ],
-   "source": "research_extension/paper1_publication_revision/PublicationRevision8.lean",
-   "source_sha256": "0483bac10a79c56bda060e9537006cea60e3a9c009da1a09a3e57acb3e115476",
-   "kind": "standalone file compiled by CI"
-  },
-  "interv_tv": {
-   "name": "Paper1Revision8.interv_tv",
-   "type": "∀ (pSafe pUnsafe δ : ℝ), |pSafe - pUnsafe| ≤ δ → pSafe - δ ≤ pUnsafe",
    "axioms": [
     "propext",
     "Classical.choice",

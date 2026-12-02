@@ -541,8 +541,9 @@ def run_audit_checks():
           ev_ok, "evidence_sources_1202.json facts in the text; found in the downloaded documents "
           "(evidence_sources_verified.json); no unrecorded number in the episodes")
 
-    # Section 8.2 (Taiwan) and Supplement Tables tab:p1m_sensitivity and tab:p1t_all: every number is checked against
-    # the saved result files (or, for constants, the protocol), and no number in that scope is left unchecked.
+    # Section 8.2 (Taiwan), Supplement Tables tab:p1m_sensitivity and tab:p1t_all, and Supplement Sections sec:p1t and
+    # app:barrier (taiwan_numbers_supp_1202.json, complete since 2 December 2026): every number is checked against the
+    # saved result files (or, for constants, the protocol), and no number in that scope is left unchecked.
     tw_ok, tw_detail = False, "verify_taiwan_numbers.py did not run"
     try:
         import importlib.util
@@ -555,12 +556,13 @@ def run_audit_checks():
             tw_rc = tw_mod.main()
         tw_rep = json.loads((HERE / "taiwan_numbers_verified.json").read_text())
         tw_ok = (tw_rc == 0 and tw_rep.get("all_ok") is True and not tw_rep.get("uncovered")
-                 and tw_rep.get("n_data_values", 0) >= 390)
+                 and tw_rep.get("n_data_values", 0) >= 986
+                 and json.loads((HERE / "taiwan_numbers_supp_1202.json").read_text()).get("complete") is True)
         tw_detail = (f"{tw_rep.get('n_numbers_checked')} numbers, {tw_rep.get('n_data_values')} matched to saved "
                      f"outputs, uncovered {len(tw_rep.get('uncovered', []))}")
     except Exception as exc:  # noqa: BLE001
         tw_detail = f"{type(exc).__name__}: {exc}"
-    check(75, "Taiwan numbers (main Section 8.2, Tables S-p1m_sensitivity and S-p1t_all) match the saved outputs",
+    check(75, "Taiwan numbers (main Section 8.2; Supplement Sections S16 and S19 with their tables) match the saved outputs",
           tw_ok, tw_detail)
 
     # Theorems 7.3 and 7.4: every deterministic value quoted in their numerical checks is certified by ball arithmetic

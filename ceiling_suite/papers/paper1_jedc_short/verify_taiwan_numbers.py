@@ -5,8 +5,10 @@ Supplement Tables tab:p1m_sensitivity and tab:p1t_all.
 
 taiwan_numbers_1202.json lists claims. Each claim names a document ("main" or "supp"), an exact text snippet, and one
 value per number in the snippet, in order:
-  "K:path/to/leaf"   a value in a saved result file (K names the file in "sources"; list indices as [i]);
-  "=expression"      a value computed from saved values, with v("K:path") inside the expression;
+  "K:path/to/leaf"   a value in a saved result file (K names the file in "sources"; list indices as [i]; a source
+                     may be a member of a zip, "archive.zip::member", and a .jsonl source is a list of records);
+  "=expression"      a value computed from saved values, with v("K:path") (numbers), raw("K:path") (any value) and
+                     ledger_rows() (the rows of EMPIRICAL_LEDGER.md) inside the expression;
   "@P:text"          a constant fixed by a protocol file (P names it in "texts"), checked to contain the text;
   "#reason"          not a data value (a year, a date, a lag index, a design constant), with the reason.
 Several values joined by " && " must all agree with the one printed number.
@@ -116,6 +118,22 @@ def _get(obj, path):
     return obj
 
 
+def _read(rel):
+    """Text of a file under ceiling_suite/p1_empirics, or of a member of a zip there ('archive.zip::member')."""
+    if '::' in rel:
+        import zipfile
+        archive, member = rel.split('::', 1)
+        with zipfile.ZipFile(EMP / archive) as z:
+            return z.read(member).decode()
+    return (EMP / rel).read_text()
+
+
+def ledger_rows():
+    """Rows of the outcome table of EMPIRICAL_LEDGER.md as lists of stripped cells (0 ID, 1 observation, 4 result)."""
+    return [[c.strip() for c in line.strip().strip('|').split('|')]
+            for line in (EMP / 'EMPIRICAL_LEDGER.md').read_text().splitlines() if line.startswith('| E')]
+
+
 def _num(mant):
     return float(mant.replace('{,}', '').replace(',', ''))
 
@@ -142,10 +160,9 @@ def main():
             spec.setdefault('texts', {}).update(more.get('texts', {}))
             spec['scope'] += more.get('scope', [])
             spec['claims'] += more.get('claims', [])
-    data = {}
-    for key, rel in spec['sources'].items():
-        p = EMP / rel
-        data[key] = json.loads(p.read_text())
+    data = {key: json.loads(_read(rel)) if not rel.endswith('.jsonl') else
+            [json.loads(line) for line in _read(rel).splitlines() if line.strip()]
+            for key, rel in spec['sources'].items()}
 
     def raw(ref):
         key, path = ref.split(':', 1)
@@ -154,8 +171,8 @@ def main():
     def v(ref):
         return float(raw(ref))
 
-    protocols = {k: (EMP / rel).read_text() for k, rel in spec.get('texts', {}).items()}
-    env = {'v': v, 'raw': raw, 'math': math, 'sqrt': math.sqrt, 'Fraction': Fraction}
+    protocols = {k: _read(rel) for k, rel in spec.get('texts', {}).items()}
+    env = {'v': v, 'raw': raw, 'math': math, 'sqrt': math.sqrt, 'Fraction': Fraction, 'ledger_rows': ledger_rows}
 
     def check_one(spec_v, mant, exp, dec):
         """Returns a problem string, or None if the printed number agrees with spec_v."""

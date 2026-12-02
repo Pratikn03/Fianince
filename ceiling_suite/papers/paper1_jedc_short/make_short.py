@@ -47,6 +47,7 @@ import ssrn_1202  # noqa: E402  (SSRN working-paper front: abstract, introductio
 import clarity_1202  # noqa: E402  (clarity edits, 2 December 2026)
 import theorems_1202  # noqa: E402  (readable theorem statements, 2 December 2026)
 import evidence_1202  # noqa: E402  (evidence beyond Taiwan, 2 December 2026)
+import closure_1202b  # noqa: E402  (remaining on-paper steps closed or bypassed, 2 December 2026)
 
 MOVED = {}  # blocks moved to the supplement by sharpen_1127
 SRC = HERE / 'received' / 'Paper1_JEDC_final.tex'
@@ -766,6 +767,7 @@ $K = 3$ & $0.5 \pm 0.1$   & $0.8\text{--}1.4$  & $2.0 \times 10^8$ & $1.3 \times
     t = clarity_1202.main_text(t)
     t = theorems_1202.main_text(t)
     t = evidence_1202.main_text(t)
+    t = closure_1202b.main_text(t)
     MOVED.clear()
     MOVED.update(moved)
     MOVED['_main_tex'] = pre

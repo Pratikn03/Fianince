@@ -1,0 +1,5 @@
+import PublicationRevision57
+
+#print axioms Paper1Revision57.interv_i_identified
+#print axioms Paper1Revision57.interv_i_same_law
+#print axioms Paper1Revision57.interv_i_instance
