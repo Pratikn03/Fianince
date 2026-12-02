@@ -1,0 +1,33 @@
+import PublicationRevision49a
+
+#print axioms Paper1Revision49.Mixture.exp_mono
+#print axioms Paper1Revision49.Mixture.exp_affine
+#print axioms Paper1Revision49.Mixture.exp_const
+#print axioms Paper1Revision49.Mixture.exp_le
+#print axioms Paper1Revision49.Mixture.le_exp
+#print axioms Paper1Revision49.Mixture.exists_pos
+#print axioms Paper1Revision49.Mixture.eq_of_exp_le
+#print axioms Paper1Revision49.Mixture.eq_of_le_exp
+#print axioms Paper1Revision49.Mixture.exp_of_pure
+#print axioms Paper1Revision49.Mixture.exp_comm
+#print axioms Paper1Revision49.Mixture.two_exp
+#print axioms Paper1Revision49.IsMixedNash.no_mixed_deviation
+#print axioms Paper1Revision49.supPay_zero
+#print axioms Paper1Revision49.supPay_of_ne
+#print axioms Paper1Revision49.traderLoss_zero
+#print axioms Paper1Revision49.traderLoss_of_ne'
+#print axioms Paper1Revision49.exists_crossing
+#print axioms Paper1Revision49.deviation_le_zero
+#print axioms Paper1Revision49.twoPoint_isMixedNash
+#print axioms Paper1Revision49.half_le_of_small_stake
+#print axioms Paper1Revision49.lower_of_premium
+#print axioms Paper1Revision49.exists_mixed_equilibrium
+#print axioms Paper1Revision49.Mixture.exp_neg
+#print axioms Paper1Revision49.exists_traderBR
+#print axioms Paper1Revision49.IsMixedNash.support_bestResponse
+#print axioms Paper1Revision49.equilibrium_randomizes
+#print axioms Paper1Revision49.jumpCost_zero
+#print axioms Paper1Revision49.jumpCost_min
+#print axioms Paper1Revision49.jumpCost_other
+#print axioms Paper1Revision49.jumpCost_ge
+#print axioms Paper1Revision49.no_mixed_equilibrium_of_jump

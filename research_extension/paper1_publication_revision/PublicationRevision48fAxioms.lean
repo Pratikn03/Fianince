@@ -1,0 +1,6 @@
+import PublicationRevision48f
+
+#print axioms Paper1Revision48.targetK_margin_eventually_half
+#print axioms Paper1Revision48.pair_in_class
+#print axioms Paper1Revision48.haltLargestBudget_rule
+#print axioms Paper1Revision48.thm_7_1_ii_hard_pair_decides

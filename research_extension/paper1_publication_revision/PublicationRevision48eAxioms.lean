@@ -1,0 +1,8 @@
+import PublicationRevision48e
+
+#print axioms Paper1Revision48.confLog_eq
+#print axioms Paper1Revision48.confLog_spec
+#print axioms Paper1Revision48.div_sqrt_le_of_sq
+#print axioms Paper1Revision48.passive_prony_recovery_exp
+#print axioms Paper1Revision48.thm_7_1_ii_upper_logconf
+#print axioms Paper1Revision48.thm_7_1_ii_decide_logconf

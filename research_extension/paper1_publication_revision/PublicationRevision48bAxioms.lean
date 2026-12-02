@@ -1,0 +1,10 @@
+import PublicationRevision48b
+
+#print axioms Paper1Revision48.kernelTap_cut_full
+#print axioms Paper1Revision48.kernelTap_cut_pilot
+#print axioms Paper1Revision48.passive_tap_failure
+#print axioms Paper1Revision48.pilot_passive_composition
+#print axioms Paper1Revision48.one_div_pow_le_max
+#print axioms Paper1Revision48.thm_7_5_iii_general_passive
+#print axioms Paper1Revision48.max_one_div_pow
+#print axioms Paper1Revision48.thm_7_5_iii_passive_common_spacing

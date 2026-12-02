@@ -1,0 +1,15 @@
+import PublicationRevision47a
+
+#print axioms Paper1Revision47.llr_tilt_exists
+#print axioms Paper1Revision47.exp_half_le_amgm
+#print axioms Paper1Revision47.half_tilt_set_bound
+#print axioms Paper1Revision47.gaussian_bhattacharyya_converse
+#print axioms Paper1Revision47.minimaxError
+#print axioms Paper1Revision47.minimaxError_le
+#print axioms Paper1Revision47.le_minimaxError
+#print axioms Paper1Revision47.gaussian_bhattacharyya_minimax
+#print axioms Paper1Revision47.tilt_contrast_le_two_half
+#print axioms Paper1Revision47.chernoffExponent_le_two_half
+#print axioms Paper1Revision47.chernoffInfo_bracket
+#print axioms Paper1Revision47.continuous_symbol_chernoff_bracket
+#print axioms Paper1Revision47.passive_class_chernoff_bracket

@@ -1,0 +1,30 @@
+import PublicationRevision47c
+
+#print axioms Paper1Revision47.wLLR
+#print axioms Paper1Revision47.wLLR_measurable
+#print axioms Paper1Revision47.tiltVar
+#print axioms Paper1Revision47.tiltVar_coe
+#print axioms Paper1Revision47.tiltVar_pos
+#print axioms Paper1Revision47.diagChernoffLog
+#print axioms Paper1Revision47.tiltMean
+#print axioms Paper1Revision47.pi_gaussian_withDensity
+#print axioms Paper1Revision47.wLLR_tilt
+#print axioms Paper1Revision47.real_le_of_ennreal
+#print axioms Paper1Revision47.tilt_change_of_measure
+#print axioms Paper1Revision47.pi_gaussian_eq_map_scale
+#print axioms Paper1Revision47.tilt_llr_tail
+#print axioms Paper1Revision47.diag_tilt_converse
+#print axioms Paper1Revision47.tiltMean_sign
+#print axioms Paper1Revision47.tilt_denom_ge
+#print axioms Paper1Revision47.tilt_eig_le
+#print axioms Paper1Revision47.tiltMean_lipschitz
+#print axioms Paper1Revision47.discrete_ivt
+#print axioms Paper1Revision47.chernoffLog_eq_diag
+#print axioms Paper1Revision47.conj_diag_eq_quad
+#print axioms Paper1Revision47.toeplitz_whitened_band
+#print axioms Paper1Revision47.toeplitz_tilt_converse_step
+#print axioms Paper1Revision47.continuous_symbol_chernoff_converse
+#print axioms Paper1Revision47.continuous_symbol_chernoff_exact
+#print axioms Paper1Revision47.passive_class_chernoff_exact
+#print axioms Paper1Revision47.passive_delta_pair_chernoff_exact
+#print axioms Paper1Revision47.passive_tau_pair_chernoff_exact

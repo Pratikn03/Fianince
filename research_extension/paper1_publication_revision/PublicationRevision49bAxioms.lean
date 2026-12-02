@@ -1,0 +1,29 @@
+import PublicationRevision49b
+
+#print axioms Paper1Revision49.Phi_sub_ge
+#print axioms Paper1Revision49.Phi_sub_le
+#print axioms Paper1Revision49.stdPDF_le_inv
+#print axioms Paper1Revision49.stdPDF_shift_le
+#print axioms Paper1Revision49.zq_gap
+#print axioms Paper1Revision49.zq_gap_half
+#print axioms Paper1Revision49.oneSided_premium_increment
+#print axioms Paper1Revision49.oneSided_power_increment_large
+#print axioms Paper1Revision49.oneSided_alphaRegular
+#print axioms Paper1Revision49.oneSided_mono_alpha
+#print axioms Paper1Revision49.oneSided_lip_alpha
+#print axioms Paper1Revision49.twoSided_premium_increment
+#print axioms Paper1Revision49.twoSided_power_increment_large
+#print axioms Paper1Revision49.twoSided_power_increment
+#print axioms Paper1Revision49.zq_half_mem
+#print axioms Paper1Revision49.twoSided_alphaRegular
+#print axioms Paper1Revision49.twoSided_mono_alpha
+#print axioms Paper1Revision49.twoSided_lip_alpha
+#print axioms Paper1Revision49.foc_strict
+#print axioms Paper1Revision49.oneSided_unique
+#print axioms Paper1Revision49.twoSided_factor_mono
+#print axioms Paper1Revision49.twoSided_factor_nonneg
+#print axioms Paper1Revision49.twoSided_unique
+#print axioms Paper1Revision49.oneSided_existsUnique
+#print axioms Paper1Revision49.twoSided_existsUnique
+#print axioms Paper1Revision49.oneSided_theMinimizer
+#print axioms Paper1Revision49.twoSided_theMinimizer

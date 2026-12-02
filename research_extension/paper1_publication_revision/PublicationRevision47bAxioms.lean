@@ -1,0 +1,11 @@
+import PublicationRevision47b
+
+#print axioms Paper1Revision47.kernel_gap_of_moment_bound
+#print axioms Paper1Revision47.kernel_gap_l1_of_moment_bound
+#print axioms Paper1Revision47.passive_class_bounds_of_moment_bound
+#print axioms Paper1Revision47.pow_sub_pow_le_sub
+#print axioms Paper1Revision47.tau_pair_moment_gap_le
+#print axioms Paper1Revision47.passive_tau_pair_uniform
+#print axioms Paper1Revision47.passive_tau_pair_two_sided
+#print axioms Paper1Revision47.tau_pair_hypotheses_exist
+#print axioms Paper1Revision47.tau_pair_scalar_hypotheses_example

@@ -1,0 +1,5 @@
+import PublicationRevision48d
+
+#print axioms Paper1Revision48.ols_tap_confidence_exp
+#print axioms Paper1Revision48.causal_ols_tap_confidence_exp
+#print axioms Paper1Revision48.passive_record_rate_exp

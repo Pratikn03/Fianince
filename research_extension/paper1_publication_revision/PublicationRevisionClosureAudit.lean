@@ -1,4 +1,4 @@
--- Audit of Revisions 35-45: every theorem in these modules depends only on propext, Classical.choice and Quot.sound.
+-- Audit of Revisions 35-49: every theorem in these modules depends only on propext, Classical.choice and Quot.sound.
 import PublicationRevision35
 import PublicationRevision36a
 import PublicationRevision36b
@@ -64,10 +64,25 @@ import PublicationRevision42
 import PublicationRevision45a
 import PublicationRevision45b
 import PublicationRevision45c
+import PublicationRevision46a
+import PublicationRevision46b
+import PublicationRevision46
+import PublicationRevision47a
+import PublicationRevision47b
+import PublicationRevision47c
+import PublicationRevision48a
+import PublicationRevision48b
+import PublicationRevision48c
+import PublicationRevision48d
+import PublicationRevision48e
+import PublicationRevision48f
+import PublicationRevision49a
+import PublicationRevision49b
+import PublicationRevision49
 open Lean Elab Command in
 #eval show CommandElabM Unit from do
   let env ← getEnv
-  let targets : List Name := [`PublicationRevision35, `PublicationRevision36a, `PublicationRevision36b, `PublicationRevision36c, `PublicationRevision36d, `PublicationRevision36e, `PublicationRevision36f, `PublicationRevision36g, `PublicationRevision36h, `PublicationRevision36i, `PublicationRevision36j, `PublicationRevision36, `PublicationRevision37a, `PublicationRevision37, `PublicationRevision37b, `PublicationRevision37c, `PublicationRevision37d, `PublicationRevision37e, `PublicationRevision40a, `PublicationRevision40b, `PublicationRevision40c, `PublicationRevision40, `PublicationRevision37f, `PublicationRevision37g, `PublicationRevision37h, `PublicationRevision37i, `PublicationRevision37j, `PublicationRevision37k, `PublicationRevision38a, `PublicationRevision38b, `PublicationRevision38c, `PublicationRevision38d, `PublicationRevision38e, `PublicationRevision38f, `PublicationRevision38, `PublicationRevision38g, `PublicationRevision38h, `PublicationRevision38i, `PublicationRevision39a, `PublicationRevision39, `PublicationRevision39b, `PublicationRevision39c, `PublicationRevision39d, `PublicationRevision39e, `PublicationRevision39f, `PublicationRevision39g, `PublicationRevision41a, `PublicationRevision41b, `PublicationRevision41, `PublicationRevision41d, `PublicationRevision40d, `PublicationRevision41c, `PublicationRevision41e, `PublicationRevision41f, `PublicationRevision41g, `PublicationRevision41h, `PublicationRevision41i, `PublicationRevision41j, `PublicationRevision41k, `PublicationRevision42a, `PublicationRevision42b, `PublicationRevision42, `PublicationRevision45a, `PublicationRevision45b, `PublicationRevision45c]
+  let targets : List Name := [`PublicationRevision35, `PublicationRevision36a, `PublicationRevision36b, `PublicationRevision36c, `PublicationRevision36d, `PublicationRevision36e, `PublicationRevision36f, `PublicationRevision36g, `PublicationRevision36h, `PublicationRevision36i, `PublicationRevision36j, `PublicationRevision36, `PublicationRevision37a, `PublicationRevision37, `PublicationRevision37b, `PublicationRevision37c, `PublicationRevision37d, `PublicationRevision37e, `PublicationRevision40a, `PublicationRevision40b, `PublicationRevision40c, `PublicationRevision40, `PublicationRevision37f, `PublicationRevision37g, `PublicationRevision37h, `PublicationRevision37i, `PublicationRevision37j, `PublicationRevision37k, `PublicationRevision38a, `PublicationRevision38b, `PublicationRevision38c, `PublicationRevision38d, `PublicationRevision38e, `PublicationRevision38f, `PublicationRevision38, `PublicationRevision38g, `PublicationRevision38h, `PublicationRevision38i, `PublicationRevision39a, `PublicationRevision39, `PublicationRevision39b, `PublicationRevision39c, `PublicationRevision39d, `PublicationRevision39e, `PublicationRevision39f, `PublicationRevision39g, `PublicationRevision41a, `PublicationRevision41b, `PublicationRevision41, `PublicationRevision41d, `PublicationRevision40d, `PublicationRevision41c, `PublicationRevision41e, `PublicationRevision41f, `PublicationRevision41g, `PublicationRevision41h, `PublicationRevision41i, `PublicationRevision41j, `PublicationRevision41k, `PublicationRevision42a, `PublicationRevision42b, `PublicationRevision42, `PublicationRevision45a, `PublicationRevision45b, `PublicationRevision45c, `PublicationRevision46a, `PublicationRevision46b, `PublicationRevision46, `PublicationRevision47a, `PublicationRevision47b, `PublicationRevision47c, `PublicationRevision48a, `PublicationRevision48b, `PublicationRevision48c, `PublicationRevision48d, `PublicationRevision48e, `PublicationRevision48f, `PublicationRevision49a, `PublicationRevision49b, `PublicationRevision49]
   let mut n : Nat := 0
   let mut bad : Array String := #[]
   for (c, info) in env.constants.toList do
@@ -83,5 +98,5 @@ open Lean Elab Command in
             for a in axs do
               if !([`propext, `Classical.choice, `Quot.sound].contains a) then
                 bad := bad.push s!"{c}: {a}"
-  if !bad.isEmpty || n < 800 then throwError s!"closure audit failed: {n} theorems, nonstandard axioms {bad}"
+  if !bad.isEmpty || n < 1000 then throwError s!"closure audit failed: {n} theorems, nonstandard axioms {bad}"
   logInfo s!"theorems audited: {n}; nonstandard axioms: {bad}"

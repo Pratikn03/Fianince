@@ -1,0 +1,12 @@
+import PublicationRevision49
+
+#print axioms Paper1Revision49.twoSided_mixed_equilibrium
+#print axioms Paper1Revision49.oneSided_mixed_equilibrium
+#print axioms Paper1Revision49.twoSided_mixed_equilibrium_binary
+#print axioms Paper1Revision49.twoSided_equilibrium_randomizes
+#print axioms Paper1Revision49.oneSided_equilibrium_randomizes
+#print axioms Paper1Revision49.twoSided_simultaneous_game
+#print axioms Paper1Revision49.twoSided_no_mixed_equilibrium_of_jump
+#print axioms Paper1Revision49.oneSided_no_mixed_equilibrium_of_jump
+#print axioms Paper1Revision49.jump_counterexample
+#print axioms Paper1Revision49.flatCost_instance

@@ -1,0 +1,15 @@
+import PublicationRevision48a
+
+#print axioms Paper1Revision48.pronyEstimate_close
+#print axioms Paper1Revision48.haltLargestBudget_eq_econ
+#print axioms Paper1Revision48.horizonBudget_eq_budgetEffect
+#print axioms Paper1Revision48.loadLip_pos
+#print axioms Paper1Revision48.groupLoad_close
+#print axioms Paper1Revision48.sum_close
+#print axioms Paper1Revision48.decide_of_close
+#print axioms Paper1Revision48.halt_budget_close
+#print axioms Paper1Revision48.halt_decision_of_recovery
+#print axioms Paper1Revision48.horizon_budget_close
+#print axioms Paper1Revision48.horizon_decision_of_recovery
+#print axioms Paper1Revision48.decisionAccuracy_spec
+#print axioms Paper1Revision48.thm_7_1_ii_decide
