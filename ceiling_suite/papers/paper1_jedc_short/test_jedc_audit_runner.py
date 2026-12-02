@@ -541,6 +541,28 @@ def run_audit_checks():
           ev_ok, "evidence_sources_1202.json facts in the text; found in the downloaded documents "
           "(evidence_sources_verified.json); no unrecorded number in the episodes")
 
+    # Section 8.2 (Taiwan) and Supplement Tables tab:p1m_sensitivity and tab:p1t_all: every number is checked against
+    # the saved result files (or, for constants, the protocol), and no number in that scope is left unchecked.
+    tw_ok, tw_detail = False, "verify_taiwan_numbers.py did not run"
+    try:
+        import importlib.util
+        import contextlib
+        import io
+        tw_spec = importlib.util.spec_from_file_location("verify_taiwan_numbers", HERE / "verify_taiwan_numbers.py")
+        tw_mod = importlib.util.module_from_spec(tw_spec)
+        tw_spec.loader.exec_module(tw_mod)
+        with contextlib.redirect_stdout(io.StringIO()):
+            tw_rc = tw_mod.main()
+        tw_rep = json.loads((HERE / "taiwan_numbers_verified.json").read_text())
+        tw_ok = (tw_rc == 0 and tw_rep.get("all_ok") is True and not tw_rep.get("uncovered")
+                 and tw_rep.get("n_data_values", 0) >= 390)
+        tw_detail = (f"{tw_rep.get('n_numbers_checked')} numbers, {tw_rep.get('n_data_values')} matched to saved "
+                     f"outputs, uncovered {len(tw_rep.get('uncovered', []))}")
+    except Exception as exc:  # noqa: BLE001
+        tw_detail = f"{type(exc).__name__}: {exc}"
+    check(75, "Taiwan numbers (main Section 8.2, Tables S-p1m_sensitivity and S-p1t_all) match the saved outputs",
+          tw_ok, tw_detail)
+
     print("=" * 80)
     passed = sum(1 for _, _, s, _ in results if s == "PASS")
     total = len(results)

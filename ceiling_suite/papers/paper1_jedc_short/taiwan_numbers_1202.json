@@ -1,0 +1,1007 @@
+{
+ "_about": "Every number in main Section 8.2 (Taiwan) and in Supplement Tables tab:p1m_sensitivity and tab:p1t_all, with the saved result value it reports. verify_taiwan_numbers.py checks each claim and that no number in the scope is left unchecked. Sources are relative to ceiling_suite/p1_empirics.",
+ "sources": {
+  "M": "results/p1m_results.json",
+  "DEV": "results/p1_dev_checks_results.json",
+  "R3": "p1_round3_sensitivity_results.json",
+  "HO": "results/p1t_holdout_results_full_A4.json",
+  "HR": "results/p1t_holdout_registered_A4.json",
+  "PW": "power/p1t_detectable_feedback_results.json",
+  "A1A": "results/p1m_a1_partA_results.json",
+  "A1B": "results/p1m_a1_partB_results.json",
+  "RG": "results/p1_dev_ranges_results.json",
+  "SPEC": "P1T_taiwan_spec.json"
+ },
+ "texts": {
+  "P1M": "P1M_measurement_protocol.md",
+  "P1MA1": "P1M_A1_protocol.md",
+  "SPECTXT": "P1T_taiwan_spec.json"
+ },
+ "scope": [
+  [
+   "main",
+   "\\label{sec:taiwan}",
+   "\\subsection{Evidence beyond Taiwan}"
+  ],
+  [
+   "supp",
+   "\\caption{TWSE 2013--2016 (development data)",
+   "\\end{table}"
+  ],
+  [
+   "supp",
+   "\\caption{Every registered outcome of the Taiwan holdout",
+   "\\end{table}"
+  ]
+ ],
+ "claims": [
+  {
+   "doc": "main",
+   "text": "over 2013--2016, for $300$ stocks and $270{,}060$ stock-days.",
+   "values": [
+    "=int(raw('M:period[0]')[:4])",
+    "=int(raw('M:period[1]')[:4])",
+    "M:runs/primary/equations/price/stocks",
+    "M:runs/primary/equations/price/rows"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "(Froot et al., 2001; Griffin et al., 2004; Richards, 2005)",
+   "values": [
+    "#year of a cited publication",
+    "#year of a cited publication",
+    "#year of a cited publication"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "minus its trailing 60-day mean",
+   "values": [
+    "@P1M:minus its trailing 60-day mean"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "Trailing 60-day demeaning of a random walk alone produces first-order persistence $118/121 = 0.975$, close to the estimated $\\sum_j \\hat a_j = 0.972$",
+   "values": [
+    "@P1M:minus its trailing 60-day mean",
+    "=Fraction(sum(m * (m + 1) for m in range(1, 60)), sum(m * m for m in range(1, 61))).numerator",
+    "=Fraction(sum(m * (m + 1) for m in range(1, 60)), sum(m * m for m in range(1, 61))).denominator",
+    "=sum(m * (m + 1) for m in range(1, 60)) / sum(m * m for m in range(1, 61))",
+    "M:runs/primary/bootstrap/ci/sum_a/est"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "under first differencing $\\hat w_F = -1.82$ and $\\hat w_D = -0.55$",
+   "values": [
+    "DEV:specs/first_differenced/theta/w[0]",
+    "DEV:specs/first_differenced/theta/w[2]"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "TWSE shortened its periodic call-auction interval from 25 to 5 seconds between 2010 and 2014 (Twu and Wang, 2018).",
+   "values": [
+    "#institutional fact from the cited source (Twu and Wang, 2018; TWSE announcements), not a data value",
+    "#institutional fact from the cited source (Twu and Wang, 2018; TWSE announcements), not a data value",
+    "#institutional fact from the cited source (Twu and Wang, 2018; TWSE announcements), not a data value",
+    "#institutional fact from the cited source (Twu and Wang, 2018; TWSE announcements), not a data value",
+    "#year of a cited publication"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "It widened daily price limits from $\\pm 7\\%$ to $\\pm 10\\%$ in June~2015 and moved to continuous matching on 23~March~2020.",
+   "values": [
+    "#institutional fact from the cited source (Twu and Wang, 2018; TWSE announcements), not a data value",
+    "#institutional fact from the cited source (Twu and Wang, 2018; TWSE announcements), not a data value",
+    "#institutional fact from the cited source (Twu and Wang, 2018; TWSE announcements), not a data value",
+    "=int(raw('R3:p1t_regime_split_20200323/post_20200323_continuous_matching/window[0]')[6:8])",
+    "=int(raw('R3:p1t_regime_split_20200323/post_20200323_continuous_matching/window[0]')[:4])"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "Aggregate dealers ($w_D = -0.022$) mix warrant hedging with proprietary accounts (\\texttt{DealerOwn}, $\\hat w = +0.00295$).",
+   "values": [
+    "M:runs/primary/theta/w[2]",
+    "M:runs/dealer_own_account/theta/w[2]"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "Distributed lags show a day-1 reversal followed by persistence, consistent with (but not shown to be) the slicing of parent orders by TWAP/VWAP algorithms ($\\hat\\beta_{F,1} = -1.235$;",
+   "values": [
+    "#lag index (day 1)",
+    "A1B:runs/primary/rules/Foreign/beta[0]"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "Estimated tagged trading rules in Taiwan, 2013--2016 (300 stocks, 270,060 stock-days; stock fixed effects with 95\\% date-block bootstrap intervals, mean block 20).",
+   "values": [
+    "=int(raw('M:period[0]')[:4])",
+    "=int(raw('M:period[1]')[:4])",
+    "M:runs/primary/equations/price/stocks",
+    "M:runs/primary/equations/price/rows",
+    "#confidence level of the intervals (P1M protocol: 95% intervals)",
+    "M:runs/primary/bootstrap/mean_block"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "Budget contribution $u_c = \\kappa w_c / (1 - r_c)$",
+   "values": [
+    "#constant in the formula"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "Foreign investors & $0.35 \\; [0.31, 0.38]$ & $0.24 \\; [0.21, 0.27]$ & $0.0014 \\; [0.0012, 0.0016]$",
+   "values": [
+    "M:runs/primary/bootstrap/ci/r_Foreign/est",
+    "M:runs/primary/bootstrap/ci/r_Foreign/ci95[0]",
+    "M:runs/primary/bootstrap/ci/r_Foreign/ci95[1]",
+    "M:runs/primary/bootstrap/ci/w_Foreign/est",
+    "M:runs/primary/bootstrap/ci/w_Foreign/ci95[0]",
+    "M:runs/primary/bootstrap/ci/w_Foreign/ci95[1]",
+    "M:runs/primary/bootstrap/ci/H_Foreign/est",
+    "M:runs/primary/bootstrap/ci/H_Foreign/ci95[0]",
+    "M:runs/primary/bootstrap/ci/H_Foreign/ci95[1]"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "Investment trusts & $0.41 \\; [0.39, 0.43]$ & $0.066 \\; [0.057, 0.076]$ & $4.2 \\times 10^{-4} \\; [3.3 \\times 10^{-4}, 5.3 \\times 10^{-4}]$",
+   "values": [
+    "M:runs/primary/bootstrap/ci/r_Trust/est",
+    "M:runs/primary/bootstrap/ci/r_Trust/ci95[0]",
+    "M:runs/primary/bootstrap/ci/r_Trust/ci95[1]",
+    "M:runs/primary/bootstrap/ci/w_Trust/est",
+    "M:runs/primary/bootstrap/ci/w_Trust/ci95[0]",
+    "M:runs/primary/bootstrap/ci/w_Trust/ci95[1]",
+    "M:runs/primary/bootstrap/ci/H_Trust/est",
+    "M:runs/primary/bootstrap/ci/H_Trust/ci95[0]",
+    "M:runs/primary/bootstrap/ci/H_Trust/ci95[1]"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "Dealers           & $0.33 \\; [0.22, 0.42]$ & $-0.022 \\; [-0.028, -0.017]$ & $-1.3 \\times 10^{-4} \\; [-1.8 \\times 10^{-4}, -8.2 \\times 10^{-5}]$",
+   "values": [
+    "M:runs/primary/bootstrap/ci/r_Dealers/est",
+    "M:runs/primary/bootstrap/ci/r_Dealers/ci95[0]",
+    "M:runs/primary/bootstrap/ci/r_Dealers/ci95[1]",
+    "M:runs/primary/bootstrap/ci/w_Dealers/est",
+    "M:runs/primary/bootstrap/ci/w_Dealers/ci95[0]",
+    "M:runs/primary/bootstrap/ci/w_Dealers/ci95[1]",
+    "M:runs/primary/bootstrap/ci/H_Dealers/est",
+    "M:runs/primary/bootstrap/ci/H_Dealers/ci95[0]",
+    "M:runs/primary/bootstrap/ci/H_Dealers/ci95[1]"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "Lagged-flow price impact $\\kappa = 0.0038 \\; [0.0032, 0.0044]$; aggregate price persistence $\\sum_{j=1}^5 a_j = 0.97$",
+   "values": [
+    "M:runs/primary/bootstrap/ci/kappa/est",
+    "M:runs/primary/bootstrap/ci/kappa/ci95[0]",
+    "M:runs/primary/bootstrap/ci/kappa/ci95[1]",
+    "M:runs/primary/bootstrap/ci/sum_a/est"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "Within-stock $R^2$: price equation $0.95$; rules $0.14$ (Foreign), $0.18$ (Trust) and $0.10$ (Dealers).",
+   "values": [
+    "M:runs/primary/equations/price/R2",
+    "M:runs/primary/equations/Foreign/R2",
+    "M:runs/primary/equations/Trust/R2",
+    "M:runs/primary/equations/Dealers/R2"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "TWSE 2019--2023 out-of-sample holdout and specification sensitivity.",
+   "values": [
+    "=int(raw('HO:primary_file/holdout_window[0]')[:4])",
+    "=int(raw('HO:primary_file/holdout_window[1]')[:4])"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "with $95\\%$ block-20 intervals.",
+   "values": [
+    "#confidence level of the intervals (P1M protocol: 95% intervals)",
+    "HR:primary_block20/mean_block"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "pooled $0.0426$, annual subsamples, and the pre-specified reverse-causality check $-0.0065$.",
+   "values": [
+    "HR:primary_block20/D",
+    "HR:reverse_causality/D"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "limit and post-halt days masked ($0.0410$), and a split at the 23~March~2020 switch to continuous matching, which coincided with the COVID-19 sell-off ($0.0319$ and $0.0421$).",
+   "values": [
+    "R3:p1t_updated_holdout/primary_block20/D",
+    "=int(raw('R3:p1t_regime_split_20200323/post_20200323_continuous_matching/window[0]')[6:8])",
+    "=int(raw('R3:p1t_regime_split_20200323/post_20200323_continuous_matching/window[0]')[:4])",
+    "#part of the name COVID-19",
+    "R3:p1t_regime_split_20200323/pre_20200323_call_auction_5s/Foreign_block20/D",
+    "R3:p1t_regime_split_20200323/post_20200323_continuous_matching/Foreign_block20/D"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "Panel~B: estimated persistence $\\hat{r}_c$ ($95\\%$ CI) across Baseline, Limit-Excluded ($\\hat{\\kappa}=0.00409$), and First-Differenced $\\Delta x_t$ ($\\sum \\hat{a}_j=-0.109$, $\\hat{\\kappa}_{\\Delta x}=0.00209$).",
+   "values": [
+    "#confidence level of the intervals (P1M protocol: 95% intervals)",
+    "R3:p1m_exclude_limits/theta/kappa",
+    "R3:p1m_price_diff/diff_sum_a",
+    "R3:p1m_price_diff/diff_kappa"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "One stock-day of prices carries an estimated $1.7 \\times 10^{-12}$~nats",
+   "values": [
+    "M:runs/primary/Q1/price_rate_per_stock_day"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "one stock-day of tagged flows $8.0 \\times 10^{-7}$~nats.",
+   "values": [
+    "M:runs/primary/Q1/tag_rate_per_stock_day"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "The whole tagged panel carries $0.22$~nats.",
+   "values": [
+    "=v('M:runs/primary/Q1/tag_rate_per_stock_day') * v('M:runs/primary/records/pooled_stock_days')"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "power minus size at most $0.33$; for prices the bound is $4.8 \\times 10^{-4}$.",
+   "values": [
+    "=sqrt(v('M:runs/primary/Q1/tag_rate_per_stock_day') * v('M:runs/primary/records/pooled_stock_days') / 2)",
+    "=sqrt(v('M:runs/primary/Q1/price_rate_per_stock_day') * v('M:runs/primary/records/pooled_stock_days') / 2)"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "Reaching $80\\%$ power at $5\\%$ size needs $1.125$~nats.",
+   "values": [
+    "#design choice (power)",
+    "#design choice (size)",
+    "=2 * (0.80 - 0.05) ** 2"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "At $245.5$ trading days a year, that takes $2.7 \\times 10^9$ years of prices for one stock ($9.1 \\times 10^6$ years for 300 independent stocks), against $5{,}700$ years of tags ($19$ years for 300 stocks).",
+   "values": [
+    "M:runs/primary/records/days_per_year",
+    "=2 * (0.80 - 0.05) ** 2 / v('M:runs/primary/Q1/price_rate_per_stock_day') / v('M:runs/primary/records/days_per_year')",
+    "=2 * (0.80 - 0.05) ** 2 / v('M:runs/primary/Q1/price_rate_per_stock_day') / v('M:runs/primary/records/days_per_year') / v('M:runs/primary/records/n_stocks')",
+    "M:runs/primary/records/n_stocks",
+    "=2 * (0.80 - 0.05) ** 2 / v('M:runs/primary/Q1/tag_rate_per_stock_day') / v('M:runs/primary/records/days_per_year')~2",
+    "=2 * (0.80 - 0.05) ** 2 / v('M:runs/primary/Q1/tag_rate_per_stock_day') / v('M:runs/primary/records/days_per_year') / v('M:runs/primary/records/n_stocks')",
+    "M:runs/primary/records/n_stocks"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "halting foreign feedback lowers the budget by $0.0014$ ($95\\%$ CI $[0.0012, 0.0016]$).",
+   "values": [
+    "M:runs/primary/bootstrap/ci/H_Foreign/est",
+    "#confidence level of the intervals (P1M protocol: 95% intervals)",
+    "M:runs/primary/bootstrap/ci/H_Foreign/ci95[0]",
+    "M:runs/primary/bootstrap/ci/H_Foreign/ci95[1]"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "(nonnegative weights, memories in $[0, 0.99]$), the compositions the panel cannot tell apart imply foreign contributions from $0$ to $0.0018$, while a uniform cut removes $0.0016$ to $0.0018$.",
+   "values": [
+    "@P1MA1:r′_c ∈ [0, 0.99]",
+    "@P1MA1:r′_c ∈ [0, 0.99]",
+    "A1A:configs/P_g0.00_primary_panel/H_Foreign/min",
+    "A1A:configs/P_g0.00_primary_panel/H_Foreign/max",
+    "A1A:configs/P_g0.00_primary_panel/U/min",
+    "A1A:configs/P_g0.00_primary_panel/U/max"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "the range widens to $[0, 0.028]$, the cap on each class's contribution.",
+   "values": [
+    "A1A:configs/T_g0.00_primary_panel/H_Foreign/min",
+    "A1A:configs/T_g0.00_primary_panel/H_Foreign/max"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "(Wald $p = 2 \\times 10^{-49}$;",
+   "values": [
+    "DEV:equal_impact/block20/p_chi2"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "With class-specific impacts the foreign and trust contributions are both about $0.0013$",
+   "values": [
+    "DEV:equal_impact/block20/ci/H_Foreign_class_impact/est && DEV:equal_impact/block20/ci/H_Trust_class_impact/est"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "The total, $0.0026$, stays small, and decoupling feedback from flow persistence leaves the foreign contribution at $0.0013$.",
+   "values": [
+    "DEV:equal_impact/block20/ci/U_class_impact/est",
+    "A1B:runs/primary/H[0]"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "Separating feedback worth $0.0017$ from a budget of $0.97$",
+   "values": [
+    "M:runs/primary/effects/U",
+    "M:runs/primary/effects/S"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "Per stock-day, tags carry $6.4 \\times 10^{5}$ times the information of prices with price-limit days excluded and $4.4 \\times 10^{6}$ times under first differencing ($4.8 \\times 10^{5}$ in the baseline).",
+   "values": [
+    "DEV:specs/limit_excluded/Q1/information_ratio_tags_to_prices",
+    "DEV:specs/first_differenced/Q1/information_ratio_tags_to_prices",
+    "DEV:specs/baseline/Q1/information_ratio_tags_to_prices"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "under first differencing the foreign contribution is $-0.0063$ $[-0.0090, -0.0041]$",
+   "values": [
+    "DEV:specs/first_differenced/bootstrap/ci/H_Foreign/est",
+    "DEV:specs/first_differenced/bootstrap/ci/H_Foreign/ci95[0]",
+    "DEV:specs/first_differenced/bootstrap/ci/H_Foreign/ci95[1]"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "($\\kappa = 0.0038$) and feedback contributes $0.0017$ to a budget of $0.97$.",
+   "values": [
+    "M:runs/primary/bootstrap/ci/kappa/est",
+    "M:runs/primary/effects/U",
+    "M:runs/primary/effects/S"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "Our registered 2019--2023 out-of-sample holdout",
+   "values": [
+    "=int(raw('HO:primary_file/holdout_window[0]')[:4])",
+    "=int(raw('HO:primary_file/holdout_window[1]')[:4])"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "``$D = 0.0426$ $[0.0206, 0.0643]$, $p = 0.000$, meets the registered supportive criterion.",
+   "values": [
+    "HR:primary_block20/D",
+    "HR:primary_block20/ci95[0]",
+    "HR:primary_block20/ci95[1]",
+    "HR:primary_block20/p_one_sided"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "The pre-specified reverse-causality check gives $D = -0.0065$ $[-0.0316, 0.0165]$, which does not meet it.",
+   "values": [
+    "HR:reverse_causality/D",
+    "HR:reverse_causality/ci95[0]",
+    "HR:reverse_causality/ci95[1]"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "The reported $p = 0.000$ is rounded: no centred bootstrap resample out of $9{,}999$ reached the observed $\\bar R^2_{\\mathrm{OOS}}$, so $p < 10^{-4}$.",
+   "values": [
+    "HR:primary_block20/p_one_sided",
+    "HR:primary_block20/B",
+    "=1 / (v('HR:primary_block20/B') + 1)"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "the price deviation worsens out-of-sample forecasts of investment-trust flow ($\\bar R^2_{\\mathrm{OOS}} = -0.0493$, $[-0.0950, -0.0114]$) and does not improve those of dealers' own flow ($\\bar R^2_{\\mathrm{OOS}} = -0.0025$).",
+   "values": [
+    "HO:diagnostics/S1/by_class/Trust/D",
+    "HO:diagnostics/S1/by_class/Trust/ci95[0]",
+    "HO:diagnostics/S1/by_class/Trust/ci95[1]",
+    "HO:diagnostics/S1/by_class/DealerOwn/D"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "their expected values are $0.0038$ and $-0.0011$.",
+   "values": [
+    "PW:power_at_estimate/E_D",
+    "PW:power_at_estimate/E_D_rc"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "At the realized standard errors ($0.011$ and $0.012$), their power was therefore about $10\\%$ and $4\\%$.",
+   "values": [
+    "PW:power_at_estimate/D_se_from_ci",
+    "PW:observed/D_rc_se_from_ci",
+    "=100 * v('PW:power_at_estimate/primary_power_one_sided_5pct')",
+    "=100 * v('PW:power_at_estimate/check_power_one_sided_5pct')"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "TWSE 2013--2016 (development data) under four specifications",
+   "values": [
+    "=int(raw('DEV:period[0]')[:4])",
+    "=int(raw('DEV:period[1]')[:4])"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Intervals are $95\\%$ stationary date-bootstrap intervals (mean block 20, $B = 999$).",
+   "values": [
+    "#confidence level of the intervals (P1M protocol: 95% intervals)",
+    "DEV:specs/baseline/bootstrap/mean_block",
+    "DEV:specs/baseline/bootstrap/B_used"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Not registered; computed on 28 November 2026.",
+   "values": [
+    "=int(raw('DEV:computed_utc')[8:10]) && =int(raw('RG:computed_utc')[8:10])",
+    "=int(raw('DEV:computed_utc')[:4]) && =int(raw('RG:computed_utc')[:4])"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Baseline (269{,}967) & $0.00375$ & $0.972$ & $(0.35, 0.41, 0.33)$ & $(0.24, 0.066, -0.022)$ & $0.0014$ $[0.0011, 0.0016]$ & $0.0017$",
+   "values": [
+    "DEV:specs/baseline/equations/price/rows",
+    "DEV:specs/baseline/theta/kappa",
+    "DEV:specs/baseline/bootstrap/ci/sum_a/est",
+    "DEV:specs/baseline/theta/r[0]",
+    "DEV:specs/baseline/theta/r[1]",
+    "DEV:specs/baseline/theta/r[2]",
+    "DEV:specs/baseline/theta/w[0]",
+    "DEV:specs/baseline/theta/w[1]",
+    "DEV:specs/baseline/theta/w[2]",
+    "DEV:specs/baseline/bootstrap/ci/H_Foreign/est",
+    "DEV:specs/baseline/bootstrap/ci/H_Foreign/ci95[0]",
+    "DEV:specs/baseline/bootstrap/ci/H_Foreign/ci95[1]",
+    "DEV:specs/baseline/effects/U"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Limit days excluded (262{,}998) & $0.00409$ & $0.967$ & $(0.35, 0.40, 0.35)$ & $(0.26, 0.060, -0.024)$ & $0.0016$ $[0.0014, 0.0019]$ & $0.0019$",
+   "values": [
+    "DEV:specs/limit_excluded/equations/price/rows",
+    "DEV:specs/limit_excluded/theta/kappa",
+    "DEV:specs/limit_excluded/bootstrap/ci/sum_a/est",
+    "DEV:specs/limit_excluded/theta/r[0]",
+    "DEV:specs/limit_excluded/theta/r[1]",
+    "DEV:specs/limit_excluded/theta/r[2]",
+    "DEV:specs/limit_excluded/theta/w[0]",
+    "DEV:specs/limit_excluded/theta/w[1]",
+    "DEV:specs/limit_excluded/theta/w[2]",
+    "DEV:specs/limit_excluded/bootstrap/ci/H_Foreign/est",
+    "DEV:specs/limit_excluded/bootstrap/ci/H_Foreign/ci95[0]",
+    "DEV:specs/limit_excluded/bootstrap/ci/H_Foreign/ci95[1]",
+    "DEV:specs/limit_excluded/effects/U"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "First-differenced $\\Delta x_t$ (262{,}707) & $0.00209$ & $-0.109$ & $(0.39, 0.39, 0.36)$ & $(-1.8, 0.36, -0.55)$ & $-0.0063$ $[-0.0090, -0.0041]$ & $-0.0069$",
+   "values": [
+    "DEV:specs/first_differenced/equations/price/rows",
+    "DEV:specs/first_differenced/theta/kappa",
+    "DEV:specs/first_differenced/bootstrap/ci/sum_a/est",
+    "DEV:specs/first_differenced/theta/r[0]",
+    "DEV:specs/first_differenced/theta/r[1]",
+    "DEV:specs/first_differenced/theta/r[2]",
+    "DEV:specs/first_differenced/theta/w[0]",
+    "DEV:specs/first_differenced/theta/w[1]",
+    "DEV:specs/first_differenced/theta/w[2]",
+    "DEV:specs/first_differenced/bootstrap/ci/H_Foreign/est",
+    "DEV:specs/first_differenced/bootstrap/ci/H_Foreign/ci95[0]",
+    "DEV:specs/first_differenced/bootstrap/ci/H_Foreign/ci95[1]",
+    "DEV:specs/first_differenced/effects/U"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "$\\Delta x_t${,} all days (269{,}667) & $0.00214$ & $-0.045$ & $(0.39, 0.41, 0.35)$ & $(-1.5, 0.41, -0.45)$ & $-0.0054$ $[-0.0076, -0.0035]$ & $-0.0054$",
+   "values": [
+    "DEV:specs/first_differenced_all_days/equations/price/rows",
+    "DEV:specs/first_differenced_all_days/theta/kappa",
+    "DEV:specs/first_differenced_all_days/bootstrap/ci/sum_a/est",
+    "DEV:specs/first_differenced_all_days/theta/r[0]",
+    "DEV:specs/first_differenced_all_days/theta/r[1]",
+    "DEV:specs/first_differenced_all_days/theta/r[2]",
+    "DEV:specs/first_differenced_all_days/theta/w[0]",
+    "DEV:specs/first_differenced_all_days/theta/w[1]",
+    "DEV:specs/first_differenced_all_days/theta/w[2]",
+    "DEV:specs/first_differenced_all_days/bootstrap/ci/H_Foreign/est",
+    "DEV:specs/first_differenced_all_days/bootstrap/ci/H_Foreign/ci95[0]",
+    "DEV:specs/first_differenced_all_days/bootstrap/ci/H_Foreign/ci95[1]",
+    "DEV:specs/first_differenced_all_days/effects/U"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Baseline & $1.7 \\times 10^{-12}$ & $7.9 \\times 10^{-7}$ & $4.8 \\times 10^{5}$ & $0.33$ & $[0, 0.0017]$ / $[0.0016, 0.0018]$ & $[0, 0.0035]$ / $[0.00012, 0.0046]$ & $[0, 0.028]$ / $[0.0014, 0.0019]$",
+   "values": [
+    "DEV:specs/baseline/Q1/price_rate_per_stock_day",
+    "DEV:specs/baseline/Q1/tag_rate_per_stock_day",
+    "DEV:specs/baseline/Q1/information_ratio_tags_to_prices",
+    "DEV:specs/baseline/Q1/power_minus_size_bound_tags",
+    "RG:configs/baseline__P_panel/H_Foreign/min",
+    "RG:configs/baseline__P_panel/H_Foreign/max",
+    "RG:configs/baseline__P_panel/U/min",
+    "RG:configs/baseline__P_panel/U/max",
+    "RG:configs/baseline__P_stock/H_Foreign/min",
+    "RG:configs/baseline__P_stock/H_Foreign/max",
+    "RG:configs/baseline__P_stock/U/min",
+    "RG:configs/baseline__P_stock/U/max",
+    "RG:configs/baseline__T_panel/H_Foreign/min",
+    "RG:configs/baseline__T_panel/H_Foreign/max",
+    "RG:configs/baseline__T_panel/U/min",
+    "RG:configs/baseline__T_panel/U/max"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Limit days excluded & $5.8 \\times 10^{-13}$ & $3.7 \\times 10^{-7}$ & $6.4 \\times 10^{5}$ & $0.22$ & $[0, 0.0020]$ / $[0.0018, 0.0021]$ & $[0, 0.0037]$ / $[0.00014, 0.0053]$ & $[0, 0.033]$ / $[0.0016, 0.0021]$",
+   "values": [
+    "DEV:specs/limit_excluded/Q1/price_rate_per_stock_day",
+    "DEV:specs/limit_excluded/Q1/tag_rate_per_stock_day",
+    "DEV:specs/limit_excluded/Q1/information_ratio_tags_to_prices",
+    "DEV:specs/limit_excluded/Q1/power_minus_size_bound_tags",
+    "RG:configs/limit_excluded__P_panel/H_Foreign/min",
+    "RG:configs/limit_excluded__P_panel/H_Foreign/max",
+    "RG:configs/limit_excluded__P_panel/U/min",
+    "RG:configs/limit_excluded__P_panel/U/max",
+    "RG:configs/limit_excluded__P_stock/H_Foreign/min",
+    "RG:configs/limit_excluded__P_stock/H_Foreign/max",
+    "RG:configs/limit_excluded__P_stock/U/min",
+    "RG:configs/limit_excluded__P_stock/U/max",
+    "RG:configs/limit_excluded__T_panel/H_Foreign/min",
+    "RG:configs/limit_excluded__T_panel/H_Foreign/max",
+    "RG:configs/limit_excluded__T_panel/U/min",
+    "RG:configs/limit_excluded__T_panel/U/max"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "First-differenced $\\Delta x_t$ & $9.4 \\times 10^{-13}$ & $4.1 \\times 10^{-6}$ & $4.4 \\times 10^{6}$ & $0.73$ & empty & $[0, 0.066]$ / $[0, 0.066]$ & $[-1.1, 0]$ / $[-0.016, 0.0019]$",
+   "values": [
+    "DEV:specs/first_differenced/Q1/price_rate_per_stock_day",
+    "DEV:specs/first_differenced/Q1/tag_rate_per_stock_day",
+    "DEV:specs/first_differenced/Q1/information_ratio_tags_to_prices",
+    "DEV:specs/first_differenced/Q1/power_minus_size_bound_tags",
+    "RG:configs/first_differenced__P_stock/H_Foreign/min",
+    "RG:configs/first_differenced__P_stock/H_Foreign/max",
+    "RG:configs/first_differenced__P_stock/U/min",
+    "RG:configs/first_differenced__P_stock/U/max",
+    "RG:configs/first_differenced__T_panel/H_Foreign/min",
+    "RG:configs/first_differenced__T_panel/H_Foreign/max",
+    "RG:configs/first_differenced__T_panel/U/min",
+    "RG:configs/first_differenced__T_panel/U/max"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "$\\Delta x_t$, all days & $2.0 \\times 10^{-13}$ & $6.7 \\times 10^{-6}$ & $3.3 \\times 10^{7}$ & $0.95$ & --- & --- & ---",
+   "values": [
+    "DEV:specs/first_differenced_all_days/Q1/price_rate_per_stock_day",
+    "DEV:specs/first_differenced_all_days/Q1/tag_rate_per_stock_day",
+    "DEV:specs/first_differenced_all_days/Q1/information_ratio_tags_to_prices",
+    "DEV:specs/first_differenced_all_days/Q1/power_minus_size_bound_tags"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Every registered outcome of the Taiwan holdout (2019--2023), from the single run",
+   "values": [
+    "=int(raw('HO:primary_file/holdout_window[0]')[:4])",
+    "=int(raw('HO:primary_file/holdout_window[1]')[:4])"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "intervals are $95\\%$ stationary date-bootstrap percentile intervals",
+   "values": [
+    "#confidence level of the intervals (P1M protocol: 95% intervals)"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "supportive if $p < 0.05$, $\\bar R^2_{\\mathrm{OOS}} > 0$ and the lower bound $> 0$; inconsistent if the upper bound is below $\\bar R^{2*}_{\\mathrm{OOS}} = 0.0035$",
+   "values": [
+    "SPEC:primary/alpha_one_sided",
+    "@SPECTXT:D>0",
+    "@SPECTXT:lower95>0",
+    "SPEC:primary/D_star && HR:primary_block20/D_star"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Diagnostics use $B = 1{,}999$ resamples.",
+   "values": [
+    "HO:diagnostics/B"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Primary: Foreign, block 20 ($B = 9{,}999$) & $0.0426$ & $[0.0206, 0.0643]$ & supportive & 284 & $p = 0.000$; 79.6\\% of stocks $> 0$",
+   "values": [
+    "HR:primary_block20/mean_block",
+    "HR:primary_block20/B",
+    "HR:primary_block20/D",
+    "HR:primary_block20/ci95[0]",
+    "HR:primary_block20/ci95[1]",
+    "HR:primary_block20/n_stocks",
+    "HR:primary_block20/p_one_sided",
+    "=100 * v('HR:primary_block20/share_stocks_positive')",
+    "@SPECTXT:D>0"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Foreign, block 10 & $0.0426$ & $[0.0235, 0.0616]$ & supportive & 284 & $p = 0.000$",
+   "values": [
+    "HR:robustness_blocks/10/mean_block",
+    "HR:robustness_blocks/10/D",
+    "HR:robustness_blocks/10/ci95[0]",
+    "HR:robustness_blocks/10/ci95[1]",
+    "HR:robustness_blocks/10/n_stocks",
+    "HR:robustness_blocks/10/p_one_sided"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Foreign, block 60 & $0.0426$ & $[0.0156, 0.0709]$ & supportive & 284 & $p = 0.0024$",
+   "values": [
+    "HR:robustness_blocks/60/mean_block",
+    "HR:robustness_blocks/60/D",
+    "HR:robustness_blocks/60/ci95[0]",
+    "HR:robustness_blocks/60/ci95[1]",
+    "HR:robustness_blocks/60/n_stocks",
+    "HR:robustness_blocks/60/p_one_sided"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Reverse-causality check (\\S7.1) & $-0.0065$ & $[-0.0316, 0.0165]$ & inconclusive & 284 & median stock $d = 0.0118$; 67.6\\% $> 0$",
+   "values": [
+    "HR:reverse_causality/D",
+    "HR:reverse_causality/ci95[0]",
+    "HR:reverse_causality/ci95[1]",
+    "HR:reverse_causality/n_stocks",
+    "HR:reverse_causality/median_d_descriptive",
+    "=100 * v('HR:reverse_causality/share_stocks_positive')",
+    "@SPECTXT:D>0"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Per-stock gains (\\S7.2) & median $0.0351$ & quartiles $[0.0047, 0.0878]$ & --- & 284 & 79.6\\% $> 0$",
+   "values": [
+    "HO:diagnostics/per_stock/median_d",
+    "HO:diagnostics/per_stock/quartiles_d[0]",
+    "HO:diagnostics/per_stock/quartiles_d[1]",
+    "HR:primary_block20/n_stocks",
+    "=100 * v('HO:diagnostics/per_stock/share_positive')",
+    "@SPECTXT:D>0"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Stability: 2019 & $0.0379$ & $[0.0279, 0.0482]$ & supportive & 284 & $p = 0.000$",
+   "values": [
+    "#subsample label (result key 2019)",
+    "HO:diagnostics/stability/2019/D",
+    "HO:diagnostics/stability/2019/ci95[0]",
+    "HO:diagnostics/stability/2019/ci95[1]",
+    "HO:diagnostics/stability/2019/n_stocks",
+    "HO:diagnostics/stability/2019/p_one_sided"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Stability: 2020 & $0.0767$ & $[0.0478, 0.1057]$ & supportive & 284 & $p = 0.000$",
+   "values": [
+    "#subsample label (result key 2020)",
+    "HO:diagnostics/stability/2020/D",
+    "HO:diagnostics/stability/2020/ci95[0]",
+    "HO:diagnostics/stability/2020/ci95[1]",
+    "HO:diagnostics/stability/2020/n_stocks",
+    "HO:diagnostics/stability/2020/p_one_sided"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Stability: 2021 & $0.0985$ & $[0.0470, 0.1529]$ & supportive & 284 & $p = 0.000$",
+   "values": [
+    "#subsample label (result key 2021)",
+    "HO:diagnostics/stability/2021/D",
+    "HO:diagnostics/stability/2021/ci95[0]",
+    "HO:diagnostics/stability/2021/ci95[1]",
+    "HO:diagnostics/stability/2021/n_stocks",
+    "HO:diagnostics/stability/2021/p_one_sided"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Stability: 2022 & $0.0141$ & $[-0.0230, 0.0455]$ & inconclusive & 284 & $p = 0.247$",
+   "values": [
+    "#subsample label (result key 2022)",
+    "HO:diagnostics/stability/2022/D",
+    "HO:diagnostics/stability/2022/ci95[0]",
+    "HO:diagnostics/stability/2022/ci95[1]",
+    "HO:diagnostics/stability/2022/n_stocks",
+    "HO:diagnostics/stability/2022/p_one_sided"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Stability: 2023 & $-0.0158$ & $[-0.0543, 0.0140]$ & inconclusive & 284 & $p = 1.000$",
+   "values": [
+    "#subsample label (result key 2023)",
+    "HO:diagnostics/stability/2023/D",
+    "HO:diagnostics/stability/2023/ci95[0]",
+    "HO:diagnostics/stability/2023/ci95[1]",
+    "HO:diagnostics/stability/2023/n_stocks",
+    "HO:diagnostics/stability/2023/p_one_sided"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Stability: Feb--Jun 2020 & $0.0631$ & $[0.0337, 0.0910]$ & supportive & 284 & $p = 0.000$",
+   "values": [
+    "#subsample label (result key 2020-02_to_2020-06)",
+    "HO:diagnostics/stability/2020-02_to_2020-06/D",
+    "HO:diagnostics/stability/2020-02_to_2020-06/ci95[0]",
+    "HO:diagnostics/stability/2020-02_to_2020-06/ci95[1]",
+    "HO:diagnostics/stability/2020-02_to_2020-06/n_stocks",
+    "HO:diagnostics/stability/2020-02_to_2020-06/p_one_sided"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Sensitivity: dealer class with hedging & $-0.0058$ & $[-0.0084, -0.0034]$ & inconsistent & 284 & tests the dealer class",
+   "values": [
+    "HO:diagnostics/sensitivity/hedging_in_dealer_class/D",
+    "HO:diagnostics/sensitivity/hedging_in_dealer_class/ci95[0]",
+    "HO:diagnostics/sensitivity/hedging_in_dealer_class/ci95[1]",
+    "HO:diagnostics/sensitivity/hedging_in_dealer_class/n_stocks"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Sensitivity: limit days dropped & $0.0596$ & $[0.0489, 0.0714]$ & supportive & 177 & ",
+   "values": [
+    "HO:diagnostics/sensitivity/limit_days_dropped/D",
+    "HO:diagnostics/sensitivity/limit_days_dropped/ci95[0]",
+    "HO:diagnostics/sensitivity/limit_days_dropped/ci95[1]",
+    "HO:diagnostics/sensitivity/limit_days_dropped/n_stocks"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Sensitivity: two-day periods & $0.0277$ & $[0.0197, 0.0364]$ & supportive & 285 & block 10",
+   "values": [
+    "HO:diagnostics/sensitivity/2_day_periods/D",
+    "HO:diagnostics/sensitivity/2_day_periods/ci95[0]",
+    "HO:diagnostics/sensitivity/2_day_periods/ci95[1]",
+    "HO:diagnostics/sensitivity/2_day_periods/n_stocks",
+    "HO:diagnostics/sensitivity/2_day_periods/mean_block"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Sensitivity: five-day periods & $0.0052$ & $[-0.0098, 0.0206]$ & inconclusive & 285 & block 4",
+   "values": [
+    "HO:diagnostics/sensitivity/5_day_periods/D",
+    "HO:diagnostics/sensitivity/5_day_periods/ci95[0]",
+    "HO:diagnostics/sensitivity/5_day_periods/ci95[1]",
+    "HO:diagnostics/sensitivity/5_day_periods/n_stocks",
+    "HO:diagnostics/sensitivity/5_day_periods/mean_block"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "S1: Investment trusts & $-0.0493$ & $[-0.0950, -0.0114]$ & inconsistent & 281 & Holm $p = 1.0$",
+   "values": [
+    "HO:diagnostics/S1/by_class/Trust/D",
+    "HO:diagnostics/S1/by_class/Trust/ci95[0]",
+    "HO:diagnostics/S1/by_class/Trust/ci95[1]",
+    "HO:diagnostics/S1/by_class/Trust/n_stocks",
+    "HO:diagnostics/S1/holm_adjusted_p/Trust"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "S1: Dealers, own account & $-0.0025$ & $[-0.0055, 0.0008]$ & inconsistent & 284 & Holm $p = 1.0$",
+   "values": [
+    "HO:diagnostics/S1/by_class/DealerOwn/D",
+    "HO:diagnostics/S1/by_class/DealerOwn/ci95[0]",
+    "HO:diagnostics/S1/by_class/DealerOwn/ci95[1]",
+    "HO:diagnostics/S1/by_class/DealerOwn/n_stocks",
+    "HO:diagnostics/S1/holm_adjusted_p/DealerOwn"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "S3: formula / bootstrap s.e.\\ of $\\hat r_F$ & median $0.0238$ & IQR $[0.0166, 0.4130]$ & no agreement & 7 & 286 stocks with $|\\hat r_F| \\ge 1$ excluded",
+   "values": [
+    "HO:diagnostics/S3/median_ratio_formula_to_bootstrap",
+    "HO:diagnostics/S3/iqr_ratio[0]",
+    "HO:diagnostics/S3/iqr_ratio[1]",
+    "HO:diagnostics/S3/n_stocks",
+    "HO:diagnostics/S3/n_excluded_abs_r_ge_1",
+    "#threshold |r_F| >= 1 named by the result key n_excluded_abs_r_ge_1"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Foreign & fit & 300 & $1.32$ $[-4.90, 4.81]$ & $-0.0370$ $[-2.020, 10.068]$ & 21.3\\% / 1.0\\%",
+   "values": [
+    "HO:diagnostics/S2/Foreign/fit/n_stocks",
+    "HO:diagnostics/S2/Foreign/fit/r_median",
+    "HO:diagnostics/S2/Foreign/fit/r_iqr[0]",
+    "HO:diagnostics/S2/Foreign/fit/r_iqr[1]",
+    "HO:diagnostics/S2/Foreign/fit/w_median",
+    "HO:diagnostics/S2/Foreign/fit/w_iqr[0]",
+    "HO:diagnostics/S2/Foreign/fit/w_iqr[1]",
+    "=100 * v('HO:diagnostics/S2/Foreign/fit/share_w_positive_significant')",
+    "=100 * v('HO:diagnostics/S2/Foreign/fit/share_w_negative_significant')"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Foreign & holdout & 293 & $2.54$ $[-5.54, 6.69]$ & $-0.2755$ $[-2.996, 5.006]$ & 10.9\\% / 1.0\\%",
+   "values": [
+    "HO:diagnostics/S2/Foreign/eval/n_stocks",
+    "HO:diagnostics/S2/Foreign/eval/r_median",
+    "HO:diagnostics/S2/Foreign/eval/r_iqr[0]",
+    "HO:diagnostics/S2/Foreign/eval/r_iqr[1]",
+    "HO:diagnostics/S2/Foreign/eval/w_median",
+    "HO:diagnostics/S2/Foreign/eval/w_iqr[0]",
+    "HO:diagnostics/S2/Foreign/eval/w_iqr[1]",
+    "=100 * v('HO:diagnostics/S2/Foreign/eval/share_w_positive_significant')",
+    "=100 * v('HO:diagnostics/S2/Foreign/eval/share_w_negative_significant')"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Investment trusts & fit & 297 & $0.26$ $[-4.21, 5.33]$ & $-0.0001$ $[-0.751, 0.971]$ & 8.1\\% / 0.7\\%",
+   "values": [
+    "HO:diagnostics/S2/Trust/fit/n_stocks",
+    "HO:diagnostics/S2/Trust/fit/r_median",
+    "HO:diagnostics/S2/Trust/fit/r_iqr[0]",
+    "HO:diagnostics/S2/Trust/fit/r_iqr[1]",
+    "HO:diagnostics/S2/Trust/fit/w_median",
+    "HO:diagnostics/S2/Trust/fit/w_iqr[0]",
+    "HO:diagnostics/S2/Trust/fit/w_iqr[1]",
+    "=100 * v('HO:diagnostics/S2/Trust/fit/share_w_positive_significant')",
+    "=100 * v('HO:diagnostics/S2/Trust/fit/share_w_negative_significant')"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Investment trusts & holdout & 286 & $0.75$ $[-2.66, 4.68]$ & $-0.0003$ $[-1.102, 0.789]$ & 5.6\\% / 0.7\\%",
+   "values": [
+    "HO:diagnostics/S2/Trust/eval/n_stocks",
+    "HO:diagnostics/S2/Trust/eval/r_median",
+    "HO:diagnostics/S2/Trust/eval/r_iqr[0]",
+    "HO:diagnostics/S2/Trust/eval/r_iqr[1]",
+    "HO:diagnostics/S2/Trust/eval/w_median",
+    "HO:diagnostics/S2/Trust/eval/w_iqr[0]",
+    "HO:diagnostics/S2/Trust/eval/w_iqr[1]",
+    "=100 * v('HO:diagnostics/S2/Trust/eval/share_w_positive_significant')",
+    "=100 * v('HO:diagnostics/S2/Trust/eval/share_w_negative_significant')"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Dealers, own & fit & 300 & $0.24$ $[-2.47, 3.75]$ & $0.0011$ $[-0.039, 0.069]$ & 1.7\\% / 1.0\\%",
+   "values": [
+    "HO:diagnostics/S2/DealerOwn/fit/n_stocks",
+    "HO:diagnostics/S2/DealerOwn/fit/r_median",
+    "HO:diagnostics/S2/DealerOwn/fit/r_iqr[0]",
+    "HO:diagnostics/S2/DealerOwn/fit/r_iqr[1]",
+    "HO:diagnostics/S2/DealerOwn/fit/w_median",
+    "HO:diagnostics/S2/DealerOwn/fit/w_iqr[0]",
+    "HO:diagnostics/S2/DealerOwn/fit/w_iqr[1]",
+    "=100 * v('HO:diagnostics/S2/DealerOwn/fit/share_w_positive_significant')",
+    "=100 * v('HO:diagnostics/S2/DealerOwn/fit/share_w_negative_significant')"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Dealers, own & holdout & 293 & $0.95$ $[-1.95, 4.80]$ & $-0.0021$ $[-0.085, 0.065]$ & 1.4\\% / 0.0\\%",
+   "values": [
+    "HO:diagnostics/S2/DealerOwn/eval/n_stocks",
+    "HO:diagnostics/S2/DealerOwn/eval/r_median",
+    "HO:diagnostics/S2/DealerOwn/eval/r_iqr[0]",
+    "HO:diagnostics/S2/DealerOwn/eval/r_iqr[1]",
+    "HO:diagnostics/S2/DealerOwn/eval/w_median",
+    "HO:diagnostics/S2/DealerOwn/eval/w_iqr[0]",
+    "HO:diagnostics/S2/DealerOwn/eval/w_iqr[1]",
+    "=100 * v('HO:diagnostics/S2/DealerOwn/eval/share_w_positive_significant')",
+    "=100 * v('HO:diagnostics/S2/DealerOwn/eval/share_w_negative_significant')"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "``$\\ge 0$'' has every weight nonnegative",
+   "values": [
+    "#definition: every weight >= 0"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "& $\\ge 0$, panel & $\\ge 0$, one stock &",
+   "values": [
+    "#definition: every weight >= 0",
+    "#definition: every weight >= 0"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "Outcome & $\\bar R^2_{\\mathrm{OOS}}$ & 95\\% interval &",
+   "values": [
+    "#confidence level of the intervals (P1M protocol: 95% intervals)"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "& $\\hat w$ significant $>0$ / $<0$",
+   "values": [
+    "#definition: sign of a significant estimate",
+    "#definition: sign of a significant estimate"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "The share of stocks whose holdout $\\hat r_F$ lies in its fit-period interval is 59.4\\%.",
+   "values": [
+    "=100 * v('HO:diagnostics/S2/Foreign/share_eval_rF_in_fit_interval')"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "``$p = 0.000$'' means that no centred resample out of $9{,}999$ reached $\\bar R^2_{\\mathrm{OOS}}$ ($p < 10^{-4}$).",
+   "values": [
+    "HR:primary_block20/p_one_sided",
+    "HR:primary_block20/B",
+    "=1 / (v('HR:primary_block20/B') + 1)"
+   ]
+  }
+ ]
+}
