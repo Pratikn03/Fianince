@@ -39,10 +39,13 @@ RECEIPTS = [Path(p) for p in os.environ.get('PAPER1_LEAN_RECEIPTS', '').split(':
 def cited_names():
     names = set()
     technical = (HERE / 'Paper1_Technical_Appendix.tex').read_text()
-    start = technical.index(r'\label{tab:claims_full}')
-    end = technical.index(r'\end{longtable}', start)
+    regions = []
+    for label in (r'\label{tab:claims_full}', r'\label{tab:newlean}'):  # the two Lean tables of the Technical Appendix
+        if label in technical:
+            start = technical.index(label)
+            regions.append(technical[start:technical.index(r'\end{longtable}', start)])
     documents = [(HERE / name).read_text() for name in DOCS]
-    for t in [*documents, technical[start:end]]:
+    for t in [*documents, *regions]:
         for raw in re.findall(r'\\(?:texttt|nolinkurl)\{([^}]*)\}', t.replace('\\allowbreak{}', '')):
             n = raw.replace('\\_', '_')
             if re.fullmatch(r"[A-Za-z][\w']*", n) and '_' in n:

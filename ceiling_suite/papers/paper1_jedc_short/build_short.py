@@ -460,6 +460,9 @@ def main():
     doc, tech_doc = ssrn_1202.registers(doc, tech_doc)
     import closure_1202b
     doc, tech_doc = closure_1202b.registers(doc, tech_doc)
+    import cut_1202c
+    doc, tech_doc, main_tex = cut_1202c.split(doc, tech_doc, main_tex)
+    print('cut_1202c:', cut_1202c.STATS)
     print('stage3 split:', stage3_1129.STATS)
     doc = make_short.flagship_1129.retitle(doc)
     tech_doc = make_short.flagship_1129.retitle(tech_doc)

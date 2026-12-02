@@ -248,13 +248,14 @@ def run_audit_checks():
           main_pages <= 37,
           f"Main PDF has exactly {main_pages} pages (target <= 37)")
 
-    # Check 38: Supplement <= 93 (90 plus the proofs of Theorem n:exactrate) pages, Technical Appendix present (29 Nov)
+    # Check 38: Supplement <= 80 pages, Technical Appendix present. The cap was 93 until 2 December 2026, when the
+    # Lean declaration table and three extension sections moved to the Technical Appendix (cut_1202c.py).
     reader_supp = pypdf.PdfReader(str(SUPP_PDF))
     supp_pages = len(reader_supp.pages)
     _tech_pdf = SUPP_PDF.with_name("Paper1_Technical_Appendix.pdf")
     check(38, f"Supplement cut to the material the main text uses (observed: {supp_pages} pages) with a Technical Appendix",
-          supp_pages <= 93 and _tech_pdf.exists(),
-          f"Supplement PDF has {supp_pages} pages; extensions are in the Technical Appendix (29 Nov)")
+          supp_pages <= 80 and _tech_pdf.exists(),
+          f"Supplement PDF has {supp_pages} pages; extensions and Lean tables are in the Technical Appendix")
 
     # Check 39: Main and supplement PDF compile cleanly with 0 undefined/duplicate/math-shift warnings
     has_main_bad = any(w in main_log.lower() for w in ("undefined references", "token not allowed in a pdf string", "destination with the same identifier"))
