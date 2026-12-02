@@ -42,6 +42,7 @@ import stage2_1129  # noqa: E402  (master plan stages 2 and 4)
 import flagship_1129  # noqa: E402  (flagship structure)
 import exactrate_1129  # noqa: E402  (exact rate, raw prices)
 import lean_closure_1201  # noqa: E402  (wording that matches the Lean closure, 1 December 2026)
+import lean_closure_1202  # noqa: E402  (wording that matches Lean Revisions 46-49, 2 December 2026)
 
 MOVED = {}  # blocks moved to the supplement by sharpen_1127
 SRC = HERE / 'received' / 'Paper1_JEDC_final.tex'
@@ -756,6 +757,7 @@ $K = 3$ & $0.5 \pm 0.1$   & $0.8\text{--}1.4$  & $2.0 \times 10^8$ & $1.3 \times
     t = flagship_1129.main_text(t)
     t = exactrate_1129.main_text(t)
     t = lean_closure_1201.main_text(t)
+    t = lean_closure_1202.main_text(t)
     MOVED.clear()
     MOVED.update(moved)
     MOVED['_main_tex'] = pre

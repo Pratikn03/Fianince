@@ -12,7 +12,7 @@
 Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{center}
 \section*{Lean statements of the claims register}
 
-This document prints, for every declaration cited in the full claims register referenced by Online Supplement Table S7, the statement Lean elaborates, as Lean prints it, with the file and the axioms it depends on. A reader can compare each statement with the prose result it is cited for; the register records where they differ. Declarations of the Lean project are read from its receipt (\nolinkurl{checked_theorem_types.json}); declarations in the standalone files \nolinkurl{PublicationRevision*.lean}, which CI compiles against the same pinned Mathlib, were elaborated again with \texttt{\#check} and \texttt{\#print axioms} by \nolinkurl{ceiling_suite/papers/paper1_jedc_short/lean_statements.py}. The same script records all 270 Lean declarations cited in the main text, this supplement, and the full claims register (170 of them in the standalone files) in \nolinkurl{lean_statements_all.md}; every one depends only on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Binders in braces, such as $\{x : \mathbb{R}\}$, are implicit arguments; a statement holds for all values of its arguments satisfying its hypotheses.
+This document prints, for every declaration cited in the full claims register referenced by Online Supplement Table S7, the statement Lean elaborates, as Lean prints it, with the file and the axioms it depends on. A reader can compare each statement with the prose result it is cited for; the register records where they differ. Declarations of the Lean project are read from its receipt (\nolinkurl{checked_theorem_types.json}); declarations in the standalone files \nolinkurl{PublicationRevision*.lean}, which CI compiles against the same pinned Mathlib, were elaborated again with \texttt{\#check} and \texttt{\#print axioms} by \nolinkurl{ceiling_suite/papers/paper1_jedc_short/lean_statements.py}. The same script records all 306 Lean declarations cited in the main text, this supplement, and the full claims register (206 of them in the standalone files) in \nolinkurl{lean_statements_all.md}; every one depends only on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Binders in braces, such as $\{x : \mathbb{R}\}$, are implicit arguments; a statement holds for all values of its arguments satisfying its hypotheses.
 
 \lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,aboveskip=2pt,belowskip=8pt,xleftmargin=1em,frame=none,upquote=true,escapeinside={(*@}{@*)}}
 \needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_eqAggFlow\_kernel}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumInvariance.lean}; axioms: propext, Classical.choice, Quot.sound}
@@ -753,6 +753,368 @@ This document prints, for every declaration cited in the full claims register re
                                                                           (*@$\beta$@*)
 \end{lstlisting}
 
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision47.passive\_tau\_pair\_uniform}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision47b.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {T : (*@$\mathbb{R}$@*)} [inst : Fact (0 < T)] (a (*@$\kappa$@*) c d q (*@$\tau$@*) s (*@$\sigma$@*) : (*@$\mathbb{R}$@*)),
+  0 < (*@$\kappa$@*) (*@$\to$@*)
+    0 (*@$\le$@*) c (*@$\to$@*)
+      0 (*@$\le$@*) d (*@$\to$@*)
+        c + d < 1 (*@$\to$@*)
+          0 < q (*@$\to$@*)
+            0 (*@$\le$@*) (*@$\tau$@*) (*@$\to$@*)
+              (*@$\tau$@*) < q / 2 (*@$\to$@*)
+                |a| + (*@$\kappa$@*) * (q / (1 - (c + d))) (*@$\le$@*) s (*@$\to$@*)
+                  s < 1 (*@$\to$@*)
+                    0 < (*@$\sigma$@*) (*@$\to$@*)
+                      (*@$\forall$@*) (q(*@$_0$@*) rate(*@$_0$@*) q(*@$_1$@*) rate(*@$_1$@*) : Fin 2 (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                        have pm := 1 / 2 - (*@$\tau$@*) / q;
+                        have pp := 1 / 2 + (*@$\tau$@*) / q;
+                        ((*@$\forall$@*) (i : Fin 2), 1 - rate(*@$_0$@*) i = c + d * ![pp, -pm] i) (*@$\to$@*)
+                          ((*@$\forall$@*) (i : Fin 2), 1 - rate(*@$_1$@*) i = c + d * ![pm, -pp] i) (*@$\to$@*)
+                            ((*@$\forall$@*) (i : Fin 2), q(*@$_0$@*) i * rate(*@$_0$@*) i = ![q * pm, q * pp] i) (*@$\to$@*)
+                              ((*@$\forall$@*) (i : Fin 2), q(*@$_1$@*) i * rate(*@$_1$@*) i = ![q * pp, q * pm] i) (*@$\to$@*)
+                                have g(*@$_1$@*) := fun j => CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q(*@$_1$@*) rate(*@$_1$@*) j / (*@$\kappa$@*);
+                                have g(*@$_0$@*) := fun j => CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q(*@$_0$@*) rate(*@$_0$@*) j / (*@$\kappa$@*);
+                                have C := 1 / (1 - (c + d)) ^ 4;
+                                have I :=
+                                  1 / 2 *
+                                    (*@$\int$@*) (x : AddCircle T),
+                                      (Paper1Revision39.filterSymbol g(*@$_1$@*) (*@$\sigma$@*)) x / (Paper1Revision39.filterSymbol g(*@$_0$@*) (*@$\sigma$@*)) x -
+                                          1 -
+                                        Real.log
+                                          ((Paper1Revision39.filterSymbol g(*@$_1$@*) (*@$\sigma$@*)) x /
+                                            (Paper1Revision39.filterSymbol g(*@$_0$@*) (*@$\sigma$@*)) x) (*@$\partial$@*)AddCircle.haarAddCircle;
+                                I (*@$\le$@*) 512 / (1 - s) ^ 10 * (*@$\kappa$@*) ^ 2 * C ^ 2 * (4 * (*@$\tau$@*) * pm * pp) ^ 2 * d ^ 6 (*@$\wedge$@*)
+                                  I (*@$\le$@*) 512 / (1 - s) ^ 10 * (*@$\kappa$@*) ^ 2 * C ^ 2 * (*@$\tau$@*) ^ 2 * d ^ 6 (*@$\wedge$@*)
+                                    ((*@$\kappa$@*) * q * C ^ 2 * d ^ 3 (*@$\le$@*) (1 - s) ^ 2 (*@$\to$@*)
+                                        (1 - s) ^ 2 / 64 * (*@$\kappa$@*) ^ 2 * (4 * (*@$\tau$@*) * pm * pp) ^ 2 * d ^ 6 (*@$\le$@*) I) (*@$\wedge$@*)
+                                      ((*@$\forall$@*) (n : (*@$\mathbb{N}$@*)),
+                                          InformationTheory.klDiv
+                                              (ProbabilityTheory.multivariateGaussian 0
+                                                (Paper1Revision27.covarianceSection n
+                                                  (Paper1Revision31.innovationCovariance g(*@$_1$@*) (*@$\sigma$@*))))
+                                              (ProbabilityTheory.multivariateGaussian 0
+                                                (Paper1Revision27.covarianceSection n
+                                                  (Paper1Revision31.innovationCovariance g(*@$_0$@*) (*@$\sigma$@*)))) (*@$\le$@*)
+                                            ENNReal.ofReal (512 / (1 - s) ^ 10 * (*@$\kappa$@*) ^ 2 * C ^ 2 * (*@$\uparrow$@*)n * (*@$\tau$@*) ^ 2 * d ^ 6)) (*@$\wedge$@*)
+                                        (*@$\forall$@*) (n : (*@$\mathbb{N}$@*)) ((*@$\alpha$@*)(*@$_0$@*) (*@$\beta$@*)(*@$_0$@*) : (*@$\mathbb{R}$@*)),
+                                          (*@$\alpha$@*)(*@$_0$@*) + (*@$\beta$@*)(*@$_0$@*) (*@$\le$@*) 1 (*@$\to$@*)
+                                            (*@$\forall$@*) (A : Set (EuclideanSpace (*@$\mathbb{R}$@*) (Fin n))),
+                                              MeasurableSet A (*@$\to$@*)
+                                                (ProbabilityTheory.multivariateGaussian 0
+                                                          (Paper1Revision27.covarianceSection n
+                                                            (Paper1Revision31.innovationCovariance g(*@$_1$@*) (*@$\sigma$@*)))).real
+                                                      A (*@$\le$@*)
+                                                    (*@$\alpha$@*)(*@$_0$@*) (*@$\to$@*)
+                                                  (ProbabilityTheory.multivariateGaussian 0
+                                                            (Paper1Revision27.covarianceSection n
+                                                              (Paper1Revision31.innovationCovariance g(*@$_0$@*) (*@$\sigma$@*)))).real
+                                                        A(*@$^{c}$@*) (*@$\le$@*)
+                                                      (*@$\beta$@*)(*@$_0$@*) (*@$\to$@*)
+                                                    2 * (1 - (*@$\alpha$@*)(*@$_0$@*) - (*@$\beta$@*)(*@$_0$@*)) ^ 2 (*@$\le$@*)
+                                                        512 / (1 - s) ^ 10 * (*@$\kappa$@*) ^ 2 * C ^ 2 * (*@$\uparrow$@*)n * (*@$\tau$@*) ^ 2 * d ^ 6 (*@$\wedge$@*)
+                                                      (0 < (*@$\tau$@*) (*@$\to$@*)
+                                                        0 < d (*@$\to$@*)
+                                                          2 * (1 - (*@$\alpha$@*)(*@$_0$@*) - (*@$\beta$@*)(*@$_0$@*)) ^ 2 * (1 - s) ^ 10 / (512 * (*@$\kappa$@*) ^ 2 * C ^ 2) /
+                                                                (*@$\tau$@*) ^ 2 /
+                                                              d ^ 6 (*@$\le$@*)
+                                                            (*@$\uparrow$@*)n)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision47.passive\_tau\_pair\_two\_sided}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision47b.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {T : (*@$\mathbb{R}$@*)} [inst : Fact (0 < T)] (a (*@$\kappa$@*) c d q (*@$\tau$@*) s (*@$\sigma$@*) : (*@$\mathbb{R}$@*)),
+  0 < (*@$\kappa$@*) (*@$\to$@*)
+    0 (*@$\le$@*) c (*@$\to$@*)
+      0 (*@$\le$@*) d (*@$\to$@*)
+        c + d < 1 (*@$\to$@*)
+          0 < q (*@$\to$@*)
+            0 (*@$\le$@*) (*@$\tau$@*) (*@$\to$@*)
+              (*@$\tau$@*) (*@$\le$@*) q / 4 (*@$\to$@*)
+                |a| + (*@$\kappa$@*) * (q / (1 - (c + d))) (*@$\le$@*) s (*@$\to$@*)
+                  s < 1 (*@$\to$@*)
+                    0 < (*@$\sigma$@*) (*@$\to$@*)
+                      (*@$\forall$@*) (q(*@$_0$@*) rate(*@$_0$@*) q(*@$_1$@*) rate(*@$_1$@*) : Fin 2 (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                        have pm := 1 / 2 - (*@$\tau$@*) / q;
+                        have pp := 1 / 2 + (*@$\tau$@*) / q;
+                        ((*@$\forall$@*) (i : Fin 2), 1 - rate(*@$_0$@*) i = c + d * ![pp, -pm] i) (*@$\to$@*)
+                          ((*@$\forall$@*) (i : Fin 2), 1 - rate(*@$_1$@*) i = c + d * ![pm, -pp] i) (*@$\to$@*)
+                            ((*@$\forall$@*) (i : Fin 2), q(*@$_0$@*) i * rate(*@$_0$@*) i = ![q * pm, q * pp] i) (*@$\to$@*)
+                              ((*@$\forall$@*) (i : Fin 2), q(*@$_1$@*) i * rate(*@$_1$@*) i = ![q * pp, q * pm] i) (*@$\to$@*)
+                                have g(*@$_1$@*) := fun j => CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q(*@$_1$@*) rate(*@$_1$@*) j / (*@$\kappa$@*);
+                                have g(*@$_0$@*) := fun j => CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q(*@$_0$@*) rate(*@$_0$@*) j / (*@$\kappa$@*);
+                                have C := 1 / (1 - (c + d)) ^ 4;
+                                have I :=
+                                  1 / 2 *
+                                    (*@$\int$@*) (x : AddCircle T),
+                                      (Paper1Revision39.filterSymbol g(*@$_1$@*) (*@$\sigma$@*)) x / (Paper1Revision39.filterSymbol g(*@$_0$@*) (*@$\sigma$@*)) x -
+                                          1 -
+                                        Real.log
+                                          ((Paper1Revision39.filterSymbol g(*@$_1$@*) (*@$\sigma$@*)) x /
+                                            (Paper1Revision39.filterSymbol g(*@$_0$@*) (*@$\sigma$@*)) x) (*@$\partial$@*)AddCircle.haarAddCircle;
+                                I (*@$\le$@*) 512 / (1 - s) ^ 10 * (*@$\kappa$@*) ^ 2 * C ^ 2 * (*@$\tau$@*) ^ 2 * d ^ 6 (*@$\wedge$@*)
+                                  ((*@$\kappa$@*) * q * C ^ 2 * d ^ 3 (*@$\le$@*) (1 - s) ^ 2 (*@$\to$@*)
+                                    (1 - s) ^ 2 / 64 * (*@$\kappa$@*) ^ 2 * (9 / 16) * (*@$\tau$@*) ^ 2 * d ^ 6 (*@$\le$@*) I)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision47.tau\_pair\_moment\_gap\_le}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision47b.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (q (*@$\tau$@*) : (*@$\mathbb{R}$@*)),
+  0 < q (*@$\to$@*)
+    0 (*@$\le$@*) (*@$\tau$@*) (*@$\to$@*)
+      (*@$\tau$@*) < q / 2 (*@$\to$@*)
+        (*@$\forall$@*) (k : (*@$\mathbb{N}$@*)),
+          have pm := 1 / 2 - (*@$\tau$@*) / q;
+          have pp := 1 / 2 + (*@$\tau$@*) / q;
+          |(*@$\sum$@*) i, ![q * pp, q * pm] i * ![pm, -pp] i ^ k - (*@$\sum$@*) i, ![q * pm, q * pp] i * ![pp, -pm] i ^ k| (*@$\le$@*)
+              4 * (*@$\tau$@*) * pm * pp (*@$\wedge$@*)
+            4 * (*@$\tau$@*) * pm * pp (*@$\le$@*) (*@$\tau$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision47.passive\_class\_bounds\_of\_moment\_bound}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision47b.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {T : (*@$\mathbb{R}$@*)} [inst : Fact (0 < T)] {K K' : (*@$\mathbb{N}$@*)} (a (*@$\kappa$@*) c d W s (*@$\sigma$@*) : (*@$\mathbb{R}$@*)),
+  0 < (*@$\kappa$@*) (*@$\to$@*)
+    0 (*@$\le$@*) c (*@$\to$@*)
+      0 (*@$\le$@*) d (*@$\to$@*)
+        c + d < 1 (*@$\to$@*)
+          |a| + (*@$\kappa$@*) * (W / (1 - (c + d))) (*@$\le$@*) s (*@$\to$@*)
+            s < 1 (*@$\to$@*)
+              0 < (*@$\sigma$@*) (*@$\to$@*)
+                (*@$\forall$@*) (q rate : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)) (q' rate' : Fin K' (*@$\to$@*) (*@$\mathbb{R}$@*)) (w sn : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)) (w' sn' : Fin K' (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                  ((*@$\forall$@*) (i : Fin K), 1 - rate i = c + d * sn i) (*@$\to$@*)
+                    ((*@$\forall$@*) (i : Fin K'), 1 - rate' i = c + d * sn' i) (*@$\to$@*)
+                      ((*@$\forall$@*) (i : Fin K), q i * rate i = w i) (*@$\to$@*)
+                        ((*@$\forall$@*) (i : Fin K'), q' i * rate' i = w' i) (*@$\to$@*)
+                          ((*@$\forall$@*) (i : Fin K), 0 (*@$\le$@*) w i) (*@$\to$@*)
+                            ((*@$\forall$@*) (i : Fin K'), 0 (*@$\le$@*) w' i) (*@$\to$@*)
+                              (*@$\sum$@*) i, w i (*@$\le$@*) W (*@$\to$@*)
+                                (*@$\sum$@*) i, w' i (*@$\le$@*) W (*@$\to$@*)
+                                  ((*@$\forall$@*) (i : Fin K), |sn i| (*@$\le$@*) 1) (*@$\to$@*)
+                                    ((*@$\forall$@*) (i : Fin K'), |sn' i| (*@$\le$@*) 1) (*@$\to$@*)
+                                      (*@$\forall$@*) (J : (*@$\mathbb{N}$@*)),
+                                        ((*@$\forall$@*) j < J, (*@$\sum$@*) i, w i * sn i ^ j = (*@$\sum$@*) i, w' i * sn' i ^ j) (*@$\to$@*)
+                                          (*@$\forall$@*) (B : (*@$\mathbb{R}$@*)),
+                                            ((*@$\forall$@*) (k : (*@$\mathbb{N}$@*)), |(*@$\sum$@*) i, w i * sn i ^ k - (*@$\sum$@*) i, w' i * sn' i ^ k| (*@$\le$@*) B) (*@$\to$@*)
+                                              have g(*@$_1$@*) := fun j => CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q rate j / (*@$\kappa$@*);
+                                              have g(*@$_0$@*) := fun j => CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q' rate' j / (*@$\kappa$@*);
+                                              have G := (*@$\sum$@*) i, w i * sn i ^ J - (*@$\sum$@*) i, w' i * sn' i ^ J;
+                                              have E := B * d ^ J * (1 / (1 - (c + d)) ^ (J + 1));
+                                              have I :=
+                                                1 / 2 *
+                                                  (*@$\int$@*) (x : AddCircle T),
+                                                    (Paper1Revision39.filterSymbol g(*@$_1$@*) (*@$\sigma$@*)) x /
+                                                          (Paper1Revision39.filterSymbol g(*@$_0$@*) (*@$\sigma$@*)) x -
+                                                        1 -
+                                                      Real.log
+                                                        ((Paper1Revision39.filterSymbol g(*@$_1$@*) (*@$\sigma$@*)) x /
+                                                          (Paper1Revision39.filterSymbol g(*@$_0$@*) (*@$\sigma$@*))
+                                                            x) (*@$\partial$@*)AddCircle.haarAddCircle;
+                                              I (*@$\le$@*) 512 / (1 - s) ^ 10 * ((*@$\kappa$@*) * E) ^ 2 (*@$\wedge$@*)
+                                                (((*@$\kappa$@*) * E) ^ 2 (*@$\le$@*) (1 - s) ^ 2 * ((*@$\kappa$@*) * d ^ J * |G|) / 2 (*@$\to$@*)
+                                                    (1 - s) ^ 2 / 64 * ((*@$\kappa$@*) * d ^ J * G) ^ 2 (*@$\le$@*) I) (*@$\wedge$@*)
+                                                  ((*@$\forall$@*) (n : (*@$\mathbb{N}$@*)),
+                                                      InformationTheory.klDiv
+                                                          (ProbabilityTheory.multivariateGaussian 0
+                                                            (Paper1Revision27.covarianceSection n
+                                                              (Paper1Revision31.innovationCovariance g(*@$_1$@*) (*@$\sigma$@*))))
+                                                          (ProbabilityTheory.multivariateGaussian 0
+                                                            (Paper1Revision27.covarianceSection n
+                                                              (Paper1Revision31.innovationCovariance g(*@$_0$@*) (*@$\sigma$@*)))) (*@$\le$@*)
+                                                        ENNReal.ofReal (512 / (1 - s) ^ 10 * (*@$\uparrow$@*)n * ((*@$\kappa$@*) * E) ^ 2)) (*@$\wedge$@*)
+                                                    (*@$\forall$@*) (n : (*@$\mathbb{N}$@*)) ((*@$\alpha$@*)(*@$_0$@*) (*@$\beta$@*)(*@$_0$@*) : (*@$\mathbb{R}$@*)),
+                                                      (*@$\alpha$@*)(*@$_0$@*) + (*@$\beta$@*)(*@$_0$@*) (*@$\le$@*) 1 (*@$\to$@*)
+                                                        (*@$\forall$@*) (A : Set (EuclideanSpace (*@$\mathbb{R}$@*) (Fin n))),
+                                                          MeasurableSet A (*@$\to$@*)
+                                                            (ProbabilityTheory.multivariateGaussian 0
+                                                                      (Paper1Revision27.covarianceSection n
+                                                                        (Paper1Revision31.innovationCovariance g(*@$_1$@*)
+                                                                          (*@$\sigma$@*)))).real
+                                                                  A (*@$\le$@*)
+                                                                (*@$\alpha$@*)(*@$_0$@*) (*@$\to$@*)
+                                                              (ProbabilityTheory.multivariateGaussian 0
+                                                                        (Paper1Revision27.covarianceSection n
+                                                                          (Paper1Revision31.innovationCovariance g(*@$_0$@*)
+                                                                            (*@$\sigma$@*)))).real
+                                                                    A(*@$^{c}$@*) (*@$\le$@*)
+                                                                  (*@$\beta$@*)(*@$_0$@*) (*@$\to$@*)
+                                                                2 * (1 - (*@$\alpha$@*)(*@$_0$@*) - (*@$\beta$@*)(*@$_0$@*)) ^ 2 (*@$\le$@*)
+                                                                  512 / (1 - s) ^ 10 * (*@$\uparrow$@*)n * ((*@$\kappa$@*) * E) ^ 2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision47.passive\_class\_chernoff\_exact}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision47c.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {T : (*@$\mathbb{R}$@*)} [inst : Fact (0 < T)] {K K' : (*@$\mathbb{N}$@*)} (a (*@$\kappa$@*) c d W s (*@$\sigma$@*) : (*@$\mathbb{R}$@*)),
+  0 < (*@$\kappa$@*) (*@$\to$@*)
+    0 (*@$\le$@*) c (*@$\to$@*)
+      0 (*@$\le$@*) d (*@$\to$@*)
+        c + d < 1 (*@$\to$@*)
+          |a| + (*@$\kappa$@*) * (W / (1 - (c + d))) (*@$\le$@*) s (*@$\to$@*)
+            s < 1 (*@$\to$@*)
+              0 < (*@$\sigma$@*) (*@$\to$@*)
+                (*@$\forall$@*) (q rate : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)) (q' rate' : Fin K' (*@$\to$@*) (*@$\mathbb{R}$@*)) (w sn : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)) (w' sn' : Fin K' (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                  ((*@$\forall$@*) (i : Fin K), 1 - rate i = c + d * sn i) (*@$\to$@*)
+                    ((*@$\forall$@*) (i : Fin K'), 1 - rate' i = c + d * sn' i) (*@$\to$@*)
+                      ((*@$\forall$@*) (i : Fin K), q i * rate i = w i) (*@$\to$@*)
+                        ((*@$\forall$@*) (i : Fin K'), q' i * rate' i = w' i) (*@$\to$@*)
+                          ((*@$\forall$@*) (i : Fin K), 0 (*@$\le$@*) w i) (*@$\to$@*)
+                            ((*@$\forall$@*) (i : Fin K'), 0 (*@$\le$@*) w' i) (*@$\to$@*)
+                              (*@$\sum$@*) i, w i (*@$\le$@*) W (*@$\to$@*)
+                                (*@$\sum$@*) i, w' i (*@$\le$@*) W (*@$\to$@*)
+                                  ((*@$\forall$@*) (i : Fin K), |sn i| (*@$\le$@*) 1) (*@$\to$@*)
+                                    ((*@$\forall$@*) (i : Fin K'), |sn' i| (*@$\le$@*) 1) (*@$\to$@*)
+                                      have g(*@$_1$@*) := fun j => CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q rate j / (*@$\kappa$@*);
+                                      have g(*@$_0$@*) := fun j => CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q' rate' j / (*@$\kappa$@*);
+                                      have I :=
+                                        1 / 2 *
+                                          (*@$\int$@*) (x : AddCircle T),
+                                            (Paper1Revision39.filterSymbol g(*@$_1$@*) (*@$\sigma$@*)) x /
+                                                  (Paper1Revision39.filterSymbol g(*@$_0$@*) (*@$\sigma$@*)) x -
+                                                1 -
+                                              Real.log
+                                                ((Paper1Revision39.filterSymbol g(*@$_1$@*) (*@$\sigma$@*)) x /
+                                                  (Paper1Revision39.filterSymbol g(*@$_0$@*) (*@$\sigma$@*)) x) (*@$\partial$@*)AddCircle.haarAddCircle;
+                                      have C :=
+                                        Paper1Revision45.chernoffInfo (Paper1Revision39.filterSymbol g(*@$_0$@*) (*@$\sigma$@*))
+                                          (Paper1Revision39.filterSymbol g(*@$_1$@*) (*@$\sigma$@*));
+                                      have B' := (1 + s) ^ 2 / (1 - s) ^ 2;
+                                      have P(*@$_0$@*) := fun n =>
+                                        ProbabilityTheory.multivariateGaussian 0
+                                          (Paper1Revision27.covarianceSection n
+                                            (Paper1Revision31.innovationCovariance g(*@$_0$@*) (*@$\sigma$@*)));
+                                      have P(*@$_1$@*) := fun n =>
+                                        ProbabilityTheory.multivariateGaussian 0
+                                          (Paper1Revision27.covarianceSection n
+                                            (Paper1Revision31.innovationCovariance g(*@$_1$@*) (*@$\sigma$@*)));
+                                      I / (2 * B' * (B' + 1) ^ 2) (*@$\le$@*) C (*@$\wedge$@*)
+                                        C (*@$\le$@*) I (*@$\wedge$@*)
+                                          ((*@$\forall$@*) (*@$\epsilon$@*) > 0,
+                                              (*@$\forall$@*)(*@$^{f}$@*) (n : (*@$\mathbb{N}$@*)) in Filter.atTop,
+                                                (*@$\forall$@*) (E : Set (EuclideanSpace (*@$\mathbb{R}$@*) (Fin n))),
+                                                  MeasurableSet E (*@$\to$@*)
+                                                    Real.exp (-((*@$\uparrow$@*)n * (C + (*@$\epsilon$@*)))) (*@$\le$@*) max ((P(*@$_0$@*) n).real E) ((P(*@$_1$@*) n).real E(*@$^{c}$@*))) (*@$\wedge$@*)
+                                            ((*@$\forall$@*) (*@$\epsilon$@*) > 0,
+                                                (*@$\forall$@*)(*@$^{f}$@*) (n : (*@$\mathbb{N}$@*)) in Filter.atTop,
+                                                  (P(*@$_0$@*) n).real
+                                                        {y |
+                                                          0 (*@$\le$@*)
+                                                            Paper1Revision39.llrStat
+                                                              (Paper1Revision27.covarianceSection n
+                                                                (Paper1Revision31.innovationCovariance g(*@$_0$@*) (*@$\sigma$@*)))
+                                                              (Paper1Revision27.covarianceSection n
+                                                                (Paper1Revision31.innovationCovariance g(*@$_1$@*) (*@$\sigma$@*)))
+                                                              y} (*@$\le$@*)
+                                                      Real.exp (-((*@$\uparrow$@*)n * (C - (*@$\epsilon$@*)))) (*@$\wedge$@*)
+                                                    (P(*@$_1$@*) n).real
+                                                        {y |
+                                                          Paper1Revision39.llrStat
+                                                              (Paper1Revision27.covarianceSection n
+                                                                (Paper1Revision31.innovationCovariance g(*@$_0$@*) (*@$\sigma$@*)))
+                                                              (Paper1Revision27.covarianceSection n
+                                                                (Paper1Revision31.innovationCovariance g(*@$_1$@*) (*@$\sigma$@*)))
+                                                              y <
+                                                            0} (*@$\le$@*)
+                                                      Real.exp (-((*@$\uparrow$@*)n * (C - (*@$\epsilon$@*))))) (*@$\wedge$@*)
+                                              Filter.Tendsto
+                                                (fun n => -Real.log (Paper1Revision47.minimaxError (P(*@$_0$@*) n) (P(*@$_1$@*) n)) / (*@$\uparrow$@*)n)
+                                                Filter.atTop (nhds C)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision47.passive\_delta\_pair\_chernoff\_exact}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision47c.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {T : (*@$\mathbb{R}$@*)} [inst : Fact (0 < T)] (a (*@$\kappa$@*) c (*@$\delta$@*) q s (*@$\sigma$@*) : (*@$\mathbb{R}$@*)),
+  0 < (*@$\kappa$@*) (*@$\to$@*)
+    0 (*@$\le$@*) c (*@$\to$@*)
+      0 (*@$\le$@*) (*@$\delta$@*) (*@$\to$@*)
+        c + (*@$\delta$@*) < 1 (*@$\to$@*)
+          0 (*@$\le$@*) q (*@$\to$@*)
+            |a| + (*@$\kappa$@*) * (q / (1 - (c + (*@$\delta$@*)))) (*@$\le$@*) s (*@$\to$@*)
+              s < 1 (*@$\to$@*)
+                0 < (*@$\sigma$@*) (*@$\to$@*)
+                  (*@$\forall$@*) (q(*@$_0$@*) rate(*@$_0$@*) : Fin 1 (*@$\to$@*) (*@$\mathbb{R}$@*)) (q(*@$_1$@*) rate(*@$_1$@*) : Fin 2 (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                    ((*@$\forall$@*) (i : Fin 1), 1 - rate(*@$_0$@*) i = c + (*@$\delta$@*) * 0) (*@$\to$@*)
+                      ((*@$\forall$@*) (i : Fin 2), 1 - rate(*@$_1$@*) i = c + (*@$\delta$@*) * ![-1, 1] i) (*@$\to$@*)
+                        ((*@$\forall$@*) (i : Fin 1), q(*@$_0$@*) i * rate(*@$_0$@*) i = q) (*@$\to$@*)
+                          ((*@$\forall$@*) (i : Fin 2), q(*@$_1$@*) i * rate(*@$_1$@*) i = q / 2) (*@$\to$@*)
+                            have g(*@$_1$@*) := fun j => CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q(*@$_1$@*) rate(*@$_1$@*) j / (*@$\kappa$@*);
+                            have g(*@$_0$@*) := fun j => CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q(*@$_0$@*) rate(*@$_0$@*) j / (*@$\kappa$@*);
+                            have C :=
+                              Paper1Revision45.chernoffInfo (Paper1Revision39.filterSymbol g(*@$_0$@*) (*@$\sigma$@*))
+                                (Paper1Revision39.filterSymbol g(*@$_1$@*) (*@$\sigma$@*));
+                            have P(*@$_0$@*) := fun n =>
+                              ProbabilityTheory.multivariateGaussian 0
+                                (Paper1Revision27.covarianceSection n (Paper1Revision31.innovationCovariance g(*@$_0$@*) (*@$\sigma$@*)));
+                            have P(*@$_1$@*) := fun n =>
+                              ProbabilityTheory.multivariateGaussian 0
+                                (Paper1Revision27.covarianceSection n (Paper1Revision31.innovationCovariance g(*@$_1$@*) (*@$\sigma$@*)));
+                            ((*@$\forall$@*) (*@$\epsilon$@*) > 0,
+                                (*@$\forall$@*)(*@$^{f}$@*) (n : (*@$\mathbb{N}$@*)) in Filter.atTop,
+                                  (*@$\forall$@*) (E : Set (EuclideanSpace (*@$\mathbb{R}$@*) (Fin n))),
+                                    MeasurableSet E (*@$\to$@*)
+                                      Real.exp (-((*@$\uparrow$@*)n * (C + (*@$\epsilon$@*)))) (*@$\le$@*) max ((P(*@$_0$@*) n).real E) ((P(*@$_1$@*) n).real E(*@$^{c}$@*))) (*@$\wedge$@*)
+                              Filter.Tendsto (fun n => -Real.log (Paper1Revision47.minimaxError (P(*@$_0$@*) n) (P(*@$_1$@*) n)) / (*@$\uparrow$@*)n)
+                                Filter.atTop (nhds C)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision47.passive\_tau\_pair\_chernoff\_exact}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision47c.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {T : (*@$\mathbb{R}$@*)} [inst : Fact (0 < T)] (a (*@$\kappa$@*) c d q (*@$\tau$@*) s (*@$\sigma$@*) : (*@$\mathbb{R}$@*)),
+  0 < (*@$\kappa$@*) (*@$\to$@*)
+    0 (*@$\le$@*) c (*@$\to$@*)
+      0 (*@$\le$@*) d (*@$\to$@*)
+        c + d < 1 (*@$\to$@*)
+          0 < q (*@$\to$@*)
+            0 (*@$\le$@*) (*@$\tau$@*) (*@$\to$@*)
+              (*@$\tau$@*) < q / 2 (*@$\to$@*)
+                |a| + (*@$\kappa$@*) * (q / (1 - (c + d))) (*@$\le$@*) s (*@$\to$@*)
+                  s < 1 (*@$\to$@*)
+                    0 < (*@$\sigma$@*) (*@$\to$@*)
+                      (*@$\forall$@*) (q(*@$_0$@*) rate(*@$_0$@*) q(*@$_1$@*) rate(*@$_1$@*) : Fin 2 (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                        have pm := 1 / 2 - (*@$\tau$@*) / q;
+                        have pp := 1 / 2 + (*@$\tau$@*) / q;
+                        ((*@$\forall$@*) (i : Fin 2), 1 - rate(*@$_0$@*) i = c + d * ![pp, -pm] i) (*@$\to$@*)
+                          ((*@$\forall$@*) (i : Fin 2), 1 - rate(*@$_1$@*) i = c + d * ![pm, -pp] i) (*@$\to$@*)
+                            ((*@$\forall$@*) (i : Fin 2), q(*@$_0$@*) i * rate(*@$_0$@*) i = ![q * pm, q * pp] i) (*@$\to$@*)
+                              ((*@$\forall$@*) (i : Fin 2), q(*@$_1$@*) i * rate(*@$_1$@*) i = ![q * pp, q * pm] i) (*@$\to$@*)
+                                have g(*@$_1$@*) := fun j => CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q(*@$_1$@*) rate(*@$_1$@*) j / (*@$\kappa$@*);
+                                have g(*@$_0$@*) := fun j => CurrentMM.actualCohortImpulse a (*@$\kappa$@*) q(*@$_0$@*) rate(*@$_0$@*) j / (*@$\kappa$@*);
+                                have C :=
+                                  Paper1Revision45.chernoffInfo (Paper1Revision39.filterSymbol g(*@$_0$@*) (*@$\sigma$@*))
+                                    (Paper1Revision39.filterSymbol g(*@$_1$@*) (*@$\sigma$@*));
+                                have P(*@$_0$@*) := fun n =>
+                                  ProbabilityTheory.multivariateGaussian 0
+                                    (Paper1Revision27.covarianceSection n (Paper1Revision31.innovationCovariance g(*@$_0$@*) (*@$\sigma$@*)));
+                                have P(*@$_1$@*) := fun n =>
+                                  ProbabilityTheory.multivariateGaussian 0
+                                    (Paper1Revision27.covarianceSection n (Paper1Revision31.innovationCovariance g(*@$_1$@*) (*@$\sigma$@*)));
+                                ((*@$\forall$@*) (*@$\epsilon$@*) > 0,
+                                    (*@$\forall$@*)(*@$^{f}$@*) (n : (*@$\mathbb{N}$@*)) in Filter.atTop,
+                                      (*@$\forall$@*) (E : Set (EuclideanSpace (*@$\mathbb{R}$@*) (Fin n))),
+                                        MeasurableSet E (*@$\to$@*)
+                                          Real.exp (-((*@$\uparrow$@*)n * (C + (*@$\epsilon$@*)))) (*@$\le$@*) max ((P(*@$_0$@*) n).real E) ((P(*@$_1$@*) n).real E(*@$^{c}$@*))) (*@$\wedge$@*)
+                                  Filter.Tendsto (fun n => -Real.log (Paper1Revision47.minimaxError (P(*@$_0$@*) n) (P(*@$_1$@*) n)) / (*@$\uparrow$@*)n)
+                                    Filter.atTop (nhds C)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision47.continuous\_symbol\_chernoff\_exact}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision47c.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {T : (*@$\mathbb{R}$@*)} [inst : Fact (0 < T)] (a(*@$_0$@*) a(*@$_1$@*) : C(AddCircle T, (*@$\mathbb{R}$@*))),
+  ((*@$\forall$@*) (x : AddCircle T), a(*@$_0$@*) (-x) = a(*@$_0$@*) x) (*@$\to$@*)
+    ((*@$\forall$@*) (x : AddCircle T), a(*@$_1$@*) (-x) = a(*@$_1$@*) x) (*@$\to$@*)
+      (*@$\forall$@*) {m M : (*@$\mathbb{R}$@*)},
+        0 < m (*@$\to$@*)
+          ((*@$\forall$@*) (x : AddCircle T), a(*@$_0$@*) x (*@$\in$@*) Set.Icc m M) (*@$\to$@*)
+            ((*@$\forall$@*) (x : AddCircle T), a(*@$_1$@*) x (*@$\in$@*) Set.Icc m M) (*@$\to$@*)
+              have C := Paper1Revision45.chernoffInfo a(*@$_0$@*) a(*@$_1$@*);
+              have e := fun n =>
+                Paper1Revision47.minimaxError
+                  (ProbabilityTheory.multivariateGaussian 0 (Paper1Revision39.toeplitzSection n a(*@$_0$@*)))
+                  (ProbabilityTheory.multivariateGaussian 0 (Paper1Revision39.toeplitzSection n a(*@$_1$@*)));
+              ((*@$\forall$@*) (*@$\epsilon$@*) > 0,
+                  (*@$\forall$@*)(*@$^{f}$@*) (n : (*@$\mathbb{N}$@*)) in Filter.atTop, Real.exp (-((*@$\uparrow$@*)n * (C + (*@$\epsilon$@*)))) (*@$\le$@*) e n (*@$\wedge$@*) e n (*@$\le$@*) Real.exp (-((*@$\uparrow$@*)n * (C - (*@$\epsilon$@*))))) (*@$\wedge$@*)
+                Filter.Tendsto (fun n => -Real.log (e n) / (*@$\uparrow$@*)n) Filter.atTop (nhds C)
+\end{lstlisting}
+
 \needspace{3\baselineskip}\noindent\texttt{Paper1Revision45.passive\_tau\_pair\_exponents}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision45b.lean}; axioms: propext, Classical.choice, Quot.sound}
 \begin{lstlisting}
 (*@$\forall$@*) {T : (*@$\mathbb{R}$@*)} [inst : Fact (0 < T)] (a (*@$\kappa$@*) c d q (*@$\tau$@*) s (*@$\sigma$@*) : (*@$\mathbb{R}$@*)),
@@ -879,6 +1241,61 @@ This document prints, for every declaration cited in the full claims register re
                                           (*@$\neg$@*)((*@$\|$@*)khat y - k(*@$\|$@*) (*@$\le$@*) 8 * (*@$\surd$@*)(*@$\uparrow$@*)L / (*@$\kappa$@*) * (2 * (*@$\surd$@*)2 / (m ^ 2 * (*@$\surd$@*)(T * (*@$\beta$@*))) + (*@$\rho$@*)L / m ^ 2) (*@$\wedge$@*)
                                               |Shat y - S| (*@$\le$@*) (*@$\kappa$@*) * (*@$\surd$@*)(*@$\uparrow$@*)L * (*@$\|$@*)khat y - k(*@$\|$@*) + (*@$\rho$@*)L)} (*@$\le$@*)
                                       2 * (*@$\beta$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision48.gaussian\_quadratic\_tail}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision48c.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\iota$@*) : Type u_1} [inst : Fintype (*@$\iota$@*)] [inst_1 : DecidableEq (*@$\iota$@*)]
+  (S A : Matrix (*@$\iota$@*) (*@$\iota$@*) (*@$\mathbb{R}$@*)),
+  S.PosSemidef (*@$\to$@*)
+    A.IsHermitian (*@$\to$@*)
+      (*@$\forall$@*) (K F (*@$\ell$@*) : (*@$\mathbb{R}$@*)),
+        (*@$\|$@*)S(*@$\|$@*) (*@$\le$@*) K (*@$\to$@*)
+          0 < F (*@$\to$@*)
+            K ^ 2 * Paper1Revision40a.frobSq A (*@$\le$@*) F ^ 2 (*@$\to$@*)
+              (ProbabilityTheory.multivariateGaussian 0 S).real
+                  {y | F * (1 + 4 * (*@$\ell$@*)) (*@$\le$@*) |y.ofLp (*@$\cdot$@*)(*@$_v$@*) A.mulVec y.ofLp - (S * A).trace|} (*@$\le$@*)
+                2 * Real.exp (-(*@$\ell$@*))
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision48.passive\_record\_rate\_exp}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision48d.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\iota$@*) : Type u_1} (s : Finset (*@$\iota$@*)) (w r : (*@$\iota$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (a (*@$\kappa$@*) m rbar Wbar (*@$\sigma$@*) (*@$\ell$@*) : (*@$\mathbb{R}$@*))
+  (n L : (*@$\mathbb{N}$@*)),
+  0 (*@$\le$@*) a (*@$\to$@*)
+    0 < (*@$\kappa$@*) (*@$\to$@*)
+      0 < m (*@$\to$@*)
+        0 (*@$\le$@*) rbar (*@$\to$@*)
+          rbar < 1 (*@$\to$@*)
+            0 < (*@$\sigma$@*) (*@$\to$@*)
+              0 (*@$\le$@*) (*@$\ell$@*) (*@$\to$@*)
+                ((*@$\forall$@*) i (*@$\in$@*) s, 0 (*@$\le$@*) w i) (*@$\to$@*)
+                  ((*@$\forall$@*) i (*@$\in$@*) s, r i (*@$\in$@*) Set.Icc 0 rbar) (*@$\to$@*)
+                    (*@$\sum$@*) i (*@$\in$@*) s, w i (*@$\le$@*) Wbar (*@$\to$@*)
+                      a + (*@$\kappa$@*) * (*@$\sum$@*) i (*@$\in$@*) s, w i / (1 - r i) (*@$\le$@*) 1 - m (*@$\to$@*)
+                        (*@$\forall$@*) (hL : 0 < L),
+                          L < n (*@$\to$@*)
+                            8 * (*@$\uparrow$@*)L * (1 + 4 * (*@$\ell$@*)) (*@$\le$@*) m ^ 2 * (*@$\surd$@*)(*@$\uparrow$@*)(n - L) (*@$\to$@*)
+                              (*@$\forall$@*) ((*@$\psi$@*) : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                                (*@$\psi$@*) 0 = 1 (*@$\to$@*)
+                                  ((*@$\forall$@*) (j : (*@$\mathbb{N}$@*)),
+                                      (*@$\psi$@*) (j + 1) =
+                                        (*@$\sum$@*) k (*@$\in$@*) Finset.range (j + 1),
+                                          Paper1Revision40.passiveAR s w r a (*@$\kappa$@*) k * (*@$\psi$@*) (j - k)) (*@$\to$@*)
+                                    have T := (*@$\uparrow$@*)(n - L);
+                                    have (*@$\rho$@*)L := (*@$\kappa$@*) * Wbar * rbar ^ L / (1 - rbar);
+                                    have S := a + (*@$\kappa$@*) * (*@$\sum$@*) i (*@$\in$@*) s, w i / (1 - r i);
+                                    have k := WithLp.toLp 2 fun j => Paper1Revision40.kernelTap s w r (*@$\uparrow$@*)j;
+                                    have khat := fun y => (*@$\kappa$@*)(*@$^{-}$@*)(*@$^{1}$@*) (*@$\bullet$@*) Paper1Revision40.passiveThetaFit n L hL a y.ofLp;
+                                    have Shat := fun y =>
+                                      a + (*@$\sum$@*) j, (Paper1Revision40.passiveThetaFit n L hL a y.ofLp).ofLp j;
+                                    (ProbabilityTheory.multivariateGaussian 0
+                                            (Paper1Revision27.covarianceSection n
+                                              (Paper1Revision31.innovationCovariance (*@$\psi$@*) (*@$\sigma$@*)))).real
+                                        {y |
+                                          (*@$\neg$@*)((*@$\|$@*)khat y - k(*@$\|$@*) (*@$\le$@*) 8 * (*@$\surd$@*)(*@$\uparrow$@*)L / (*@$\kappa$@*) * (2 * (1 + 4 * (*@$\ell$@*)) / (m ^ 2 * (*@$\surd$@*)T) + (*@$\rho$@*)L / m ^ 2) (*@$\wedge$@*)
+                                              |Shat y - S| (*@$\le$@*) (*@$\kappa$@*) * (*@$\surd$@*)(*@$\uparrow$@*)L * (*@$\|$@*)khat y - k(*@$\|$@*) + (*@$\rho$@*)L)} (*@$\le$@*)
+                                      2 * ((*@$\uparrow$@*)L ^ 2 + (*@$\uparrow$@*)L) * Real.exp (-(*@$\ell$@*))
 \end{lstlisting}
 
 \needspace{3\baselineskip}\noindent\texttt{Paper1Revision40d.passive\_budget\_record\_length}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision40d.lean}; axioms: propext, Classical.choice, Quot.sound}
@@ -1218,6 +1635,274 @@ This document prints, for every declaration cited in the full claims register re
                                                                                     a (*@$\kappa$@*) y)
                                                                                   sn (*@$\omega$@*) (*@$\epsilon$@*)} (*@$\le$@*)
                                                                           2 * (*@$\beta$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision48.thm\_7\_1\_ii\_decide}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision48a.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K : (*@$\mathbb{N}$@*)},
+  1 (*@$\le$@*) K (*@$\to$@*)
+    (*@$\forall$@*) (C : Paper1Revision41.PronyClass K) ((*@$\kappa$@*) m rbar Wbar (*@$\beta$@*) (*@$\mu$@*)d (*@$\nu$@*) : (*@$\mathbb{R}$@*)),
+      0 < (*@$\kappa$@*) (*@$\to$@*)
+        0 < m (*@$\to$@*)
+          0 (*@$\le$@*) rbar (*@$\to$@*)
+            rbar < 1 (*@$\to$@*)
+              0 (*@$\le$@*) Wbar (*@$\to$@*)
+                0 < (*@$\beta$@*) (*@$\to$@*)
+                  0 < (*@$\mu$@*)d (*@$\to$@*)
+                    0 < (*@$\nu$@*) (*@$\to$@*)
+                      (*@$\exists$@*) A > 0,
+                        (*@$\exists$@*) B > 0,
+                          (*@$\forall$@*) ((*@$\Delta$@*) : (*@$\mathbb{R}$@*)),
+                            0 < (*@$\Delta$@*) (*@$\to$@*)
+                              (*@$\Delta$@*) (*@$\le$@*) 1 (*@$\to$@*)
+                                (*@$\exists$@*) L,
+                                  (*@$\exists$@*) (hL : 0 < L),
+                                    2 * K (*@$\le$@*) L (*@$\wedge$@*)
+                                      (*@$\uparrow$@*)L (*@$\le$@*) A * (1 + Real.log (1 / (*@$\Delta$@*))) (*@$\wedge$@*)
+                                        (*@$\forall$@*) (n : (*@$\mathbb{N}$@*)),
+                                          (*@$\uparrow$@*)L + B * (*@$\uparrow$@*)L / (*@$\Delta$@*) ^ (4 * K - 2) (*@$\le$@*) (*@$\uparrow$@*)n (*@$\to$@*)
+                                            (*@$\forall$@*) (rc : (*@$\mathbb{R}$@*)),
+                                              |rc| < 1 (*@$\to$@*)
+                                                (*@$\Delta$@*) (*@$\le$@*) 1 - |rc| (*@$\to$@*)
+                                                  (*@$\forall$@*) sn (*@$\in$@*) C.S,
+                                                    (*@$\forall$@*) ((*@$\omega$@*) : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                                                      ((*@$\forall$@*) (i : Fin K), (*@$\omega$@*) i (*@$\in$@*) Set.Icc C.(*@$\omega$@*)min C.(*@$\omega$@*)max) (*@$\to$@*)
+                                                        (*@$\forall$@*) (a (*@$\sigma$@*) : (*@$\mathbb{R}$@*)),
+                                                          0 (*@$\le$@*) a (*@$\to$@*)
+                                                            0 < (*@$\sigma$@*) (*@$\to$@*)
+                                                              ((*@$\forall$@*) (i : Fin K), rc + (*@$\Delta$@*) * sn i (*@$\in$@*) Set.Icc 0 rbar) (*@$\to$@*)
+                                                                (*@$\sum$@*) i, (*@$\omega$@*) i (*@$\le$@*) Wbar (*@$\to$@*)
+                                                                  a + (*@$\kappa$@*) * (*@$\sum$@*) i, (*@$\omega$@*) i / (1 - (rc + (*@$\Delta$@*) * sn i)) (*@$\le$@*) 1 - m (*@$\to$@*)
+                                                                    (*@$\forall$@*) ((*@$\psi$@*) : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                                                                      (*@$\psi$@*) 0 = 1 (*@$\to$@*)
+                                                                        ((*@$\forall$@*) (j : (*@$\mathbb{N}$@*)),
+                                                                            (*@$\psi$@*) (j + 1) =
+                                                                              (*@$\sum$@*) k (*@$\in$@*) Finset.range (j + 1),
+                                                                                Paper1Revision40.passiveAR Finset.univ (*@$\omega$@*)
+                                                                                    (fun i => rc + (*@$\Delta$@*) * sn i) a (*@$\kappa$@*) k *
+                                                                                  (*@$\psi$@*) (j - k)) (*@$\to$@*)
+                                                                          ((*@$\forall$@*) (hne : Finset.univ.Nonempty) (sbar : (*@$\mathbb{R}$@*)),
+                                                                              (*@$\mu$@*)d (*@$\le$@*)
+                                                                                  |Paper1Revision48.haltLargestBudget
+                                                                                        hne a (*@$\kappa$@*) rc (*@$\Delta$@*) (sn, (*@$\omega$@*)) -
+                                                                                      sbar| (*@$\to$@*)
+                                                                                (Paper1Revision41.recordLaw n (*@$\psi$@*) (*@$\sigma$@*)).real
+                                                                                    {y |
+                                                                                      (*@$\neg$@*)(Paper1Revision48.haltLargestBudget
+                                                                                              hne a (*@$\kappa$@*) rc (*@$\Delta$@*)
+                                                                                              (Paper1Revision48.pronyEstimate
+                                                                                                K rc (*@$\Delta$@*)
+                                                                                                (Paper1Revision41.passiveTapSeq
+                                                                                                  n L hL a (*@$\kappa$@*) y)) (*@$\le$@*)
+                                                                                            sbar (*@$\leftrightarrow$@*)
+                                                                                          Paper1Revision48.haltLargestBudget
+                                                                                              hne a (*@$\kappa$@*) rc (*@$\Delta$@*) (sn, (*@$\omega$@*)) (*@$\le$@*)
+                                                                                            sbar)} (*@$\le$@*)
+                                                                                  2 * (*@$\beta$@*)) (*@$\wedge$@*)
+                                                                            (*@$\forall$@*) (rcut sbar : (*@$\mathbb{R}$@*)),
+                                                                              ((*@$\forall$@*) (i : Fin K),
+                                                                                  (*@$\nu$@*) * (*@$\Delta$@*) (*@$\le$@*) |rc + (*@$\Delta$@*) * sn i - rcut|) (*@$\to$@*)
+                                                                                (*@$\mu$@*)d (*@$\le$@*)
+                                                                                    |Paper1Revision48.horizonBudget a (*@$\kappa$@*)
+                                                                                          rc (*@$\Delta$@*) rcut (sn, (*@$\omega$@*)) -
+                                                                                        sbar| (*@$\to$@*)
+                                                                                  (Paper1Revision41.recordLaw n (*@$\psi$@*)
+                                                                                          (*@$\sigma$@*)).real
+                                                                                      {y |
+                                                                                        (*@$\neg$@*)(Paper1Revision48.horizonBudget
+                                                                                                a (*@$\kappa$@*) rc (*@$\Delta$@*) rcut
+                                                                                                (Paper1Revision48.pronyEstimate
+                                                                                                  K rc (*@$\Delta$@*)
+                                                                                                  (Paper1Revision41.passiveTapSeq
+                                                                                                    n L hL a (*@$\kappa$@*) y)) (*@$\le$@*)
+                                                                                              sbar (*@$\leftrightarrow$@*)
+                                                                                            Paper1Revision48.horizonBudget
+                                                                                                a (*@$\kappa$@*) rc (*@$\Delta$@*) rcut (sn, (*@$\omega$@*)) (*@$\le$@*)
+                                                                                              sbar)} (*@$\le$@*)
+                                                                                    2 * (*@$\beta$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision48.thm\_7\_1\_ii\_hard\_pair\_decides}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision48f.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (K : (*@$\mathbb{N}$@*)),
+  2 (*@$\le$@*) K (*@$\to$@*)
+    (*@$\exists$@*) s(*@$_1$@*) (*@$\omega$@*)(*@$_1$@*) s(*@$_2$@*) (*@$\omega$@*)(*@$_2$@*),
+      StrictMono s(*@$_1$@*) (*@$\wedge$@*)
+        StrictMono s(*@$_2$@*) (*@$\wedge$@*)
+          ((*@$\forall$@*) (i : Fin K), |s(*@$_1$@*) i| (*@$\le$@*) 1) (*@$\wedge$@*)
+            ((*@$\forall$@*) (i : Fin K), |s(*@$_2$@*) i| (*@$\le$@*) 1) (*@$\wedge$@*)
+              ((*@$\forall$@*) (i : Fin K), 0 < (*@$\omega$@*)(*@$_1$@*) i) (*@$\wedge$@*)
+                ((*@$\forall$@*) (i : Fin K), 0 < (*@$\omega$@*)(*@$_2$@*) i) (*@$\wedge$@*)
+                  (*@$\sum$@*) i, (*@$\omega$@*)(*@$_1$@*) i = 1 (*@$\wedge$@*)
+                    (*@$\sum$@*) i, (*@$\omega$@*)(*@$_2$@*) i = 1 (*@$\wedge$@*)
+                      ((*@$\forall$@*) j < 2 * K - 1, (*@$\sum$@*) i, (*@$\omega$@*)(*@$_1$@*) i * s(*@$_1$@*) i ^ j = (*@$\sum$@*) i, (*@$\omega$@*)(*@$_2$@*) i * s(*@$_2$@*) i ^ j) (*@$\wedge$@*)
+                        (*@$\forall$@*) (a (*@$\kappa$@*) m rbar W rc : (*@$\mathbb{R}$@*)),
+                          0 < (*@$\kappa$@*) (*@$\to$@*)
+                            0 < m (*@$\to$@*)
+                              0 (*@$\le$@*) rbar (*@$\to$@*)
+                                rbar < 1 (*@$\to$@*)
+                                  0 < W (*@$\to$@*)
+                                    |rc| < 1 (*@$\to$@*)
+                                      (*@$\exists$@*) (*@$\delta$@*) > 0,
+                                        (*@$\exists$@*) A > 0,
+                                          (*@$\exists$@*) B > 0,
+                                            (*@$\forall$@*) ((*@$\Delta$@*) : (*@$\mathbb{R}$@*)),
+                                              0 < (*@$\Delta$@*) (*@$\to$@*)
+                                                (*@$\Delta$@*) < (*@$\delta$@*) (*@$\to$@*)
+                                                  (*@$\Delta$@*) (*@$\le$@*) 1 - |rc| (*@$\to$@*)
+                                                    (*@$\exists$@*) L,
+                                                      (*@$\exists$@*) (hL : 0 < L),
+                                                        (*@$\uparrow$@*)L (*@$\le$@*) A * (1 + Real.log (1 / (*@$\Delta$@*))) (*@$\wedge$@*)
+                                                          (*@$\forall$@*) (hne : Finset.univ.Nonempty),
+                                                            Paper1Revision48.haltLargestBudget hne a (*@$\kappa$@*) rc (*@$\Delta$@*)
+                                                                  (s(*@$_2$@*), fun i => W * (*@$\omega$@*)(*@$_2$@*) i) <
+                                                                Paper1Revision48.haltLargestBudget hne a (*@$\kappa$@*) rc (*@$\Delta$@*)
+                                                                  (s(*@$_1$@*), fun i => W * (*@$\omega$@*)(*@$_1$@*) i) (*@$\wedge$@*)
+                                                              (*@$\forall$@*) ((*@$\beta$@*) : (*@$\mathbb{R}$@*)),
+                                                                0 < (*@$\beta$@*) (*@$\to$@*)
+                                                                  (*@$\beta$@*) (*@$\le$@*) 1 (*@$\to$@*)
+                                                                    (*@$\forall$@*) (n : (*@$\mathbb{N}$@*)),
+                                                                      (*@$\uparrow$@*)L +
+                                                                            B * (*@$\uparrow$@*)L *
+                                                                                (1 + Paper1Revision48.confLog L (*@$\beta$@*)) ^ 2 /
+                                                                              (*@$\Delta$@*) ^ (4 * K - 2) (*@$\le$@*)
+                                                                          (*@$\uparrow$@*)n (*@$\to$@*)
+                                                                        (*@$\forall$@*) ((*@$\sigma$@*) : (*@$\mathbb{R}$@*)),
+                                                                          0 < (*@$\sigma$@*) (*@$\to$@*)
+                                                                            0 (*@$\le$@*) a (*@$\to$@*)
+                                                                              (*@$\forall$@*) ((*@$\psi$@*)(*@$_1$@*) (*@$\psi$@*)(*@$_2$@*) : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                                                                                ((*@$\forall$@*) (i : Fin K),
+                                                                                    rc + (*@$\Delta$@*) * s(*@$_1$@*) i (*@$\in$@*) Set.Icc 0 rbar) (*@$\to$@*)
+                                                                                  ((*@$\forall$@*) (i : Fin K),
+                                                                                      rc + (*@$\Delta$@*) * s(*@$_2$@*) i (*@$\in$@*) Set.Icc 0 rbar) (*@$\to$@*)
+                                                                                    a + (*@$\cdots$@*) (*@$\le$@*) 1 - m (*@$\to$@*)
+                                                                                      (*@$\cdots$@*) (*@$\le$@*) 1 - m (*@$\to$@*) (*@$\psi$@*)(*@$_1$@*) 0 = 1 (*@$\to$@*) (*@$\cdots$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision48.thm\_7\_1\_ii\_decide\_logconf}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision48e.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K : (*@$\mathbb{N}$@*)},
+  1 (*@$\le$@*) K (*@$\to$@*)
+    (*@$\forall$@*) (C : Paper1Revision41.PronyClass K) ((*@$\kappa$@*) m rbar Wbar (*@$\mu$@*)d (*@$\nu$@*) : (*@$\mathbb{R}$@*)),
+      0 < (*@$\kappa$@*) (*@$\to$@*)
+        0 < m (*@$\to$@*)
+          0 (*@$\le$@*) rbar (*@$\to$@*)
+            rbar < 1 (*@$\to$@*)
+              0 (*@$\le$@*) Wbar (*@$\to$@*)
+                0 < (*@$\mu$@*)d (*@$\to$@*)
+                  0 < (*@$\nu$@*) (*@$\to$@*)
+                    (*@$\exists$@*) A > 0,
+                      (*@$\exists$@*) B > 0,
+                        (*@$\forall$@*) ((*@$\Delta$@*) : (*@$\mathbb{R}$@*)),
+                          0 < (*@$\Delta$@*) (*@$\to$@*)
+                            (*@$\Delta$@*) (*@$\le$@*) 1 (*@$\to$@*)
+                              (*@$\exists$@*) L,
+                                (*@$\exists$@*) (hL : 0 < L),
+                                  2 * K (*@$\le$@*) L (*@$\wedge$@*)
+                                    (*@$\uparrow$@*)L (*@$\le$@*) A * (1 + Real.log (1 / (*@$\Delta$@*))) (*@$\wedge$@*)
+                                      (*@$\forall$@*) ((*@$\beta$@*) : (*@$\mathbb{R}$@*)),
+                                        0 < (*@$\beta$@*) (*@$\to$@*)
+                                          (*@$\beta$@*) (*@$\le$@*) 1 (*@$\to$@*)
+                                            (*@$\forall$@*) (n : (*@$\mathbb{N}$@*)),
+                                              (*@$\uparrow$@*)L + B * (*@$\uparrow$@*)L * (1 + Paper1Revision48.confLog L (*@$\beta$@*)) ^ 2 / (*@$\Delta$@*) ^ (4 * K - 2) (*@$\le$@*)
+                                                  (*@$\uparrow$@*)n (*@$\to$@*)
+                                                (*@$\forall$@*) (rc : (*@$\mathbb{R}$@*)),
+                                                  |rc| < 1 (*@$\to$@*)
+                                                    (*@$\Delta$@*) (*@$\le$@*) 1 - |rc| (*@$\to$@*)
+                                                      (*@$\forall$@*) sn (*@$\in$@*) C.S,
+                                                        (*@$\forall$@*) ((*@$\omega$@*) : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                                                          ((*@$\forall$@*) (i : Fin K), (*@$\omega$@*) i (*@$\in$@*) Set.Icc C.(*@$\omega$@*)min C.(*@$\omega$@*)max) (*@$\to$@*)
+                                                            (*@$\forall$@*) (a (*@$\sigma$@*) : (*@$\mathbb{R}$@*)),
+                                                              0 (*@$\le$@*) a (*@$\to$@*)
+                                                                0 < (*@$\sigma$@*) (*@$\to$@*)
+                                                                  ((*@$\forall$@*) (i : Fin K), rc + (*@$\Delta$@*) * sn i (*@$\in$@*) Set.Icc 0 rbar) (*@$\to$@*)
+                                                                    (*@$\sum$@*) i, (*@$\omega$@*) i (*@$\le$@*) Wbar (*@$\to$@*)
+                                                                      a + (*@$\kappa$@*) * (*@$\sum$@*) i, (*@$\omega$@*) i / (1 - (rc + (*@$\Delta$@*) * sn i)) (*@$\le$@*) 1 - m (*@$\to$@*)
+                                                                        (*@$\forall$@*) ((*@$\psi$@*) : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                                                                          (*@$\psi$@*) 0 = 1 (*@$\to$@*)
+                                                                            ((*@$\forall$@*) (j : (*@$\mathbb{N}$@*)),
+                                                                                (*@$\psi$@*) (j + 1) =
+                                                                                  (*@$\sum$@*) k (*@$\in$@*) Finset.range (j + 1),
+                                                                                    Paper1Revision40.passiveAR
+                                                                                        Finset.univ (*@$\omega$@*)
+                                                                                        (fun i => rc + (*@$\Delta$@*) * sn i) a (*@$\kappa$@*) k *
+                                                                                      (*@$\psi$@*) (j - k)) (*@$\to$@*)
+                                                                              ((*@$\forall$@*) (hne : Finset.univ.Nonempty)
+                                                                                  (sbar : (*@$\mathbb{R}$@*)),
+                                                                                  (*@$\mu$@*)d (*@$\le$@*)
+                                                                                      |Paper1Revision48.haltLargestBudget
+                                                                                            hne a (*@$\kappa$@*) rc (*@$\Delta$@*) (sn, (*@$\omega$@*)) -
+                                                                                          sbar| (*@$\to$@*)
+                                                                                    (Paper1Revision41.recordLaw n (*@$\psi$@*)
+                                                                                            (*@$\sigma$@*)).real
+                                                                                        {y | (*@$\cdots$@*)} (*@$\le$@*)
+                                                                                      (*@$\beta$@*)) (*@$\wedge$@*)
+                                                                                (*@$\forall$@*) (rcut sbar : (*@$\mathbb{R}$@*)),
+                                                                                  ((*@$\forall$@*) (i : Fin K),
+                                                                                      (*@$\nu$@*) * (*@$\Delta$@*) (*@$\le$@*) |rc + (*@$\Delta$@*) * sn i - rcut|) (*@$\to$@*)
+                                                                                    (*@$\mu$@*)d (*@$\le$@*)
+                                                                                        |Paper1Revision48.horizonBudget
+                                                                                              a (*@$\kappa$@*) rc (*@$\Delta$@*) rcut (sn, (*@$\omega$@*)) -
+                                                                                            sbar| (*@$\to$@*)
+                                                                                      (Paper1Revision41.recordLaw n (*@$\psi$@*)
+                                                                                              (*@$\sigma$@*)).real
+                                                                                          {y | (*@$\cdots$@*)} (*@$\le$@*)
+                                                                                        (*@$\beta$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision48.thm\_7\_1\_ii\_upper\_logconf}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision48e.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K : (*@$\mathbb{N}$@*)},
+  1 (*@$\le$@*) K (*@$\to$@*)
+    (*@$\forall$@*) (C : Paper1Revision41.PronyClass K) ((*@$\kappa$@*) m rbar Wbar (*@$\epsilon$@*) : (*@$\mathbb{R}$@*)),
+      0 < (*@$\kappa$@*) (*@$\to$@*)
+        0 < m (*@$\to$@*)
+          0 (*@$\le$@*) rbar (*@$\to$@*)
+            rbar < 1 (*@$\to$@*)
+              0 (*@$\le$@*) Wbar (*@$\to$@*)
+                0 < (*@$\epsilon$@*) (*@$\to$@*)
+                  (*@$\exists$@*) A > 0,
+                    (*@$\exists$@*) B > 0,
+                      (*@$\forall$@*) ((*@$\Delta$@*) : (*@$\mathbb{R}$@*)),
+                        0 < (*@$\Delta$@*) (*@$\to$@*)
+                          (*@$\Delta$@*) (*@$\le$@*) 1 (*@$\to$@*)
+                            (*@$\exists$@*) L,
+                              (*@$\exists$@*) (hL : 0 < L),
+                                2 * K (*@$\le$@*) L (*@$\wedge$@*)
+                                  (*@$\uparrow$@*)L (*@$\le$@*) A * (1 + Real.log (1 / (*@$\Delta$@*))) (*@$\wedge$@*)
+                                    (*@$\forall$@*) ((*@$\beta$@*) : (*@$\mathbb{R}$@*)),
+                                      0 < (*@$\beta$@*) (*@$\to$@*)
+                                        (*@$\beta$@*) (*@$\le$@*) 1 (*@$\to$@*)
+                                          (*@$\forall$@*) (n : (*@$\mathbb{N}$@*)),
+                                            (*@$\uparrow$@*)L + B * (*@$\uparrow$@*)L * (1 + Paper1Revision48.confLog L (*@$\beta$@*)) ^ 2 / (*@$\Delta$@*) ^ (4 * K - 2) (*@$\le$@*)
+                                                (*@$\uparrow$@*)n (*@$\to$@*)
+                                              (*@$\forall$@*) (rc : (*@$\mathbb{R}$@*)),
+                                                |rc| < 1 (*@$\to$@*)
+                                                  (*@$\Delta$@*) (*@$\le$@*) 1 - |rc| (*@$\to$@*)
+                                                    (*@$\forall$@*) sn (*@$\in$@*) C.S,
+                                                      (*@$\forall$@*) ((*@$\omega$@*) : Fin K (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                                                        ((*@$\forall$@*) (i : Fin K), (*@$\omega$@*) i (*@$\in$@*) Set.Icc C.(*@$\omega$@*)min C.(*@$\omega$@*)max) (*@$\to$@*)
+                                                          (*@$\forall$@*) (a (*@$\sigma$@*) : (*@$\mathbb{R}$@*)),
+                                                            0 (*@$\le$@*) a (*@$\to$@*)
+                                                              0 < (*@$\sigma$@*) (*@$\to$@*)
+                                                                ((*@$\forall$@*) (i : Fin K), rc + (*@$\Delta$@*) * sn i (*@$\in$@*) Set.Icc 0 rbar) (*@$\to$@*)
+                                                                  (*@$\sum$@*) i, (*@$\omega$@*) i (*@$\le$@*) Wbar (*@$\to$@*)
+                                                                    a + (*@$\kappa$@*) * (*@$\sum$@*) i, (*@$\omega$@*) i / (1 - (rc + (*@$\Delta$@*) * sn i)) (*@$\le$@*) 1 - m (*@$\to$@*)
+                                                                      (*@$\forall$@*) ((*@$\psi$@*) : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                                                                        (*@$\psi$@*) 0 = 1 (*@$\to$@*)
+                                                                          ((*@$\forall$@*) (j : (*@$\mathbb{N}$@*)),
+                                                                              (*@$\psi$@*) (j + 1) =
+                                                                                (*@$\sum$@*) k (*@$\in$@*) Finset.range (j + 1),
+                                                                                  Paper1Revision40.passiveAR Finset.univ
+                                                                                      (*@$\omega$@*) (fun i => rc + (*@$\Delta$@*) * sn i) a (*@$\kappa$@*) k *
+                                                                                    (*@$\psi$@*) (j - k)) (*@$\to$@*)
+                                                                            (Paper1Revision41.recordLaw n (*@$\psi$@*) (*@$\sigma$@*)).real
+                                                                                {y |
+                                                                                  (*@$\neg$@*)Paper1Revision41.PronyRecovers K rc (*@$\Delta$@*)
+                                                                                      (Paper1Revision41.passiveTapSeq n
+                                                                                        L hL a (*@$\kappa$@*) y)
+                                                                                      sn (*@$\omega$@*) (*@$\epsilon$@*)} (*@$\le$@*)
+                                                                              (*@$\beta$@*)
 \end{lstlisting}
 
 \needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_thm\_reset\_budget}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1ResetBudget.lean}; axioms: propext, Classical.choice, Quot.sound}
@@ -2529,6 +3214,79 @@ This document prints, for every declaration cited in the full claims register re
   s (*@$\in$@*) Set.Ioo (-(*@$\ell$@*)) 0 (*@$\to$@*) Paper1Revision35.hSlit (Paper1Revision36.bOf h(*@$\ell$@*)) (Paper1Revision36.Fr h(*@$\ell$@*) s) = 1 + s / (*@$\ell$@*)
 \end{lstlisting}
 
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision46.slit\_map\_surjective}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision46a.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {b : (*@$\mathbb{R}$@*)},
+  0 < b (*@$\to$@*)
+    b < 1 (*@$\to$@*)
+      (*@$\forall$@*) (C : Paper1Revision35.SlitAnnulusCert b), Set.SurjOn C.(*@$\Psi$@*) {(*@$\zeta$@*) | C.R < (*@$\|$@*)(*@$\zeta$@*)(*@$\|$@*) (*@$\wedge$@*) (*@$\|$@*)(*@$\zeta$@*)(*@$\|$@*) < 1} (Paper1Revision46.slitDisk b)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision46.slitHarmonicMeasure\_existsUnique}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision46.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {b : (*@$\mathbb{R}$@*)},
+  0 < b (*@$\to$@*)
+    b < 1 (*@$\to$@*)
+      (*@$\exists$@*) (*@$\omega$@*),
+        Paper1Revision46.IsSlitHarmonicMeasure b (*@$\omega$@*) (*@$\wedge$@*)
+          (*@$\forall$@*) ((*@$\omega$@*)' : (*@$\mathbb{C}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)), Paper1Revision46.IsSlitHarmonicMeasure b (*@$\omega$@*)' (*@$\to$@*) Set.EqOn (*@$\omega$@*)' (*@$\omega$@*) (Paper1Revision46.slitDisk b)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision46.slitHarmonicMeasure\_eq\_log\_conformal}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision46.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {b : (*@$\mathbb{R}$@*)},
+  0 < b (*@$\to$@*)
+    b < 1 (*@$\to$@*)
+      (*@$\exists$@*) R,
+        0 < R (*@$\wedge$@*)
+          R < 1 (*@$\wedge$@*)
+            (*@$\exists$@*) (*@$\Phi$@*),
+              Set.BijOn (*@$\Phi$@*) (Paper1Revision46.slitDisk b) {(*@$\zeta$@*) | R < (*@$\|$@*)(*@$\zeta$@*)(*@$\|$@*) (*@$\wedge$@*) (*@$\|$@*)(*@$\zeta$@*)(*@$\|$@*) < 1} (*@$\wedge$@*)
+                DifferentiableOn (*@$\mathbb{C}$@*) (*@$\Phi$@*) (Paper1Revision46.slitDisk b) (*@$\wedge$@*)
+                  ((*@$\forall$@*) w (*@$\in$@*) Paper1Revision46.slitDisk b, deriv (*@$\Phi$@*) w (*@$\ne$@*) 0) (*@$\wedge$@*)
+                    ((*@$\forall$@*) ((*@$\xi$@*) : (*@$\mathbb{C}$@*)),
+                        (*@$\|$@*)(*@$\xi$@*)(*@$\|$@*) = 1 (*@$\to$@*)
+                          Filter.Tendsto (fun w => (*@$\|$@*)(*@$\Phi$@*) w(*@$\|$@*)) (nhdsWithin (*@$\xi$@*) (Paper1Revision46.slitDisk b)) (nhds 1)) (*@$\wedge$@*)
+                      ((*@$\forall$@*) (*@$\xi$@*) (*@$\in$@*) Paper1Revision35.slitSet b,
+                          Filter.Tendsto (fun w => (*@$\|$@*)(*@$\Phi$@*) w(*@$\|$@*)) (nhdsWithin (*@$\xi$@*) (Paper1Revision46.slitDisk b)) (nhds R)) (*@$\wedge$@*)
+                        (*@$\forall$@*) w (*@$\in$@*) Paper1Revision46.slitDisk b,
+                          Paper1Revision46.slitHarmonicMeasure b w = Real.log ((*@$\|$@*)(*@$\Phi$@*) w(*@$\|$@*) / R) / Real.log (1 / R)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision46.slitHarmonicMeasure\_eq\_hSlit}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision46.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {b : (*@$\mathbb{R}$@*)},
+  0 < b (*@$\to$@*) b < 1 (*@$\to$@*) (*@$\forall$@*) {z : (*@$\mathbb{R}$@*)}, z (*@$\in$@*) Set.Ioo b 1 (*@$\to$@*) Paper1Revision46.slitHarmonicMeasure b (*@$\uparrow$@*)z = Paper1Revision35.hSlit b z
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision46.harmonic\_eqOn\_of\_tendsto}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision46b.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {U : Set (*@$\mathbb{C}$@*)},
+  IsOpen U (*@$\to$@*)
+    Bornology.IsBounded U (*@$\to$@*)
+      (*@$\forall$@*) {u(*@$_1$@*) u(*@$_2$@*) : (*@$\mathbb{C}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)},
+        InnerProductSpace.HarmonicOnNhd u(*@$_1$@*) U (*@$\to$@*)
+          InnerProductSpace.HarmonicOnNhd u(*@$_2$@*) U (*@$\to$@*)
+            ((*@$\forall$@*) q (*@$\in$@*) closure U,
+                q (*@$\notin$@*) U (*@$\to$@*)
+                  (*@$\exists$@*) c, Filter.Tendsto u(*@$_1$@*) (nhdsWithin q U) (nhds c) (*@$\wedge$@*) Filter.Tendsto u(*@$_2$@*) (nhdsWithin q U) (nhds c)) (*@$\to$@*)
+              Set.EqOn u(*@$_1$@*) u(*@$_2$@*) U
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision46.slitHarmonicMeasure\_gt\_gamma}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision46.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {b : (*@$\mathbb{R}$@*)},
+  0 < b (*@$\to$@*)
+    b < 1 (*@$\to$@*) (*@$\forall$@*) {z : (*@$\mathbb{R}$@*)}, z (*@$\in$@*) Set.Ioo b 1 (*@$\to$@*) Real.log (z / b) / Real.log (1 / b) < Paper1Revision46.slitHarmonicMeasure b (*@$\uparrow$@*)z
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision46.slitHarmonicMeasure\_one\_sub\_le}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision46.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {b : (*@$\mathbb{R}$@*)},
+  0 < b (*@$\to$@*)
+    b < 1 (*@$\to$@*) (*@$\exists$@*) K, 0 < K (*@$\wedge$@*) (*@$\forall$@*) w (*@$\in$@*) Paper1Revision46.slitDisk b, 1 - Paper1Revision46.slitHarmonicMeasure b w (*@$\le$@*) K * (1 - (*@$\|$@*)w(*@$\|$@*))
+\end{lstlisting}
+
 \needspace{3\baselineskip}\noindent\texttt{Paper1RawPrice.geometric\_acov\_inversion}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision22.lean}; axioms: propext, Classical.choice, Quot.sound}
 \begin{lstlisting}
 (*@$\forall$@*) (c : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)) (C rho : (*@$\mathbb{R}$@*)),
@@ -2719,6 +3477,159 @@ This document prints, for every declaration cited in the full claims register re
                                                                 2 ^ (2 * KR) * (2 * u) * ((*@$\Delta$@*)R ^ (2 * KR - 1))(*@$^{-}$@*)(*@$^{1}$@*) (*@$\le$@*) cR (*@$\to$@*)
                                                                   2 ^ (2 * KB) * u * ((*@$\Delta$@*)B ^ (2 * KB - 1))(*@$^{-}$@*)(*@$^{1}$@*) (*@$\le$@*) cB (*@$\to$@*)
                                                                     P.real (*@$\cdots$@*) (*@$\le$@*) (*@$\beta$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision48.thm\_7\_5\_iii\_general\_passive}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision48b.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {KR KB : (*@$\mathbb{N}$@*)},
+  1 (*@$\le$@*) KR (*@$\to$@*)
+    1 (*@$\le$@*) KB (*@$\to$@*)
+      (*@$\forall$@*) (CR : Paper1Revision41.PronyClass KR) (CB : Paper1Revision41.PronyClass KB) ((*@$\kappa$@*) m rbar Wbar (*@$\beta$@*) (*@$\epsilon$@*) : (*@$\mathbb{R}$@*)),
+        0 < (*@$\kappa$@*) (*@$\to$@*)
+          0 < m (*@$\to$@*)
+            0 (*@$\le$@*) rbar (*@$\to$@*)
+              rbar < 1 (*@$\to$@*)
+                0 (*@$\le$@*) Wbar (*@$\to$@*)
+                  0 < (*@$\beta$@*) (*@$\to$@*)
+                    0 < (*@$\epsilon$@*) (*@$\to$@*)
+                      (*@$\exists$@*) A > 0,
+                        (*@$\exists$@*) B > 0,
+                          (*@$\forall$@*) ((*@$\Delta$@*)R (*@$\Delta$@*)B : (*@$\mathbb{R}$@*)),
+                            0 < (*@$\Delta$@*)R (*@$\to$@*)
+                              (*@$\Delta$@*)R (*@$\le$@*) 1 (*@$\to$@*)
+                                0 < (*@$\Delta$@*)B (*@$\to$@*)
+                                  (*@$\Delta$@*)B (*@$\le$@*) 1 (*@$\to$@*)
+                                    (*@$\exists$@*) L,
+                                      (*@$\exists$@*) (hL : 0 < L),
+                                        2 * KR (*@$\le$@*) L (*@$\wedge$@*)
+                                          2 * KB (*@$\le$@*) L (*@$\wedge$@*)
+                                            (*@$\uparrow$@*)L (*@$\le$@*) A * (1 + Real.log (1 / (*@$\Delta$@*)R) + Real.log (1 / (*@$\Delta$@*)B)) (*@$\wedge$@*)
+                                              (*@$\forall$@*) (n(*@$_0$@*) n(*@$_1$@*) : (*@$\mathbb{N}$@*)),
+                                                (*@$\uparrow$@*)L + B * (*@$\uparrow$@*)L * max (1 / (*@$\Delta$@*)R ^ (4 * KR - 2)) (1 / (*@$\Delta$@*)B ^ (4 * KB - 2)) (*@$\le$@*)
+                                                    (*@$\uparrow$@*)n(*@$_0$@*) (*@$\to$@*)
+                                                  (*@$\uparrow$@*)L + B * (*@$\uparrow$@*)L * max (1 / (*@$\Delta$@*)R ^ (4 * KR - 2)) (1 / (*@$\Delta$@*)B ^ (4 * KB - 2)) (*@$\le$@*)
+                                                      (*@$\uparrow$@*)n(*@$_1$@*) (*@$\to$@*)
+                                                    (*@$\forall$@*) (rcR rcB : (*@$\mathbb{R}$@*)),
+                                                      |rcR| < 1 (*@$\to$@*)
+                                                        (*@$\Delta$@*)R (*@$\le$@*) 1 - |rcR| (*@$\to$@*)
+                                                          |rcB| < 1 (*@$\to$@*)
+                                                            (*@$\Delta$@*)B (*@$\le$@*) 1 - |rcB| (*@$\to$@*)
+                                                              (*@$\forall$@*) sR (*@$\in$@*) CR.S,
+                                                                (*@$\forall$@*) ((*@$\omega$@*)R : Fin KR (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                                                                  ((*@$\forall$@*) (i : Fin KR), (*@$\omega$@*)R i (*@$\in$@*) Set.Icc CR.(*@$\omega$@*)min CR.(*@$\omega$@*)max) (*@$\to$@*)
+                                                                    (*@$\forall$@*) sB (*@$\in$@*) CB.S,
+                                                                      (*@$\forall$@*) ((*@$\omega$@*)B : Fin KB (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                                                                        ((*@$\forall$@*) (i : Fin KB),
+                                                                            (*@$\omega$@*)B i (*@$\in$@*) Set.Icc CB.(*@$\omega$@*)min CB.(*@$\omega$@*)max) (*@$\to$@*)
+                                                                          (*@$\forall$@*) (a (*@$\sigma$@*)(*@$_0$@*) (*@$\sigma$@*)(*@$_1$@*) : (*@$\mathbb{R}$@*)),
+                                                                            0 (*@$\le$@*) a (*@$\to$@*)
+                                                                              0 < (*@$\sigma$@*)(*@$_0$@*) (*@$\to$@*)
+                                                                                0 < (*@$\sigma$@*)(*@$_1$@*) (*@$\to$@*)
+                                                                                  ((*@$\forall$@*) (i : Fin KR),
+                                                                                      rcR + (*@$\Delta$@*)R * sR i (*@$\in$@*)
+                                                                                        Set.Icc 0 rbar) (*@$\to$@*)
+                                                                                    ((*@$\forall$@*) (i : Fin KB),
+                                                                                        rcB + (*@$\Delta$@*)B * sB i (*@$\in$@*)
+                                                                                          Set.Icc 0 rbar) (*@$\to$@*)
+                                                                                      (*@$\sum$@*) i, (*@$\omega$@*)R i + (*@$\sum$@*) i, (*@$\omega$@*)B i (*@$\le$@*) Wbar (*@$\to$@*)
+                                                                                        (*@$\cdots$@*) (*@$\to$@*) (*@$\cdots$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision48.thm\_7\_5\_iii\_passive\_common\_spacing}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision48b.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {KR KB : (*@$\mathbb{N}$@*)},
+  1 (*@$\le$@*) KR (*@$\to$@*)
+    1 (*@$\le$@*) KB (*@$\to$@*)
+      (*@$\forall$@*) (CR : Paper1Revision41.PronyClass KR) (CB : Paper1Revision41.PronyClass KB) ((*@$\kappa$@*) m rbar Wbar (*@$\beta$@*) (*@$\epsilon$@*) : (*@$\mathbb{R}$@*)),
+        0 < (*@$\kappa$@*) (*@$\to$@*)
+          0 < m (*@$\to$@*)
+            0 (*@$\le$@*) rbar (*@$\to$@*)
+              rbar < 1 (*@$\to$@*)
+                0 (*@$\le$@*) Wbar (*@$\to$@*)
+                  0 < (*@$\beta$@*) (*@$\to$@*)
+                    0 < (*@$\epsilon$@*) (*@$\to$@*)
+                      (*@$\exists$@*) A > 0,
+                        (*@$\exists$@*) B > 0,
+                          (*@$\forall$@*) ((*@$\Delta$@*) : (*@$\mathbb{R}$@*)),
+                            0 < (*@$\Delta$@*) (*@$\to$@*)
+                              (*@$\Delta$@*) (*@$\le$@*) 1 (*@$\to$@*)
+                                (*@$\exists$@*) L,
+                                  (*@$\exists$@*) (hL : 0 < L),
+                                    2 * KR (*@$\le$@*) L (*@$\wedge$@*)
+                                      2 * KB (*@$\le$@*) L (*@$\wedge$@*)
+                                        (*@$\uparrow$@*)L (*@$\le$@*) A * (1 + 2 * Real.log (1 / (*@$\Delta$@*))) (*@$\wedge$@*)
+                                          (*@$\forall$@*) (n(*@$_0$@*) n(*@$_1$@*) : (*@$\mathbb{N}$@*)),
+                                            (*@$\uparrow$@*)L + B * (*@$\uparrow$@*)L / (*@$\Delta$@*) ^ max (4 * KR - 2) (4 * KB - 2) (*@$\le$@*) (*@$\uparrow$@*)n(*@$_0$@*) (*@$\to$@*)
+                                              (*@$\uparrow$@*)L + B * (*@$\uparrow$@*)L / (*@$\Delta$@*) ^ max (4 * KR - 2) (4 * KB - 2) (*@$\le$@*) (*@$\uparrow$@*)n(*@$_1$@*) (*@$\to$@*)
+                                                (*@$\forall$@*) (rcR rcB : (*@$\mathbb{R}$@*)),
+                                                  |rcR| < 1 (*@$\to$@*)
+                                                    (*@$\Delta$@*) (*@$\le$@*) 1 - |rcR| (*@$\to$@*)
+                                                      |rcB| < 1 (*@$\to$@*)
+                                                        (*@$\Delta$@*) (*@$\le$@*) 1 - |rcB| (*@$\to$@*)
+                                                          (*@$\forall$@*) sR (*@$\in$@*) CR.S,
+                                                            (*@$\forall$@*) ((*@$\omega$@*)R : Fin KR (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                                                              ((*@$\forall$@*) (i : Fin KR), (*@$\omega$@*)R i (*@$\in$@*) Set.Icc CR.(*@$\omega$@*)min CR.(*@$\omega$@*)max) (*@$\to$@*)
+                                                                (*@$\forall$@*) sB (*@$\in$@*) CB.S,
+                                                                  (*@$\forall$@*) ((*@$\omega$@*)B : Fin KB (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                                                                    ((*@$\forall$@*) (i : Fin KB), (*@$\omega$@*)B i (*@$\in$@*) Set.Icc CB.(*@$\omega$@*)min CB.(*@$\omega$@*)max) (*@$\to$@*)
+                                                                      (*@$\forall$@*) (a (*@$\sigma$@*)(*@$_0$@*) (*@$\sigma$@*)(*@$_1$@*) : (*@$\mathbb{R}$@*)),
+                                                                        0 (*@$\le$@*) a (*@$\to$@*)
+                                                                          0 < (*@$\sigma$@*)(*@$_0$@*) (*@$\to$@*)
+                                                                            0 < (*@$\sigma$@*)(*@$_1$@*) (*@$\to$@*)
+                                                                              ((*@$\forall$@*) (i : Fin KR),
+                                                                                  rcR + (*@$\Delta$@*) * sR i (*@$\in$@*) Set.Icc 0 rbar) (*@$\to$@*)
+                                                                                ((*@$\forall$@*) (i : Fin KB),
+                                                                                    rcB + (*@$\Delta$@*) * sB i (*@$\in$@*) Set.Icc 0 rbar) (*@$\to$@*)
+                                                                                  (*@$\sum$@*) i, (*@$\omega$@*)R i + (*@$\sum$@*) i, (*@$\omega$@*)B i (*@$\le$@*) Wbar (*@$\to$@*)
+                                                                                    a + (*@$\cdots$@*) (*@$\le$@*) 1 - m (*@$\to$@*)
+                                                                                      (*@$\forall$@*) ((*@$\psi$@*)(*@$_0$@*) (*@$\psi$@*)(*@$_1$@*) : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)), (*@$\psi$@*)(*@$_0$@*) 0 = 1 (*@$\to$@*) (*@$\cdots$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision48.pilot\_passive\_composition}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision48b.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {KR KB : (*@$\mathbb{N}$@*)} (CR : Paper1Revision41.PronyClass KR)
+  (CB : Paper1Revision41.PronyClass KB),
+  (*@$\exists$@*) cR > 0,
+    (*@$\exists$@*) LR > 0,
+      (*@$\exists$@*) cB > 0,
+        (*@$\exists$@*) LB > 0,
+          (*@$\forall$@*) (rcR (*@$\Delta$@*)R rcB (*@$\Delta$@*)B : (*@$\mathbb{R}$@*)),
+            |rcR| < 1 (*@$\to$@*)
+              0 < (*@$\Delta$@*)R (*@$\to$@*)
+                (*@$\Delta$@*)R (*@$\le$@*) 1 - |rcR| (*@$\to$@*)
+                  |rcB| < 1 (*@$\to$@*)
+                    0 < (*@$\Delta$@*)B (*@$\to$@*)
+                      (*@$\Delta$@*)B (*@$\le$@*) 1 - |rcB| (*@$\to$@*)
+                        (*@$\forall$@*) sR (*@$\in$@*) CR.S,
+                          (*@$\forall$@*) ((*@$\omega$@*)R : Fin KR (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                            ((*@$\forall$@*) (i : Fin KR), (*@$\omega$@*)R i (*@$\in$@*) Set.Icc CR.(*@$\omega$@*)min CR.(*@$\omega$@*)max) (*@$\to$@*)
+                              (*@$\forall$@*) sB (*@$\in$@*) CB.S,
+                                (*@$\forall$@*) ((*@$\omega$@*)B : Fin KB (*@$\to$@*) (*@$\mathbb{R}$@*)),
+                                  ((*@$\forall$@*) (i : Fin KB), (*@$\omega$@*)B i (*@$\in$@*) Set.Icc CB.(*@$\omega$@*)min CB.(*@$\omega$@*)max) (*@$\to$@*)
+                                    (*@$\forall$@*) (a (*@$\kappa$@*) m rbar Wbar (*@$\sigma$@*)(*@$_0$@*) (*@$\sigma$@*)(*@$_1$@*) (*@$\beta$@*) : (*@$\mathbb{R}$@*)) (n(*@$_0$@*) n(*@$_1$@*) L : (*@$\mathbb{N}$@*)) (hL : 0 < L),
+                                      0 (*@$\le$@*) a (*@$\to$@*)
+                                        0 < (*@$\kappa$@*) (*@$\to$@*)
+                                          0 < m (*@$\to$@*)
+                                            0 (*@$\le$@*) rbar (*@$\to$@*)
+                                              rbar < 1 (*@$\to$@*)
+                                                0 < (*@$\sigma$@*)(*@$_0$@*) (*@$\to$@*)
+                                                  0 < (*@$\sigma$@*)(*@$_1$@*) (*@$\to$@*)
+                                                    0 < (*@$\beta$@*) (*@$\to$@*)
+                                                      ((*@$\forall$@*) (i : Fin KR), rcR + (*@$\Delta$@*)R * sR i (*@$\in$@*) Set.Icc 0 rbar) (*@$\to$@*)
+                                                        ((*@$\forall$@*) (i : Fin KB), rcB + (*@$\Delta$@*)B * sB i (*@$\in$@*) Set.Icc 0 rbar) (*@$\to$@*)
+                                                          (*@$\sum$@*) i, (*@$\omega$@*)R i + (*@$\sum$@*) i, (*@$\omega$@*)B i (*@$\le$@*) Wbar (*@$\to$@*)
+                                                            a +
+                                                                  (*@$\kappa$@*) *
+                                                                    ((*@$\sum$@*) i, (*@$\omega$@*)R i / (1 - (rcR + (*@$\Delta$@*)R * sR i)) +
+                                                                      (*@$\sum$@*) i, (*@$\omega$@*)B i / (1 - (rcB + (*@$\Delta$@*)B * sB i))) (*@$\le$@*)
+                                                                1 - m (*@$\to$@*)
+                                                              2 * KR (*@$\le$@*) L (*@$\to$@*)
+                                                                2 * KB (*@$\le$@*) L (*@$\to$@*)
+                                                                  L < n(*@$_0$@*) (*@$\to$@*)
+                                                                    L < n(*@$_1$@*) (*@$\to$@*)
+                                                                      128 * (*@$\uparrow$@*)L ^ 2 / (m ^ 4 * (*@$\beta$@*)) (*@$\le$@*) (*@$\uparrow$@*)(n(*@$_0$@*) - L) (*@$\to$@*)
+                                                                        128 * (*@$\uparrow$@*)L ^ 2 / (m ^ 4 * (*@$\beta$@*)) (*@$\le$@*) (*@$\uparrow$@*)(n(*@$_1$@*) - L) (*@$\to$@*)
+                                                                          (*@$\forall$@*) ((*@$\psi$@*)(*@$_0$@*) (*@$\psi$@*)(*@$_1$@*) : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)), (*@$\psi$@*)(*@$_0$@*) 0 = 1 (*@$\to$@*) (*@$\psi$@*)(*@$_1$@*) 0 = 1 (*@$\to$@*) (*@$\cdots$@*) (*@$\to$@*) (*@$\cdots$@*)
 \end{lstlisting}
 
 \needspace{3\baselineskip}\noindent\texttt{Paper1Revision41.thm\_7\_5\_iv\_power\_rate}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision41k.lean}; axioms: propext, Classical.choice, Quot.sound}
@@ -3119,6 +4030,318 @@ This document prints, for every declaration cited in the full claims register re
                       c * N * (*@$\delta$@*) ^ n (*@$\le$@*) (2 * k * (*@$\delta$@*)0 / (L * (*@$\beta$@*)2)) ^ ((*@$\uparrow$@*)n / ((*@$\uparrow$@*)n - 1)) * (c * N) ^ (-1 / ((*@$\uparrow$@*)n - 1)) (*@$\wedge$@*)
                         Vstar * (*@$\surd$@*)(c * N * (*@$\delta$@*) ^ n / 2) (*@$\le$@*)
                           Vstar / (*@$\surd$@*)2 * (2 * k * (*@$\delta$@*)0 / (L * (*@$\beta$@*)2)) ^ ((*@$\uparrow$@*)n / (2 * ((*@$\uparrow$@*)n - 1))) * (c * N) ^ (-1 / (2 * ((*@$\uparrow$@*)n - 1)))
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision49.twoSided\_theMinimizer}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision49b.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\alpha$@*)min (*@$\alpha$@*)bar k L d(*@$_0$@*) c n : (*@$\mathbb{R}$@*)},
+  0 < (*@$\alpha$@*)min (*@$\to$@*)
+    (*@$\alpha$@*)min (*@$\le$@*) (*@$\alpha$@*)bar (*@$\to$@*)
+      (*@$\alpha$@*)bar < 1 / 2 (*@$\to$@*)
+        0 < k (*@$\to$@*)
+          0 < L (*@$\to$@*)
+            0 < d(*@$_0$@*) (*@$\to$@*)
+              0 < c (*@$\to$@*)
+                2 < n (*@$\to$@*)
+                  k * d(*@$_0$@*) ^ 2 < L * (1 - (*@$\alpha$@*)bar) (*@$\to$@*)
+                    (*@$\forall$@*) {(*@$\epsilon$@*) : (*@$\mathbb{R}$@*)},
+                      0 < (*@$\epsilon$@*) (*@$\to$@*)
+                        (*@$\forall$@*)(*@$^{f}$@*) (N : (*@$\mathbb{N}$@*)) in Filter.atTop,
+                          (*@$\forall$@*) (*@$\alpha$@*) (*@$\in$@*) Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar,
+                            (*@$\exists$@*) d,
+                              Paper1Revision42.IsBestResponse (Paper1Revision42.P2 (*@$\alpha$@*)) k L d(*@$_0$@*) c n N d (*@$\wedge$@*)
+                                ((*@$\forall$@*) (d' : (*@$\mathbb{R}$@*)),
+                                    Paper1Revision42.IsBestResponse (Paper1Revision42.P2 (*@$\alpha$@*)) k L d(*@$_0$@*) c n N d' (*@$\to$@*) d' = d) (*@$\wedge$@*)
+                                  0 < d (*@$\wedge$@*)
+                                    d < d(*@$_0$@*) (*@$\wedge$@*)
+                                      |d / (2 * k * d(*@$_0$@*) / (n * L * Paper1Revision42.c2 (*@$\alpha$@*) * (c * (*@$\uparrow$@*)N))) ^ (1 / (n - 1)) -
+                                              1| <
+                                          (*@$\epsilon$@*) (*@$\wedge$@*)
+                                        |Paper1Revision42.info c n N d / Paper1Revision42.Jstar2 k L d(*@$_0$@*) c n N (*@$\alpha$@*) - 1| <
+                                            (*@$\epsilon$@*) (*@$\wedge$@*)
+                                          |Paper1Revision42.P2 (*@$\alpha$@*) (Paper1Revision42.snr c n N d) - (*@$\alpha$@*)| < (*@$\epsilon$@*) (*@$\wedge$@*)
+                                            |k * (d(*@$_0$@*) - d) ^ 2 - k * d(*@$_0$@*) ^ 2| < (*@$\epsilon$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision49.twoSided\_simultaneous\_game}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision49.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\alpha$@*)min (*@$\alpha$@*)bar k L d(*@$_0$@*) c n V cmin : (*@$\mathbb{R}$@*)} {C : (*@$\mathbb{R}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)},
+  0 < (*@$\alpha$@*)min (*@$\to$@*)
+    (*@$\alpha$@*)min (*@$\le$@*) (*@$\alpha$@*)bar (*@$\to$@*)
+      (*@$\alpha$@*)bar < 1 / 2 (*@$\to$@*)
+        0 < k (*@$\to$@*)
+          0 < L (*@$\to$@*)
+            0 < d(*@$_0$@*) (*@$\to$@*)
+              0 < c (*@$\to$@*)
+                2 < n (*@$\to$@*)
+                  k * d(*@$_0$@*) ^ 2 < L * (1 - (*@$\alpha$@*)bar) (*@$\to$@*)
+                    0 < cmin (*@$\to$@*)
+                      ((*@$\forall$@*) (*@$\alpha$@*) (*@$\in$@*) Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar, cmin (*@$\le$@*) C (*@$\alpha$@*)) (*@$\to$@*)
+                        C 0 = 0 (*@$\to$@*)
+                          C (*@$\alpha$@*)min < V * (1 - (*@$\alpha$@*)min) (*@$\to$@*)
+                            ((*@$\forall$@*) (*@$\alpha$@*) (*@$\in$@*) Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar, C (*@$\alpha$@*)min (*@$\le$@*) C (*@$\alpha$@*)) (*@$\to$@*)
+                              (*@$\forall$@*)(*@$^{f}$@*) (N : (*@$\mathbb{N}$@*)) in Filter.atTop,
+                                ((*@$\neg$@*)(*@$\exists$@*) (*@$\alpha$@*) (*@$\in$@*) insert 0 (Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar),
+                                      (*@$\exists$@*) d (*@$\in$@*) Set.Icc 0 d(*@$_0$@*),
+                                        ((*@$\forall$@*) (*@$\alpha$@*)' (*@$\in$@*) insert 0 (Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar),
+                                            Paper1Revision42.supPay Paper1Revision42.P2 V C c n N (*@$\alpha$@*)' d (*@$\le$@*)
+                                              Paper1Revision42.supPay Paper1Revision42.P2 V C c n N (*@$\alpha$@*) d) (*@$\wedge$@*)
+                                          (*@$\forall$@*) d' (*@$\in$@*) Set.Icc 0 d(*@$_0$@*),
+                                            Paper1Revision42.traderLoss Paper1Revision42.P2 k L d(*@$_0$@*) c n N (*@$\alpha$@*) d (*@$\le$@*)
+                                              Paper1Revision42.traderLoss Paper1Revision42.P2 k L d(*@$_0$@*) c n N (*@$\alpha$@*) d') (*@$\wedge$@*)
+                                  ((*@$\forall$@*) ((*@$\iota$@*) (*@$\kappa$@*) : Type) [inst : Fintype (*@$\iota$@*)] [inst_1 : Fintype (*@$\kappa$@*)]
+                                      ((*@$\mu$@*) : Paper1Revision49.Mixture (*@$\iota$@*) (insert 0 (Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar)))
+                                      ((*@$\nu$@*) : Paper1Revision49.Mixture (*@$\kappa$@*) (Set.Icc 0 d(*@$_0$@*))),
+                                      Paper1Revision49.IsMixedNash (insert 0 (Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar)) Paper1Revision42.P2 k
+                                          L d(*@$_0$@*) c n V C N (*@$\mu$@*) (*@$\nu$@*) (*@$\to$@*)
+                                        (*@$\neg$@*)(*@$\exists$@*) (*@$\alpha$@*), (*@$\forall$@*) (i : (*@$\iota$@*)), 0 < (*@$\mu$@*).w i (*@$\to$@*) (*@$\mu$@*).pt i = (*@$\alpha$@*)) (*@$\wedge$@*)
+                                    (*@$\exists$@*) (*@$\mu$@*) (*@$\nu$@*),
+                                      Paper1Revision49.IsMixedNash (insert 0 (Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar)) Paper1Revision42.P2 k
+                                          L d(*@$_0$@*) c n V C N (*@$\mu$@*) (*@$\nu$@*) (*@$\wedge$@*)
+                                        (*@$\mu$@*).pt 0 = 0 (*@$\wedge$@*)
+                                          (*@$\mu$@*).pt 1 = (*@$\alpha$@*)min (*@$\wedge$@*)
+                                            0 < (*@$\mu$@*).w 1 (*@$\wedge$@*) (*@$\mu$@*).w 1 < 1 (*@$\wedge$@*) 0 < (*@$\nu$@*).w 0 (*@$\wedge$@*) 0 < (*@$\nu$@*).w 1 (*@$\wedge$@*) (*@$\nu$@*).pt 0 < (*@$\nu$@*).pt 1
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision49.twoSided\_mixed\_equilibrium\_binary}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision49.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {k L d(*@$_0$@*) c n V : (*@$\mathbb{R}$@*)} {C : (*@$\mathbb{R}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)} {(*@$\alpha$@*) : (*@$\mathbb{R}$@*)},
+  0 < (*@$\alpha$@*) (*@$\to$@*)
+    (*@$\alpha$@*) < 1 / 2 (*@$\to$@*)
+      0 < k (*@$\to$@*)
+        0 < L (*@$\to$@*)
+          0 < d(*@$_0$@*) (*@$\to$@*)
+            0 < c (*@$\to$@*)
+              2 < n (*@$\to$@*)
+                k * d(*@$_0$@*) ^ 2 < L * (1 - (*@$\alpha$@*)) (*@$\to$@*)
+                  0 < C (*@$\alpha$@*) (*@$\to$@*)
+                    C 0 = 0 (*@$\to$@*)
+                      C (*@$\alpha$@*) < V * (1 - (*@$\alpha$@*)) (*@$\to$@*)
+                        (*@$\forall$@*)(*@$^{f}$@*) (N : (*@$\mathbb{N}$@*)) in Filter.atTop,
+                          (*@$\exists$@*) (*@$\mu$@*) (*@$\nu$@*),
+                            Paper1Revision49.IsMixedNash (insert 0 (Set.Icc (*@$\alpha$@*) (*@$\alpha$@*))) Paper1Revision42.P2 k L d(*@$_0$@*) c n V C N (*@$\mu$@*)
+                                (*@$\nu$@*) (*@$\wedge$@*)
+                              (*@$\mu$@*).pt 0 = 0 (*@$\wedge$@*) (*@$\mu$@*).pt 1 = (*@$\alpha$@*) (*@$\wedge$@*) 0 < (*@$\mu$@*).w 1 (*@$\wedge$@*) (*@$\mu$@*).w 1 < 1 (*@$\wedge$@*) 0 < (*@$\nu$@*).w 0 (*@$\wedge$@*) 0 < (*@$\nu$@*).w 1 (*@$\wedge$@*) (*@$\nu$@*).pt 0 < (*@$\nu$@*).pt 1
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision49.jump\_counterexample}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision49.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(0 < 1 / 10 (*@$\wedge$@*)
+    1 / 10 (*@$\le$@*) 1 / 5 (*@$\wedge$@*)
+      1 / 5 < 1 / 2 (*@$\wedge$@*)
+        1 * 1 ^ 2 < 10 * (1 - 1 / 5) (*@$\wedge$@*)
+          2 < 4 (*@$\wedge$@*)
+            ((*@$\forall$@*) (*@$\alpha$@*) (*@$\in$@*) Set.Icc (1 / 10) (1 / 5), 1 / 10 (*@$\le$@*) Paper1Revision49.exampleJumpCost (*@$\alpha$@*)) (*@$\wedge$@*)
+              Paper1Revision49.exampleJumpCost 0 = 0 (*@$\wedge$@*) Paper1Revision49.exampleJumpCost (1 / 10) < 1 * (1 - 1 / 10)) (*@$\wedge$@*)
+  ((*@$\forall$@*)(*@$^{f}$@*) (N : (*@$\mathbb{N}$@*)) in Filter.atTop,
+      (*@$\neg$@*)(*@$\exists$@*) (*@$\alpha$@*) (*@$\in$@*) insert 0 (Set.Icc (1 / 10) (1 / 5)),
+          (*@$\exists$@*) d (*@$\in$@*) Set.Icc 0 1,
+            ((*@$\forall$@*) (*@$\alpha$@*)' (*@$\in$@*) insert 0 (Set.Icc (1 / 10) (1 / 5)),
+                Paper1Revision42.supPay Paper1Revision42.P2 1 Paper1Revision49.exampleJumpCost 1 4 N (*@$\alpha$@*)' d (*@$\le$@*)
+                  Paper1Revision42.supPay Paper1Revision42.P2 1 Paper1Revision49.exampleJumpCost 1 4 N (*@$\alpha$@*) d) (*@$\wedge$@*)
+              (*@$\forall$@*) d' (*@$\in$@*) Set.Icc 0 1,
+                Paper1Revision42.traderLoss Paper1Revision42.P2 1 10 1 1 4 N (*@$\alpha$@*) d (*@$\le$@*)
+                  Paper1Revision42.traderLoss Paper1Revision42.P2 1 10 1 1 4 N (*@$\alpha$@*) d') (*@$\wedge$@*)
+    (*@$\forall$@*)(*@$^{f}$@*) (N : (*@$\mathbb{N}$@*)) in Filter.atTop,
+      (*@$\forall$@*) ((*@$\iota$@*) (*@$\kappa$@*) : Type) [inst : Fintype (*@$\iota$@*)] [inst_1 : Fintype (*@$\kappa$@*)]
+        ((*@$\mu$@*) : Paper1Revision49.Mixture (*@$\iota$@*) (insert 0 (Set.Icc (1 / 10) (1 / 5))))
+        ((*@$\nu$@*) : Paper1Revision49.Mixture (*@$\kappa$@*) (Set.Icc 0 1)),
+        (*@$\neg$@*)Paper1Revision49.IsMixedNash (insert 0 (Set.Icc (1 / 10) (1 / 5))) Paper1Revision42.P2 1 10 1 1 4 1
+            Paper1Revision49.exampleJumpCost N (*@$\mu$@*) (*@$\nu$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision49.twoSided\_existsUnique}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision49b.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\alpha$@*)min (*@$\alpha$@*)bar k L d(*@$_0$@*) c n : (*@$\mathbb{R}$@*)},
+  0 < (*@$\alpha$@*)min (*@$\to$@*)
+    (*@$\alpha$@*)min (*@$\le$@*) (*@$\alpha$@*)bar (*@$\to$@*)
+      (*@$\alpha$@*)bar < 1 / 2 (*@$\to$@*)
+        0 < k (*@$\to$@*)
+          0 < L (*@$\to$@*)
+            0 < d(*@$_0$@*) (*@$\to$@*)
+              0 < c (*@$\to$@*)
+                2 < n (*@$\to$@*)
+                  k * d(*@$_0$@*) ^ 2 < L * (1 - (*@$\alpha$@*)bar) (*@$\to$@*)
+                    (*@$\forall$@*)(*@$^{f}$@*) (N : (*@$\mathbb{N}$@*)) in Filter.atTop,
+                      (*@$\forall$@*) (*@$\alpha$@*) (*@$\in$@*) Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar,
+                        (*@$\exists$@*)! d, Paper1Revision42.IsBestResponse (Paper1Revision42.P2 (*@$\alpha$@*)) k L d(*@$_0$@*) c n N d
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision49.twoSided\_equilibrium\_randomizes}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision49.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\alpha$@*)min (*@$\alpha$@*)bar k L d(*@$_0$@*) c n V cmin : (*@$\mathbb{R}$@*)} {C : (*@$\mathbb{R}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)},
+  0 < (*@$\alpha$@*)min (*@$\to$@*)
+    (*@$\alpha$@*)min (*@$\le$@*) (*@$\alpha$@*)bar (*@$\to$@*)
+      (*@$\alpha$@*)bar < 1 / 2 (*@$\to$@*)
+        0 < k (*@$\to$@*)
+          0 < L (*@$\to$@*)
+            0 < d(*@$_0$@*) (*@$\to$@*)
+              0 < c (*@$\to$@*)
+                2 < n (*@$\to$@*)
+                  k * d(*@$_0$@*) ^ 2 < L * (1 - (*@$\alpha$@*)bar) (*@$\to$@*)
+                    0 (*@$\le$@*) V (*@$\to$@*)
+                      0 < cmin (*@$\to$@*)
+                        ((*@$\forall$@*) (*@$\alpha$@*) (*@$\in$@*) Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar, cmin (*@$\le$@*) C (*@$\alpha$@*)) (*@$\to$@*)
+                          C 0 = 0 (*@$\to$@*)
+                            C (*@$\alpha$@*)min < V * (1 - (*@$\alpha$@*)min) (*@$\to$@*)
+                              (*@$\forall$@*)(*@$^{f}$@*) (N : (*@$\mathbb{N}$@*)) in Filter.atTop,
+                                (*@$\forall$@*) ((*@$\iota$@*) (*@$\kappa$@*) : Type) [inst : Fintype (*@$\iota$@*)] [inst_1 : Fintype (*@$\kappa$@*)]
+                                  ((*@$\mu$@*) : Paper1Revision49.Mixture (*@$\iota$@*) (insert 0 (Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar)))
+                                  ((*@$\nu$@*) : Paper1Revision49.Mixture (*@$\kappa$@*) (Set.Icc 0 d(*@$_0$@*))),
+                                  Paper1Revision49.IsMixedNash (insert 0 (Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar)) Paper1Revision42.P2 k L d(*@$_0$@*)
+                                      c n V C N (*@$\mu$@*) (*@$\nu$@*) (*@$\to$@*)
+                                    (*@$\neg$@*)(*@$\exists$@*) (*@$\alpha$@*), (*@$\forall$@*) (i : (*@$\iota$@*)), 0 < (*@$\mu$@*).w i (*@$\to$@*) (*@$\mu$@*).pt i = (*@$\alpha$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision49.twoSided\_mixed\_equilibrium}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision49.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\alpha$@*)min (*@$\alpha$@*)bar k L d(*@$_0$@*) c n V cmin : (*@$\mathbb{R}$@*)} {C : (*@$\mathbb{R}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)},
+  0 < (*@$\alpha$@*)min (*@$\to$@*)
+    (*@$\alpha$@*)min (*@$\le$@*) (*@$\alpha$@*)bar (*@$\to$@*)
+      (*@$\alpha$@*)bar < 1 / 2 (*@$\to$@*)
+        0 < k (*@$\to$@*)
+          0 < L (*@$\to$@*)
+            0 < d(*@$_0$@*) (*@$\to$@*)
+              0 < c (*@$\to$@*)
+                2 < n (*@$\to$@*)
+                  k * d(*@$_0$@*) ^ 2 < L * (1 - (*@$\alpha$@*)bar) (*@$\to$@*)
+                    0 < cmin (*@$\to$@*)
+                      ((*@$\forall$@*) (*@$\alpha$@*) (*@$\in$@*) Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar, cmin (*@$\le$@*) C (*@$\alpha$@*)) (*@$\to$@*)
+                        C 0 = 0 (*@$\to$@*)
+                          C (*@$\alpha$@*)min < V * (1 - (*@$\alpha$@*)min) (*@$\to$@*)
+                            ((*@$\forall$@*) (*@$\alpha$@*) (*@$\in$@*) Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar, C (*@$\alpha$@*)min (*@$\le$@*) C (*@$\alpha$@*)) (*@$\to$@*)
+                              (*@$\forall$@*)(*@$^{f}$@*) (N : (*@$\mathbb{N}$@*)) in Filter.atTop,
+                                (*@$\exists$@*) (*@$\mu$@*) (*@$\nu$@*),
+                                  Paper1Revision49.IsMixedNash (insert 0 (Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar)) Paper1Revision42.P2 k L d(*@$_0$@*)
+                                      c n V C N (*@$\mu$@*) (*@$\nu$@*) (*@$\wedge$@*)
+                                    (*@$\mu$@*).pt 0 = 0 (*@$\wedge$@*)
+                                      (*@$\mu$@*).pt 1 = (*@$\alpha$@*)min (*@$\wedge$@*) 0 < (*@$\mu$@*).w 1 (*@$\wedge$@*) (*@$\mu$@*).w 1 < 1 (*@$\wedge$@*) 0 < (*@$\nu$@*).w 0 (*@$\wedge$@*) 0 < (*@$\nu$@*).w 1 (*@$\wedge$@*) (*@$\nu$@*).pt 0 < (*@$\nu$@*).pt 1
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision49.twoSided\_no\_mixed\_equilibrium\_of\_jump}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision49.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\alpha$@*)min (*@$\alpha$@*)bar k L d(*@$_0$@*) c n V c(*@$_0$@*) (*@$\gamma$@*) : (*@$\mathbb{R}$@*)},
+  0 < (*@$\alpha$@*)min (*@$\to$@*)
+    (*@$\alpha$@*)min < (*@$\alpha$@*)bar (*@$\to$@*)
+      (*@$\alpha$@*)bar < 1 / 2 (*@$\to$@*)
+        0 < k (*@$\to$@*)
+          0 < d(*@$_0$@*) (*@$\to$@*)
+            0 < c (*@$\to$@*)
+              0 < n (*@$\to$@*)
+                0 < V (*@$\to$@*)
+                  0 < (*@$\gamma$@*) (*@$\to$@*)
+                    c(*@$_0$@*) + (*@$\gamma$@*) < V * (1 - (*@$\alpha$@*)min) (*@$\to$@*)
+                      (*@$\forall$@*)(*@$^{f}$@*) (N : (*@$\mathbb{N}$@*)) in Filter.atTop,
+                        (*@$\forall$@*) ((*@$\iota$@*) (*@$\kappa$@*) : Type) [inst : Fintype (*@$\iota$@*)] [inst_1 : Fintype (*@$\kappa$@*)]
+                          ((*@$\mu$@*) : Paper1Revision49.Mixture (*@$\iota$@*) (insert 0 (Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar)))
+                          ((*@$\nu$@*) : Paper1Revision49.Mixture (*@$\kappa$@*) (Set.Icc 0 d(*@$_0$@*))),
+                          (*@$\neg$@*)Paper1Revision49.IsMixedNash (insert 0 (Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar)) Paper1Revision42.P2 k L d(*@$_0$@*) c n V
+                              (Paper1Revision49.jumpCost (*@$\alpha$@*)min c(*@$_0$@*) (*@$\gamma$@*)
+                                (V * (1 / Paper1Revision42.stdPDF (Paper1Revision42.zq ((*@$\alpha$@*)min / 2)))))
+                              N (*@$\mu$@*) (*@$\nu$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision49.oneSided\_theMinimizer}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision49b.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\alpha$@*)min (*@$\alpha$@*)bar k L d(*@$_0$@*) c n : (*@$\mathbb{R}$@*)},
+  0 < (*@$\alpha$@*)min (*@$\to$@*)
+    (*@$\alpha$@*)min (*@$\le$@*) (*@$\alpha$@*)bar (*@$\to$@*)
+      (*@$\alpha$@*)bar < 1 / 2 (*@$\to$@*)
+        0 < k (*@$\to$@*)
+          0 < L (*@$\to$@*)
+            0 < d(*@$_0$@*) (*@$\to$@*)
+              0 < c (*@$\to$@*)
+                2 < n (*@$\to$@*)
+                  k * d(*@$_0$@*) ^ 2 < L * (1 - (*@$\alpha$@*)bar) (*@$\to$@*)
+                    (*@$\forall$@*) {(*@$\epsilon$@*) : (*@$\mathbb{R}$@*)},
+                      0 < (*@$\epsilon$@*) (*@$\to$@*)
+                        (*@$\forall$@*)(*@$^{f}$@*) (N : (*@$\mathbb{N}$@*)) in Filter.atTop,
+                          (*@$\forall$@*) (*@$\alpha$@*) (*@$\in$@*) Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar,
+                            (*@$\exists$@*) d,
+                              Paper1Revision42.IsBestResponse (Paper1Revision42.P1 (*@$\alpha$@*)) k L d(*@$_0$@*) c n N d (*@$\wedge$@*)
+                                ((*@$\forall$@*) (d' : (*@$\mathbb{R}$@*)),
+                                    Paper1Revision42.IsBestResponse (Paper1Revision42.P1 (*@$\alpha$@*)) k L d(*@$_0$@*) c n N d' (*@$\to$@*) d' = d) (*@$\wedge$@*)
+                                  0 < d (*@$\wedge$@*)
+                                    d < d(*@$_0$@*) (*@$\wedge$@*)
+                                      |d / Paper1Revision42.dstar1 k L d(*@$_0$@*) c n N (*@$\alpha$@*) - 1| < (*@$\epsilon$@*) (*@$\wedge$@*)
+                                        |Paper1Revision42.info c n N d / Paper1Revision42.Jstar1 k L d(*@$_0$@*) c n N (*@$\alpha$@*) - 1| <
+                                            (*@$\epsilon$@*) (*@$\wedge$@*)
+                                          |Paper1Revision42.P1 (*@$\alpha$@*) (Paper1Revision42.snr c n N d) - (*@$\alpha$@*)| < (*@$\epsilon$@*) (*@$\wedge$@*)
+                                            |k * (d(*@$_0$@*) - d) ^ 2 - k * d(*@$_0$@*) ^ 2| < (*@$\epsilon$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision49.oneSided\_equilibrium\_randomizes}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision49.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\alpha$@*)min (*@$\alpha$@*)bar k L d(*@$_0$@*) c n V cmin : (*@$\mathbb{R}$@*)} {C : (*@$\mathbb{R}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)},
+  0 < (*@$\alpha$@*)min (*@$\to$@*)
+    (*@$\alpha$@*)min (*@$\le$@*) (*@$\alpha$@*)bar (*@$\to$@*)
+      (*@$\alpha$@*)bar < 1 / 2 (*@$\to$@*)
+        0 < k (*@$\to$@*)
+          0 < L (*@$\to$@*)
+            0 < d(*@$_0$@*) (*@$\to$@*)
+              0 < c (*@$\to$@*)
+                2 < n (*@$\to$@*)
+                  k * d(*@$_0$@*) ^ 2 < L * (1 - (*@$\alpha$@*)bar) (*@$\to$@*)
+                    0 (*@$\le$@*) V (*@$\to$@*)
+                      0 < cmin (*@$\to$@*)
+                        ((*@$\forall$@*) (*@$\alpha$@*) (*@$\in$@*) Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar, cmin (*@$\le$@*) C (*@$\alpha$@*)) (*@$\to$@*)
+                          C 0 = 0 (*@$\to$@*)
+                            C (*@$\alpha$@*)min < V * (1 - (*@$\alpha$@*)min) (*@$\to$@*)
+                              (*@$\forall$@*)(*@$^{f}$@*) (N : (*@$\mathbb{N}$@*)) in Filter.atTop,
+                                (*@$\forall$@*) ((*@$\iota$@*) (*@$\kappa$@*) : Type) [inst : Fintype (*@$\iota$@*)] [inst_1 : Fintype (*@$\kappa$@*)]
+                                  ((*@$\mu$@*) : Paper1Revision49.Mixture (*@$\iota$@*) (insert 0 (Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar)))
+                                  ((*@$\nu$@*) : Paper1Revision49.Mixture (*@$\kappa$@*) (Set.Icc 0 d(*@$_0$@*))),
+                                  Paper1Revision49.IsMixedNash (insert 0 (Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar)) Paper1Revision42.P1 k L d(*@$_0$@*)
+                                      c n V C N (*@$\mu$@*) (*@$\nu$@*) (*@$\to$@*)
+                                    (*@$\neg$@*)(*@$\exists$@*) (*@$\alpha$@*), (*@$\forall$@*) (i : (*@$\iota$@*)), 0 < (*@$\mu$@*).w i (*@$\to$@*) (*@$\mu$@*).pt i = (*@$\alpha$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision49.oneSided\_mixed\_equilibrium}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision49.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\alpha$@*)min (*@$\alpha$@*)bar k L d(*@$_0$@*) c n V cmin : (*@$\mathbb{R}$@*)} {C : (*@$\mathbb{R}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)},
+  0 < (*@$\alpha$@*)min (*@$\to$@*)
+    (*@$\alpha$@*)min (*@$\le$@*) (*@$\alpha$@*)bar (*@$\to$@*)
+      (*@$\alpha$@*)bar < 1 / 2 (*@$\to$@*)
+        0 < k (*@$\to$@*)
+          0 < L (*@$\to$@*)
+            0 < d(*@$_0$@*) (*@$\to$@*)
+              0 < c (*@$\to$@*)
+                2 < n (*@$\to$@*)
+                  k * d(*@$_0$@*) ^ 2 < L * (1 - (*@$\alpha$@*)bar) (*@$\to$@*)
+                    0 < cmin (*@$\to$@*)
+                      ((*@$\forall$@*) (*@$\alpha$@*) (*@$\in$@*) Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar, cmin (*@$\le$@*) C (*@$\alpha$@*)) (*@$\to$@*)
+                        C 0 = 0 (*@$\to$@*)
+                          C (*@$\alpha$@*)min < V * (1 - (*@$\alpha$@*)min) (*@$\to$@*)
+                            ((*@$\forall$@*) (*@$\alpha$@*) (*@$\in$@*) Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar, C (*@$\alpha$@*)min (*@$\le$@*) C (*@$\alpha$@*)) (*@$\to$@*)
+                              (*@$\forall$@*)(*@$^{f}$@*) (N : (*@$\mathbb{N}$@*)) in Filter.atTop,
+                                (*@$\exists$@*) (*@$\mu$@*) (*@$\nu$@*),
+                                  Paper1Revision49.IsMixedNash (insert 0 (Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar)) Paper1Revision42.P1 k L d(*@$_0$@*)
+                                      c n V C N (*@$\mu$@*) (*@$\nu$@*) (*@$\wedge$@*)
+                                    (*@$\mu$@*).pt 0 = 0 (*@$\wedge$@*)
+                                      (*@$\mu$@*).pt 1 = (*@$\alpha$@*)min (*@$\wedge$@*) 0 < (*@$\mu$@*).w 1 (*@$\wedge$@*) (*@$\mu$@*).w 1 < 1 (*@$\wedge$@*) 0 < (*@$\nu$@*).w 0 (*@$\wedge$@*) 0 < (*@$\nu$@*).w 1 (*@$\wedge$@*) (*@$\nu$@*).pt 0 < (*@$\nu$@*).pt 1
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision49.oneSided\_no\_mixed\_equilibrium\_of\_jump}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision49.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\alpha$@*)min (*@$\alpha$@*)bar k L d(*@$_0$@*) c n V c(*@$_0$@*) (*@$\gamma$@*) : (*@$\mathbb{R}$@*)},
+  0 < (*@$\alpha$@*)min (*@$\to$@*)
+    (*@$\alpha$@*)min < (*@$\alpha$@*)bar (*@$\to$@*)
+      (*@$\alpha$@*)bar < 1 / 2 (*@$\to$@*)
+        0 < k (*@$\to$@*)
+          0 < d(*@$_0$@*) (*@$\to$@*)
+            0 < c (*@$\to$@*)
+              0 < n (*@$\to$@*)
+                0 < V (*@$\to$@*)
+                  0 < (*@$\gamma$@*) (*@$\to$@*)
+                    c(*@$_0$@*) + (*@$\gamma$@*) < V * (1 - (*@$\alpha$@*)min) (*@$\to$@*)
+                      (*@$\forall$@*)(*@$^{f}$@*) (N : (*@$\mathbb{N}$@*)) in Filter.atTop,
+                        (*@$\forall$@*) ((*@$\iota$@*) (*@$\kappa$@*) : Type) [inst : Fintype (*@$\iota$@*)] [inst_1 : Fintype (*@$\kappa$@*)]
+                          ((*@$\mu$@*) : Paper1Revision49.Mixture (*@$\iota$@*) (insert 0 (Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar)))
+                          ((*@$\nu$@*) : Paper1Revision49.Mixture (*@$\kappa$@*) (Set.Icc 0 d(*@$_0$@*))),
+                          (*@$\neg$@*)Paper1Revision49.IsMixedNash (insert 0 (Set.Icc (*@$\alpha$@*)min (*@$\alpha$@*)bar)) Paper1Revision42.P1 k L d(*@$_0$@*) c n V
+                              (Paper1Revision49.jumpCost (*@$\alpha$@*)min c(*@$_0$@*) (*@$\gamma$@*)
+                                (V * (1 / Paper1Revision42.stdPDF (Paper1Revision42.zq (*@$\alpha$@*)min))))
+                              N (*@$\mu$@*) (*@$\nu$@*)
 \end{lstlisting}
 
 \needspace{3\baselineskip}\noindent\texttt{Paper1Revision42.oneSided\_crowding\_asymptotics}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision42.lean}; axioms: propext, Classical.choice, Quot.sound}
