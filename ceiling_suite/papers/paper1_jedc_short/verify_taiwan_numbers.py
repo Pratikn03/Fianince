@@ -27,6 +27,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 EMP = HERE.parents[1] / 'p1_empirics'
 DOCS = {'main': HERE / 'Paper1_JEDC_main.tex', 'supp': HERE / 'Paper1_JEDC_online_supplement.tex'}
+SPEC_EXTRA = ['taiwan_numbers_supp_1202.json']
 
 # ----------------------------------------------------------------------------------------------- tokenizer ---
 _MASK_GROUP = re.compile(r'(\\(?:ref|label|cite|citep|citet|eqref|includegraphics|nolinkurl|url|texttt)\*?(?:\[[^\]]*\])?\{)')
@@ -131,6 +132,14 @@ def _matches(value, mant, exp, dec, sig=None):
 
 def main():
     spec = json.loads((HERE / 'taiwan_numbers_1202.json').read_text())
+    for extra in SPEC_EXTRA:  # further claim files extend the scope (same format)
+        p = HERE / extra
+        if p.exists():
+            more = json.loads(p.read_text())
+            spec['sources'].update(more.get('sources', {}))
+            spec.setdefault('texts', {}).update(more.get('texts', {}))
+            spec['scope'] += more.get('scope', [])
+            spec['claims'] += more.get('claims', [])
     data = {}
     for key, rel in spec['sources'].items():
         p = EMP / rel
