@@ -247,7 +247,6 @@ theorem newsLaw_succ (μ0 : Measure I) (ν : Measure ℝ) [IsProbabilityMeasure 
     (m : (t : ℕ) → Hist I ℝ t → ℝ) (hm : ∀ t, Measurable (m t)) (t : ℕ) :
     newsLaw μ0 ν m hm (t + 1) = newsLaw μ0 ν m hm t ⊗ₘ locKernel ν (m t) (hm t) := rfl
 
-/-- **Item 1: chain rule for a sequential record with additive news.** -/
 /-- **Item 1: chain rule for a sequential record with additive news.** For two predictable models
 `x_{t+1} = m_t(h_t) + ε_{t+1}` and `x_{t+1} = m'_t(h_t) + ε_{t+1}` with the same news law `ν` and the same initial
 law, `KL(P_T ‖ P'_T) = ∑_{t<T} E_{P_t}[D(m_t - m'_t)]`, `D(u) = KL(ν(· - u) ‖ ν)`. Equality in `ℝ≥0∞`. -/
@@ -262,7 +261,6 @@ theorem klDiv_newsLaw (μ0 : Measure I) [IsProbabilityMeasure μ0] (ν : Measure
   refine lintegral_congr fun h => ?_
   exact klDiv_locKernel ν (m t) (m' t) (hm t) (hm' t) h
 
-/-- **Item 1, Gaussian news.** -/
 /-- **Item 1, Gaussian news.** With `ε ∼ N(0, σ²)`, `KL(P_T ‖ P'_T) = ∑_{t<T} E_{P_t}[(m_t - m'_t)²/(2σ²)]`. -/
 theorem klDiv_newsLaw_gaussian (μ0 : Measure I) [IsProbabilityMeasure μ0] (v : ℝ≥0) (hv : v ≠ 0)
     (m m' : (t : ℕ) → Hist I ℝ t → ℝ) (hm : ∀ t, Measurable (m t))
@@ -275,7 +273,6 @@ theorem klDiv_newsLaw_gaussian (μ0 : Measure I) [IsProbabilityMeasure μ0] (v :
   refine lintegral_congr fun h => ?_
   exact locDiv_gaussian v hv _
 
-/-- **Item 1, Gaussian news, real form.** -/
 /-- **Item 1, Gaussian news, real form**, when each squared mean gap is integrable. -/
 theorem klDiv_newsLaw_gaussian_real (μ0 : Measure I) [IsProbabilityMeasure μ0] (v : ℝ≥0)
     (hv : v ≠ 0) (m m' : (t : ℕ) → Hist I ℝ t → ℝ) (hm : ∀ t, Measurable (m t))

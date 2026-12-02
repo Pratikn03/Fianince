@@ -18,7 +18,7 @@ that no lemma identified the two filters for the same economy. This file supplie
   (`1 − rate i`) the two autoregressive coefficient sequences are equal;
 * `cohortFilter_passive_recursion`: `cohortFilter` satisfies `ψ 0 = 1` and the `passiveAR` recursion (only `κ ≠ 0`
   is used; no stability assumption);
-* `causal_filter_unique`, `filter_eq_cohortFilter`: the recursion determines the filter, so every `ψ` admitted by the
+* `causal_filter_unique`, `filter_eq_cohortFilter`: the recursion determines the filter, so every `ψ` allowed by the
   48-series theorems **is** `cohortFilter`;
 * `recordLaw_eq_stationaryRecordLaw`: hence `recordLaw n ψ σ = stationaryRecordLaw a κ q rate σ n`;
 * `halt_pair_decides_of_rules`: the argument of 48f for any pair with the listed properties (48f states it only
@@ -97,7 +97,7 @@ theorem causal_filter_unique (φ ψ ψ' : ℕ → ℝ) (h0 : ψ 0 = 1) (h0' : ψ
         have : j - k < j + 1 := by have := mem_range.1 hk; omega
         rw [ih (j - k) this]
 
-/-- **Every filter admitted by the 48-series theorems is the cohort filter** of the same economy. -/
+/-- **Every filter allowed by the 48-series theorems is the cohort filter** of the same economy. -/
 theorem filter_eq_cohortFilter {K : ℕ} (a κ : ℝ) (hκ : κ ≠ 0) (q rate w r : Fin K → ℝ)
     (hw : ∀ i, q i * rate i = w i) (hr : ∀ i, 1 - rate i = r i) (ψ : ℕ → ℝ) (hψ0 : ψ 0 = 1)
     (hrec : ∀ j, ψ (j + 1) = ∑ k ∈ range (j + 1), Paper1Revision40.passiveAR univ w r a κ k * ψ (j - k)) :
@@ -118,6 +118,15 @@ theorem recordLaw_eq_stationaryRecordLaw {K : ℕ} (n : ℕ) (a κ : ℝ) (hκ :
     recordLaw n ψ σ = stationaryRecordLaw a κ q rate σ n := by
   rw [filter_eq_cohortFilter a κ hκ q rate w r hw hr ψ hψ0 hrec]
   rfl
+
+/-- **The cohort parametrization is always available** (satisfiability of the economy hypotheses `hr`, `hq` used
+below): for memories `r_i < 1` and merged weights `w_i` there are activities `q` and rates `η` with `1 − η_i = r_i`
+and `q_i η_i = w_i`, namely `η_i = 1 − r_i`, `q_i = w_i/(1 − r_i)`. -/
+theorem cohort_economy_exists {K : ℕ} (w r : Fin K → ℝ) (hr : ∀ i, r i < 1) :
+    ∃ q rate : Fin K → ℝ, (∀ i, 1 - rate i = r i) ∧ (∀ i, q i * rate i = w i) := by
+  refine ⟨fun i => w i / (1 - r i), fun i => 1 - r i, fun i => by ring, fun i => ?_⟩
+  have hne : 1 - r i ≠ 0 := sub_ne_zero.2 (hr i).ne'
+  exact div_mul_cancel₀ (w i) hne
 
 /-! ## The decision on a given pair (the argument of file 48f, for any pair with the listed properties) -/
 

@@ -28,13 +28,18 @@ law of `(v, z)`, continuous or not), arbitrary strategy sets and causal rules:
   public history at each date (`MeasurableSpace.comap`), and the insider's σ-algebras (value and public history),
   coincide for every profile: the public filtrations are equal (`publicSigma_mono`: they are increasing;
   `publicFiltration_eq_of_kernel`: equal as `MeasureTheory.Filtration`s whenever the history is measurable);
-* `condExp_eq_of_kernel`, `isCondExpVersion_iff_of_kernel`: conditional expectations given public information are
-  equal as functions (not just a.e.), and the sets of versions of every conditional expectation coincide;
+* `condExp_eq_of_kernel`: conditional expectations given public information are equal as functions (not just
+  a.e.), and the sets of versions (`IsCondExpVersion`) of every conditional expectation coincide;
 * `thm_4_1_information_invariance` (c): the final statement. Its first conjunct is verbatim the conclusion of
   `p1_eq_nash_and_solution_equivalence`; it adds equality of realized payoffs as random variables, of the
   public-history maps, of the public and insider filtrations, of all conditional expected payoffs given public
   information, and of the solution sets of every concept defined from the payoffs together with the public history
   (or the family of public and private σ-algebras).
+* `thm_4_1_information_invariance_flow`, `thm_4_1_information_invariance_linear`: the same conclusions for any two
+  causal aggregate-flow maps that agree on dates `t ≤ T` for every signal (`flowPathPair`, the market of
+  `CurrentMM.FlowMarketPath`), and in particular for any two finite populations of causal linear traders with
+  equal kernels `k = Σ_j κ^{(j)}` below `T` (Theorem 4.1's "any finite population" clause, Proposition
+  `prop:anylinear`(ii)).
 -/
 
 open MeasureTheory Finset
@@ -359,5 +364,318 @@ theorem thm_4_1_information_invariance [MeasurableSpace Omega] (w r : Fin K → 
   exact ⟨fun f => ⟨rfl, rfl, fun g => ⟨Iff.rfl, Iff.rfl⟩⟩, rfl, rfl, rfl⟩
 
 end Final
+
+section GeneralFlow
+
+variable {StratI StratD Omega : Type*}
+
+/-- **The causal market path for any causal aggregate feedback-flow map `F`** (e.g. a finite population of linear
+traders with arbitrary kernels, `CurrentMM.linPopFlow`), constructed period by period exactly as `causalPathPair`. -/
+noncomputable def flowPathPair (F : (ℕ → ℝ) → ℕ → ℝ) (v : ℝ) (z : ℕ → ℝ)
+    (X : ℕ → ℝ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ) (Pr : ℕ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)
+    (S : ℕ → (ℕ → ℝ) → ℝ) : ℕ → ℝ × ℝ
+  | t =>
+    let ps0 : ℕ → ℝ := fun j => if _h : j < t then (flowPathPair F v z X Pr S j).1 else 0
+    let ys0 : ℕ → ℝ := fun j => if _h : j < t then (flowPathPair F v z X Pr S j).2 else 0
+    let yt : ℝ := X t v ps0 ys0 + z t + F (fun j => S j ps0) t
+    let ys1 : ℕ → ℝ := fun j => if j = t then yt else ys0 j
+    let pt : ℝ := Pr t ps0 ys1
+    (pt, yt)
+termination_by t => t
+
+/-- `flowPathPair` is a market path (`CurrentMM.FlowMarketPath`) whenever the flow map and the rules are causal. -/
+theorem flowPathPair_is_flowMarketPath (F : (ℕ → ℝ) → ℕ → ℝ)
+    (hF : ∀ s s' t, (∀ j < t, s j = s' j) → F s t = F s' t) (v : ℝ) (z : ℕ → ℝ)
+    (X : ℕ → ℝ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ) (Pr : ℕ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)
+    (S : ℕ → (ℕ → ℝ) → ℝ) (hc : EqCausal X Pr S) :
+    FlowMarketPath F v z X Pr S (fun t => (flowPathPair F v z X Pr S t).1)
+      (fun t => (flowPathPair F v z X Pr S t).2) := by
+  set ps := fun t => (flowPathPair F v z X Pr S t).1
+  set ys := fun t => (flowPathPair F v z X Pr S t).2
+  constructor
+  · intro t
+    let ps0 : ℕ → ℝ := fun j => if _h : j < t then (flowPathPair F v z X Pr S j).1 else 0
+    let ys0 : ℕ → ℝ := fun j => if _h : j < t then (flowPathPair F v z X Pr S j).2 else 0
+    have hys_def : ys t = X t v ps0 ys0 + z t + F (fun j => S j ps0) t := by
+      dsimp [ys]; rw [flowPathPair]
+    have hp : ∀ j < t, ps0 j = ps j := fun j hj => dite_eq_left hj
+    have hy : ∀ j < t, ys0 j = ys j := fun j hj => dite_eq_left hj
+    have hX : X t v ps0 ys0 = X t v ps ys := hc.insider t v ps0 ps ys0 ys hp hy
+    have hsig : ∀ j < t, S j ps0 = S j ps := fun j hj =>
+      hc.signal j ps0 ps (fun k hk => hp k (Nat.lt_of_le_of_lt hk hj))
+    have hFt : F (fun j => S j ps0) t = F (fun j => S j ps) t := hF _ _ t hsig
+    rw [hys_def, hX, hFt]
+  · intro t
+    let ps0 : ℕ → ℝ := fun j => if _h : j < t then (flowPathPair F v z X Pr S j).1 else 0
+    let ys0 : ℕ → ℝ := fun j => if _h : j < t then (flowPathPair F v z X Pr S j).2 else 0
+    let yt : ℝ := X t v ps0 ys0 + z t + F (fun j => S j ps0) t
+    let ys1 : ℕ → ℝ := fun j => if j = t then yt else ys0 j
+    have hps_def : ps t = Pr t ps0 ys1 := by
+      dsimp [ps]; rw [flowPathPair]
+    have hyt : yt = ys t := by
+      dsimp [ys]; rw [flowPathPair]
+    have hp : ∀ j < t, ps0 j = ps j := fun j hj => dite_eq_left hj
+    have hy1 : ∀ j ≤ t, ys1 j = ys j := by
+      intro j hj
+      dsimp [ys1]
+      by_cases hjt : j = t
+      · rw [ite_eq_left hjt, hjt, hyt]
+      · have hlt : j < t := Nat.lt_of_le_of_ne hj hjt
+        rw [ite_eq_right hjt]
+        exact dite_eq_left hlt
+    rw [hps_def]
+    exact hc.dealer t ps0 ps ys1 ys hp hy1
+
+/-- Public history at date `t` in the market with aggregate flow map `F`. -/
+noncomputable def flowPublicHistory (F : (ℕ → ℝ) → ℕ → ℝ) (S : ℕ → (ℕ → ℝ) → ℝ)
+    (vOf : Omega → ℝ) (zOf : Omega → ℕ → ℝ)
+    (Xof : StratI → ℕ → ℝ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)
+    (Prof : StratD → ℕ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)
+    (prof : StratI × StratD) (t : ℕ) (ω : Omega) : Fin (t + 1) → ℝ × ℝ :=
+  fun j => flowPathPair F (vOf ω) (zOf ω) (Xof prof.1) (Prof prof.2) S j.1
+
+/-- Public σ-algebra at date `t` in the market with aggregate flow map `F`. -/
+@[instance_reducible]
+noncomputable def flowPublicSigma (F : (ℕ → ℝ) → ℕ → ℝ) (S : ℕ → (ℕ → ℝ) → ℝ)
+    (vOf : Omega → ℝ) (zOf : Omega → ℕ → ℝ)
+    (Xof : StratI → ℕ → ℝ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)
+    (Prof : StratD → ℕ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)
+    (prof : StratI × StratD) (t : ℕ) : MeasurableSpace Omega :=
+  MeasurableSpace.comap (flowPublicHistory F S vOf zOf Xof Prof prof t) inferInstance
+
+/-- Insider's σ-algebra at date `t` (value and public history) in the market with aggregate flow map `F`. -/
+@[instance_reducible]
+noncomputable def flowInsiderSigma (F : (ℕ → ℝ) → ℕ → ℝ) (S : ℕ → (ℕ → ℝ) → ℝ)
+    (vOf : Omega → ℝ) (zOf : Omega → ℕ → ℝ)
+    (Xof : StratI → ℕ → ℝ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)
+    (Prof : StratD → ℕ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)
+    (prof : StratI × StratD) (t : ℕ) : MeasurableSpace Omega :=
+  MeasurableSpace.comap (fun ω => (vOf ω, flowPublicHistory F S vOf zOf Xof Prof prof t ω)) inferInstance
+
+/-- Realized insider profit `Σ_{t<T} (v − p_t) X_t` in the market with aggregate flow map `F`. -/
+noncomputable def flowInsiderPayoff (F : (ℕ → ℝ) → ℕ → ℝ) (T : ℕ) (v : ℝ) (z : ℕ → ℝ)
+    (S : ℕ → (ℕ → ℝ) → ℝ)
+    (X : ℕ → ℝ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ) (Pr : ℕ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ) : ℝ :=
+  ∑ t ∈ range T, (v - (flowPathPair F v z X Pr S t).1) *
+    X t v (fun j => (flowPathPair F v z X Pr S j).1) (fun j => (flowPathPair F v z X Pr S j).2)
+
+/-- The dealer's realized payoff (any function of `v` and the paths up to `T`) with aggregate flow map `F`. -/
+noncomputable def flowDealerPayoff (F : (ℕ → ℝ) → ℕ → ℝ) (T : ℕ) (v : ℝ) (z : ℕ → ℝ)
+    (S : ℕ → (ℕ → ℝ) → ℝ) (uD : ℝ → (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ) → ℝ)
+    (X : ℕ → ℝ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ) (Pr : ℕ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ) : ℝ :=
+  uD v (fun t => (flowPathPair F v z X Pr S t.1).1) (fun t => (flowPathPair F v z X Pr S t.1).2)
+
+/-- Paths coincide on `t ≤ T` for two causal flow maps that agree on `t ≤ T` for every signal. -/
+theorem flowPathPair_eq (F F' : (ℕ → ℝ) → ℕ → ℝ)
+    (hFc : ∀ s s' t, (∀ j < t, s j = s' j) → F s t = F s' t)
+    (hF'c : ∀ s s' t, (∀ j < t, s j = s' j) → F' s t = F' s' t)
+    (T : ℕ) (hFF : ∀ s, ∀ t ≤ T, F s t = F' s t) (v : ℝ) (z : ℕ → ℝ)
+    (X : ℕ → ℝ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ) (Pr : ℕ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)
+    (S : ℕ → (ℕ → ℝ) → ℝ) (hc : EqCausal X Pr S) (t : ℕ) (ht : t ≤ T) :
+    flowPathPair F v z X Pr S t = flowPathPair F' v z X Pr S t := by
+  have E := p1_flow_market_invariance F F' T hFc hFF v z X Pr S hc _ _ _ _
+    (flowPathPair_is_flowMarketPath F hFc v z X Pr S hc) (flowPathPair_is_flowMarketPath F' hF'c v z X Pr S hc)
+    t ht
+  exact Prod.ext E.1 E.2
+
+theorem flowInsiderPayoff_eq (F F' : (ℕ → ℝ) → ℕ → ℝ)
+    (hFc : ∀ s s' t, (∀ j < t, s j = s' j) → F s t = F s' t)
+    (hF'c : ∀ s s' t, (∀ j < t, s j = s' j) → F' s t = F' s' t)
+    (T : ℕ) (hFF : ∀ s, ∀ t ≤ T, F s t = F' s t) (v : ℝ) (z : ℕ → ℝ)
+    (X : ℕ → ℝ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ) (Pr : ℕ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)
+    (S : ℕ → (ℕ → ℝ) → ℝ) (hc : EqCausal X Pr S) :
+    flowInsiderPayoff F T v z S X Pr = flowInsiderPayoff F' T v z S X Pr := by
+  have E : ∀ t ≤ T, flowPathPair F v z X Pr S t = flowPathPair F' v z X Pr S t := fun t ht =>
+    flowPathPair_eq F F' hFc hF'c T hFF v z X Pr S hc t ht
+  unfold flowInsiderPayoff
+  refine sum_congr rfl fun t ht => ?_
+  have htT : t < T := mem_range.1 ht
+  have hp : ∀ j < t, (flowPathPair F v z X Pr S j).1 = (flowPathPair F' v z X Pr S j).1 := fun j hj => by
+    rw [E j (by omega)]
+  have hy : ∀ j < t, (flowPathPair F v z X Pr S j).2 = (flowPathPair F' v z X Pr S j).2 := fun j hj => by
+    rw [E j (by omega)]
+  rw [E t htT.le, hc.insider t v _ _ _ _ hp hy]
+
+theorem flowDealerPayoff_eq (F F' : (ℕ → ℝ) → ℕ → ℝ)
+    (hFc : ∀ s s' t, (∀ j < t, s j = s' j) → F s t = F s' t)
+    (hF'c : ∀ s s' t, (∀ j < t, s j = s' j) → F' s t = F' s' t)
+    (T : ℕ) (hFF : ∀ s, ∀ t ≤ T, F s t = F' s t) (v : ℝ) (z : ℕ → ℝ)
+    (uD : ℝ → (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ) → ℝ)
+    (X : ℕ → ℝ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ) (Pr : ℕ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)
+    (S : ℕ → (ℕ → ℝ) → ℝ) (hc : EqCausal X Pr S) :
+    flowDealerPayoff F T v z S uD X Pr = flowDealerPayoff F' T v z S uD X Pr := by
+  have E : ∀ t : Fin (T + 1), flowPathPair F v z X Pr S t.1 = flowPathPair F' v z X Pr S t.1 := fun t =>
+    flowPathPair_eq F F' hFc hF'c T hFF v z X Pr S hc t.1 (Nat.lt_succ_iff.1 t.2)
+  unfold flowDealerPayoff
+  simp only [E]
+
+/-- **Theorem 4.1 with the information structure, for any causal aggregate-flow maps.** Two populations whose
+aggregate flow maps `F, F'` are causal and agree on dates `t ≤ T` for every signal give, for every state space with
+any σ-algebra, any strategy sets and any causal rules, the same expected payoffs and Nash sets, the same realized
+payoffs, public-history maps, public and insider σ-algebras (increasing in `t`), conditional expectations and sets of
+versions, and the same solution sets for every concept defined from the payoffs together with the public history or
+with the family of public and insider σ-algebras. -/
+theorem thm_4_1_information_invariance_flow [MeasurableSpace Omega] (F F' : (ℕ → ℝ) → ℕ → ℝ)
+    (hFc : ∀ s s' t, (∀ j < t, s j = s' j) → F s t = F s' t)
+    (hF'c : ∀ s s' t, (∀ j < t, s j = s' j) → F' s t = F' s' t)
+    (T : ℕ) (hFF : ∀ s, ∀ t ≤ T, F s t = F' s t)
+    (S : ℕ → (ℕ → ℝ) → ℝ)
+    (vOf : Omega → ℝ) (zOf : Omega → ℕ → ℝ)
+    (Xof : StratI → ℕ → ℝ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)
+    (Prof : StratD → ℕ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)
+    (hcausal : ∀ (si : StratI) (sd : StratD), EqCausal (Xof si) (Prof sd) S)
+    (uD : ℝ → (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ) → ℝ)
+    (E : (Omega → ℝ) → ℝ) :
+    let uI := fun (si : StratI) (sd : StratD) (ω : Omega) =>
+      flowInsiderPayoff F T (vOf ω) (zOf ω) S (Xof si) (Prof sd)
+    let uDr := fun (si : StratI) (sd : StratD) (ω : Omega) =>
+      flowDealerPayoff F T (vOf ω) (zOf ω) S uD (Xof si) (Prof sd)
+    let uI' := fun (si : StratI) (sd : StratD) (ω : Omega) =>
+      flowInsiderPayoff F' T (vOf ω) (zOf ω) S (Xof si) (Prof sd)
+    let uDr' := fun (si : StratI) (sd : StratD) (ω : Omega) =>
+      flowDealerPayoff F' T (vOf ω) (zOf ω) S uD (Xof si) (Prof sd)
+    let UI := fun si sd => E (uI si sd)
+    let UD := fun si sd => E (uDr si sd)
+    let UI' := fun si sd => E (uI' si sd)
+    let UD' := fun si sd => E (uDr' si sd)
+    let H := fun (prof : StratI × StratD) (t : Fin (T + 1)) => flowPublicHistory F S vOf zOf Xof Prof prof t.1
+    let H' := fun (prof : StratI × StratD) (t : Fin (T + 1)) => flowPublicHistory F' S vOf zOf Xof Prof prof t.1
+    let G0 := fun (prof : StratI × StratD) (t : Fin (T + 1)) => flowPublicSigma F S vOf zOf Xof Prof prof t.1
+    let G0' := fun (prof : StratI × StratD) (t : Fin (T + 1)) => flowPublicSigma F' S vOf zOf Xof Prof prof t.1
+    let G := fun (prof : StratI × StratD) (t : Fin (T + 1)) => flowInsiderSigma F S vOf zOf Xof Prof prof t.1
+    let G' := fun (prof : StratI × StratD) (t : Fin (T + 1)) => flowInsiderSigma F' S vOf zOf Xof Prof prof t.1
+    ((UI = UI' ∧ UD = UD') ∧
+      (∀ prof : StratI × StratD, IsTwoPlayerNash UI UD prof ↔ IsTwoPlayerNash UI' UD' prof) ∧
+      (∀ Sol : ((StratI → StratD → ℝ) × (StratI → StratD → ℝ)) → Set (StratI × StratD),
+        Sol (UI, UD) = Sol (UI', UD'))) ∧
+    (uI = uI' ∧ uDr = uDr') ∧
+    H = H' ∧
+    (G0 = G0' ∧ G = G') ∧
+    (∀ (μ : Measure Omega) (prof : StratI × StratD) (t : Fin (T + 1)),
+      (∀ f : Omega → ℝ, μ[f | G0 prof t] = μ[f | G0' prof t] ∧ μ[f | G prof t] = μ[f | G' prof t] ∧
+        ∀ g, (IsCondExpVersion μ (G0 prof t) f g ↔ IsCondExpVersion μ (G0' prof t) f g) ∧
+          (IsCondExpVersion μ (G prof t) f g ↔ IsCondExpVersion μ (G' prof t) f g)) ∧
+      μ[uI prof.1 prof.2 | G0 prof t] = μ[uI' prof.1 prof.2 | G0' prof t] ∧
+      μ[uDr prof.1 prof.2 | G0 prof t] = μ[uDr' prof.1 prof.2 | G0' prof t] ∧
+      μ[uI prof.1 prof.2 | G prof t] = μ[uI' prof.1 prof.2 | G' prof t]) ∧
+    (∀ Sol : ((StratI → StratD → ℝ) × (StratI → StratD → ℝ)) →
+        ((StratI → StratD → Omega → ℝ) × (StratI → StratD → Omega → ℝ)) →
+        (StratI × StratD → (t : Fin (T + 1)) → Omega → (Fin (t.1 + 1) → ℝ × ℝ)) →
+        Set (StratI × StratD),
+      Sol (UI, UD) (uI, uDr) H = Sol (UI', UD') (uI', uDr') H') ∧
+    (∀ Sol : ((StratI → StratD → ℝ) × (StratI → StratD → ℝ)) →
+        ((StratI → StratD → Omega → ℝ) × (StratI → StratD → Omega → ℝ)) →
+        (StratI × StratD → Fin (T + 1) → MeasurableSpace Omega) →
+        (StratI × StratD → Fin (T + 1) → MeasurableSpace Omega) →
+        Set (StratI × StratD),
+      Sol (UI, UD) (uI, uDr) G0 G = Sol (UI', UD') (uI', uDr') G0' G') := by
+  intro uI uDr uI' uDr' UI UD UI' UD' H H' G0 G0' G G'
+  have hu : uI = uI' := by
+    funext si sd ω
+    exact flowInsiderPayoff_eq F F' hFc hF'c T hFF (vOf ω) (zOf ω) (Xof si) (Prof sd) S (hcausal si sd)
+  have hd : uDr = uDr' := by
+    funext si sd ω
+    exact flowDealerPayoff_eq F F' hFc hF'c T hFF (vOf ω) (zOf ω) uD (Xof si) (Prof sd) S (hcausal si sd)
+  have hUI : UI = UI' := by
+    funext si sd
+    exact congrArg E (congrFun (congrFun hu si) sd)
+  have hUD : UD = UD' := by
+    funext si sd
+    exact congrArg E (congrFun (congrFun hd si) sd)
+  have hHt : ∀ (prof : StratI × StratD) (t : Fin (T + 1)),
+      flowPublicHistory F S vOf zOf Xof Prof prof t.1 = flowPublicHistory F' S vOf zOf Xof Prof prof t.1 := by
+    intro prof t
+    funext ω j
+    exact flowPathPair_eq F F' hFc hF'c T hFF (vOf ω) (zOf ω) (Xof prof.1) (Prof prof.2) S
+      (hcausal prof.1 prof.2) j.1 (by have := j.2; have := t.2; omega)
+  have hH : H = H' := by
+    funext prof t
+    exact hHt prof t
+  have hG0 : G0 = G0' := by
+    funext prof t
+    show MeasurableSpace.comap (flowPublicHistory F S vOf zOf Xof Prof prof t.1) _ =
+      MeasurableSpace.comap (flowPublicHistory F' S vOf zOf Xof Prof prof t.1) _
+    rw [hHt prof t]
+  have hG : G = G' := by
+    funext prof t
+    show MeasurableSpace.comap (fun ω => (vOf ω, flowPublicHistory F S vOf zOf Xof Prof prof t.1 ω)) _ =
+      MeasurableSpace.comap (fun ω => (vOf ω, flowPublicHistory F' S vOf zOf Xof Prof prof t.1 ω)) _
+    rw [hHt prof t]
+  refine ⟨⟨⟨hUI, hUD⟩, fun prof => by rw [hUI, hUD], fun Sol => by rw [hUI, hUD]⟩, ⟨hu, hd⟩, hH,
+    ⟨hG0, hG⟩, ?_, fun Sol => by rw [hUI, hUD, hu, hd, hH], fun Sol => by rw [hUI, hUD, hu, hd, hG0, hG]⟩
+  intro μ prof t
+  rw [hG0, hG, hu, hd]
+  exact ⟨fun f => ⟨rfl, rfl, fun g => ⟨Iff.rfl, Iff.rfl⟩⟩, rfl, rfl, rfl⟩
+
+/-- The aggregate flow of a finite population of linear traders is causal. -/
+theorem linPopFlow_causal {J : ℕ} (κ : Fin J → ℕ → ℝ) :
+    ∀ s s' t, (∀ j < t, s j = s' j) → linPopFlow κ s t = linPopFlow κ s' t := by
+  intro s s' t h
+  rw [p1_anylinear_flow_kernel, p1_anylinear_flow_kernel]
+  refine sum_congr rfl fun m hm => ?_
+  rw [h (t - 1 - m) (by have := mem_range.1 hm; omega)]
+
+/-- **Theorem 4.1, "any finite population" clause, with the information structure.** Two finite populations of
+traders whose flows are causal linear functions of the public signal, with individual kernels `κ_j` and population
+kernels `k = Σ_j κ_j` equal for `m < T`: all conclusions of `thm_4_1_information_invariance_flow` hold. -/
+theorem thm_4_1_information_invariance_linear [MeasurableSpace Omega] {J J' : ℕ}
+    (κ : Fin J → ℕ → ℝ) (κ' : Fin J' → ℕ → ℝ) (T : ℕ)
+    (hk : ∀ m < T, linPopKernel κ m = linPopKernel κ' m)
+    (S : ℕ → (ℕ → ℝ) → ℝ)
+    (vOf : Omega → ℝ) (zOf : Omega → ℕ → ℝ)
+    (Xof : StratI → ℕ → ℝ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)
+    (Prof : StratD → ℕ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)
+    (hcausal : ∀ (si : StratI) (sd : StratD), EqCausal (Xof si) (Prof sd) S)
+    (uD : ℝ → (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ) → ℝ)
+    (E : (Omega → ℝ) → ℝ) :
+    let F := linPopFlow κ
+    let F' := linPopFlow κ'
+    let uI := fun (si : StratI) (sd : StratD) (ω : Omega) =>
+      flowInsiderPayoff F T (vOf ω) (zOf ω) S (Xof si) (Prof sd)
+    let uDr := fun (si : StratI) (sd : StratD) (ω : Omega) =>
+      flowDealerPayoff F T (vOf ω) (zOf ω) S uD (Xof si) (Prof sd)
+    let uI' := fun (si : StratI) (sd : StratD) (ω : Omega) =>
+      flowInsiderPayoff F' T (vOf ω) (zOf ω) S (Xof si) (Prof sd)
+    let uDr' := fun (si : StratI) (sd : StratD) (ω : Omega) =>
+      flowDealerPayoff F' T (vOf ω) (zOf ω) S uD (Xof si) (Prof sd)
+    let UI := fun si sd => E (uI si sd)
+    let UD := fun si sd => E (uDr si sd)
+    let UI' := fun si sd => E (uI' si sd)
+    let UD' := fun si sd => E (uDr' si sd)
+    let H := fun (prof : StratI × StratD) (t : Fin (T + 1)) => flowPublicHistory F S vOf zOf Xof Prof prof t.1
+    let H' := fun (prof : StratI × StratD) (t : Fin (T + 1)) => flowPublicHistory F' S vOf zOf Xof Prof prof t.1
+    let G0 := fun (prof : StratI × StratD) (t : Fin (T + 1)) => flowPublicSigma F S vOf zOf Xof Prof prof t.1
+    let G0' := fun (prof : StratI × StratD) (t : Fin (T + 1)) => flowPublicSigma F' S vOf zOf Xof Prof prof t.1
+    let G := fun (prof : StratI × StratD) (t : Fin (T + 1)) => flowInsiderSigma F S vOf zOf Xof Prof prof t.1
+    let G' := fun (prof : StratI × StratD) (t : Fin (T + 1)) => flowInsiderSigma F' S vOf zOf Xof Prof prof t.1
+    ((UI = UI' ∧ UD = UD') ∧
+      (∀ prof : StratI × StratD, IsTwoPlayerNash UI UD prof ↔ IsTwoPlayerNash UI' UD' prof) ∧
+      (∀ Sol : ((StratI → StratD → ℝ) × (StratI → StratD → ℝ)) → Set (StratI × StratD),
+        Sol (UI, UD) = Sol (UI', UD'))) ∧
+    (uI = uI' ∧ uDr = uDr') ∧
+    H = H' ∧
+    (G0 = G0' ∧ G = G') ∧
+    (∀ (μ : Measure Omega) (prof : StratI × StratD) (t : Fin (T + 1)),
+      (∀ f : Omega → ℝ, μ[f | G0 prof t] = μ[f | G0' prof t] ∧ μ[f | G prof t] = μ[f | G' prof t] ∧
+        ∀ g, (IsCondExpVersion μ (G0 prof t) f g ↔ IsCondExpVersion μ (G0' prof t) f g) ∧
+          (IsCondExpVersion μ (G prof t) f g ↔ IsCondExpVersion μ (G' prof t) f g)) ∧
+      μ[uI prof.1 prof.2 | G0 prof t] = μ[uI' prof.1 prof.2 | G0' prof t] ∧
+      μ[uDr prof.1 prof.2 | G0 prof t] = μ[uDr' prof.1 prof.2 | G0' prof t] ∧
+      μ[uI prof.1 prof.2 | G prof t] = μ[uI' prof.1 prof.2 | G' prof t]) ∧
+    (∀ Sol : ((StratI → StratD → ℝ) × (StratI → StratD → ℝ)) →
+        ((StratI → StratD → Omega → ℝ) × (StratI → StratD → Omega → ℝ)) →
+        (StratI × StratD → (t : Fin (T + 1)) → Omega → (Fin (t.1 + 1) → ℝ × ℝ)) →
+        Set (StratI × StratD),
+      Sol (UI, UD) (uI, uDr) H = Sol (UI', UD') (uI', uDr') H') ∧
+    (∀ Sol : ((StratI → StratD → ℝ) × (StratI → StratD → ℝ)) →
+        ((StratI → StratD → Omega → ℝ) × (StratI → StratD → Omega → ℝ)) →
+        (StratI × StratD → Fin (T + 1) → MeasurableSpace Omega) →
+        (StratI × StratD → Fin (T + 1) → MeasurableSpace Omega) →
+        Set (StratI × StratD),
+      Sol (UI, UD) (uI, uDr) G0 G = Sol (UI', UD') (uI', uDr') G0' G') :=
+  thm_4_1_information_invariance_flow (linPopFlow κ) (linPopFlow κ') (linPopFlow_causal κ) (linPopFlow_causal κ')
+    T (fun s t ht => (p1_anylinear_iff κ κ' T).2 hk s t ht) S vOf zOf Xof Prof hcausal uD E
+
+end GeneralFlow
 
 end Paper1Revision51
