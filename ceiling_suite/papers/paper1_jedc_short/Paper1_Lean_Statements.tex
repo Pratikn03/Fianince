@@ -12,7 +12,7 @@
 Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{center}
 \section*{Lean statements of the claims register}
 
-This document prints, for every declaration cited in the full claims register referenced by Online Supplement Table S7, the statement Lean elaborates, as Lean prints it, with the file and the axioms it depends on. A reader can compare each statement with the prose result it is cited for; the register records where they differ. Declarations of the Lean project are read from its receipt (\nolinkurl{checked_theorem_types.json}); declarations in the standalone files \nolinkurl{PublicationRevision*.lean}, which CI compiles against the same pinned Mathlib, were elaborated again with \texttt{\#check} and \texttt{\#print axioms} by \nolinkurl{ceiling_suite/papers/paper1_jedc_short/lean_statements.py}. The same script records all 379 Lean declarations cited in the main text, this supplement, and the full claims register (279 of them in the standalone files) in \nolinkurl{lean_statements_all.md}; every one depends only on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Binders in braces, such as $\{x : \mathbb{R}\}$, are implicit arguments; a statement holds for all values of its arguments satisfying its hypotheses.
+This document prints, for every declaration cited in the full claims register referenced by Online Supplement Table S7, the statement Lean elaborates, as Lean prints it, with the file and the axioms it depends on. A reader can compare each statement with the prose result it is cited for; the register records where they differ. Declarations of the Lean project are read from its receipt (\nolinkurl{checked_theorem_types.json}); declarations in the standalone files \nolinkurl{PublicationRevision*.lean}, which CI compiles against the same pinned Mathlib, were elaborated again with \texttt{\#check} and \texttt{\#print axioms} by \nolinkurl{ceiling_suite/papers/paper1_jedc_short/lean_statements.py}. The same script records all 383 Lean declarations cited in the main text, this supplement, and the full claims register (283 of them in the standalone files) in \nolinkurl{lean_statements_all.md}; every one depends only on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Binders in braces, such as $\{x : \mathbb{R}\}$, are implicit arguments; a statement holds for all values of its arguments satisfying its hypotheses.
 
 \lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,aboveskip=2pt,belowskip=8pt,xleftmargin=1em,frame=none,upquote=true,escapeinside={(*@}{@*)}}
 \needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_eqAggFlow\_kernel}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumInvariance.lean}; axioms: propext, Classical.choice, Quot.sound}
@@ -6324,6 +6324,55 @@ This document prints, for every declaration cited in the full claims register re
                                                                               (*@$\uparrow$@*)N
 \end{lstlisting}
 
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision55c.eq\_tagged\_weight\_sample\_size}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision55c.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K : (*@$\mathbb{N}$@*)} (P : Paper1Revision55c.PosEq K) {Hs x : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)}
+  {u : Fin K (*@$\to$@*) (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)},
+  Paper1Revision55c.IsEqPath P (fun t => if t = 0 then 1 else 0) Hs x u (*@$\to$@*)
+    Hs 0 = 0 (*@$\to$@*)
+      ((*@$\forall$@*) (i : Fin K), u i 0 = 0) (*@$\to$@*)
+        (*@$\forall$@*) (N : (*@$\mathbb{N}$@*)),
+          0 < N (*@$\to$@*)
+            (*@$\forall$@*) (v : NNReal) ((*@$\epsilon$@*) (*@$\beta$@*) : (*@$\mathbb{R}$@*)),
+              0 < (*@$\epsilon$@*) (*@$\to$@*)
+                (*@$\uparrow$@*)K * (*@$\uparrow$@*)v (*@$\le$@*) (*@$\uparrow$@*)N * P.kstar ^ 2 * (*@$\epsilon$@*) ^ 2 * (*@$\beta$@*) (*@$\to$@*)
+                  (MeasureTheory.Measure.pi fun i =>
+                        MeasureTheory.Measure.pi fun x => ProbabilityTheory.gaussianReal (u i 1) v)
+                      ((*@$\bigcup$@*) i, {X | (*@$\epsilon$@*) (*@$\le$@*) |((*@$\sum$@*) e, X i e) / (*@$\uparrow$@*)N / P.kstar - P.w i|}) (*@$\le$@*)
+                    ENNReal.ofReal (*@$\beta$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision55c.eq\_tagged\_rate\_sample\_size}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision55c.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {K : (*@$\mathbb{N}$@*)} (P : Paper1Revision55c.PosEq K) {Hs x : (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)}
+  {u : Fin K (*@$\to$@*) (*@$\mathbb{N}$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)},
+  Paper1Revision55c.IsEqPath P (fun t => if t = 0 then 1 else 0) Hs x u (*@$\to$@*)
+    Hs 0 = 0 (*@$\to$@*)
+      ((*@$\forall$@*) (i : Fin K), u i 0 = 0) (*@$\to$@*)
+        (*@$\forall$@*) (N : (*@$\mathbb{N}$@*)),
+          0 < N (*@$\to$@*)
+            (*@$\forall$@*) (i : Fin K) ((*@$\omega$@*)min (*@$\omega$@*)max B : (*@$\mathbb{R}$@*)),
+              0 < (*@$\omega$@*)min (*@$\to$@*)
+                (*@$\omega$@*)min (*@$\le$@*) P.w i (*@$\to$@*)
+                  P.w i (*@$\le$@*) (*@$\omega$@*)max (*@$\to$@*)
+                    |x 1| (*@$\le$@*) B (*@$\to$@*)
+                      (*@$\forall$@*) (v : NNReal) (e (*@$\beta$@*) : (*@$\mathbb{R}$@*)),
+                        0 < e (*@$\to$@*)
+                          e (*@$\le$@*) (*@$\omega$@*)min * |P.kstar| / 2 (*@$\to$@*)
+                            3 * (*@$\uparrow$@*)v (*@$\le$@*) (*@$\uparrow$@*)N * e ^ 2 * (*@$\beta$@*) (*@$\to$@*)
+                              (MeasureTheory.Measure.pi fun j =>
+                                    MeasureTheory.Measure.pi fun x_1 =>
+                                      ProbabilityTheory.gaussianReal (![u i 1, u i 2, x 1] j) v)
+                                  {X |
+                                    (2 * ((*@$\omega$@*)max * |P.kstar| + (*@$\omega$@*)max * (|P.kstar| + B)) / ((*@$\omega$@*)min ^ 2 * |P.kstar|) + 1) /
+                                          |P.kstar| *
+                                        e <
+                                      |(((*@$\sum$@*) n, X 1 n) / (*@$\uparrow$@*)N * P.kstar / (((*@$\sum$@*) n, X 0 n) / (*@$\uparrow$@*)N) - ((*@$\sum$@*) n, X 2 n) / (*@$\uparrow$@*)N) /
+                                            P.kstar -
+                                          P.r i|} (*@$\le$@*)
+                                ENNReal.ofReal (*@$\beta$@*)
+\end{lstlisting}
+
 \needspace{3\baselineskip}\noindent\texttt{Paper1Revision55c.eq\_disclosure\_factors}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision55c.lean}; axioms: propext, Classical.choice, Quot.sound}
 \begin{lstlisting}
 (*@$\forall$@*) (K : (*@$\mathbb{N}$@*)),
@@ -6430,6 +6479,23 @@ This document prints, for every declaration cited in the full claims register re
                       {(*@$\omega$@*) |
                         |Paper1Revision56b.rentValue T Sig0 lam (dk n (*@$\omega$@*)) - Paper1Revision56b.rentValue T Sig0 lam 0| (*@$\le$@*)
                           M' / (*@$\surd$@*)(*@$\uparrow$@*)n}
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision55b.kernels\_agree\_low}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision55b.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (W c d (*@$\sigma$@*) : (*@$\mathbb{R}$@*)),
+  (*@$\sigma$@*) ^ 2 = 1 / 3 (*@$\to$@*) (*@$\forall$@*) m (*@$\le$@*) 2, Paper1Revision55b.kG W c d (*@$\sigma$@*) m = Paper1Revision55b.kR W c d m
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision55b.kernel\_gap\_le\_all}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision55b.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) (W c d (*@$\sigma$@*) : (*@$\mathbb{R}$@*)),
+  0 (*@$\le$@*) W (*@$\to$@*)
+    (*@$\sigma$@*) ^ 2 = 1 / 3 (*@$\to$@*)
+      0 (*@$\le$@*) (*@$\sigma$@*) (*@$\to$@*)
+        (*@$\forall$@*) (m : (*@$\mathbb{N}$@*)),
+          |Paper1Revision55b.kG W c d (*@$\sigma$@*) m - Paper1Revision55b.kR W c d m| (*@$\le$@*)
+            2 * W * (*@$\uparrow$@*)(m.choose 3) * |d| ^ 3 * (|c| + |d|) ^ (m - 3)
 \end{lstlisting}
 
 \needspace{3\baselineskip}\noindent\texttt{Paper1Revision55b.kernel\_gap\_l1\_le}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision55b.lean}; axioms: propext, Classical.choice, Quot.sound}

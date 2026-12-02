@@ -175,7 +175,7 @@ SEP_TECH_NEW = (r'''and the plug-in decision at fixed margins, on both hard pair
                       'thm_7_1_ii_one_law', 'thm_7_1_ii_horizon_one_law')
                 + r'''), and with a $\log(1/\beta)$ confidence factor (''')
 SEP_HYP_OLD = r'''; fixed decision margins; the lower and upper bounds are stated for two Lean forms of the stationary record law;'''
-SEP_HYP_NEW = r'''; fixed decision margins; the second factor for the cutoff hard pair;'''
+SEP_HYP_NEW = r'''; fixed decision margins; the second factor on the hard pairs;'''
 SEP_PAPER_OLD = (r''' & (ii): a margin uniform in $\Delta\eta$ for the cutoff hard pair of '''
                  r'''Proposition~\ref{M-n:target}(iii)\\''')
 
@@ -197,12 +197,11 @@ FRAG_TAIL = (r''' & $D_{\mathrm{crit}}$ maximizes $(1-D)/(\kappa_-S_M)$; a diffe
              r'''of an interior maximizer and of the branch (implicit function theorem); $\Var(H_t)$ and its '''
              r'''derivative\\''')
 FRAG_NEWLEAN_OLD = r''' & the step from $F_{DD}>0$ to the quadratic bounds the Lean fold statement assumes\\'''
-FRAG_NEWLEAN_NEW = (r'''; the quadratic bounds at the fold from $F_{DD}>0$ and the asymptotics of (ii)--(iii) (Table~\ref{T-tab:claims_full}) & the existence claims of (i), of an '''
-                    r'''interior maximizer and of the branch; $\Var(H_t)$\\''')
+FRAG_NEWLEAN_NEW = (r'''; the quadratic bounds at the fold from $F_{DD}>0$ and the asymptotics of (ii)--(iii) '''
+                    r'''(Table~\ref{T-tab:claims_full}) & the existence claims of (i), of an interior maximizer and of the '''
+                    r'''branch; $\Var(H_t)$ and its derivative\\''')
 FRAG_SUPP_NEW = (r'''; the Taylor step at the fold and the asymptotics of (ii)--(iii) & $D_{\mathrm{crit}}$ a maximizer; a '''
-                 r'''differentiable branch & existence in (i) and of the branch; $\Var(H_t)$\\''')
-
-
+                 r'''differentiable branch & existence in (i) and of the branch; $\Var(H_t)$ and its derivative\\''')
 def lean_fragility(doc, tech):
     doc = _rep(doc, FRAG_NEWLEAN_OLD, FRAG_NEWLEAN_NEW)
     return _pair(doc, tech, FRAG_OLD, FRAG_SUPP_NEW,
@@ -250,17 +249,20 @@ SEPC_STMT_OLD = (r'''Fix $K \ge 2$, accuracy $\epsilon > 0$, and any cheap funct
                  r'''Proposition~\ref{prop:parametric}.''')
 SEPC_STMT_NEW = (r'''Fix $K \ge 2$, a cheap functional $F_g=\sum_ta_tk_t$ satisfying Proposition~\ref{prop:parametric}, and '''
                  r'''an accuracy $0<\epsilon\le\sigma\|a\|_2\sqrt{8\log(1/\alpha)}$, with $\alpha<1/2$.''')
+SEPC_FRACTION_OLD = r'''needed to recover group weights within a fixed fraction of total weight'''
+SEPC_FRACTION_NEW = r'''needed to recover group weights within a small fixed fraction of total weight'''
 SEPC_SUPP_OLD = r'''Cor.~\ref{n:sep} & the ratio bound & the two input bounds & the input bounds\\'''
-SEPC_SUPP_NEW = (r'''Cor.~\ref{n:sep} & the ratio bound, with both counts derived & $\epsilon$ below one experiment's noise; '''
-                 r'''an explicit certifying count & the passage to minimal counts\\''')
+SEPC_SUPP_NEW = (r'''Cor.~\ref{n:sep} & the ratio bound, with both counts derived & small $\epsilon$ and recovery fraction; '''
+                 r'''deterministic estimators & the passage to minimal counts\\''')
 SEPC_TECH_OLD = (r'''Cor.~\ref{S-n:sep} & the ratio bound (\texttt{sep\_\allowbreak{}ratio}, \texttt{sep\_\allowbreak{}unbounded}) & '''
                  r'''the two input bounds & the input bounds\\''')
 SEPC_TECH_NEW = (r'''Cor.~\ref{S-n:sep} & the ratio bound (\texttt{sep\_\allowbreak{}ratio}, \texttt{sep\_\allowbreak{}unbounded}), with '''
                  r'''both counts derived for the same tap experiment ('''
                  + _tt('sep_composed', 'sep_composed_parametric', 'certifies_parametric', 'weights_recovery_count')
-                 + r'''), the hard pair in the class (''' + _tt('pair_taps_mem_envelope')
-                 + r''') & $\epsilon^2\le8\sigma^2\|a\|_2^2\log(1/\alpha)$; an explicit certifying count; deterministic '''
-                 r'''estimators & the passage to the minimal counts\\''')
+                 + r'''); the hard pair lies in the class when $d\le c$, $c+d\le\bar r$ and $W\le\bar W$ ('''
+                 + _tt('pair_taps_mem_envelope') + r''', not composed) & $\epsilon^2\le8\sigma^2\|a\|_2^2\log(1/\alpha)$; '''
+                 r'''recovery within $\phi W$ with $\phi<(K-1)/4^{K-1}$; $\Delta\eta\le(1-c)/2$; an explicit certifying '''
+                 r'''count; deterministic estimators & the passage to the minimal counts\\''')
 SEPC_NEWLEAN_OLD = (r''' & the two input bounds, both in the tap-measurement experiment (the tap gap in the proof of '''
                     r'''Theorem~\ref{M-n:cost} and Proposition~\ref{prop:parametric})\\''')
 SEPC_NEWLEAN_NEW = r'''; both input bounds, composed (Table~\ref{T-tab:claims_full}) & the passage to $N_{\rm cert}$\\'''
@@ -268,6 +270,7 @@ SEPC_NEWLEAN_NEW = r'''; both input bounds, composed (Table~\ref{T-tab:claims_fu
 
 def lean_sep(doc, tech):
     doc = _rep(doc, SEPC_STMT_OLD, SEPC_STMT_NEW)
+    doc = _rep(doc, SEPC_FRACTION_OLD, SEPC_FRACTION_NEW)
     doc = _rep(doc, SEPC_SUPP_OLD, SEPC_SUPP_NEW)
     doc = _rep(doc, SEPC_NEWLEAN_OLD, SEPC_NEWLEAN_NEW)
     tech = _rep(tech, SEPC_TECH_OLD, SEPC_TECH_NEW)
@@ -299,33 +302,36 @@ def lean_dual(doc, tech):
 # --- Theorem 7.7 / S9.4, S9.5, S11.2 (Revisions 52c, 54a-54d, 57b): the testing inputs are proved ---
 PARA_SUPP_OLD = (r'''(Thm.~\ref{n:paradox}) & distortion comparisons and the bounds on the optimal spacing & Pinsker; '''
                  r'''unbiasedness; the power envelope & those inputs\\''')
-PARA_SUPP_NEW = (r'''(Thm.~\ref{n:paradox}) & distortion comparisons and the bounds on the optimal spacing; the Pinsker '''
-                 r'''envelope; for the Gaussian tests, the whole theorem with the testing inputs & integer $n\ge3$ for the '''
-                 r'''Gaussian tests & ---\\''')
+PARA_SUPP_NEW = (r'''(Thm.~\ref{n:paradox}) & comparisons and bounds on the optimal spacing; the Pinsker envelope; the '''
+                 r'''whole theorem for the one-sided Gaussian test, (i) and the crowding bound for the two-sided & integer '''
+                 r'''$n\ge3$ for the Gaussian tests & ---\\''')
 PARA_TECH_OLD = (r'''(\texttt{compare\_\allowbreak{}zero}, \texttt{compare\_\allowbreak{}double}) & Pinsker; the power envelope & '''
                  r'''those inputs\\''')
 PARA_TECH_NEW = (r'''(\texttt{compare\_\allowbreak{}zero}, \texttt{compare\_\allowbreak{}double}); the Pinsker envelope for every '''
-                 r'''test (''' + _tt('pinsker_envelope', 'pinsker_envelope_randomized') + r'''); for the one- and '''
-                 r'''two-sided Gaussian tests the whole theorem, with unbiasedness and the power envelopes proved ('''
+                 r'''test (''' + _tt('pinsker_envelope', 'pinsker_envelope_randomized') + r'''); with unbiasedness and the '''
+                 r'''power envelopes proved, the whole theorem for the one-sided Gaussian test, and (i) and the bound '''
+                 r'''$(\delta^*)^{n-1}\le2k\delta_0/(L\beta_2cN)$ for the two-sided test ('''
                  + _tt('oneSided_power_envelope', 'twoSided_power_envelope', 'paradox_oneSided', 'paradox_twoSided',
                        'paradox_oneSided_asymptotics')
                  + r''') & integer $n\ge3$ for the Gaussian tests & ---\\''')
 PARA_NEWLEAN_OLD = r''' & Pinsker's inequality, unbiasedness and the power envelope (hypotheses)\\'''
-PARA_NEWLEAN_NEW = (r'''; for the one- and two-sided Gaussian tests, the whole theorem with the testing inputs '''
-                    r'''proved (Table~\ref{T-tab:claims_full}) & none\\''')
+PARA_NEWLEAN_NEW = (r'''; the whole theorem for the one-sided Gaussian test, and (i) and the crowding bound for the '''
+                    r'''two-sided test, with the testing inputs proved (Table~\ref{T-tab:claims_full}) & none\\''')
+PARA_PROOF_OLD = (r'''; Pinsker's inequality, unbiasedness and the power envelope enter there as hypotheses, and the rates in '''
+                  r'''(iii) follow from the two bounds.''')
+PARA_PROOF_NEW = (r''', with unbiasedness and the power envelope as hypotheses (proved for the one-sided Gaussian test); the '''
+                  r'''rates in (iii) follow from the two bounds.''')
 PARA_CHECK_OLD = (r'''Lean~4 checks the deterministic steps for every exponent $n\ge2$, with only Lean's standard axioms; '''
                   r'''Pinsker's inequality, unbiasedness and the power envelope enter as hypotheses.''')
 PARA_CHECK_NEW = (r'''Lean~4 checks the deterministic steps for every exponent $n\ge2$, with only Lean's standard axioms, and '''
-                  r'''the whole theorem for the one- and two-sided Gaussian tests (integer $n\ge3$).''')
-
+                  r'''the whole theorem for the one-sided Gaussian test (integer $n\ge3$).''')
 ENDO_SUPP_OLD = (r'''& commitment collapse (final inequality); no pure equilibrium; every finitely supported equilibrium '''
                  r'''randomizes; existence if $C(\alpha_{\min}) \le C(\alpha)$; a counterexample with a cost jump at '''
                  r'''$\alpha_{\min}$; unique minimizer under high stakes; tag decoupling & $\bar\alpha < 1/2$; two normal '''
                  r'''tests; finite-support mixing & Neyman--Pearson; the power envelope; infinite-support equilibria\\''')
-ENDO_SUPP_NEW = (r'''& commitment collapse; no pure equilibrium; every finitely supported equilibrium randomizes; existence '''
-                 r'''if $C(\alpha_{\min}) \le C(\alpha)$; a counterexample with a cost jump at $\alpha_{\min}$; unique '''
-                 r'''minimizer under high stakes; tag decoupling; the testing inputs & $\bar\alpha < 1/2$; two normal tests; '''
-                 r'''finite-support mixing & ---\\''')
+ENDO_SUPP_NEW = (r'''& commitment collapse; no pure equilibrium; finitely supported equilibria randomize; existence if '''
+                 r'''$C(\alpha_{\min}) \le C(\alpha)$, and a counterexample otherwise; unique minimizer under high stakes; '''
+                 r'''tag decoupling; the testing inputs & $\bar\alpha < 1/2$; two normal tests; finite-support mixing & ---\\''')
 ENDO_TECH_OLD = (r''' & $J = cN\delta^n$ and the Gaussian power, as stipulated & equilibria with infinite support; uniqueness '''
                  r'''of the best response under low stakes\\''')
 ENDO_TECH_NEW = (r'''; the Neyman--Pearson lemma and the power envelopes (''' + _tt('neyman_pearson', 'oneSided_most_powerful',
@@ -334,18 +340,17 @@ ENDO_TECH_NEW = (r'''; the Neyman--Pearson lemma and the power envelopes (''' + 
                  + _tt('S11_2_i_oneSided', 'S11_2_i_twoSided', 'S11_2_i_lowStakes', 'S11_2_i_theMinimizer',
                        'S11_2_ii_commitment', 'S11_2_ii_simultaneous_oneSided', 'S11_2_ii_simultaneous_twoSided',
                        'S11_2_ii_jump_counterexample', 'tag_decoupling')
-                 + r''') & $J = cN\delta^n$, as in the setting; finitely supported mixed strategies, as stated & '''
-                 r'''low-stakes separation beyond the one-sided test at a fixed $\alpha$\\''')
+                 + r''') & $J = cN\delta^n$, as in the setting; finitely supported mixed strategies, as stated; low stakes '''
+                 r'''for the one-sided test at a fixed $\alpha$, as stated & ---\\''')
 ENDO_NEWLEAN_OLD = (r''' & Neyman--Pearson lemma and the power envelope; equilibria with infinite support; uniqueness of the '''
                     r'''minimizer under low stakes\\''')
 ENDO_NEWLEAN_NEW = (r'''; the Neyman--Pearson lemma and the power envelopes, and the proposition with them proved '''
-                    r'''(Table~\ref{T-tab:claims_full}) & low-stakes separation beyond the one-sided test at a fixed $\alpha$\\''')
+                    r'''(Table~\ref{T-tab:claims_full}) & none\\''')
 RV_SUPP_OLD = (r'''& value of information on finite records; crowding divergence; record choice; the two-sided crowding and '''
                r'''value bounds & finite records; Pinsker's inequality & the integral form of Thm.~\ref{n:recordvalue}(i); '''
                r'''the crowding bound of Thm.~\ref{n:paradox}(ii)\\''')
-RV_SUPP_NEW = (r'''& value of information on any record space; crowding divergence; record choice; the two-sided crowding '''
-               r'''and value bounds; Pinsker and the crowding bound included & $J=cN\delta^n$; integer $n\ge3$ at '''
-               r'''general $n$ & ---\\''')
+RV_SUPP_NEW = (r'''& value of information on any record space; crowding divergence and record choice, with Pinsker and the '''
+               r'''crowding bound; the two-sided bounds & $J=cN\delta^n$; integer $n\ge3$ at general $n$ & ---\\''')
 RV_TECH_OLD = r''' & finite records; Pinsker's inequality & the integral form of (i)\\'''
 RV_TECH_NEW = (r'''; (i) on any record space and (ii)--(iii) with the crowding bound and Pinsker's inequality proved ('''
                + _tt('record_value_le_tv', 'record_value_le_sqrt_kl', 'recordvalue_ii_general', 'recordvalue_ii_twoSided',
@@ -361,6 +366,7 @@ RV2_NEWLEAN_NEW = r'''; with Pinsker's inequality proved & none\\'''
 
 def lean_crowding(doc, tech):
     for old, new in ((PARA_SUPP_OLD, PARA_SUPP_NEW), (PARA_NEWLEAN_OLD, PARA_NEWLEAN_NEW),
+                     (PARA_PROOF_OLD, PARA_PROOF_NEW),
                      (PARA_CHECK_OLD, PARA_CHECK_NEW),
                      (ENDO_SUPP_OLD, ENDO_SUPP_NEW), (ENDO_NEWLEAN_OLD, ENDO_NEWLEAN_NEW),
                      (RV_SUPP_OLD, RV_SUPP_NEW), (RV_NEWLEAN_OLD, RV_NEWLEAN_NEW), (RV2_NEWLEAN_OLD, RV2_NEWLEAN_NEW)):
@@ -411,11 +417,13 @@ SUPPLEMENT_ROWS = (
     r'''proved; the transfer to tests in Pinsker form (''' + _tt('lemma_S7_2', 'lemma_S7_2_testing')
     + r''') & the initial state fixed (conditioned on) & the transfer to each specific passive bound\\''' + '\n'
     r'''Cor.~\ref{S-cor:eqdisclosure} & (i): the true-weight recursion, the stable closed loop with positive effective '''
-    r'''weights, and exact recovery of each group's weight and memory from tagged reset records; (ii): the ratio of '''
-    r'''experiments at least of order $(\Delta\eta)^{-(4K-2)}$ for weights and $(\Delta\eta)^{-(4K-4)}$ for rates ('''
-    + _tt('cor_eqdisclosure_i', 'eq_tagged_inversion', 'cor_eqdisclosure_ii_pair', 'eq_disclosure_factors')
+    r'''weights, and exact recovery of each group's weight and memory from tagged reset records ('''
+    + _tt('cor_eqdisclosure_i', 'eq_tagged_inversion') + r'''); (ii): the price-only lower bound on the hard pair, the '''
+    r'''tagged sample sizes and the ratio arithmetic (''' + _tt('cor_eqdisclosure_ii_pair', 'eq_tagged_weight_sample_size',
+                                                             'eq_tagged_rate_sample_size', 'eq_disclosure_factors')
     + r''') & a binomial-grid hard pair; $\kappa^*$ known to the tagged estimators & the stationary-record CLT of '''
-    r'''Prop.~\ref{S-prop:tagged}; the matching upper bounds in~(ii)\\''' + '\n'
+    r'''Prop.~\ref{S-prop:tagged}; in~(ii), the reduction from recovery to the pair test, the composition of the '''
+    r'''bounds into the ratio and the matching upper bounds\\''' + '\n'
     r'''Thm.~\ref{S-thm:rents} & (i)--(iv): the expected profit derived from the dealer rule, the unique optimum and '''
     r'''its value, the perturbation bound, the first-order term with an explicit remainder, exact order $\varepsilon$ '''
     r'''for one-signed kernel errors, and the $O_p(n^{-1/2})$ rent ('''
@@ -424,8 +432,9 @@ SUPPLEMENT_ROWS = (
     r'''Thm.~\ref{S-thm:eqhalt} & (i) the kernel bounds; (ii) the price bound, and the values over schedules bounded '''
     r'''by $B$; (iii) the post-halt kernels, a response gap $\lambda^2W/4$ at every spacing and a budget gap of at '''
     r'''least $2W/\{25(1-c)\}$ for $|d|\le(1-c)/4$ ('''
-    + _tt('kernel_gap_l1_le', 'eqhalt_ii_prices', 'eqhalt_ii_value_sup', 'eqhalt_iii_budgets', 'eqhalt_iii_response')
-    + r''') & (ii): $\lambda\|k-\hat k\|_1<1$; the insider's value given by the formula of '''
+    + _tt('kernels_agree_low', 'kernel_gap_le_all', 'kernel_gap_l1_le', 'eqhalt_ii_prices', 'eqhalt_ii_value_sup',
+          'eqhalt_iii_budgets', 'eqhalt_iii_response')
+    + r''') & (ii): $\lambda\|k-\hat k\|_1<1$; sup norms over dates; the insider's value given by the formula of '''
     r'''Theorem~\ref{S-thm:rents}(i) & (ii): that unconstrained optimal schedules exist and are bounded uniformly in '''
     r'''$d$\\''')
 
@@ -512,8 +521,8 @@ MAPPING_ROWS = (
     r'''Theorem S8.1(ii)--(iii) (55a); Theorem S8.4 (55b); Corollary S8.2 (55c); Lemma S7.1 (56a); Theorem S8.3 (56b) '''
     r'''(\nolinkurl{PublicationRevision51a.lean}--\nolinkurl{PublicationRevision57b.lean}, each with a correspondence '''
     r'''note) & the existence claims of Theorem S8.1(i) and $\mathrm{Var}(H_t)$; the stationary-record CLT behind '''
-    r'''Corollary S8.2; the unconstrained values in Theorem S8.4(ii); low-stakes separation beyond the one-sided test '''
-    r'''in Proposition S11.2\\''')
+    r'''Corollary S8.2 and the composition of its part (ii); the unconstrained values in Theorem S8.4(ii); the '''
+    r'''passage to minimal counts in Corollary S10.3\\''')
 
 
 def mapping_table():
