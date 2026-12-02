@@ -16,7 +16,7 @@ declaration says so, as the 28 November flag did.
 """
 import re
 
-REV50 = False
+REV50 = True  # Revision 50 compiled against the fresh chain; 9 declarations, standard axioms only (2 Dec 2026)
 AUTHORS_CHECKED_1129 = False
 
 
@@ -158,6 +158,28 @@ def declarations(t):
         return t
     anchor = r'''and take full responsibility for the content of the publication.'''
     return _rep(t, anchor, anchor + r''' Results added from 29 November 2026 (Theorem~\ref{n:exactrate}, Section~\ref{S-sec:exactrate}, and the statements revised on 1--2 December 2026 to match the Lean formalization) are still being checked by the authors.''')
+
+
+def _tt(name):
+    return '\\texttt{' + name.replace('_', '\\_\\allowbreak{}') + '}'
+
+
+HARMONIC_NAMES = ['main_theorem_7_4_ii_harmonic', 'price_record_exact_rate_harmonic', 'error_record_exact_rate_harmonic',
+                  'lemmaB_upper_modulus_harmonic']
+
+SUPP_74_OLD = r'''Thm.~\ref{M-n:exactrate} & for finite populations, (i) from prices at rate $(\log T)^4T^{-\gamma(\bar r+\mu)/2}$, (ii) and (iii) from either record, (iii) for a grid version of the estimator;'''
+SUPP_74_NEW = r'''Thm.~\ref{M-n:exactrate} & for finite populations, (i) from prices at rate $(\log T)^4T^{-\gamma(\bar r+\mu)/2}$, (ii) and (iii) from either record with $h$ the harmonic measure, (iii) for a grid version of the estimator;'''
+
+
+def registers(doc, tech):
+    """Revision 50 rows (build_short, after lean_closure_1202.registers): Theorem 7.4 with h the harmonic measure."""
+    if not REV50:
+        return doc, tech
+    anchor = 'Lemma~B for real $K$ (' + _tt('lemmaB_upper_modulus_unconditional') + ');'
+    tech = _rep(tech, anchor, anchor + ' (ii), (iii) and Lemma~B restated with $h$ the harmonic measure ('
+                + ', '.join(_tt(n) for n in HARMONIC_NAMES) + ');')
+    doc = _rep(doc, SUPP_74_OLD, SUPP_74_NEW)
+    return doc, tech
 
 
 DEMANET = r'''\item Demanet, L., Townsend, A., 2019. Stable extrapolation of analytic functions. \emph{Foundations of Computational Mathematics} 19(2), 297--331.'''
