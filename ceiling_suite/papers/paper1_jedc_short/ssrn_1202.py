@@ -50,7 +50,7 @@ ABSTRACT = (
     r"the principal equilibrium, the one reached continuously from a market without feedback, but can raise it in "
     r"another. Its effect is learned more slowly: near any regular population, with the number of trader groups "
     r"unrestricted, no estimator beats an error of $T^{-h/2}$ up to logarithms, and an estimator that uses prices alone "
-    r"attains it. Here $h \in (0, 1)$ is the harmonic measure of the unit circle, seen from the post-cut equilibrium, in "
+    r"attains it. Here $h \in (0, 1)$ is the harmonic measure of the unit circle, seen from the post-cut equilibrium root, in "
     r"the unit disk with the segment $[0, \bar r]$ of admissible memory rates removed. Class records have strategic "
     r"limits: relabeling erodes them, and untagged surveillance provokes crowding, which favors audit trails that link "
     r"accounts to owners. Formal versions of the main theorems, for finite populations, are machine-checked in Lean~4.")
@@ -88,7 +88,7 @@ INTERVENTION_INTRO = (
 
 def opening(t):
     t = _rep(t, r'''If a policy scales every trader group's feedback by the same factor, the aggregate response is all the supervisor needs to evaluate it.''',
-             r'''If a policy scales every trader group's feedback by the same factor, the supervisor needs only the market's aggregate response to its own past prices, which prices reveal: with fixed price impact, a single number, the feedback budget; with equilibrium impact, more of the aggregate response than that number.''')
+             r'''If a policy scales every trader group's feedback by the same factor, the supervisor needs only the market's aggregate response to its own past prices, which prices reveal: with fixed price impact, a single number, the feedback budget (persistence plus total feedback, which must stay below one for stability); with equilibrium impact, more of the aggregate response than that number.''')
     t = _rep(t, r'''Suppose each trades on an exponentially weighted average of past pricing errors, one with memory rate''',
              r'''Suppose each trades on an exponentially weighted average of past pricing errors (deviations of price from fundamental value), one with memory rate''')
     return t
@@ -120,15 +120,13 @@ ITEM4 = (
     r"$[0, \bar r]$: the probability that a planar Brownian motion started there reaches the circle before it hits the "
     r"segment (Theorem~\ref{n:exactrate}, Figure~\ref{fig:exactrate}). In the worst case, truncating the record attains "
     r"only a strictly smaller exponent. Prices alone suffice in principle, but in our calibration returns carry "
-    r"$3{,}000$ to $20{,}000$ times less Fisher information than pricing errors about the quantity the estimator needs, "
-    r"and more at longer lags." "\n")
+    r"$3{,}000$ to $20{,}000$ times less Fisher information than pricing errors about the quantity the estimator needs "
+    r"at truncation lags $8$ to $20$, and more at longer lags." "\n")
 
 
 def contributions(t):
     t = _rep(t, r'''\textbf{Three contributions.} The paper answers three questions in turn.''',
              r'''\textbf{Four contributions.} The paper answers four questions in turn.''')
-    t = _rep(t, r'''One passive record of pricing errors estimates the feedback budget at a near-parametric rate however similar the traders are''',
-             r'''One passive record of pricing errors estimates the feedback budget (persistence plus total feedback, which must stay below one for stability) at a near-parametric rate however similar the traders are''')
     t = _rep(t, r'''whether prices are observed passively or probed, and approaching instability lowers that cost by at most a bounded factor (Theorem~\ref{n:cost}, Proposition~\ref{S-prop:nearcrit}).''',
              r'''in a market with a fixed stability margin, whether prices are observed passively or probed (Theorem~\ref{n:cost}); for a passive record, approaching instability lowers that cost by at most a bounded factor (Proposition~\ref{S-prop:nearcrit}).''')
     t = _rep(t, ITEM3_EQCUT, '')
@@ -170,7 +168,7 @@ def summary_table(t):
     t = _rep(t, r'''Rates are numbers of observations for fixed accuracy and confidence, for $K$ groups whose memory rates lie within $\Delta\eta$.''',
              r'''Rates are numbers of observations for fixed accuracy and confidence, for $K$ groups whose memory rates lie within $\Delta\eta$; the dealer-equilibrium row gives instead the exponent of the error in the record length $T$, with $h$ and $\gamma$ as in Section~\ref{sec:eqcutsec}.''')
     return _rep(t, r'''exponent exactly $h(D_\theta)/2$ up to logarithms''',
-                r'''exponent $h(D_\theta)/2$, locally optimal up to logarithms''')
+                r'''exponent $h(D_\theta)/2$, locally optimal up to logarithms over populations with any number of groups''')
 
 
 def overview(t):
@@ -180,7 +178,7 @@ def overview(t):
                  ('at (-1.15, -5.85)', 'at (-1.15, -5.95)')]:
         t = _rep(t, a, b)
     t = _rep(t, r'''in dealer equilibrium it lowers feedback on the principal branch (Thm.~\ref{n:eqcut})};''',
-             r'''in dealer equilibrium it lowers feedback on the principal branch (Thm.~\ref{n:eqcut}), learned at rate $T^{-h/2}$, optimal up to logs (Thm.~\ref{n:exactrate})};''')
+             r'''in dealer equilibrium it lowers feedback on the principal branch (Thm.~\ref{n:eqcut}), learned at rate $T^{-h/2}$, locally optimal up to logs (Thm.~\ref{n:exactrate})};''')
     t = _rep(t, r'''observations, passive or probed, even near instability (Thm.~\ref{n:cost})''',
              r'''observations, passive or probed (Thm.~\ref{n:cost}), and from a passive record even near instability''')
     return _rep(t, r'''Section~\ref{sec:magnitudes} gauges magnitudes.}''',
@@ -198,7 +196,7 @@ def near_instability(t):
 
 EXACTRATE_LEAN_OLD = r'''and parts~(ii) and~(iii) are machine-checked from the Gaussian law of either record, with $h$ given by the elliptic formula of Section~\ref{S-sec:exactrate}; (iii) is checked for a grid version of the estimator, and for the price record with the innovation variance in a known band. Lean also proves that on $(\bar r,1)$ the elliptic formula equals the harmonic measure of the unit circle in the slit disk, with harmonic measure defined as the unique bounded harmonic function on the slit disk with boundary limit $1$ at every point of the circle and $0$ at every point of the slit (existence and uniqueness are machine-checked).'''
 
-EXACTRATE_LEAN_NEW = r'''and parts~(ii) and~(iii) are machine-checked from the Gaussian law of either record with $h$ the harmonic measure, defined as the unique bounded harmonic function on the slit disk with boundary limit $1$ at every point of the circle and $0$ at every point of the slit; Lean proves that this function exists, is unique, and equals the elliptic formula of Section~\ref{S-sec:exactrate}. Part~(iii) is checked for a grid version of the estimator, and for the price record with the innovation variance in a known band.'''
+EXACTRATE_LEAN_NEW = r'''and parts~(ii) and~(iii) are machine-checked from the Gaussian law of either record with $h$ the harmonic measure, defined as the unique bounded harmonic function on the slit disk with boundary limit $1$ at every point of the circle and $0$ at every point of the slit; Lean proves that this function exists, is unique, and equals, on $(\bar r,1)$, the elliptic formula of Section~\ref{S-sec:exactrate}. Part~(iii) is checked for a grid version of the estimator, and for the price record with the innovation variance in a known band.'''
 
 FIG_EXACTRATE = r'''
 
@@ -270,10 +268,23 @@ SUPP_74_NEW = r'''Thm.~\ref{M-n:exactrate} & for finite populations, (i) from pr
 S7_RELABEL_OLD = r'''Prop.~\ref{n:relabel} & best response, welfare under tags, label gap & --- & none beyond the model'''
 S7_RELABEL_NEW = r'''Prop.~\ref{M-n:relabelmain} (Prop.~\ref{n:relabel}) & best response, welfare under tags, label gap, many classes, general primitives & --- & none beyond the model'''
 S7_PARADOX_OLD = r'''Thm.~\ref{n:paradox} & distortion comparisons and the bounds on the optimal spacing & Pinsker; the power envelope & those inputs'''
-S7_PARADOX_NEW = (r'''Thm.~\ref{M-n:crowding}(i)--(ii) (Thm.~\ref{n:paradox}) & distortion comparisons and the bounds on the optimal spacing & Pinsker; the power envelope & those inputs\\''' + '\n'
-                  + r'''Thm.~\ref{M-n:crowding} (iii), (v) (Prop. \ref{prop:endogenous_supervisor}) & commitment collapse; no pure-strategy equilibrium; every finitely supported equilibrium randomizes monitoring; existence when $C(\alpha_{\min}) \le C(\alpha)$, binary monitoring included, and a counterexample for a cost that jumps up at $\alpha_{\min}$; the minimizer unique under high stakes; tag decoupling & $\bar\alpha < 1/2$; the two normal tests; finitely supported mixed strategies & the Neyman--Pearson lemma and the power envelope; equilibria with infinite support''')
-S7_RECORD_OLD = r'''Thm.~\ref{n:recordvalue} & value of information on finite records;'''
-S7_RECORD_NEW = r'''Thm.~\ref{M-n:crowding} (iv) (Thm.~\ref{n:recordvalue}) & value of information on finite records;'''
+S7_PARADOX_NEW = (r'''Thm.~\ref{M-n:crowding}(i)--(ii) (Thm.~\ref{n:paradox}) & distortion comparisons and the bounds on the optimal spacing & Pinsker; unbiasedness; the power envelope & those inputs\\''' + '\n'
+                  + r'''Thm.~\ref{M-n:crowding} (iii), (v) (Prop. \ref{prop:endogenous_supervisor}) & commitment collapse (final inequality); no pure equilibrium; every finitely supported equilibrium randomizes; existence if $C(\alpha_{\min}) \le C(\alpha)$; a counterexample with a cost jump at $\alpha_{\min}$; unique minimizer under high stakes; tag decoupling & $\bar\alpha < 1/2$; two normal tests; finite-support mixing & Neyman--Pearson; the power envelope; infinite-support equilibria''')
+S7_RECORD_OLD = r'''Thm.~\ref{n:recordvalue} & value of information on finite records; crowding divergence; record choice; the two-sided crowding and value bounds & finite records; Pinsker's inequality & the integral form of (i)'''
+S7_RECORD_NEW = r'''Thm.~\ref{M-n:crowding} (iv) (Thm.~\ref{n:recordvalue}) & value of information on finite records; crowding divergence; record choice; the two-sided crowding and value bounds & finite records; Pinsker's inequality & the integral form of Thm.~\ref{n:recordvalue}(i); the crowding bound of Thm.~\ref{n:paradox}(ii)'''
+
+# Table S3 rows that predate later revisions: their "on paper only" cells concern the older declarations of the row;
+# the results themselves are now machine-checked as Table S7 records (Tech. App. Table T-tab:claims_full names them).
+S3_STALE = [
+    (r'''& Gaussian coverage, total variation, Pinsker's inequality, the minimax exchange, the converse in (ii)\\''',
+     r'''& topological Sion minimax over infinite weak*-compact Radon measure spaces (Table~\ref{tab:claims})\\'''),
+    (r'''& exactness of the quasi-orthogonal rule, the three-term recurrence of the Legendre polynomials, finiteness of weight level sets\\''',
+     r'''& quasi-orthogonal exactness, Legendre recurrence, finite level sets (this construction); the proposition, by another construction: none\\'''),
+    (r'''& sampling rates, the two-point lower bound\\''',
+     r'''& stationary-record mixing CLT (Prop.~\ref{prop:tagged}; Table~\ref{tab:claims})\\'''),
+    (r'''\nolinkurl{Paper1ChoiceTargetK.lean}) & the Gaussian testing bound\\''',
+     r'''\nolinkurl{Paper1ChoiceTargetK.lean}) & the Gaussian testing bound for these declarations; the proposition: none\\'''),
+]
 
 
 def registers(doc, tech):
@@ -286,4 +297,6 @@ def registers(doc, tech):
     doc = _rep(doc, S7_RELABEL_OLD, S7_RELABEL_NEW)
     doc = _rep(doc, S7_PARADOX_OLD, S7_PARADOX_NEW)
     doc = _rep(doc, S7_RECORD_OLD, S7_RECORD_NEW)
+    for a, b in S3_STALE:
+        doc = _rep(doc, a, b)
     return doc, tech
