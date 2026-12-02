@@ -136,6 +136,8 @@ def main():
         p = HERE / extra
         if p.exists():
             more = json.loads(p.read_text())
+            if more.get('complete') is not True:  # a claim file still being written is not loaded
+                continue
             spec['sources'].update(more.get('sources', {}))
             spec.setdefault('texts', {}).update(more.get('texts', {}))
             spec['scope'] += more.get('scope', [])

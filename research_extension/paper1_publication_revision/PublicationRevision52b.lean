@@ -6,7 +6,7 @@ import CurrentProofs.Paper1GaussianHCR
 
 Technical Appendix, Proposition `n:interv` (iii): if the observation laws of two populations lie within total
 variation `δ`, any rule that takes the action with probability `p` where it is safe takes it with probability at
-least `p - δ` where it is unsafe. `Paper1Revision8.interv_tv` took `|p_safe - p_unsafe| ≤ δ` as a hypothesis; here it
+least `p - δ` where it is not safe. `Paper1Revision8.interv_tv` took `|p_safe - p_unsafe| ≤ δ` as a hypothesis; here it
 is proved for every randomized observation-based rule (a measurable map into `[0, 1]`), from the definition of total
 variation (`interv_rule_tv`). Part (ii) is `interv_rule_same`.
 
