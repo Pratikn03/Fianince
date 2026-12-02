@@ -501,6 +501,46 @@ def run_audit_checks():
           and all(name in supp_text and name.replace("_", r"\_") in lean_doc for name in exact_lean_names),
           "Pre-cut margin, S18, numerical record and Lean companion correspondence checked")
 
+    # Section 8.3 (sec:beyond): class-report counts against the authors' ledger of every recorded outcome.
+    ledger_path = HERE.parents[1] / "p1_empirics" / "EMPIRICAL_LEDGER.md"
+    ledger = {}
+    if ledger_path.exists():
+        for line in ledger_path.read_text().splitlines():
+            m = re.match(r"\|\s*(E\d+)\s*\|", line)
+            if m:
+                ledger[m.group(1)] = [c.strip() for c in line.strip().strip("|").split("|")][4]
+    scorecard = [ledger.get(f"E{i}", "") for i in range(1, 24)]
+    n_pass = sum(r.startswith("Pass") or r.startswith("Holds") for r in scorecard)
+    check(73, "Section 8.3 class-report counts match the empirical ledger",
+          ledger.get("E1") == "Pass 8/8" and ledger.get("E17") == "Pass 12/12" and n_pass == 11
+          and all(scorecard) and "$8$ of $8$ and $12$ of $12$ CFTC markets" in main_text
+          and "of $23$ recorded outcomes, $11$ pass" in main_text,
+          "E1 8/8, E17 12/12 and 11 of 23 recorded outcomes recomputed from EMPIRICAL_LEDGER.md")
+
+    # Section 8.3: every episode fact is recorded with its source, was found in the downloaded official document,
+    # and no number in the episodes paragraphs is unrecorded.
+    ev_spec_path = HERE / "evidence_sources_1202.json"
+    ev_done_path = HERE / "evidence_sources_verified.json"
+    ev_ok = False
+    if ev_spec_path.exists() and ev_done_path.exists():
+        ev_spec = json.loads(ev_spec_path.read_text())
+        ev_done = json.loads(ev_done_path.read_text())
+        downloadable = [f for f in ev_spec["facts"] if f["source"] in ev_spec["sources"]]
+        a = main_text.find(r"\textbf{Supervisory episodes.}")
+        b = main_text.find(r"\paragraph{Economic takeaway.}", a)
+        episodes = main_text[a:b] if a != -1 and b != -1 else ""
+        recorded = " ".join(f["paper_text"] for f in ev_spec["facts"])
+        allowed = {"6", "2010", "15", "2014", "2017", "2012", "2015", "2018"}  # dates and citation years
+        numbers = set(re.findall(r"\d+(?:\{,\}\d+)?(?:\.\d+)?", episodes))
+        ev_ok = (bool(episodes) and ev_done.get("all_found") is True
+                 and all(f["paper_text"] in main_text for f in ev_spec["facts"])
+                 and all(ev_done["facts"].get(f["id"], {}).get("all_found") for f in downloadable)
+                 and all(ev_done["sources"][k].get("sha256") for k in ev_spec["sources"])
+                 and all(n in recorded or n in allowed for n in numbers))
+    check(74, "Section 8.3 episode facts match their recorded official sources",
+          ev_ok, "evidence_sources_1202.json facts in the text; found in the downloaded documents "
+          "(evidence_sources_verified.json); no unrecorded number in the episodes")
+
     print("=" * 80)
     passed = sum(1 for _, _, s, _ in results if s == "PASS")
     total = len(results)
