@@ -12,9 +12,15 @@ import PublicationRevision53b
 #print axioms Paper1Revision53b.mixture_regret
 #print axioms Paper1Revision53b.excessV_nonneg
 #print axioms Paper1Revision53b.lintegral_gap_eq_excessV
+#print axioms Paper1Revision53b.excessV_eq_full_record
 #print axioms Paper1Revision53b.S15_1_excess
 #print axioms Paper1Revision53b.S15_1_kl
 #print axioms Paper1Revision53b.S15_1_test
+#print axioms Paper1Revision53b.unifU_isProbabilityMeasure
+#print axioms Paper1Revision53b.unifU_Iio
+#print axioms Paper1Revision53b.integrable_of_unit
+#print axioms Paper1Revision53b.kl_lower_bound_randomized_test
+#print axioms Paper1Revision53b.S15_1_test_randomized
 #print axioms Paper1Revision53b.thm_S15_1
 #print axioms Paper1Revision53b.thm_S15_1_ennreal
 #print axioms Paper1Revision53b.integrable_gap_of_bounded

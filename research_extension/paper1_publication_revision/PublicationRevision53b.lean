@@ -21,6 +21,9 @@ functions of the history).
 * `klDiv_probeStep`, `klDiv_probeLaw`, `klDiv_probeLaw_gaussian`: the chain rule with probes.
 * `probeLaw_forecast_error(_true)`: excess forecast error, for any news with mean zero and variance `σ²`.
 * `mixture_regret`: the Bayesian-mixture regret bound for any (countable) family.
+* `kl_lower_bound_randomized_test`: Pinsker's bound for randomized tests (by adjoining an independent uniform
+  randomization, which leaves the divergence unchanged: `klDiv_compProd_left`).
+* `excessV_eq_full_record`: `V_t` is an expectation under the law of the whole record (`integral_trunc`).
 * **`thm_S15_1`**: the theorem as stated (finite `V_t`); `thm_S15_1_ennreal`: parts (i)--(iii) in `ℝ≥0∞` with no
   finiteness assumption; `thm_S15_1_bounded`: the KL identity when the flow gaps are bounded.
 -/
@@ -213,6 +216,20 @@ theorem lintegral_gap_eq_excessV (P : (t : ℕ) → Measure (Hist I (ℝ × ℝ)
   funext h
   ring
 
+/-- `V_t` is an expectation under the law of the whole record: for any later horizon `t + k`,
+`V_t = κ² E_{P_{t+k}}[(F_t(h_t) - F'_t(h_t))²]`, with `h_t` the first `t` periods of the record. -/
+theorem excessV_eq_full_record (μ0 : Measure I) [IsProbabilityMeasure μ0] (ν : Measure ℝ)
+    [IsProbabilityMeasure ν] (κc : ℝ) (b F F' : (t : ℕ) → Hist I (ℝ × ℝ) t → ℝ)
+    (hb : ∀ t, Measurable (b t)) (hF : ∀ t, Measurable (F t)) (hF' : ∀ t, Measurable (F' t))
+    (ρ : (t : ℕ) → Kernel (Hist I (ℝ × ℝ) t) ℝ) [∀ t, IsMarkovKernel (ρ t)] (t k : ℕ) :
+    excessV (probeLaw μ0 ν κc b F hb hF ρ) κc F F' t =
+      κc ^ 2 * ∫ h, (F t (trunc t k h) - F' t (trunc t k h)) ^ 2
+        ∂(probeLaw μ0 ν κc b F hb hF ρ (t + k)) := by
+  unfold excessV
+  congr 1
+  exact (integral_trunc μ0 _ t k (fun h => (F t h - F' t h) ^ 2)
+    (((hF t).sub (hF' t)).pow_const 2)).symm
+
 /-- Part (i) of S15.1: `V_t` is the exact excess mean squared error of forecasting `x_{t+1}` with the
 alternative conditional mean under the true law, and the true conditional mean has error `σ²`. -/
 theorem S15_1_excess (μ0 : Measure I) [IsProbabilityMeasure μ0] (σ2 : ℝ≥0) (κc : ℝ)
@@ -305,6 +322,87 @@ theorem S15_1_test (μ0 : Measure I) [IsProbabilityMeasure μ0] (σ2 : ℝ≥0) 
   · linarith
   · linarith
 
+/-- The uniform law on `(0, 1]`, used to randomize a test. -/
+def unifU : Measure ℝ := volume.restrict (Set.Ioc (0 : ℝ) 1)
+
+instance unifU_isProbabilityMeasure : IsProbabilityMeasure unifU :=
+  ⟨by simp [unifU, Real.volume_Ioc]⟩
+
+theorem unifU_Iio (c : ℝ) (h1 : c ≤ 1) : unifU (Set.Iio c) = ENNReal.ofReal c := by
+  rw [unifU, Measure.restrict_apply measurableSet_Iio]
+  have hset : Set.Iio c ∩ Set.Ioc 0 1 = Set.Ioo 0 c := by
+    ext u
+    simp only [Set.mem_inter_iff, Set.mem_Iio, Set.mem_Ioc, Set.mem_Ioo]
+    constructor
+    · rintro ⟨hu, hu0, _⟩
+      exact ⟨hu0, hu⟩
+    · rintro ⟨hu0, hu⟩
+      exact ⟨hu, hu0, by linarith⟩
+  rw [hset, Real.volume_Ioo, sub_zero]
+
+theorem integrable_of_unit {Ω : Type*} [MeasurableSpace Ω] (R : Measure Ω) [IsFiniteMeasure R]
+    (φ : Ω → ℝ) (hφ : Measurable φ) (hφ0 : ∀ ω, 0 ≤ φ ω) (hφ1 : ∀ ω, φ ω ≤ 1) :
+    Integrable φ R :=
+  (integrable_const (1 : ℝ)).mono' hφ.aestronglyMeasurable (ae_of_all _ fun ω => by
+    rw [Real.norm_eq_abs, abs_of_nonneg (hφ0 ω)]
+    exact hφ1 ω)
+
+/-- **Pinsker for randomized tests.** If a randomized test `φ` (values in `[0, 1]`, the probability of rejecting)
+has errors `∫ φ dP ≤ a` and `∫ (1 - φ) dQ ≤ b` with `a + b ≤ 1`, then `KL(P ‖ Q) ≥ 2 (1 - a - b)²`. -/
+theorem kl_lower_bound_randomized_test {Ω : Type*} [MeasurableSpace Ω] (P Q : Measure Ω)
+    [IsProbabilityMeasure P] [IsProbabilityMeasure Q] (φ : Ω → ℝ) (hφ : Measurable φ)
+    (hφ0 : ∀ ω, 0 ≤ φ ω) (hφ1 : ∀ ω, φ ω ≤ 1) (a b : ℝ) (hab : a + b ≤ 1)
+    (ha : ∫ ω, φ ω ∂P ≤ a) (hb : ∫ ω, (1 - φ ω) ∂Q ≤ b) :
+    ENNReal.ofReal (2 * (1 - a - b) ^ 2) ≤ klDiv P Q := by
+  have hA : MeasurableSet {p : Ω × ℝ | p.2 < φ p.1} :=
+    measurableSet_lt measurable_snd (hφ.comp measurable_fst)
+  have hprob : ∀ (R : Measure Ω) [IsProbabilityMeasure R],
+      (R.prod unifU).real {p : Ω × ℝ | p.2 < φ p.1} = ∫ ω, φ ω ∂R := by
+    intro R _
+    rw [measureReal_def, Measure.prod_apply hA]
+    have hsec : ∀ ω, unifU (Prod.mk ω ⁻¹' {p : Ω × ℝ | p.2 < φ p.1}) = ENNReal.ofReal (φ ω) :=
+      fun ω => unifU_Iio _ (hφ1 ω)
+    simp_rw [hsec]
+    rw [← ofReal_integral_eq_lintegral_ofReal (integrable_of_unit R φ hφ hφ0 hφ1)
+      (ae_of_all _ hφ0), ENNReal.toReal_ofReal (integral_nonneg hφ0)]
+  have hKL : klDiv (P.prod unifU) (Q.prod unifU) = klDiv P Q := by
+    rw [← Measure.compProd_const, ← Measure.compProd_const, klDiv_compProd_left]
+  have hPA : (P.prod unifU).real {p : Ω × ℝ | p.2 < φ p.1} ≤ a := by
+    rw [hprob P]
+    exact ha
+  have hQA : (Q.prod unifU).real {p : Ω × ℝ | p.2 < φ p.1}ᶜ ≤ b := by
+    rw [measureReal_compl hA, hprob Q, probReal_univ]
+    have h1 : ∫ ω, (1 - φ ω) ∂Q = 1 - ∫ ω, φ ω ∂Q := by
+      rw [integral_sub (integrable_const _) (integrable_of_unit Q φ hφ hφ0 hφ1), integral_const]
+      simp
+    linarith
+  rw [← hKL]
+  exact CurrentMM.p1_test_error_kl_lower_bound_general _ _ hA a b hab hPA hQA
+
+/-- Part (iii) of S15.1 for randomized tests: a test that rejects with probability `φ(x) ∈ [0, 1]` and has both
+error probabilities below `1/4` forces `Λ_T > 1`. -/
+theorem S15_1_test_randomized (μ0 : Measure I) [IsProbabilityMeasure μ0] (σ2 : ℝ≥0) (hσ : σ2 ≠ 0)
+    (κc : ℝ) (b F F' : (t : ℕ) → Hist I (ℝ × ℝ) t → ℝ) (hb : ∀ t, Measurable (b t))
+    (hF : ∀ t, Measurable (F t)) (hF' : ∀ t, Measurable (F' t))
+    (ρ : (t : ℕ) → Kernel (Hist I (ℝ × ℝ) t) ℝ) [∀ t, IsMarkovKernel (ρ t)] (T : ℕ)
+    (hint : ∀ t < T, Integrable (fun h => (F t h - F' t h) ^ 2)
+      (probeLaw μ0 (gaussianReal 0 σ2) κc b F hb hF ρ t))
+    (φ : Hist I (ℝ × ℝ) T → ℝ) (hφ : Measurable φ) (hφ0 : ∀ x, 0 ≤ φ x) (hφ1 : ∀ x, φ x ≤ 1)
+    (hα : ∫ x, φ x ∂(probeLaw μ0 (gaussianReal 0 σ2) κc b F hb hF ρ T) < 1 / 4)
+    (hβ : ∫ x, (1 - φ x) ∂(probeLaw μ0 (gaussianReal 0 σ2) κc b F' hb hF' ρ T) < 1 / 4) :
+    1 < snr σ2 (excessV (probeLaw μ0 (gaussianReal 0 σ2) κc b F hb hF ρ) κc F F') T := by
+  have hα0 : 0 ≤ ∫ x, φ x ∂(probeLaw μ0 (gaussianReal 0 σ2) κc b F hb hF ρ T) :=
+    integral_nonneg hφ0
+  have hβ0 : 0 ≤ ∫ x, (1 - φ x) ∂(probeLaw μ0 (gaussianReal 0 σ2) κc b F' hb hF' ρ T) :=
+    integral_nonneg fun x => sub_nonneg.mpr (hφ1 x)
+  have hpin := kl_lower_bound_randomized_test
+    (probeLaw μ0 (gaussianReal 0 σ2) κc b F hb hF ρ T)
+    (probeLaw μ0 (gaussianReal 0 σ2) κc b F' hb hF' ρ T) φ hφ hφ0 hφ1 _ _ (by linarith) le_rfl le_rfl
+  rw [S15_1_kl μ0 σ2 hσ κc b F F' hb hF hF' ρ T hint, ENNReal.ofReal_le_ofReal_iff'] at hpin
+  rcases hpin with hpin | hpin
+  · nlinarith
+  · nlinarith
+
 /-- **Supplement Theorem S15.1 (`n:dual`), end to end.** Two causal aggregate flow maps `F, F'` (a measurable
 function of the history at each date), common known `κ` and common known part `b` of the mean (in the paper
 `b_t(h_t) = a x_t`), common initial law `μ0` of the observed initial information, independent `N(0, σ²)` news
@@ -314,7 +412,8 @@ the price is `x_{t+1} = b_t(h_t) + κ (F(h_t) + v_{t+1}) + ε_{t+1}`. With `V_t 
 (i) `V_t` is the exact excess mean squared error of forecasting `x_{t+1}` with the alternative conditional mean
 under the true law, the true conditional mean having error `σ²`;
 (ii) `KL(P_T ‖ P'_T) = Λ_T / 2`;
-(iii) a test (rejection region `A`) with both error probabilities below `1/4` exists only if `Λ_T > 1`;
+(iii) a test with both error probabilities below `1/4` exists only if `Λ_T > 1`, for tests given by a
+rejection region `A` and for randomized tests `φ` with values in `[0, 1]`;
 (iv) for any family of candidate densities with prior mass `π_* > 0` on the truth, the Bayesian mixture `q` has
 `log p_*(x) - log q(x) ≤ log (1/π_*)` on every path `x` with `p_*(x) > 0`.
 The `V_t` are assumed finite (`hint`), as in the paper, where `Λ_T` is a real number; `thm_S15_1_ennreal` states
@@ -336,6 +435,8 @@ theorem thm_S15_1 (μ0 : Measure I) [IsProbabilityMeasure μ0] (σ2 : ℝ≥0) (
     klDiv (P T) (P' T) = ENNReal.ofReal (Λ / 2) ∧
     (∀ A : Set (Hist I (ℝ × ℝ) T), MeasurableSet A →
       (P T).real A < 1 / 4 → (P' T).real Aᶜ < 1 / 4 → 1 < Λ) ∧
+    (∀ φ : Hist I (ℝ × ℝ) T → ℝ, Measurable φ → (∀ x, 0 ≤ φ x) → (∀ x, φ x ≤ 1) →
+      ∫ x, φ x ∂(P T) < 1 / 4 → ∫ x, (1 - φ x) ∂(P' T) < 1 / 4 → 1 < Λ) ∧
     (∀ (ι : Type) (π : ι → ℝ) (q : ι → Hist I (ℝ × ℝ) T → ℝ) (j : ι), (∀ i, 0 ≤ π i) →
       (∀ i x, 0 ≤ q i x) → 0 < π j → ∀ x, Summable (fun i => π i * q i x) → 0 < q j x →
       Real.log (q j x) - Real.log (∑' i, π i * q i x) ≤ Real.log (1 / π j)) := by
@@ -343,6 +444,8 @@ theorem thm_S15_1 (μ0 : Measure I) [IsProbabilityMeasure μ0] (σ2 : ℝ≥0) (
   exact ⟨fun t ht => S15_1_excess μ0 σ2 κc b F F' hb hF hF' ρ t (hint t ht),
     S15_1_kl μ0 σ2 hσ κc b F F' hb hF hF' ρ T hint,
     fun A hA hα hβ => S15_1_test μ0 σ2 hσ κc b F F' hb hF hF' ρ T hint A hA hα hβ,
+    fun φ hφ hφ0 hφ1 hα hβ =>
+      S15_1_test_randomized μ0 σ2 hσ κc b F F' hb hF hF' ρ T hint φ hφ hφ0 hφ1 hα hβ,
     fun ι π q j hπ hq hπj x hsum hqj =>
       mixture_regret π (fun i => q i x) j hπ (fun i => hq i x) hsum hπj hqj⟩
 

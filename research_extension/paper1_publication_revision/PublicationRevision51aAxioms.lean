@@ -14,6 +14,7 @@ import PublicationRevision51a
 #print axioms Paper1Revision51.isCondExpVersion_condExp
 #print axioms Paper1Revision51.condExp_eq_of_kernel
 #print axioms Paper1Revision51.thm_4_1_information_invariance
+#print axioms Paper1Revision51.thm_4_1_contains_nash_equivalence
 #print axioms Paper1Revision51.flowPathPair_is_flowMarketPath
 #print axioms Paper1Revision51.flowPathPair_eq
 #print axioms Paper1Revision51.flowInsiderPayoff_eq

@@ -363,6 +363,29 @@ theorem thm_4_1_information_invariance [MeasurableSpace Omega] (w r : Fin K → 
   rw [hF, hG, hu, hd]
   exact ⟨fun f => ⟨rfl, rfl, fun g => ⟨Iff.rfl, Iff.rfl⟩⟩, rfl, rfl, rfl⟩
 
+/-- **The earlier theorem is a special case.** The statement of `CurrentMM.p1_eq_nash_and_solution_equivalence`
+(same binders, no σ-algebra on states needed) is the first conjunct of `thm_4_1_information_invariance`, applied with
+any σ-algebra on states (here the discrete one). -/
+theorem thm_4_1_contains_nash_equivalence (w r : Fin K → ℝ) (w' r' : Fin K' → ℝ)
+    (T : ℕ) (hk : ∀ m < T, eqKernel w r m = eqKernel w' r' m)
+    (S : ℕ → (ℕ → ℝ) → ℝ)
+    (vOf : Omega → ℝ) (zOf : Omega → ℕ → ℝ)
+    (Xof : StratI → ℕ → ℝ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)
+    (Prof : StratD → ℕ → (ℕ → ℝ) → (ℕ → ℝ) → ℝ)
+    (hcausal : ∀ (si : StratI) (sd : StratD), EqCausal (Xof si) (Prof sd) S)
+    (uD : ℝ → (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ) → ℝ)
+    (E : (Omega → ℝ) → ℝ) :
+    let UI := fun si sd => E (fun ω => realizedInsiderPayoff w r T (vOf ω) (zOf ω) S (Xof si) (Prof sd))
+    let UD := fun si sd => E (fun ω => realizedDealerPayoff w r T (vOf ω) (zOf ω) S uD (Xof si) (Prof sd))
+    let UI' := fun si sd => E (fun ω => realizedInsiderPayoff w' r' T (vOf ω) (zOf ω) S (Xof si) (Prof sd))
+    let UD' := fun si sd => E (fun ω => realizedDealerPayoff w' r' T (vOf ω) (zOf ω) S uD (Xof si) (Prof sd))
+    (UI = UI' ∧ UD = UD') ∧
+    (∀ prof : StratI × StratD, IsTwoPlayerNash UI UD prof ↔ IsTwoPlayerNash UI' UD' prof) ∧
+    (∀ Sol : ((StratI → StratD → ℝ) × (StratI → StratD → ℝ)) → Set (StratI × StratD),
+      Sol (UI, UD) = Sol (UI', UD')) := by
+  let _ : MeasurableSpace Omega := ⊤
+  exact (thm_4_1_information_invariance w r w' r' T hk S vOf zOf Xof Prof hcausal uD E).1
+
 end Final
 
 section GeneralFlow

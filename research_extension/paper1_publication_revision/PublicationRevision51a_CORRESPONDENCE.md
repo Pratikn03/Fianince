@@ -5,7 +5,7 @@ Files (all new; no existing file was edited):
 | File | Content |
 | --- | --- |
 | `PublicationRevision51a.lean` | Public-history map, public and insider σ-algebras, conditional-expectation versions; Theorem 4.1 with the information structure, for the exponential-memory cohorts of the existing chain and for any causal aggregate-flow map (in particular any finite population of causal linear traders) |
-| `PublicationRevision51aAxioms.lean` | `#print axioms` for all 18 theorems of the file |
+| `PublicationRevision51aAxioms.lean` | `#print axioms` for all 19 theorems of the file |
 
 All new declarations are in namespace `Paper1Revision51`. Imports: `CurrentProofs.Paper1EquilibriumAndMinimalityClosure`,
 `Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic`, `Mathlib.Probability.Process.Filtration`.
@@ -194,6 +194,10 @@ theorem thm_4_1_information_invariance [MeasurableSpace Omega] (w r : Fin K → 
       Sol (UI, UD) (uI, uDr) F G = Sol (UI', UD') (uI', uDr') F' G')
 ```
 
+`thm_4_1_contains_nash_equivalence` re-derives the exact statement of `p1_eq_nash_and_solution_equivalence` (same
+binders, no σ-algebra on states assumed) as the first conjunct of `thm_4_1_information_invariance`, so the earlier
+theorem is formally a special case.
+
 Any finite population of causal linear traders (Theorem 4.1's last-but-one sentence, Supplement Proposition
 `prop:anylinear`(ii)); `thm_4_1_information_invariance_flow` is the same statement for any two causal aggregate-flow
 maps `F, F'` that agree on `t ≤ T` for every signal (hypotheses `hFc`, `hF'c`, `hFF`):
@@ -300,10 +304,11 @@ measurable rules (difference 4), which the claim does not need.
 
 From `research_extension/paper1_publication_revision` (development runs that failed and were fixed: the scratch file
 `/home/claude/leanbuild/scratch_R51/T51a.lean` once (reducibility attribute, deprecated lemma), the file itself twice
-(an instance clash in `isCondExpVersion_condExp`; deprecated `dif_pos`/`if_pos` names in the copied recursion)):
+(an instance clash in `isCondExpVersion_condExp`; deprecated `dif_pos`/`if_pos` names in the copied recursion), and
+once more on a `letI` style lint in the corollary):
 
 ```
 /home/claude/leanbuild/check.sh /home/claude/leanbuild/scratch_R51/T51a.lean                                   # exit 0
 /home/claude/leanbuild/check.sh PublicationRevision51a.lean -o /home/claude/leanbuild/olean/PublicationRevision51a.olean   # exit 0
-/home/claude/leanbuild/check.sh PublicationRevision51aAxioms.lean                                              # exit 0, 18 theorems, [propext, Classical.choice, Quot.sound]
+/home/claude/leanbuild/check.sh PublicationRevision51aAxioms.lean                                              # exit 0, 19 theorems, [propext, Classical.choice, Quot.sound]
 ```
