@@ -27,6 +27,13 @@ jobs:
       - name: Check every Section 8.3 fact against its official source
         working-directory: ceiling_suite/papers/paper1_jedc_short
         run: python verify_episode_sources.py --out evidence_sources_verified.json
+      - name: Print the result
+        if: always()
+        working-directory: ceiling_suite/papers/paper1_jedc_short
+        run: |
+          echo "BEGIN_EVIDENCE_SOURCES_VERIFIED"
+          python -c "import json;print(json.dumps(json.load(open('evidence_sources_verified.json'))))"
+          echo "END_EVIDENCE_SOURCES_VERIFIED"
       - name: Upload the result
         if: always()
         uses: actions/upload-artifact@v4
