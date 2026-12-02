@@ -25,3 +25,4 @@ import PublicationRevision53b
 #print axioms Paper1Revision53b.thm_S15_1_ennreal
 #print axioms Paper1Revision53b.integrable_gap_of_bounded
 #print axioms Paper1Revision53b.thm_S15_1_bounded
+#print axioms Paper1Revision53b.S15_1_constant_gap

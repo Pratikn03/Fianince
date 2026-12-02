@@ -509,6 +509,24 @@ theorem thm_S15_1_bounded (μ0 : Measure I) [IsProbabilityMeasure μ0] (σ2 : �
   S15_1_kl μ0 σ2 hσ κc b F F' hb hF hF' ρ T fun t _ =>
     integrable_gap_of_bounded _ (F t) (F' t) (hF t) (hF' t) M (hM t)
 
+/-- **Non-vacuity check.** Constant flow gap `F - F' = 1`, no probes (`ρ = δ_0`), no initial information: then
+`V_t = κ²` and `KL(P_T ‖ P'_T) = T κ² / (2σ²)`, the divergence of two Gaussian records whose means differ by `κ`
+in each of `T` periods. -/
+theorem S15_1_constant_gap (σ2 : ℝ≥0) (hσ : σ2 ≠ 0) (κc : ℝ) (T : ℕ) :
+    klDiv (probeLaw (Measure.dirac ()) (gaussianReal 0 σ2) κc (fun _ _ => 0) (fun _ _ => 1)
+        (fun _ => measurable_const) (fun _ => measurable_const)
+        (fun _ => Kernel.const _ (Measure.dirac 0)) T)
+      (probeLaw (Measure.dirac ()) (gaussianReal 0 σ2) κc (fun _ _ => 0) (fun _ _ => 0)
+        (fun _ => measurable_const) (fun _ => measurable_const)
+        (fun _ => Kernel.const _ (Measure.dirac 0)) T) =
+      ENNReal.ofReal (T * κc ^ 2 / (2 * (σ2 : ℝ))) := by
+  rw [thm_S15_1_bounded (Measure.dirac ()) σ2 hσ κc _ _ _ _ _ _ _ T 1 (fun t h => by norm_num)]
+  congr 1
+  unfold snr excessV
+  simp only [sub_zero, one_pow, integral_const, probReal_univ, smul_eq_mul, mul_one,
+    Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  field_simp
+
 end
 
 end Paper1Revision53b
