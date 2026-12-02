@@ -207,6 +207,19 @@ jobs:
             if python ceiling_suite/papers/pdf_text_tokens.py /tmp/paper1_committed.txt /tmp/paper1_rebuilt.txt; then matched=1; break; fi
           done
           test "$matched" = 1
+      - name: Rebuild the SSRN version from its passes, audit it, and compare with the delivered PDF
+        run: |
+          python -m pip install pypdf
+          cp pdf_delivered/Paper1_SSRN.pdf /tmp/paper1_ssrn_committed.pdf
+          (cd ceiling_suite/papers/paper1_jedc_short && python make_short.py && python build_short.py && python test_jedc_audit_runner.py)
+          matched=0
+          for mode in "" "-layout"; do
+            pdftotext $mode /tmp/paper1_ssrn_committed.pdf /tmp/ssrn_committed.txt
+            pdftotext $mode pdf_delivered/Paper1_SSRN.pdf /tmp/ssrn_rebuilt.txt
+            sed -i -E 's/([a-z])([A-Z])/\1 \2/g' /tmp/ssrn_committed.txt /tmp/ssrn_rebuilt.txt
+            if python ceiling_suite/papers/pdf_text_tokens.py /tmp/ssrn_committed.txt /tmp/ssrn_rebuilt.txt; then matched=1; break; fi
+          done
+          test "$matched" = 1
       - name: Upload offline revision checks
         if: always()
         uses: actions/upload-artifact@v4
