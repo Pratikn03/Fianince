@@ -1,0 +1,28 @@
+import PublicationRevision53a
+
+#print axioms Paper1Revision53a.klDiv_compProd_right_eq_lintegral
+#print axioms Paper1Revision53a.klDiv_compProd_eq_add_lintegral
+#print axioms Paper1Revision53a.instMeasurableSpaceHist
+#print axioms Paper1Revision53a.recLaw_zero
+#print axioms Paper1Revision53a.recLaw_succ
+#print axioms Paper1Revision53a.recLaw_isProbabilityMeasure
+#print axioms Paper1Revision53a.klDiv_recLaw
+#print axioms Paper1Revision53a.locKernel_apply
+#print axioms Paper1Revision53a.locKernel_isMarkovKernel
+#print axioms Paper1Revision53a.klDiv_map_measurableEquiv
+#print axioms Paper1Revision53a.klDiv_shift
+#print axioms Paper1Revision53a.klDiv_locKernel
+#print axioms Paper1Revision53a.locDiv_gaussian
+#print axioms Paper1Revision53a.newsLaw_isProbabilityMeasure
+#print axioms Paper1Revision53a.newsLaw_succ
+#print axioms Paper1Revision53a.klDiv_newsLaw
+#print axioms Paper1Revision53a.klDiv_newsLaw_gaussian
+#print axioms Paper1Revision53a.klDiv_newsLaw_gaussian_real
+#print axioms Paper1Revision53a.measurable_trunc
+#print axioms Paper1Revision53a.recLaw_map_trunc
+#print axioms Paper1Revision53a.lintegral_trunc
+#print axioms Paper1Revision53a.integral_trunc
+#print axioms Paper1Revision53a.integrable_id_of_integrable_sq
+#print axioms Paper1Revision53a.lintegral_sq_affine_news
+#print axioms Paper1Revision53a.gaussian_news_moments
+#print axioms Paper1Revision53a.newsLaw_forecast_error

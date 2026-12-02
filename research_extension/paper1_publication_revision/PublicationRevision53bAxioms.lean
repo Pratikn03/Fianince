@@ -1,0 +1,21 @@
+import PublicationRevision53b
+
+#print axioms Paper1Revision53b.priceKernel_apply
+#print axioms Paper1Revision53b.priceKernel_isMarkovKernel
+#print axioms Paper1Revision53b.probeLaw_isProbabilityMeasure
+#print axioms Paper1Revision53b.probeLaw_succ
+#print axioms Paper1Revision53b.klDiv_probeStep
+#print axioms Paper1Revision53b.klDiv_probeLaw
+#print axioms Paper1Revision53b.klDiv_probeLaw_gaussian
+#print axioms Paper1Revision53b.probeLaw_forecast_error
+#print axioms Paper1Revision53b.probeLaw_forecast_error_true
+#print axioms Paper1Revision53b.mixture_regret
+#print axioms Paper1Revision53b.excessV_nonneg
+#print axioms Paper1Revision53b.lintegral_gap_eq_excessV
+#print axioms Paper1Revision53b.S15_1_excess
+#print axioms Paper1Revision53b.S15_1_kl
+#print axioms Paper1Revision53b.S15_1_test
+#print axioms Paper1Revision53b.thm_S15_1
+#print axioms Paper1Revision53b.thm_S15_1_ennreal
+#print axioms Paper1Revision53b.integrable_gap_of_bounded
+#print axioms Paper1Revision53b.thm_S15_1_bounded
