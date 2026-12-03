@@ -1,0 +1,9 @@
+import PublicationRevision61
+
+#print axioms Paper1Revision61.numer_degree_lt
+#print axioms Paper1Revision61.numer_eval
+#print axioms Paper1Revision61.numer_eval_rate
+#print axioms Paper1Revision61.weights_zero_of_SM_zero
+#print axioms Paper1Revision61.weights_bounded_by_SM
+#print axioms Paper1Revision61.inventory_schur_stable_small_signed
+#print axioms Paper1Revision61.inventory_schur_stable_small_signed_example

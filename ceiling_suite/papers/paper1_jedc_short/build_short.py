@@ -481,6 +481,8 @@ def main():
     main_tex, doc, tech_doc = improve_1203.apply(main_tex, doc, tech_doc)
     import improve_1203b  # second pass: remaining notation clashes and minor findings
     main_tex, doc, tech_doc = improve_1203b.apply(main_tex, doc, tech_doc)
+    import lean_1203c  # third pass: results newly machine-checked (Lean Revision 61 on)
+    main_tex, doc, tech_doc = lean_1203c.apply(main_tex, doc, tech_doc)
     print('improve_1203:', improve_1203.STATS)
     import lit_1203b
     main_tex = lit_1203b.main_text(main_tex)
