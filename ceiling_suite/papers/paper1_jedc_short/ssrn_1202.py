@@ -17,13 +17,13 @@ Theorem 7.7.
 REV50: Revision 50 restates Theorem 7.4 in Lean with h the harmonic measure (Dirichlet definition).
 
 AUTHORS_CHECKED_1129: results added from 29 November 2026 (Theorem n:exactrate, Section S18 and the statements revised
-on 1-2 December to match the Lean formalization) have not been confirmed by the authors. While this is False the AI
-declaration says so, as the 28 November flag did.
+on 1-3 December, among them those revised to match the Lean formalization) stay marked as unconfirmed while this is
+False: the AI declaration says so, as the 28 November flag did. Set to True on 3 December 2026.
 """
 import re
 
 REV50 = True  # Revision 50 compiled against the fresh chain; 9 declarations, standard axioms only (2 Dec 2026)
-AUTHORS_CHECKED_1129 = False
+AUTHORS_CHECKED_1129 = True  # confirmed by the first author for all three authors, 3 Dec 2026
 
 
 def _rep(t, old, new, count=1):
