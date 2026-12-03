@@ -319,7 +319,7 @@ def run_audit_checks():
 
     # Check 47: Prop 7.11 Stackelberg vs simultaneous game, GLRT, and Conclusion reconciliation
     check(47, "Prop 7.11 Stackelberg/simultaneous framing, GLRT, and Conclusion reconciliation",
-          r"\frac{4 k \delta_0}{n \beta L}" in supp_text and "Stackelberg" in main_text and r"simultaneous\_no\_pure\_ne" in supp_text,
+          r"\frac{4 c_{\mathrm{d}} \delta_0}{n \varpi L}" in supp_text and "Stackelberg" in main_text and r"simultaneous\_no\_pure\_ne" in supp_text,
           "Confirmed Option A Proposition 7.11 Stackelberg/simultaneous game framing and GLRT scaling")
 
     # Check 48: Supplement S18.2 Proof of Theorem n:irr (with w_i>=0, a>=0) and S23 population Toeplitz fix
@@ -334,7 +334,7 @@ def run_audit_checks():
 
     # Check 50: TRS caveat kept, dated CAT litigation removed
     check(50, "TRS and intra-LEI pod-netting caveats; no dated litigation",
-          "American Securities Association" not in main_text + supp_text and r"\gamma_{\mathrm{TRS}}" in supp_text,
+          "American Securities Association" not in main_text + supp_text and r"c_{\mathrm{TRS}}" in supp_text,
           "Synthetic swap caveat kept; dated CAT litigation news removed (29 Nov)")
 
     # Check 51: TWSE institutional regime, DealerOwn, P1M-A1 lag profile, and P1T Rule 4 holdout table
@@ -429,7 +429,7 @@ def run_audit_checks():
     check(65, "Theorem 7.3(ii) as machine-checked; two-sided bound of Theorem 7.11 proved",
           "lies above every root of $F(\\cdot; \\theta)$" in main_text
           and "the implicit function theorem gives $dD_\\theta/d\\theta$" not in main_text
-          and "contradicting $L\\beta_2\\bar J > k\\delta_0^2$" in supp_text
+          and "contradicting $L\\varpi_2\\bar J > c_{\\mathrm{d}}\\delta_0^2$" in supp_text
           and "Cauchy's estimate gives $0 \\le h_t" not in main_text,
           "IVT version of (ii); renewal bound in 7.1(iii); two-sided proof present")
 
@@ -509,14 +509,21 @@ def run_audit_checks():
         for line in ledger_path.read_text().splitlines():
             m = re.match(r"\|\s*(E\d+)\s*\|", line)
             if m:
-                ledger[m.group(1)] = [c.strip() for c in line.strip().strip("|").split("|")][4]
-    scorecard = [ledger.get(f"E{i}", "") for i in range(1, 24)]
-    n_pass = sum(r.startswith("Pass") or r.startswith("Holds") for r in scorecard)
+                ledger[m.group(1)] = [c.strip() for c in line.strip().strip("|").split("|")]
+    rows = [ledger.get(f"E{i}") for i in range(1, 24)]
+    passed = lambda r: r[4].startswith("Pass") or r[4].startswith("Holds")
+    class_rows = [r for r in rows if r and r[2] != "S"]  # semi-synthetic checks are not class reports
+    registered = [r for r in class_rows if "registered" in r[6]]
+    n_class, n_class_pass = len(class_rows), sum(map(passed, class_rows))
+    n_reg, n_reg_pass = len(registered), sum(map(passed, registered))
     check(73, "Section 8.3 class-report counts match the empirical ledger",
-          ledger.get("E1") == "Pass 8/8" and ledger.get("E17") == "Pass 12/12" and n_pass == 11
-          and all(scorecard) and "$8$ of $8$ and $12$ of $12$ CFTC markets" in main_text
-          and "of $23$ recorded outcomes, $11$ pass" in main_text,
-          "E1 8/8, E17 12/12 and 11 of 23 recorded outcomes recomputed from EMPIRICAL_LEDGER.md")
+          all(rows) and ledger["E1"][4] == "Pass 8/8" and ledger["E17"][4] == "Pass 12/12"
+          and "$8$ of $8$ and $12$ of $12$ CFTC markets" in main_text
+          and f"Of the ${n_class}$ recorded class-report outcomes, ${n_class_pass}$ pass" in main_text
+          and f"of the ${n_reg}$ registered ones, ${n_reg_pass}$ pass" in main_text
+          and f"Of the {n_class} class-report outcomes {n_class_pass} pass, {n_reg_pass} of the {n_reg} registered" in supp_text,
+          f"E1 8/8, E17 12/12; {n_class_pass} of {n_class} class-report outcomes and {n_reg_pass} of {n_reg} registered ones "
+          "recomputed from EMPIRICAL_LEDGER.md (semi-synthetic and unregistered rows excluded as the ledger marks them)")
 
     # Section 8.3: every episode fact is recorded with its source, was found in the downloaded official document,
     # and no number in the episodes paragraphs is unrecorded.

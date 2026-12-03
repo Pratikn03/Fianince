@@ -131,7 +131,8 @@ jobs:
               assert audited == declarations, (declarations - audited, audited - declarations)
               assert used <= {"propext", "Classical.choice", "Quot.sound"}, used
 
-          # Revisions 35-57: every axiom receipt lists only the three standard axioms, and no source uses forbidden tokens.
+          # Revisions 35-57: every axiom receipt lists only the three standard axioms. Every standalone revision file
+          # (all of PublicationRevision*.lean, legacy revisions included) is scanned for forbidden tokens.
           receipts = sorted(Path(sys.argv[1]).glob("revision[345][0-9]*-axioms.txt"))
           for receipt_path in receipts:
               receipt = receipt_path.read_text()
@@ -139,7 +140,7 @@ jobs:
                       for name in group.split(",") if name.strip()}
               assert "sorryAx" not in receipt, receipt_path
               assert used <= {"propext", "Classical.choice", "Quot.sound"}, (receipt_path, used)
-          for source_path in sorted(Path("../paper1_publication_revision").glob("PublicationRevision[345][0-9]*.lean")):
+          for source_path in sorted(Path("../paper1_publication_revision").glob("PublicationRevision*.lean")):
               code = re.sub(r"/-.*?-/|--[^\n]*", "", source_path.read_text(), flags=re.S)
               assert not re.search(r"\b(sorry|admit|native_decide|implemented_by|unsafe)\b|^\s*axiom\s", code, re.M), source_path
           PY_AUDIT

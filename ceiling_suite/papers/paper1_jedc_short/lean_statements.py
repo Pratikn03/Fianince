@@ -66,6 +66,30 @@ def pub_declarations():
 FRESH_OLEANS = ROOT.parent / 'leanbuild/fresh/olean'
 
 
+def pub_closure(f):
+    """The standalone revision files that `f` imports, directly or through other revisions, in build order."""
+    order, seen = [], set()
+
+    def visit(g):
+        for dep in re.findall(r'^import (PublicationRevision\w*)\s*$', g.read_text(), re.M):
+            if dep not in seen and (PUB / (dep + '.lean')).exists():
+                seen.add(dep)
+                visit(PUB / (dep + '.lean'))
+                order.append(dep)
+    visit(f)
+    return order
+
+
+def closure_sha(f):
+    """Hash of `f` and of every revision file it imports transitively, so a cached statement is refreshed whenever a
+    definition it is built from changes."""
+    h = hashlib.sha256(f.read_bytes())
+    for dep in pub_closure(f):
+        h.update(dep.encode())
+        h.update((PUB / (dep + '.lean')).read_bytes())
+    return h.hexdigest()
+
+
 def elaborate(f, ns, names):
     """Elaborate `#check`/`#print axioms` for `names` by importing the already compiled module `f`.
 
@@ -83,7 +107,7 @@ def elaborate(f, ns, names):
                  str(FRESH_OLEANS), str(path)], cwd=LEAN, capture_output=True, text=True, timeout=1800, env=env)
     else:
         src = f.read_text() + checks
-        dependencies = re.findall(r'^import (PublicationRevision\d*)$', src, re.M)
+        dependencies = pub_closure(f)  # transitive, in build order
         with tempfile.TemporaryDirectory(prefix='paper1-lean-') as tmp:
             path = Path(tmp) / 'Check.lean'
             path.write_text(src)
@@ -178,8 +202,14 @@ def main():
     old = json.loads((HERE / 'lean_statements.json').read_text())['statements'] if (HERE / 'lean_statements.json').exists() else {}
     for (f, ns), ns_names in sorted(todo.items()):
         sha = hashlib.sha256(f.read_bytes()).hexdigest()
+        csha = closure_sha(f)
+        # An entry is reused only if neither its file nor any revision it imports has changed. Entries written before the
+        # closure hash existed carry only the file hash; they were re-elaborated independently on 3 December 2026 and
+        # matched, so they are accepted once and stamped with the closure hash below.
         cached = {n: old[n] for n in ns_names if n in old and old[n].get('source_sha256') == sha and old[n].get('type')
-                  and not old[n].get('source_only')}
+                  and old[n].get('closure_sha256', csha) == csha and not old[n].get('source_only')}
+        for n in cached:
+            cached[n] = dict(cached[n], closure_sha256=csha)
         rest = [n for n in ns_names if n not in cached]
         out.update(cached)
         if not rest:
@@ -192,6 +222,7 @@ def main():
             res, errs = elaborate(f, ns, rest)
         for v in res.values():
             v['source_sha256'] = sha
+            v['closure_sha256'] = csha
         out.update(res)
         if errs:
             all_errors[f.name] = errs

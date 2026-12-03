@@ -463,6 +463,9 @@ def main():
     import cut_1202c
     doc, tech_doc, main_tex = cut_1202c.split(doc, tech_doc, main_tex)
     print('cut_1202c:', cut_1202c.STATS)
+    import improve_1203
+    main_tex, doc, tech_doc = improve_1203.apply(main_tex, doc, tech_doc)
+    print('improve_1203:', improve_1203.STATS)
     print('stage3 split:', stage3_1129.STATS)
     doc = make_short.flagship_1129.retitle(doc)
     tech_doc = make_short.flagship_1129.retitle(tech_doc)
@@ -526,7 +529,7 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
     # double-blind copies for submission
     import anonymize_1129
     (HERE / (MAIN + '_anon.tex')).write_text(anonymize_1129.main_text((HERE / (MAIN + '.tex')).read_text()))
-    (HERE / (SUPP + '_anon.tex')).write_text(anonymize_1129.supplement((HERE / (SUPP + '.tex')).read_text()))
+    (HERE / (SUPP + '_anon.tex')).write_text(improve_1203.anon_supplement(anonymize_1129.supplement((HERE / (SUPP + '.tex')).read_text())))
     for _ in range(2):
         pdflatex(MAIN + '_anon')
         pdflatex(SUPP + '_anon')
