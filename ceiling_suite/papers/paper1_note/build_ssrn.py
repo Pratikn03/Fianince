@@ -79,14 +79,18 @@ if args.pdf:
     reader,texts,split=pages['paper1_ssrn']
     for name,a,b in [('Paper1_ssrn_main.pdf',0,split),('Paper1_ssrn_supplement.pdf',split,len(texts))]:
         writer=PdfWriter();writer.append(reader,pages=(a,b),import_outline=False);writer.write(HERE/name)
+    # The earlier journal version is superseded by paper1_jedc_short; its PDFs are kept in one place, the revision
+    # folder, where CI compares them with a rebuild. Only the companion note still goes to the delivery folders.
     outputs=[ROOT/'pdf_delivered',HERE.parent/'pdf_delivered',REV/'pdfs']
     for out in outputs:
         out.mkdir(parents=True,exist_ok=True)
-        for name in ['Paper1_ssrn_main.pdf','Paper1_ssrn_supplement.pdf','paper1b_companion.pdf']:
-            shutil.copy2(HERE/name,out/name)
-        shutil.copy2(HERE/'paper1_ssrn.pdf',out/'Paper1_ssrn_complete.pdf')
-        shutil.copy2(HERE/'paper1_full.pdf',out/'Paper1_full_working_paper.pdf')
-        shutil.copy2(HERE/'paper1_jedc.pdf',out/'Paper1_JEDC_submission.pdf')
+        shutil.copy2(HERE/'paper1b_companion.pdf',out/'paper1b_companion.pdf')
+    out=REV/'pdfs'
+    for name in ['Paper1_ssrn_main.pdf','Paper1_ssrn_supplement.pdf']:
+        shutil.copy2(HERE/name,out/name)
+    shutil.copy2(HERE/'paper1_ssrn.pdf',out/'Paper1_ssrn_complete.pdf')
+    shutil.copy2(HERE/'paper1_full.pdf',out/'Paper1_full_working_paper.pdf')
+    shutil.copy2(HERE/'paper1_jedc.pdf',out/'Paper1_JEDC_submission.pdf')
     ftexts=pages['paper1_full'][1]
     print(f'Delivered journal version {len(texts)} pages: {split} main and {len(texts)-split} supplement; '
           f'full working paper {len(ftexts)} pages.')

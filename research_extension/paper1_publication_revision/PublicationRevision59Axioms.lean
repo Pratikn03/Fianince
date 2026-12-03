@@ -1,0 +1,7 @@
+import PublicationRevision59
+
+#print axioms Paper1Revision59.price_consistent
+#print axioms Paper1Revision59.inventory_schur_stable_of_abs
+#print axioms Paper1Revision59.inventory_equilibrium_schur_stable
+#print axioms Paper1Revision59.inventory_equilibrium_schur_stable_of_system
+#print axioms Paper1Revision59.inventory_schur_stable_example

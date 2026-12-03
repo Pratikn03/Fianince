@@ -288,7 +288,7 @@
   },
   {
    "doc": "main",
-   "text": "At $245.5$ trading days a year, that takes $2.7 \\times 10^9$ years of prices for one stock ($9.1 \\times 10^6$ years for 300 independent stocks), against $5{,}700$ years of tags ($19$ years for 300 stocks).",
+   "text": "At $245.5$ trading days a year, that takes at least $2.7 \\times 10^9$ years of prices for one stock ($9.1 \\times 10^6$ years for 300 independent stocks), against $5{,}700$ years of tags ($19$ years for 300 stocks).",
    "values": [
     "M:runs/primary/records/days_per_year",
     "=2 * (0.80 - 0.05) ** 2 / v('M:runs/primary/Q1/price_rate_per_stock_day') / v('M:runs/primary/records/days_per_year')",
@@ -331,9 +331,10 @@
   },
   {
    "doc": "main",
-   "text": "(Wald $p = 2 \\times 10^{-49}$;",
+   "text": "(Wald test, centred bootstrap $p = 0.001$, the floor with $999$ resamples;",
    "values": [
-    "DEV:equal_impact/block20/p_chi2"
+    "DEV:equal_impact/block20/p_bootstrap",
+    "DEV:equal_impact/block20/B_used"
    ]
   },
   {
@@ -361,7 +362,7 @@
   },
   {
    "doc": "main",
-   "text": "Per stock-day, tags carry $6.4 \\times 10^{5}$ times the information of prices with price-limit days excluded and $4.4 \\times 10^{6}$ times under first differencing ($4.8 \\times 10^{5}$ in the baseline).",
+   "text": "Per stock-day, tags carry $6.4 \\times 10^{5}$ times the information of prices with price-limit days excluded and $4.4 \\times 10^{6}$ times under first differencing ($4.8 \\times 10^{5}$ in that table's re-extracted baseline).",
    "values": [
     "DEV:specs/limit_excluded/Q1/information_ratio_tags_to_prices",
     "DEV:specs/first_differenced/Q1/information_ratio_tags_to_prices",
@@ -415,7 +416,7 @@
   },
   {
    "doc": "main",
-   "text": "The reported $p = 0.000$ is rounded: no centred bootstrap resample out of $9{,}999$ reached the observed $\\bar R^2_{\\mathrm{OOS}}$, so $p < 10^{-4}$.",
+   "text": "The reported $p = 0.000$ is rounded: no centred bootstrap resample out of $9{,}999$ reached the observed $\\bar R^2_{\\mathrm{OOS}}$, so $p \\le 10^{-4}$.",
    "values": [
     "HR:primary_block20/p_one_sided",
     "HR:primary_block20/B",
@@ -996,11 +997,13 @@
   },
   {
    "doc": "supp",
-   "text": "``$p = 0.000$'' means that no centred resample out of $9{,}999$ reached $\\bar R^2_{\\mathrm{OOS}}$ ($p < 10^{-4}$).",
+   "text": "``$p = 0.000$'' means that no centred resample out of $9{,}999$ reached $\\bar R^2_{\\mathrm{OOS}}$ ($p \\le 10^{-4}$; for the diagnostics, out of $1{,}999$, $p \\le 5 \\times 10^{-4}$).",
    "values": [
     "HR:primary_block20/p_one_sided",
     "HR:primary_block20/B",
-    "=1 / (v('HR:primary_block20/B') + 1)"
+    "=1 / (v('HR:primary_block20/B') + 1)",
+    "HO:diagnostics/B",
+    "=1 / (v('HO:diagnostics/B') + 1)"
    ]
   },
   {
@@ -1010,6 +1013,13 @@
     "#the factor two in the cap's definition (a design constant)",
     "A1A:configs/T_g0.00_tight_panel/H_Foreign/min",
     "A1A:configs/T_g0.00_tight_panel/H_Foreign/max"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "A longer bootstrap block changes no sign (widths by at most $27\\%$).",
+   "values": [
+    "=100 * max(abs((v('DEV:block60/bootstrap/ci/%s/ci95[1]' % k) - v('DEV:block60/bootstrap/ci/%s/ci95[0]' % k)) / (v('DEV:specs/baseline/bootstrap/ci/%s/ci95[1]' % k) - v('DEV:specs/baseline/bootstrap/ci/%s/ci95[0]' % k)) - 1) for k in ('r_Foreign', 'r_Trust', 'r_Dealers', 'w_Foreign', 'w_Trust', 'w_Dealers', 'H_Foreign', 'H_Trust', 'H_Dealers', 'kappa'))"
    ]
   }
  ]

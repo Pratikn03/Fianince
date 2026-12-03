@@ -10,16 +10,17 @@ Public replication archive, LaTeX manuscript sources, pre-registered empirical p
 
 ## Primary Manuscripts (`pdf_delivered/`)
 
-### 1. Paper 1 (*JEDC* Submission) — *Observationally Equivalent Algorithms: What Prices Reveal About Trader Populations, and What Supervisors Need*
+### 1. Paper 1 (*JEDC* Submission) — *Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision*
 **Authors:** Pratik Niroula, Prashant Niroula, and Sujan Khatiwada (November 2026)
 
-- **Main Manuscript (28 pp.):** [`pdf_delivered/Paper1_JEDC_main.pdf`](pdf_delivered/Paper1_JEDC_main.pdf)
-- **Online Supplement (107 pp.):** [`pdf_delivered/Paper1_JEDC_online_supplement.pdf`](pdf_delivered/Paper1_JEDC_online_supplement.pdf)
-- **Combined Manuscript + Supplement (135 pp.):** [`pdf_delivered/Paper1_JEDC_main_and_supplement.pdf`](pdf_delivered/Paper1_JEDC_main_and_supplement.pdf)
-- **Lean Statements Companion (23 pp.):** [`pdf_delivered/Paper1_Lean_Statements.pdf`](pdf_delivered/Paper1_Lean_Statements.pdf)
+- **Main Manuscript (37 pp.):** [`pdf_delivered/Paper1_JEDC_main.pdf`](pdf_delivered/Paper1_JEDC_main.pdf)
+- **Online Supplement (80 pp.):** [`pdf_delivered/Paper1_JEDC_online_supplement.pdf`](pdf_delivered/Paper1_JEDC_online_supplement.pdf)
+- **Combined Manuscript + Supplement (117 pp.):** [`pdf_delivered/Paper1_SSRN.pdf`](pdf_delivered/Paper1_SSRN.pdf) (the same file is also saved as `Paper1_JEDC_main_and_supplement.pdf`)
+- **Anonymous submission copy (117 pp.):** [`pdf_delivered/Paper1_JEDC_anonymous_submission.pdf`](pdf_delivered/Paper1_JEDC_anonymous_submission.pdf)
+- **Technical Appendix (44 pp.):** [`pdf_delivered/Paper1_Technical_Appendix.pdf`](pdf_delivered/Paper1_Technical_Appendix.pdf)
+- **Lean Statements Companion (114 pp.):** [`pdf_delivered/Paper1_Lean_Statements.pdf`](pdf_delivered/Paper1_Lean_Statements.pdf)
 - **Companion Working Papers:**
-  - Extended SSRN Working Paper: [`pdf_delivered/Paper1_ssrn_complete.pdf`](pdf_delivered/Paper1_ssrn_complete.pdf)
-  - Full Archival Working Paper: [`pdf_delivered/Paper1_full_working_paper.pdf`](pdf_delivered/Paper1_full_working_paper.pdf)
+  - Earlier journal version, superseded (kept as a CI rebuild baseline): [`research_extension/paper1_publication_revision/pdfs/`](research_extension/paper1_publication_revision/pdfs/)
   - Companion Note (Breach Cascades & Nonlinear Rules): [`pdf_delivered/paper1b_companion.pdf`](pdf_delivered/paper1b_companion.pdf)
 
 **Summary:** Characterizes the exact statistical and decision-theoretic boundary between what public market prices reveal about heterogeneous feedback-trading populations and what requires class-tagged or beneficial-owner-linked supervisory reporting. Establishes kernel sufficiency in both reduced-form and endogenous CARA-normal overlapping-generations inventory-dealer equilibria, proves the $(\Delta\eta)^{-(4K-2)}$ minimax sample-complexity barrier for separating colliding trader types alongside $O(\sigma^2\epsilon^{-2})$ parametric estimation of smooth market-wide functionals, proves Hunt–Stein minimax optimality of uniform cuts over unknown labelings, solves the strategic account-relabeling and surveillance-paradox games, and calibrates the identification gap to daily class-tagged institutional flows on the Taiwan Stock Exchange (TWSE).
@@ -55,13 +56,13 @@ Deterministic algebraic, combinatorial, game-theoretic, and spectral-approximati
 ```text
 .
 ├── pdf_delivered/                                  # Canonical compiled PDFs & Colab replication notebook
-│   ├── Paper1_JEDC_main.pdf                        # Paper 1 JEDC main manuscript (28 pp.)
-│   ├── Paper1_JEDC_online_supplement.pdf           # Paper 1 JEDC Online Supplement (107 pp.)
-│   ├── Paper1_JEDC_main_and_supplement.pdf         # Combined main + supplement (135 pp.)
-│   ├── Paper1_Lean_Statements.pdf                  # Elaborated Lean statements companion (23 pp.)
+│   ├── Paper1_JEDC_main.pdf                        # Paper 1 JEDC main manuscript (37 pp.)
+│   ├── Paper1_JEDC_online_supplement.pdf           # Paper 1 JEDC Online Supplement (80 pp.)
+│   ├── Paper1_JEDC_main_and_supplement.pdf         # Combined main + supplement (117 pp.)
+│   ├── Paper1_Lean_Statements.pdf                  # Elaborated Lean statements companion (114 pp.)
 │   └── P1_Round3_Referee_Sensitivity_Colab.ipynb   # Self-contained TWSE sensitivity & regime-split notebook
 ├── ceiling_suite/
-│   ├── papers/paper1_jedc_short/                   # Paper 1 JEDC builders (make_short.py, build_short.py) & 71-check audit
+│   ├── papers/paper1_jedc_short/                   # Paper 1 JEDC builders (make_short.py, build_short.py) & 76-check audit
 │   ├── p1_empirics/                                # TWSE T86/MI_INDEX executors, pre-registered specs, & unit tests
 │   ├── paper1/ & paper2/                           # Modular working-paper LaTeX sources
 │   └── REPLICATION_README.md                       # Guide to empirical notebooks and archived outputs
@@ -79,7 +80,7 @@ Deterministic algebraic, combinatorial, game-theoretic, and spectral-approximati
 ## Quick-Start Reproduction Commands
 
 ```bash
-# 1. Build Paper 1 JEDC Main (28 pp.) + Online Supplement (107 pp.) and run all 71 audit checks:
+# 1. Build Paper 1 JEDC Main (37 pp.) + Online Supplement (80 pp.) and run all 76 audit checks:
 .venv/bin/python ceiling_suite/papers/paper1_jedc_short/build_short.py
 .venv/bin/python ceiling_suite/papers/paper1_jedc_short/test_jedc_audit_runner.py
 

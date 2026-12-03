@@ -7,9 +7,10 @@
    references the supplement cites.
 3. Both are compiled in turn until the cross-references settle, and the logs are checked: no undefined or multiply
    defined references, no undefined citations, no overfull boxes.
-4. The PDFs go to pdf_delivered/ (repository root and ceiling_suite/papers/).
+4. The PDFs go to pdf_delivered/ at the repository root, the one tracked copy.
 
-Run: python ceiling_suite/papers/paper1_jedc_short/build_short.py   (after build_ssrn.py --pdf)
+Run: python ceiling_suite/papers/paper1_jedc_short/build_short.py
+(The supplement reads ../paper1_note/paper1b_companion.aux; if a fresh clone lacks it, it is built first.)
 """
 import re
 import shutil
@@ -371,6 +372,19 @@ def pdflatex(stem):
         raise SystemExit(f'pdflatex failed on {stem}')
 
 
+def companion_aux():
+    """The supplement cites the companion note through xr; a fresh clone has its source but not its .aux."""
+    note = HERE.parent / 'paper1_note'
+    if (note / 'paper1b_companion.aux').exists():
+        return
+    for _ in range(2):
+        r = subprocess.run(['pdflatex', '-interaction=nonstopmode', '-halt-on-error', 'paper1b_companion.tex'], cwd=note,
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            print(r.stdout[-3000:])
+            raise SystemExit('pdflatex failed on the companion note')
+
+
 def check(stem):
     log = (HERE / (stem + '.log')).read_text(errors='replace')
     problems = []
@@ -465,6 +479,8 @@ def main():
     print('cut_1202c:', cut_1202c.STATS)
     import improve_1203
     main_tex, doc, tech_doc = improve_1203.apply(main_tex, doc, tech_doc)
+    import improve_1203b  # second pass: remaining notation clashes and minor findings
+    main_tex, doc, tech_doc = improve_1203b.apply(main_tex, doc, tech_doc)
     print('improve_1203:', improve_1203.STATS)
     import lit_1203b
     main_tex = lit_1203b.main_text(main_tex)
@@ -476,6 +492,7 @@ def main():
     (HERE / (TECH + '.tex')).write_text(tech_doc)
     (HERE / (SUPP + '.tex')).write_text(doc)
     print(f'supplement: {n} references to the main text rewritten; {len(dropped)} uncited references dropped')
+    companion_aux()
     for _ in range(3):
         pdflatex(MAIN)
         pdflatex(SUPP)
@@ -525,7 +542,7 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
     })
     shutil.copyfile(ssrn, combined)
     combined_files = (combined.name, ssrn.name)
-    for dest in (ROOT / 'pdf_delivered', ROOT / 'ceiling_suite/papers/pdf_delivered'):
+    for dest in (ROOT / 'pdf_delivered',):  # the one tracked copy
         dest.mkdir(exist_ok=True)
         for f in (MAIN + '.pdf', SUPP + '.pdf', TECH + '.pdf', LEAN + '.pdf') + combined_files:
             shutil.copy(HERE / f, dest / f)
@@ -544,7 +561,7 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
         '/Title': 'Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision',
         '/Author': '',
     })
-    for dest in (ROOT / 'pdf_delivered', ROOT / 'ceiling_suite/papers/pdf_delivered'):
+    for dest in (ROOT / 'pdf_delivered',):  # the one tracked copy
         shutil.copy(anon, dest / anon.name)
     print(f'delivered: main {pages[MAIN]} pages, supplement {pages[SUPP]} pages, technical appendix {pages[TECH]} pages; anonymous copy written')
 

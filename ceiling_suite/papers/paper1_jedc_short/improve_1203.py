@@ -331,7 +331,9 @@ def anon_supplement(text):
 
 # ---------------------------------------------------------------------------------------------------------------
 # Lean scope (Lean auditor findings 1-5, 7-9, confirmed against the Lean sources). The claims register said three
-# results were "checked in full"; for each, a step is on paper. They move to rows that say which step.
+# results were "checked in full" while a step of each was on paper. Revisions 58 and 60 now prove Theorem 4.2 and
+# Proposition 7.6 as stated, so they stay in the list. Revision 59 proves the stability clause of Theorem 5.1 except
+# for signed weights that are small only in the norm of part (iv); that theorem moves to a row that says so.
 
 def _tt(name):
     return r'\texttt{' + name.replace('_', r'\_\allowbreak{}') + '}'
@@ -339,19 +341,14 @@ def _tt(name):
 
 def lean_scope(main, supp, tech):
     who = 'lean_scope'
-    # Supplement register: shorten the "checked in full" list and add rows that name the paper-only steps.
-    supp = _sub(supp, r"Thm.~\ref{M-n:ident}; Thm.~\ref{M-n:thm_inventory}; ", '', 1, who)
-    supp = _sub(supp, r"; Prop.~\ref{M-n:relabelmain} (Prop.~\ref{n:relabel}).}\\", r".}\\", 1, who)
-    rows = (r"Thm.~\ref{M-n:ident} & identical probe responses if and only if identical flow maps; equilibrium flows "
-            r"agree at every horizon if and only if the merged measures coincide & --- & composing the two equivalences "
-            r"(the economy's flow map substituted into the first)\\" + '\n'
-            r"Thm.~\ref{M-n:thm_inventory} & first-order conditions in both directions, innovation, benchmark, "
-            r"Stieltjes invariance in~(iii), uniform small-feedback expansion in~(iv) & --- & the Schur-stability "
-            r"clause of~(i) (a Perron--Frobenius step) and stability in~(iv) (continuity of eigenvalues)\\" + '\n'
-            r"Prop.~\ref{M-n:relabelmain} (Prop.~\ref{n:relabel}) & best response, welfare under tags, label gap, "
-            r"bounds in each case, monotonicity of each branch & --- & the case analysis that assembles the optimal "
-            r"policy (checked numerically by brute force); the definition of $V_C$ and, in~(ii), its continuity, "
-            r"strict monotonicity and limits, hence~(iii); the hiding share in~(i) when $m<0$\\" + '\n')
+    # Supplement register. Theorem 4.2 and Proposition 7.6 stay in the "checked in full" list: Revisions 58 and 60 state
+    # and prove them whole. Theorem 5.1 leaves the list, with a row that names the one step still on paper (Revision 59
+    # proves the stability clause for positive populations and for signed weights of small total variation).
+    supp = _sub(supp, r"Thm.~\ref{M-n:ident}; Thm.~\ref{M-n:thm_inventory}; ", r"Thm.~\ref{M-n:ident}; ", 1, who)
+    rows = (r"Thm.~\ref{M-n:thm_inventory} & first-order conditions in both directions, innovation, benchmark, "
+            r"Stieltjes invariance in~(iii), uniform small-feedback expansion in~(iv); Schur stability for positive "
+            r"weights with rates below $D$, and for signed weights of small total variation & --- & stability in~(iv) "
+            r"for signed weights that are small only in the norm of that part\\" + '\n')
     supp = _sub(supp, r"Thm.~\ref{thm:fragility} & discriminant positivity", rows + r"Thm.~\ref{thm:fragility} & discriminant positivity", 1, who)
     supp = _sub(supp, r"(1,454 named declarations; the axiom audit is in the replication archive)",
                 r"(1,454 named declarations; the axiom audit is in the replication archive) and to the standalone revision "
@@ -359,29 +356,35 @@ def lean_scope(main, supp, tech):
     supp = _sub(supp, r"(iii) from prices: innovation variance in a known band",
                 r"(i), and (iii) from prices: innovation variance in a known band", 1, who)
 
-    # Technical Appendix register: the same three rows, with declaration names.
+    # Technical Appendix register: the same results, with declaration names.
     tech = _sub(tech, r"p1\_\allowbreak{}kalman\_\allowbreak{}state\_\allowbreak{}first\_\allowbreak{}minimal\_\allowbreak{}dimension}) & --- & ---\\",
                 r"p1\_\allowbreak{}kalman\_\allowbreak{}state\_\allowbreak{}first\_\allowbreak{}minimal\_\allowbreak{}dimension}); "
                 r"identical probe responses if and only if identical flow maps (" + _tt('p1_general_identification_iff')
                 + r"), and equilibrium flows agree at every horizon if and only if the merged measures coincide ("
-                + _tt('p1_eq_unbounded_horizon_merged') + r") & --- & composing the two equivalences (the economy's "
-                r"flow map substituted into the first)\\", 1, who)
+                + _tt('p1_eq_unbounded_horizon_merged') + r"); the theorem as one statement, for the price path that "
+                r"model~\eqref{M-eq:baseline} produces from each probe sequence (" + _tt('thm_4_2_what_prices_identify')
+                + r") & --- & ---\\", 1, who)
     tech = _sub(tech, r"first-order conditions, innovation, benchmark,",
                 r"first-order conditions, sufficient and necessary (" + _tt('p1_inventory_necessity')
                 + r"), innovation, benchmark,", 1, who)
     tech = _sub(tech, r"p1\_\allowbreak{}inventory\_\allowbreak{}small\_\allowbreak{}feedback\_\allowbreak{}uniform}) & --- & ---\\",
-                r"p1\_\allowbreak{}inventory\_\allowbreak{}small\_\allowbreak{}feedback\_\allowbreak{}uniform}); the "
-                r"inequality at the core of the stability step (" + _tt('p1_eq_stability_K') + r") & --- & the "
-                r"Schur-stability clause of~(i) (a Perron--Frobenius step) and stability in~(iv) (continuity of "
-                r"eigenvalues)\\", 1, who)
+                r"p1\_\allowbreak{}inventory\_\allowbreak{}small\_\allowbreak{}feedback\_\allowbreak{}uniform}); Schur "
+                r"stability of the state dynamics for positive weights with rates below $D$ ("
+                + _tt('inventory_equilibrium_schur_stable') + r", from " + _tt('p1_eq_stability_K')
+                + r") and for signed weights of small total variation (" + _tt('inventory_schur_stable_of_abs')
+                + r") & --- & stability in~(iv) for signed weights that are small only in the norm of that part "
+                r"(continuity of eigenvalues)\\", 1, who)
     tech = _sub(tech, r"\texttt{tag\_\allowbreak{}welfare\_\allowbreak{}identity}) & --- & none beyond the model\\",
-                r"\texttt{tag\_\allowbreak{}welfare\_\allowbreak{}identity}); bounds in each case and monotonicity of "
-                r"each branch & --- & the case analysis that assembles the optimal policy "
-                r"(checked numerically by brute force); the definition of $V_C$ and, in Proposition~\ref{M-n:relabelmain}(ii), "
-                r"its continuity, strict monotonicity and limits, hence~(iii); the hiding share in~(i) when $m<0$\\", 1, who)
+                r"\texttt{tag\_\allowbreak{}welfare\_\allowbreak{}identity}); the game, its value $V_C$ and the whole "
+                r"proposition (" + ', '.join(_tt(n) for n in (
+                    'tag_welfare_isGreatest', 'hiding_share_interior_of_optimal', 'tagValue_continuousOn',
+                    'tagValue_strictMonoOn', 'tagValue_tendsto_zero', 'tagValue_tendsto_audit', 'tagValue_lt_audit',
+                    'audit_dominates_iff', 'cutoff_existsUnique'))
+                + r") & --- & none beyond the model\\", 1, who)
     tech = _sub(tech, r"\texttt{lipschitz\_transfer}) & none beyond the stated model\\",
-                r"\texttt{lipschitz\_transfer}) & the case analysis that assembles the optimal policy (checked "
-                r"numerically by brute force); the continuity, monotonicity and limits of $V_C$\\", 1, who)
+                r"\texttt{lipschitz\_transfer}); the optimal policy, $V_C$ and its continuity, monotonicity and limits "
+                r"(Revision~60, \texttt{tag\_welfare\_isGreatest} and the results listed in "
+                r"Table~\ref{tab:claims_full}) & none beyond the stated model\\", 1, who)
     tech = _sub(tech, r"(1,454 named declarations; axiom audit in \nolinkurl{formal_verification_receipt.json})",
                 r"(1,454 named declarations; axiom audit in \nolinkurl{formal_verification_receipt.json}) and to the "
                 r"standalone revision files compiled beside it, each with its own axiom receipt", 1, who)

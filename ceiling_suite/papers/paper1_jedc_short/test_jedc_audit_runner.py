@@ -319,7 +319,7 @@ def run_audit_checks():
 
     # Check 47: Prop 7.11 Stackelberg vs simultaneous game, GLRT, and Conclusion reconciliation
     check(47, "Prop 7.11 Stackelberg/simultaneous framing, GLRT, and Conclusion reconciliation",
-          r"\frac{4 c_{\mathrm{d}} \delta_0}{n \varpi L}" in supp_text and "Stackelberg" in main_text and r"simultaneous\_no\_pure\_ne" in supp_text,
+          r"\frac{4 c_{\mathrm{d}} \delta_0}{n \varpi \mathcal{L}}" in supp_text and "Stackelberg" in main_text and r"simultaneous\_no\_pure\_ne" in supp_text,
           "Confirmed Option A Proposition 7.11 Stackelberg/simultaneous game framing and GLRT scaling")
 
     # Check 48: Supplement S18.2 Proof of Theorem n:irr (with w_i>=0, a>=0) and S23 population Toeplitz fix
@@ -429,7 +429,7 @@ def run_audit_checks():
     check(65, "Theorem 7.3(ii) as machine-checked; two-sided bound of Theorem 7.11 proved",
           "lies above every root of $F(\\cdot; \\theta)$" in main_text
           and "the implicit function theorem gives $dD_\\theta/d\\theta$" not in main_text
-          and "contradicting $L\\varpi_2\\bar J > c_{\\mathrm{d}}\\delta_0^2$" in supp_text
+          and "contradicting $\\mathcal{L}\\varpi_2\\bar J > c_{\\mathrm{d}}\\delta_0^2$" in supp_text
           and "Cauchy's estimate gives $0 \\le h_t" not in main_text,
           "IVT version of (ii); renewal bound in 7.1(iii); two-sided proof present")
 
