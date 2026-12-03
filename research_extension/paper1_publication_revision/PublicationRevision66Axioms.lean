@@ -1,0 +1,23 @@
+import PublicationRevision66
+
+#print axioms Paper1Revision66.continuous_kappaMinus
+#print axioms Paper1Revision66.fragDisc_factor
+#print axioms Paper1Revision66.kappaMinus_pos_of_le
+#print axioms Paper1Revision66.kappaMinus_antitoneOn
+#print axioms Paper1Revision66.SM_pos
+#print axioms Paper1Revision66.SM_antitone
+#print axioms Paper1Revision66.fragG_pos_of_le
+#print axioms Paper1Revision66.continuousAt_fragG
+#print axioms Paper1Revision66.continuousAt_fragPsi
+#print axioms Paper1Revision66.fragPsi_one
+#print axioms Paper1Revision66.fragPsi_pos
+#print axioms Paper1Revision66.fragPsi_increases_at_Dmin
+#print axioms Paper1Revision66.fragPsi_maximizer
+#print axioms Paper1Revision66.lambda_crit_bounds
+#print axioms Paper1Revision66.equilibrium_exists_below
+#print axioms Paper1Revision66.no_equilibrium_above
+#print axioms Paper1Revision66.thm_S8_1_i
+#print axioms Paper1Revision66.branch_exists_of_FD_ne_zero
+#print axioms Paper1Revision66.thm_S8_1_branch
+#print axioms Paper1Revision66.thm_S8_1_branch_asymptotics
+#print axioms Paper1Revision66.fold_sensitivity_of_deriv_ne_zero

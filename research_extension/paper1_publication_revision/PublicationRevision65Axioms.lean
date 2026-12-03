@@ -1,0 +1,11 @@
+import PublicationRevision65
+
+#print axioms Paper1Revision65.errToeplitz_sub
+#print axioms Paper1Revision65.rentA_mulVec_sub2
+#print axioms Paper1Revision65.rentA_bilin_bound2
+#print axioms Paper1Revision65.rentQ_bilin_bound2
+#print axioms Paper1Revision65.value_diff_identity2
+#print axioms Paper1Revision65.rentValue_diff_le
+#print axioms Paper1Revision65.optimal_schedule_bounded
+#print axioms Paper1Revision65.eqhalt_ii_unconstrained
+#print axioms Paper1Revision65.eqhalt_ii_condition_example

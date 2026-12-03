@@ -1,0 +1,9 @@
+import PublicationRevision62
+
+#print axioms Paper1Revision62.minCertCount_spec
+#print axioms Paper1Revision62.minRecoveryCount_spec
+#print axioms Paper1Revision62.sep_every_recovery_count
+#print axioms Paper1Revision62.sep_minimal_counts
+#print axioms Paper1Revision62.sep_minimal_counts_unbounded
+#print axioms Paper1Revision62.minRecoveryCountE_eq
+#print axioms Paper1Revision62.sep_minimal_counts_ext

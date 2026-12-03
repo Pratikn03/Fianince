@@ -1,0 +1,17 @@
+import PublicationRevision64
+
+#print axioms Paper1Revision64.posEq_D_eq
+#print axioms Paper1Revision64.posEq_w_eq
+#print axioms Paper1Revision64.hardPair_exists
+#print axioms Paper1Revision64.hardPair_D
+#print axioms Paper1Revision64.hardPair_price_record
+#print axioms Paper1Revision64.hardPair_weight_gap
+#print axioms Paper1Revision64.hardPair_rate_gap
+#print axioms Paper1Revision64.recovery_decides
+#print axioms Paper1Revision64.price_only_recovery_lower
+#print axioms Paper1Revision64.tagged_recovers
+#print axioms Paper1Revision64.minTaggedCount_spec
+#print axioms Paper1Revision64.tagged_rate_recovers
+#print axioms Paper1Revision64.minTaggedRateCount_spec
+#print axioms Paper1Revision64.cor_eqdisclosure_ii_weights
+#print axioms Paper1Revision64.cor_eqdisclosure_ii_rates

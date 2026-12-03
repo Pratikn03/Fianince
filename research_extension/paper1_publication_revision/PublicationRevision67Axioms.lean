@@ -1,0 +1,9 @@
+import PublicationRevision67
+
+#print axioms Paper1Revision67.powers_decay_of_eigenvalues_lt_one
+#print axioms Paper1Revision67.inventoryStepShock_eq
+#print axioms Paper1Revision67.impulse_representation
+#print axioms Paper1Revision67.impulse_summable_of_schur
+#print axioms Paper1Revision67.inventory_variance_finite_of_equilibrium
+#print axioms Paper1Revision67.thm_S8_1_variance_finite_at_fold
+#print axioms Paper1Revision67.thm_S8_1_variance_finite_below

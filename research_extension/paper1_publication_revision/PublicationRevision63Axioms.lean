@@ -1,0 +1,13 @@
+import PublicationRevision63
+
+#print axioms Paper1Revision63.secMom_le
+#print axioms Paper1Revision63.klDiv_linLaw_gaussian_le
+#print axioms Paper1Revision63.lemma_S7_2_passive
+#print axioms Paper1Revision63.lemma_S7_2_passive_testing
+#print axioms Paper1Revision63.closedLoopB_l1
+#print axioms Paper1Revision63.closedLoopB_gap_l1
+#print axioms Paper1Revision63.nongauss_passive_closed_loop
+#print axioms Paper1Revision63.pair_taps_l1
+#print axioms Paper1Revision63.nongauss_passive_hard_pair
+#print axioms Paper1Revision63.nongauss_passive_hard_pair_length
+#print axioms Paper1Revision63.nongauss_passive_hard_pair_gaussian
