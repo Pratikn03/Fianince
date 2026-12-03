@@ -1,26 +1,31 @@
-"""P1H (NOT REGISTERED; under construction, 3 December 2026): the supervisory separation on wallet-tagged intraday data (specification: P1H_spec.md).
+"""P1H: the supervisory separation on wallet-tagged intraday data (specification: P1H_spec.md; registered in
+P1H_spec.json before the registered Test H1 was opened).
 
-Data: exactly the record of the registered Test H1 (thesis/evidence/h1_hyperliquid.py): its universe, its loaders, its
-valid-day rule and its evaluable-coin rule, all called unchanged. P1H reads no trade before H1 has been run and its
-result committed, and it runs once.
+Data: exactly the record of Test H1 (thesis/evidence/h1_hyperliquid.py): its universe, its loaders, its valid-day rule
+and its evaluable-coin rule, all called unchanged. P1H reads no trade before H1 has been run and its result committed,
+and it runs once.
 
 Per evaluable coin, on five-minute bars of its valid days (x_k: H1's displacement at the end of bar k, in basis points;
 flows in millions of dollars):
   tagged accounts  the ten accounts with the largest taker notional on valid days;
-  account rule     u_{j,k+1} = c_j + r_j u_{j,k} + w_j x_k + e      (u_j: account j's signed taker notional in a bar)
+  account rule     u_{j,k+1} = c_j + sum_{l=0..11} rho_{j,l} u_{j,k-l} + w_j x_k + e   (u_j: account j's signed taker notional)
   price equation   x_{k+1}   = c + sum_{l=1..12} a_l x_{k+1-l} + kappa F_k + e   (F: signed taker notional of all accounts)
-  contribution     H_j = kappa w_j / (1 - r_j), for accounts with |r_j| < 0.99;  f = sum_j H_j  (tagged feedback share)
-This is the form of the paper's Taiwan measurement (p1m_core.py), with accounts in place of classes. The information
+  contribution     H_j = kappa w_j / (1 - sum_l rho_{j,l}), where |sum_l rho_{j,l}| < 0.99;  f = sum_j H_j  (tagged feedback share)
+Twelve lags of the account's own flow keep order splitting from being read as feedback (with one lag, a simulated market
+with split orders and no feedback passed A3b). The paper's Taiwan measurement (p1m_core.py) uses one lag; that form is
+fitted too and feeds the measurements A2 and A3a, with accounts in place of classes. The information
 rates and the search over compositions that prices cannot tell apart use p1m_core's functions (A_of, kl_rate,
 q1_price, stationary) unchanged, and its tagged-record rate and range search written for any number of accounts.
 
-Primaries (constants below; all fixed at registration):
-  A1  median over evaluable coins of |f| is at least 0.05;
-  A2  tagged information rate / price information rate is at least 100 in at least 75% of evaluable coins, with a
-      one-sided binomial p against 1/2 below 0.05/3;
-  A3  the halt of the three largest tagged accounts: (a) in at least 75% of coins the price-consistent range of its
-      effect contains zero and reaches half of the estimated uniform-cut effect |f|; (b) in at least half of the coins
-      the tagged 95% interval of the effect excludes zero.
+Primaries (two; constants below; all fixed at registration):
+  A1   the median over evaluable coins of |f| is at least 0.05;
+  A3b  the halt of the three largest tagged accounts is pinned down by the tags: its tagged 95% interval excludes zero in
+       at least half of the evaluable coins, and it does so in more coins than a placebo in which each account's rule is
+       fitted to the next valid day's displacement, which it cannot have responded to (exact one-sided McNemar p below
+       0.05 / 2).
+Measurements, reported and not scored (in simulations they hold whether or not there is feedback):
+  A2   coins in which the tagged information rate is at least 100 times the price information rate;
+  A3a  coins in which the price-consistent range of the halt effect contains zero and reaches half of |f|.
 Usage: python p1h_executor.py --selftest   (synthetic data only);   p1h_executor.run(out_dir, counter=...)   (once).
 """
 from __future__ import annotations
@@ -54,9 +59,9 @@ PIPELINE = (("p1h_executor.py", HERE / "p1h_executor.py"), ("p1m_core.py", HERE 
             ("P1H_spec.md", HERE / "P1H_spec.md"), ("P1H_Colab.ipynb", HERE / "P1H_Colab.ipynb"))
 
 L_LAGS, TOP_K, HALT_K, DELAY = 12, 10, 3, 1
-A1_MIN, A2_FACTOR, SHARE, A3B_SHARE, ALPHA, N_PRIMARY = 0.05, 100.0, 0.75, 0.5, 0.05, 3
+A1_MIN, A2_FACTOR, A3B_SHARE, ALPHA, N_PRIMARY = 0.05, 100.0, 0.5, 0.05, 2
 B_BOOT, SEED, R_MAX, J0 = H.B_BOOT, H.SEED, PM.R_MAX, PM.J0
-BURN, N_RANDOM, MAXITER, MIN_DRAWS = 48, 8, 300, 0.9
+BURN, N_RANDOM, MAXITER, MIN_DRAWS, LONG_LAGS = 48, 8, 300, 0.9, 12
 
 
 # ------------------------------------------------------------------------------------------------------- data
@@ -121,50 +126,73 @@ def _solve(A, b):
 
 
 def estimate(fr, j):
-    """Point estimates and H1's day-block bootstrap (same resampled days for every equation of the coin)."""
+    """Point estimates and H1's day-block bootstrap (same resampled days for every equation of the coin).
+    Primary account rule: twelve lags of the account's own flow, so that order splitting is not read as feedback.
+    The one-lag rule (the Taiwan form) is fitted as well; the measurements A2 and A3a use it."""
     rows = _rows(fr)
     n_acc, n_days = len(fr["accounts"]), len(rows)
-    Ap, bp, Aa, ba = [], [], [], []
-    for r in rows:
-        X = np.column_stack([np.ones(len(r["k"])), r["lags"], r["F"]])
+    Ap, bp, Aa, ba, Ac, bc, A1, b1 = [], [], [], [], [], [], [], []
+    for d, r in enumerate(rows):
+        one = np.ones(len(r["k"]))
+        X = np.column_stack([one, r["lags"], r["F"]])
         Ap.append(X.T @ X); bp.append(X.T @ r["y"])
-        A_, b_ = [], []
+        U = fr["U"][r["date"]]
+        xp = fr["x"][rows[(d + 1) % n_days]["date"]][r["k"]]      # placebo: the next valid day's displacement, same bars
+        okp = np.isfinite(xp)
+        A_, b_, C_, c_, D_, d_ = [], [], [], [], [], []
         for i in range(n_acc):
-            Z = np.column_stack([np.ones(len(r["k"])), r["u0"][i], r["lags"][:, 0]])
+            own = np.column_stack([U[i, r["k"] - l] for l in range(LONG_LAGS)])
+            Z = np.column_stack([one, own, r["lags"][:, 0]])
             A_.append(Z.T @ Z); b_.append(Z.T @ r["u1"][i])
-        Aa.append(A_); ba.append(b_)
-    Ap, bp, Aa, ba = np.stack(Ap), np.stack(bp), np.array(Aa), np.array(ba)
+            Zp = np.column_stack([one[okp], own[okp], xp[okp]])
+            C_.append(Zp.T @ Zp); c_.append(Zp.T @ r["u1"][i][okp])
+            Z1 = np.column_stack([one, r["u0"][i], r["lags"][:, 0]])
+            D_.append(Z1.T @ Z1); d_.append(Z1.T @ r["u1"][i])
+        Aa.append(A_); ba.append(b_); Ac.append(C_); bc.append(c_); A1.append(D_); b1.append(d_)
+    Ap, bp = np.stack(Ap), np.stack(bp)
+    Aa, ba, Ac, bc, A1, b1 = (np.array(v) for v in (Aa, ba, Ac, bc, A1, b1))
     rng = np.random.default_rng([SEED, j])
     W = np.vstack([np.ones(n_days)] + [np.bincount(rng.integers(0, n_days, n_days), minlength=n_days)
                                        for _ in range(B_BOOT)]).astype(float)
+    fit = lambda w, A, b: np.array([_solve(np.tensordot(w, A[:, i], 1), np.tensordot(w, b[:, i], 1)) for i in range(n_acc)])
+
+    def contributions(kap, co):
+        """H_j = kappa w_j / (1 - sum of own-flow coefficients), where that sum is below R_MAX in absolute value."""
+        rho, w = co[:, 1:-1].sum(1), co[:, -1]
+        return np.where(np.abs(rho) < R_MAX, kap * w / (1 - rho), np.nan)
     draws = []
     for w in W:
         bprice = _solve(np.tensordot(w, Ap, 1), np.tensordot(w, bp, 1))
-        acc = np.array([_solve(np.tensordot(w, Aa[:, i], 1), np.tensordot(w, ba[:, i], 1)) for i in range(n_acc)])
-        draws.append((bprice, acc))
-    bprice, acc = draws[0]
-    th_all = {"a": bprice[1:1 + L_LAGS], "kappa": float(bprice[-1]), "r": acc[:, 1], "w": acc[:, 2]}
-    adm = np.abs(th_all["r"]) < R_MAX
-    Hj = np.where(adm, th_all["kappa"] * th_all["w"] / (1 - th_all["r"]), np.nan)
+        draws.append((bprice, fit(w, Aa, ba), fit(w, Ac, bc)))
+    bprice, acc, plc = draws[0]
+    Hj = contributions(bprice[-1], acc)
+    adm = np.isfinite(Hj)
 
-    def summary(bp_, ac_):
-        r, w, kap = ac_[:, 1], ac_[:, 2], bp_[-1]
-        h = np.where(np.abs(r) < R_MAX, kap * w / (1 - r), np.nan)
-        return h, np.nansum(np.where(adm, h, 0.0)) if np.isfinite(h[adm]).all() else np.nan, \
-            h[:HALT_K].sum() if np.isfinite(h[:HALT_K]).all() else np.nan
-    boot = [summary(*d) for d in draws[1:]]
-    fb, tb = np.array([b[1] for b in boot]), np.array([b[2] for b in boot])
-    wb = np.array([d[1][:, 2] for d in draws[1:]])
+    def summary(bp_, co):
+        h = contributions(bp_[-1], co)
+        return (np.sum(h[adm]) if np.isfinite(h[adm]).all() else np.nan,
+                h[:HALT_K].sum() if np.isfinite(h[:HALT_K]).all() else np.nan)
+    fb, tb = np.array([summary(d[0], d[1]) for d in draws[1:]]).T
+    pb = np.array([summary(d[0], d[2])[1] for d in draws[1:]])
+    wb = np.array([d[1][:, -1] for d in draws[1:]])
 
     def ci(v):
         v = v[np.isfinite(v)]
         return [float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))] if len(v) >= MIN_DRAWS * B_BOOT else [np.nan, np.nan]
-    # residuals of the account equations at the point estimates, for the tagged-record rate
-    res = np.concatenate([r["u1"] - (acc[:, [0]] + acc[:, [1]] * r["u0"] + acc[:, [2]] * r["lags"][:, 0][None, :]) for r in rows], 1)
-    return {"rows": rows, "theta_all": th_all, "admissible": adm, "H": Hj, "f": float(np.nansum(Hj)),
-            "f_ci": ci(fb), "top_ok": bool(adm[:HALT_K].all()), "H_top": float(Hj[:HALT_K].sum()) if adm[:HALT_K].all() else np.nan,
-            "H_top_ci": ci(tb), "w_ci": [ci(wb[:, i]) for i in range(n_acc)], "resid": res,
-            "n_rows": int(sum(len(r["k"]) for r in rows)), "sum_a": float(th_all["a"].sum())}
+    # the one-lag rule (Taiwan form), for the measurements and as a secondary figure
+    one_lag = fit(W[0], A1, b1)
+    th1 = {"a": bprice[1:1 + L_LAGS], "kappa": float(bprice[-1]), "r": one_lag[:, 1], "w": one_lag[:, 2]}
+    adm1 = np.abs(th1["r"]) < R_MAX
+    H1 = np.where(adm1, th1["kappa"] * th1["w"] / (1 - th1["r"]), np.nan)
+    res = np.concatenate([r["u1"] - (one_lag[:, [0]] + one_lag[:, [1]] * r["u0"] + one_lag[:, [2]] * r["lags"][:, 0][None, :])
+                          for r in rows], 1)
+    f_plc = summary(bprice, plc)[0]
+    return {"rows": rows, "kappa": float(bprice[-1]), "sum_own": acc[:, 1:-1].sum(1), "w": acc[:, -1], "admissible_primary": adm,
+            "H": Hj, "f": float(np.nansum(Hj)), "f_ci": ci(fb), "H_top": float(Hj[:HALT_K].sum()) if adm[:HALT_K].all() else np.nan,
+            "H_top_ci": ci(tb), "H_top_placebo_ci": ci(pb), "f_placebo": float(f_plc) if np.isfinite(f_plc) else np.nan,
+            "w_ci": [ci(wb[:, i]) for i in range(n_acc)],
+            "theta_all": th1, "admissible": adm1, "top_ok": bool(adm1[:HALT_K].all()), "f_one_lag": float(np.nansum(H1)),
+            "resid": res, "n_rows": int(sum(len(r["k"]) for r in rows)), "sum_a": float(th1["a"].sum())}
 
 
 def theta_of(est):
@@ -292,29 +320,36 @@ def coin_eval(fr, j, n_random=N_RANDOM):
     est = estimate(fr, j)
     th = theta_of(est)
     out = {"n_days": len(fr["valid"]), "n_rows": est["n_rows"], "accounts": fr["accounts"], "notional": fr["notional"],
-           "kappa": th["kappa"], "sum_a": est["sum_a"], "r": est["theta_all"]["r"].tolist(), "w": est["theta_all"]["w"].tolist(),
-           "w_ci": est["w_ci"], "admissible": est["admissible"].tolist(), "H": est["H"].tolist(), "f": est["f"],
-           "f_ci": est["f_ci"], "H_top": est["H_top"], "H_top_ci": est["H_top_ci"],
+           "kappa": est["kappa"], "sum_a": est["sum_a"], "sum_own": est["sum_own"].tolist(), "w": est["w"].tolist(),
+           "w_ci": est["w_ci"], "admissible": est["admissible_primary"].tolist(), "H": est["H"].tolist(), "f": est["f"],
+           "one_lag": {"r": est["theta_all"]["r"].tolist(), "w": est["theta_all"]["w"].tolist(), "f": est["f_one_lag"]},
+           "f_ci": est["f_ci"], "H_top": est["H_top"], "H_top_ci": est["H_top_ci"], "H_top_placebo_ci": est["H_top_placebo_ci"],
+           "f_placebo": est["f_placebo"],
            "vol_bp": float(np.std(np.concatenate([r["y"] - r["lags"][:, 0] for r in est["rows"]])))}
     ok = bool(est["admissible"].sum() >= 2 and np.isfinite(th["kappa"]) and np.all(np.isfinite(th["a"])))
     out["stationary"] = bool(ok and PM.stationary(th)[0])
     out["A2_pass"] = out["A3a_pass"] = False
     if out["stationary"]:
-        pr = PM.q1_price(th); tg = tag_rate(th, est)
-        out.update({"price_rate": pr["rate"], "tag_rate": tg["rate"], "single_memory_price": pr["R"], "single_memory_tags": tg["R"],
-                    "info_ratio": (tg["rate"] / pr["rate"]) if pr["rate"] > 0 else (float("inf") if tg["rate"] > 0 else 0.0)})
-        out["A2_pass"] = bool(out["info_ratio"] >= A2_FACTOR)
-        if est["top_ok"]:
-            top_idx = [int(i) for i in np.cumsum(est["admissible"])[:HALT_K] - 1]
-            Hh = th["kappa"] * th["w"] / (1 - th["r"])
-            m = 1 - est["sum_a"]
-            hbar = max(m if m >= 0.01 else 0.01, 2 * float(np.abs(Hh).max()))
-            rg = halt_range(th, top_idx, est["n_rows"], hbar, [SEED, j, 1], 0.5 * abs(est["f"]), n_random)
-            out["halt_range"] = rg
-            out["A3a_pass"] = bool(rg["min"] <= 0 <= rg["max"] and max(abs(rg["min"]), abs(rg["max"])) >= 0.5 * abs(est["f"]))
-    c = est["H_top_ci"]
-    out["A3b_pass"] = bool(np.isfinite(c[0]) and (c[0] > 0 or c[1] < 0))
-    out["f_ci_excludes_zero"] = bool(np.isfinite(est["f_ci"][0]) and (est["f_ci"][0] > 0 or est["f_ci"][1] < 0))
+        try:                                              # measurements: an error here is recorded, never fatal
+            pr = PM.q1_price(th); tg = tag_rate(th, est)
+            out.update({"price_rate": pr["rate"], "tag_rate": tg["rate"], "single_memory_price": pr["R"],
+                        "single_memory_tags": tg["R"],
+                        "info_ratio": (tg["rate"] / pr["rate"]) if pr["rate"] > 0 else (float("inf") if tg["rate"] > 0 else 0.0)})
+            out["A2_pass"] = bool(out["info_ratio"] >= A2_FACTOR)
+            if est["top_ok"]:
+                top_idx = [int(i) for i in np.cumsum(est["admissible"])[:HALT_K] - 1]
+                Hh = th["kappa"] * th["w"] / (1 - th["r"])
+                m = 1 - est["sum_a"]
+                hbar = max(m if m >= 0.01 else 0.01, 2 * float(np.abs(Hh).max()))
+                need = 0.5 * abs(est["f_one_lag"])
+                rg = halt_range(th, top_idx, est["n_rows"], hbar, [SEED, j, 1], need, n_random)
+                out["halt_range"] = rg
+                out["A3a_pass"] = bool(rg["min"] <= 0 <= rg["max"] and max(abs(rg["min"]), abs(rg["max"])) >= need)
+        except Exception as err:                          # noqa: BLE001
+            out["measurement_error"] = repr(err)[:200]
+    excl = lambda c: bool(np.isfinite(c[0]) and (c[0] > 0 or c[1] < 0))
+    out["A3b_pass"], out["A3b_placebo_pass"] = excl(est["H_top_ci"]), excl(est["H_top_placebo_ci"])
+    out["f_ci_excludes_zero"] = excl(est["f_ci"])
     return out
 
 
@@ -323,26 +358,34 @@ def evaluate(per):
     n = len(ev); out = {"n_evaluable": n, "void": n < H.MIN_COINS}
     if out["void"]:
         return out
-    need = math.ceil(SHARE * n); need_b = math.ceil(A3B_SHARE * n)
+    need_b = math.ceil(A3B_SHARE * n)
     med = float(np.median([abs(v["f"]) for v in ev.values()]))
-    a2 = sum(v["A2_pass"] for v in ev.values()); p2 = float(stats.binom.sf(a2 - 1, n, 0.5))
-    a3a = sum(v["A3a_pass"] for v in ev.values()); a3b = sum(v["A3b_pass"] for v in ev.values())
-    fs = np.array([v["f"] for v in ev.values()]); vol = np.array([v["vol_bp"] for v in ev.values()])
-    Hs = np.array([h for v in ev.values() for h in v["H"] if h is not None and np.isfinite(h)])
-    tot = lambda v, sel: sum(nn for nn, c in zip(v["notional"], v["w_ci"]) if sel(c)) / max(sum(v["notional"]), 1e-300)
-    out.update({"threshold_count": need, "median_abs_f": med, "A1_pass": bool(med >= A1_MIN),
-                "A2_count": a2, "A2_p": p2, "A2_pass": bool(a2 >= need and p2 < ALPHA / N_PRIMARY),
-                "A3a_count": a3a, "A3b_count": a3b, "A3b_threshold": need_b,
-                "A3_pass": bool(a3a >= need and a3b >= need_b),
+    a3b = sum(v["A3b_pass"] for v in ev.values()); plc = sum(v["A3b_placebo_pass"] for v in ev.values())
+    b = sum(v["A3b_pass"] and not v["A3b_placebo_pass"] for v in ev.values())
+    c = sum(v["A3b_placebo_pass"] and not v["A3b_pass"] for v in ev.values())
+    p = float(stats.binom.sf(b - 1, b + c, 0.5)) if b + c else 1.0
+    fs = np.array([v["f"] for v in ev.values()]); vol = np.array([v.get("vol_bp", np.nan) for v in ev.values()])
+    Hs = np.array([h for v in ev.values() for h in v.get("H", []) if h is not None and np.isfinite(h)])
+    tot = lambda v, sel: sum(nn for nn, ci_ in zip(v["notional"], v["w_ci"]) if sel(ci_)) / max(sum(v["notional"]), 1e-300)
+    full = [v for v in ev.values() if "error" not in v]
+    med_of = lambda key: float(np.nanmedian([abs(v.get(key, np.nan)) for v in full])) if full else None
+    out.update({"median_abs_f": med, "A1_pass": bool(med >= A1_MIN),
+                "A3b_count": a3b, "A3b_threshold": need_b, "A3b_placebo_count": plc, "mcnemar_b": b, "mcnemar_c": c,
+                "A3b_p": p, "A3b_pass": bool(a3b >= need_b and b > c and p < ALPHA / N_PRIMARY),
+                "measurements": {"A2_count": sum(v["A2_pass"] for v in ev.values()),
+                                 "median_info_ratio": float(np.nanmedian([v.get("info_ratio", np.nan) for v in ev.values()])),
+                                 "A3a_count": sum(v["A3a_pass"] for v in ev.values()),
+                                 "coins_stationary": sum(v.get("stationary", False) for v in ev.values()),
+                                 "coins_with_error": sum("error" in v for v in ev.values())},
                 "secondary": {
                     "f_by_coin": {s: v["f"] for s, v in ev.items()},
-                    "coins_f_ci_excludes_zero": sum(v["f_ci_excludes_zero"] for v in ev.values()),
+                    "coins_f_ci_excludes_zero": sum(v.get("f_ci_excludes_zero", False) for v in ev.values()),
+                    "median_abs_f_placebo": med_of("f_placebo"),
+                    "median_abs_f_one_lag": float(np.nanmedian([abs(v["one_lag"]["f"]) for v in full])) if full else None,
                     "H_quantiles": [float(q) for q in np.percentile(Hs, [5, 25, 50, 75, 95])] if len(Hs) else None,
-                    "median_contrarian_share": float(np.median([tot(v, lambda c: np.isfinite(c[1]) and c[1] < 0) for v in ev.values()])),
-                    "median_momentum_share": float(np.median([tot(v, lambda c: np.isfinite(c[0]) and c[0] > 0) for v in ev.values()])),
-                    "corr_abs_f_volatility": float(stats.spearmanr(np.abs(fs), vol)[0]) if n > 2 else None,
-                    "median_info_ratio": float(np.median([v.get("info_ratio", np.nan) for v in ev.values()])),
-                    "coins_stationary": sum(v["stationary"] for v in ev.values())}})
+                    "median_contrarian_share": float(np.median([tot(v, lambda q: np.isfinite(q[1]) and q[1] < 0) for v in full])) if full else None,
+                    "median_momentum_share": float(np.median([tot(v, lambda q: np.isfinite(q[0]) and q[0] > 0) for v in full])) if full else None,
+                    "corr_abs_f_volatility": float(stats.spearmanr(np.abs(fs), vol, nan_policy="omit")[0]) if n > 2 else None}})
     return out
 
 
@@ -350,12 +393,12 @@ def numbers_tex(e):
     if e["void"]:
         return "% generated by p1h_executor.py\n\\newcommand{\\PoneHVoid}{void}\n"
     v = lambda k: "passed" if e[k] else "failed"
+    m = e["measurements"]
     return "\n".join(["% generated by p1h_executor.py; do not edit",
-                      f"\\newcommand{{\\PoneHCoins}}{{{e['n_evaluable']}}}\\newcommand{{\\PoneHNeed}}{{{e['threshold_count']}}}",
-                      f"\\newcommand{{\\PoneHMedianF}}{{{e['median_abs_f']:.4f}}}\\newcommand{{\\PoneHAtwoCount}}{{{e['A2_count']}}}",
-                      f"\\newcommand{{\\PoneHAthreeA}}{{{e['A3a_count']}}}\\newcommand{{\\PoneHAthreeB}}{{{e['A3b_count']}}}",
-                      f"\\newcommand{{\\PoneHAone}}{{{v('A1_pass')}}}\\newcommand{{\\PoneHAtwo}}{{{v('A2_pass')}}}"
-                      f"\\newcommand{{\\PoneHAthree}}{{{v('A3_pass')}}}"]) + "\n"
+                      f"\\newcommand{{\\PoneHCoins}}{{{e['n_evaluable']}}}\\newcommand{{\\PoneHMedianF}}{{{e['median_abs_f']:.4f}}}",
+                      f"\\newcommand{{\\PoneHHalt}}{{{e['A3b_count']}}}\\newcommand{{\\PoneHHaltPlacebo}}{{{e['A3b_placebo_count']}}}",
+                      f"\\newcommand{{\\PoneHInfoCoins}}{{{m['A2_count']}}}\\newcommand{{\\PoneHRangeCoins}}{{{m['A3a_count']}}}",
+                      f"\\newcommand{{\\PoneHAone}}{{{v('A1_pass')}}}\\newcommand{{\\PoneHAthreeB}}{{{v('A3b_pass')}}}"]) + "\n"
 
 
 # ------------------------------------------------------------------------------------------------------- gate and run
@@ -379,25 +422,46 @@ def h1_done():
     return bool(H.RESULT.exists() and json.loads(H.COUNTER.read_text()).get("opens") == 1)
 
 
-def run(out_dir, counter=COUNTER, skip_gate=False, today=None, n_random=N_RANDOM, log=print):
+def failed_coin(fr, err):
+    """A coin whose estimation raises an error stays evaluable and counts against both primaries (f = 0, no interval)."""
+    return {"n_days": len(fr.get("valid", [])), "error": repr(err)[:300], "f": 0.0, "notional": fr.get("notional", []),
+            "w_ci": [], "A2_pass": False, "A3a_pass": False, "A3b_pass": False, "A3b_placebo_pass": False}
+
+
+def run(out_dir, counter=COUNTER, skip_gate=False, today=None, n_random=N_RANDOM, resume=False, log=print):
+    """The registered run. A failure while reading files stops it; it is then continued with resume=True (the counter
+    stays at 1, coins already done are kept in P1H_partial.json and are not computed again)."""
     spec, sha, reg = gate(skip_gate)
     if not skip_gate:
         assert h1_done(), "H1 has not been run and committed; P1H runs only after it"
-    dg = H.data_gate(out_dir, today)
-    log(f"data gate: {dg}")
-    assert dg["opens"] or skip_gate, "H1's opening rule has not fired"
-    if not skip_gate:
-        c = json.loads(Path(counter).read_text()); assert c["opens"] == 0, "P1H was already opened; it runs once"
-        Path(counter).write_text(json.dumps({"opens": 1, "spec_sha256": sha, "registration_commit": reg,
-                                             "opened_utc": datetime.now(timezone.utc).isoformat(), "data_gate": dg}, indent=2) + "\n")
+    part = Path(out_dir) / "P1H_partial.json"
+    if resume:
+        c = json.loads(Path(counter).read_text()); assert c["opens"] == 1 and part.exists(), "nothing to resume"
+        saved = json.loads(part.read_text()); dg, per = saved["data_gate"], saved["per_coin"]
+    else:
+        dg = H.data_gate(out_dir, today)
+        log(f"data gate: {dg}")
+        assert dg["opens"] or skip_gate, "H1's opening rule has not fired"
+        if not skip_gate:
+            c = json.loads(Path(counter).read_text()); assert c["opens"] == 0, "P1H was already opened; it runs once"
+            Path(counter).write_text(json.dumps({"opens": 1, "spec_sha256": sha, "registration_commit": reg,
+                                                 "opened_utc": datetime.now(timezone.utc).isoformat(), "data_gate": dg}, indent=2) + "\n")
+        per = {}
+        part.write_text(json.dumps({"data_gate": dg, "per_coin": per}))
     syms = json.loads((Path(out_dir) / "H1_universe.json").read_text())["symbols"]
     dates = [d for d in H.collected_dates(out_dir) if d < dg["today"]]
-    per = {}
     for j, s in enumerate(syms):
-        per[s] = coin_eval(coin_frames(out_dir, s, dates), j, n_random)
+        if s in per:
+            continue
+        fr = coin_frames(out_dir, s, dates)               # an error here (files) stops the run; resume it
+        try:
+            per[s] = coin_eval(fr, j, n_random)
+        except Exception as err:                          # noqa: BLE001
+            per[s] = failed_coin(fr, err)
+        part.write_text(json.dumps({"data_gate": dg, "per_coin": per}, default=float))
         v = per[s]
-        log(f"  {s}: days={v['n_days']} f={v.get('f')} ratio={v.get('info_ratio')} A2={v.get('A2_pass')} "
-            f"A3a={v.get('A3a_pass')} A3b={v.get('A3b_pass')}")
+        log(f"  {s}: days={v['n_days']} f={v.get('f')} halt interval excludes zero={v.get('A3b_pass')} "
+            f"placebo={v.get('A3b_placebo_pass')} ratio={v.get('info_ratio')} {v.get('error', '')}")
     res = {"test": "P1H", "spec_sha256": sha, "registration_commit": reg, "run_utc": datetime.now(timezone.utc).isoformat(),
            "data_gate": dg, "symbols": syms, "per_coin": per, "evaluation": evaluate(per)}
     for path in {Path(out_dir) / RESULT.name, RESULT}:
@@ -415,7 +479,12 @@ SCENARIOS = {  # the paper's model with known rules; kappa in bp per $ million, 
                     "w": [0.0] * 10, "sd_u": 0.3, "sd_n": 1.0, "sd_x": 8.0},
     "small_feedback": {"a": 0.85, "kappa": 0.5, "r": [0.35, 0.40, 0.45, 0.30, 0.50, 0.42, 0.38, 0.33, 0.47, 0.36],
                        "w": [0.0006, 0.0005, 0.0005, -0.0004, 0.0004, 0.0004, -0.0003, 0.0003, 0.0002, 0.0002],
-                       "sd_u": 0.3, "sd_n": 1.0, "sd_x": 8.0}}
+                       "sd_u": 0.3, "sd_n": 1.0, "sd_x": 8.0},
+    "order_splitting": {"a": 0.80, "kappa": 0.5, "r": [0.3] * 10, "w": [0.0] * 10, "sd_u": 0.3, "sd_n": 1.0, "sd_x": 8.0,
+                        "split": True}}
+
+
+SPLIT_RHO = (0.3, 0.2, 0.15, 0.1, 0.1)      # scenario "order_splitting": own-flow memory of five bars, no response to prices
 
 
 def true_f(p):
@@ -430,7 +499,8 @@ def simulate_frames(p, rng, n_days=30):
     x, u = np.zeros(T), np.zeros((n, T)); F = np.zeros(T)
     for k in range(T - 1):
         F[k] = u[:, k].sum() + p["sd_n"] * rng.normal()
-        u[:, k + 1] = r * u[:, k] + w * x[k] + p["sd_u"] * rng.normal(size=n)
+        own = r * u[:, k] if not p.get("split") else sum(c * u[:, k - l] for l, c in enumerate(SPLIT_RHO) if k >= l)
+        u[:, k + 1] = own + w * x[k] + p["sd_u"] * rng.normal(size=n)
         x[k + 1] = p["a"] * x[k] + p["kappa"] * F[k] + p["sd_x"] * rng.normal()
     x, u, F = x[500:], u[:, 500:], F[500:]
     dates = list(pd.date_range("2026-11-01", periods=n_days).strftime("%Y-%m-%d"))
@@ -444,10 +514,11 @@ def simulate_test(name, n_coins=21, seed=0, n_random=2, log=print):
     p = SCENARIOS[name]; rng = np.random.default_rng([SEED, seed, sorted(SCENARIOS).index(name)])
     per = {f"C{j}": coin_eval(simulate_frames(p, rng), j, n_random) for j in range(n_coins)}
     e = evaluate(per)
-    log(f"{name}: true f = {true_f(p):+.4f} | median |f| = {e['median_abs_f']:.4f} A1 {e['A1_pass']} | "
-        f"A2 {e['A2_count']}/{n_coins} (median ratio {e['secondary']['median_info_ratio']:.3g}) {e['A2_pass']} | "
-        f"A3a {e['A3a_count']} A3b {e['A3b_count']} {e['A3_pass']} | f interval excludes 0 in "
-        f"{e['secondary']['coins_f_ci_excludes_zero']}")
+    m = e["measurements"]
+    log(f"{name}: true f = {true_f(p):+.4f} | median |f| = {e['median_abs_f']:.4f} (placebo {e['secondary']['median_abs_f_placebo']:.4f}, "
+        f"one-lag rule {e['secondary']['median_abs_f_one_lag']:.4f}) A1 {e['A1_pass']} | halt interval excludes zero in "
+        f"{e['A3b_count']}/{n_coins}, placebo {e['A3b_placebo_count']}, p = {e['A3b_p']:.4f}, A3b {e['A3b_pass']} | "
+        f"measurements: ratio >= 100 in {m['A2_count']}, range in {m['A3a_count']}")
     return e, per
 
 
@@ -495,23 +566,33 @@ def selftest(log=print):
     t = est["theta_all"]
     log(f"planted kappa {p['kappa']}, f {true_f(p):.4f}; estimated kappa {t['kappa']:.3f}, f {est['f']:.4f} {est['f_ci']}")
     assert abs(t["kappa"] - p["kappa"]) < 0.05 and np.abs(t["r"] - p["r"]).max() < 0.05 and np.abs(t["w"] - p["w"]).max() < 0.005
-    assert abs(est["f"] - true_f(p)) < 0.03 and est["f_ci"][0] < true_f(p) < est["f_ci"][1]
+    assert abs(est["f"] - true_f(p)) < 0.03 and est["f_ci"][0] < true_f(p) < est["f_ci"][1] and abs(est["f_one_lag"] - est["f"]) < 0.01
     # 2. the registered verdicts on three small synthetic markets (two random starts for speed)
     e, _ = simulate_test("large_feedback", n_coins=20, n_random=1, log=log)
-    assert e["A1_pass"] and e["A2_pass"] and e["A3_pass"]
+    assert e["A1_pass"] and e["A3b_pass"] and e["A3b_placebo_count"] <= 4
     e0, _ = simulate_test("no_feedback", n_coins=20, n_random=1, log=log)
-    assert not e0["A1_pass"] and not e0["A3_pass"]
+    assert not e0["A1_pass"] and not e0["A3b_pass"]
+    es, _ = simulate_test("order_splitting", n_coins=20, n_random=1, log=log)
+    assert not es["A1_pass"] and not es["A3b_pass"]
+    bad = evaluate({**{f"C{i}": failed_coin({}, ValueError("x")) for i in range(20)}})
+    assert not bad["A1_pass"] and not bad["A3b_pass"] and numbers_tex(bad).startswith("%")
     # 3. end to end on files in the collector's format, through H1's loaders
     with tempfile.TemporaryDirectory() as td:
         syms, dates, rs, ws = _synthetic_files(td)
         fr = coin_frames(td, syms[0], dates)
         assert fr["accounts"][0] == "0xT0" and set(fr["accounts"]) == {f"0xT{i}" for i in range(10)}, fr["accounts"]
         v = coin_eval(fr, 0, n_random=1)
-        got = {a: (round(r, 2), round(w, 3)) for a, r, w in zip(v["accounts"], v["r"], v["w"])}
+        got = {a: (round(r, 2), round(w, 3)) for a, r, w in zip(v["accounts"], v["one_lag"]["r"], v["one_lag"]["w"])}
         log(f"files: kappa {v['kappa']:.3f} (planted 0.2), f {v['f']:.3f}, rules {got}")
         idx = [int(a[3:]) for a in v["accounts"]]
-        assert np.abs(np.array(v["r"]) - rs[idx]).max() < 0.08 and np.sign(v["w"][0]) == np.sign(ws[idx[0]])
+        assert np.abs(np.array(v["one_lag"]["r"]) - rs[idx]).max() < 0.08 and np.sign(v["w"][0]) == np.sign(ws[idx[0]])
         assert v["A3b_pass"] and numbers_tex({"void": True}).startswith("%")
+        res = run(td, counter=Path(td) / "c.json", skip_gate=True, today="2026-12-15", n_random=1, log=lambda s: None)
+        again = run(td, counter=Path(td) / "c.json", skip_gate=True, today="2026-12-15", n_random=1, log=lambda s: None)
+        assert res["evaluation"]["void"] and list(res["per_coin"]) == syms and (Path(td) / "P1H_partial.json").exists()
+        assert json.dumps(res["per_coin"], default=float) == json.dumps(again["per_coin"], default=float), "not reproducible"
+        for f_ in (RESULT, NUMBERS):
+            f_.unlink()                                   # written by the dry run above; never part of the repository
         try:
             run(td, counter=Path(td) / "c.json", today="2026-12-15")
             raise SystemExit("gate should refuse an unregistered test")
