@@ -241,20 +241,24 @@ def run_audit_checks():
           "take full responsibility" in main_text and "not their correspondence with the prose" in main_text,
           "Verified rigorous author responsibility and formal boundary disclosure")
 
-    # Check 37: Main PDF page count <= 37 pages (raised from 35 on 27 Nov 2026, when Theorems 5.2 and 7.12 were added)
+    # Check 37: Main PDF page count <= 40 pages (raised from 35 to 37 on 27 Nov 2026, when Theorems 5.2 and 7.12 were
+    # added; raised from 37 to 40 on 3 Dec 2026 for the SSRN posting, on the first author's instruction that SSRN has
+    # no page limit and no result is to be cut: final_1203d.py adds Table 2 and nine references).
     reader_main = pypdf.PdfReader(str(MAIN_PDF))
     main_pages = len(reader_main.pages)
-    check(37, f"Main PDF page count <= 37 (observed: {main_pages} pages)",
-          main_pages <= 37,
-          f"Main PDF has exactly {main_pages} pages (target <= 37)")
+    check(37, f"Main PDF page count <= 40 (observed: {main_pages} pages)",
+          main_pages <= 40,
+          f"Main PDF has exactly {main_pages} pages (target <= 40)")
 
-    # Check 38: Supplement <= 80 pages, Technical Appendix present. The cap was 93 until 2 December 2026, when the
-    # Lean declaration table and three extension sections moved to the Technical Appendix (cut_1202c.py).
+    # Check 38: Supplement <= 82 pages, Technical Appendix present. The cap was 93 until 2 December 2026, when the
+    # Lean declaration table and three extension sections moved to the Technical Appendix (cut_1202c.py); it was 80
+    # until 3 December 2026, when final_1203d.py added one paragraph and two references for the SSRN posting (same
+    # instruction as check 37).
     reader_supp = pypdf.PdfReader(str(SUPP_PDF))
     supp_pages = len(reader_supp.pages)
     _tech_pdf = SUPP_PDF.with_name("Paper1_Technical_Appendix.pdf")
     check(38, f"Supplement cut to the material the main text uses (observed: {supp_pages} pages) with a Technical Appendix",
-          supp_pages <= 80 and _tech_pdf.exists(),
+          supp_pages <= 82 and _tech_pdf.exists(),
           f"Supplement PDF has {supp_pages} pages; extensions and Lean tables are in the Technical Appendix")
 
     # Check 39: Main and supplement PDF compile cleanly with 0 undefined/duplicate/math-shift warnings

@@ -13,10 +13,10 @@ Public replication archive, LaTeX manuscript sources, pre-registered empirical p
 ### 1. Paper 1 (*JEDC* Submission) — *Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision*
 **Authors:** Pratik Niroula, Prashant Niroula, and Sujan Khatiwada (November 2026)
 
-- **Main Manuscript (37 pp.):** [`pdf_delivered/Paper1_JEDC_main.pdf`](pdf_delivered/Paper1_JEDC_main.pdf)
-- **Online Supplement (80 pp.):** [`pdf_delivered/Paper1_JEDC_online_supplement.pdf`](pdf_delivered/Paper1_JEDC_online_supplement.pdf)
-- **Combined Manuscript + Supplement (117 pp.):** [`pdf_delivered/Paper1_SSRN.pdf`](pdf_delivered/Paper1_SSRN.pdf) (the same file is also saved as `Paper1_JEDC_main_and_supplement.pdf`)
-- **Anonymous submission copy (117 pp.):** [`pdf_delivered/Paper1_JEDC_anonymous_submission.pdf`](pdf_delivered/Paper1_JEDC_anonymous_submission.pdf)
+- **Main Manuscript (39 pp.):** [`pdf_delivered/Paper1_JEDC_main.pdf`](pdf_delivered/Paper1_JEDC_main.pdf)
+- **Online Supplement (81 pp.):** [`pdf_delivered/Paper1_JEDC_online_supplement.pdf`](pdf_delivered/Paper1_JEDC_online_supplement.pdf)
+- **Combined Manuscript + Supplement (120 pp.):** [`pdf_delivered/Paper1_SSRN.pdf`](pdf_delivered/Paper1_SSRN.pdf) (the same file is also saved as `Paper1_JEDC_main_and_supplement.pdf`)
+- **Anonymous submission copy (119 pp.):** [`pdf_delivered/Paper1_JEDC_anonymous_submission.pdf`](pdf_delivered/Paper1_JEDC_anonymous_submission.pdf)
 - **Technical Appendix (45 pp.):** [`pdf_delivered/Paper1_Technical_Appendix.pdf`](pdf_delivered/Paper1_Technical_Appendix.pdf)
 - **Lean Statements Companion (127 pp.):** [`pdf_delivered/Paper1_Lean_Statements.pdf`](pdf_delivered/Paper1_Lean_Statements.pdf)
 - **Companion Working Papers:**
@@ -56,9 +56,9 @@ Deterministic algebraic, combinatorial, game-theoretic, and spectral-approximati
 ```text
 .
 ├── pdf_delivered/                                  # Canonical compiled PDFs & Colab replication notebook
-│   ├── Paper1_JEDC_main.pdf                        # Paper 1 JEDC main manuscript (37 pp.)
-│   ├── Paper1_JEDC_online_supplement.pdf           # Paper 1 JEDC Online Supplement (80 pp.)
-│   ├── Paper1_JEDC_main_and_supplement.pdf         # Combined main + supplement (117 pp.)
+│   ├── Paper1_JEDC_main.pdf                        # Paper 1 JEDC main manuscript (39 pp.)
+│   ├── Paper1_JEDC_online_supplement.pdf           # Paper 1 JEDC Online Supplement (81 pp.)
+│   ├── Paper1_JEDC_main_and_supplement.pdf         # Combined main + supplement (120 pp.)
 │   ├── Paper1_Lean_Statements.pdf                  # Elaborated Lean statements companion (127 pp.)
 │   └── P1_Round3_Referee_Sensitivity_Colab.ipynb   # Self-contained TWSE sensitivity & regime-split notebook
 ├── ceiling_suite/
@@ -80,7 +80,7 @@ Deterministic algebraic, combinatorial, game-theoretic, and spectral-approximati
 ## Quick-Start Reproduction Commands
 
 ```bash
-# 1. Build Paper 1 JEDC Main (37 pp.) + Online Supplement (80 pp.) and run all 76 audit checks:
+# 1. Build Paper 1 JEDC Main (39 pp.) + Online Supplement (81 pp.) and run all 76 audit checks:
 .venv/bin/python ceiling_suite/papers/paper1_jedc_short/build_short.py
 .venv/bin/python ceiling_suite/papers/paper1_jedc_short/test_jedc_audit_runner.py
 

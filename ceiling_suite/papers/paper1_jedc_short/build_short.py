@@ -487,6 +487,9 @@ def main():
     import lit_1203b
     main_tex = lit_1203b.main_text(main_tex)
     print('lit_1203b:', lit_1203b.STATS)
+    import final_1203d  # fourth pass: final edit for SSRN (the question as the core, novelty against known results)
+    main_tex, doc = final_1203d.apply(main_tex, doc)
+    print('final_1203d:', final_1203d.STATS)
     print('stage3 split:', stage3_1129.STATS)
     doc = make_short.flagship_1129.retitle(doc)
     tech_doc = make_short.flagship_1129.retitle(tech_doc)

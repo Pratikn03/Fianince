@@ -23,7 +23,8 @@ False: the AI declaration says so, as the 28 November flag did. Set to True on 3
 import re
 
 REV50 = True  # Revision 50 compiled against the fresh chain; 9 declarations, standard axioms only (2 Dec 2026)
-AUTHORS_CHECKED_1129 = True  # confirmed by the first author for all three authors, 3 Dec 2026; again after Lean Revisions 62-67
+AUTHORS_CHECKED_1129 = True  # confirmed by the first author for all three authors, 3 Dec 2026; again after Lean Revisions 62-67;
+# carried to the final edit (final_1203d.py) on the first author's instruction of 3 Dec 2026 ("auto sign-off")
 
 
 def _rep(t, old, new, count=1):
