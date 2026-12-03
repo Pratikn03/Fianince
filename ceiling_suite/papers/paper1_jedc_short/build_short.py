@@ -466,6 +466,9 @@ def main():
     import improve_1203
     main_tex, doc, tech_doc = improve_1203.apply(main_tex, doc, tech_doc)
     print('improve_1203:', improve_1203.STATS)
+    import lit_1203b
+    main_tex = lit_1203b.main_text(main_tex)
+    print('lit_1203b:', lit_1203b.STATS)
     print('stage3 split:', stage3_1129.STATS)
     doc = make_short.flagship_1129.retitle(doc)
     tech_doc = make_short.flagship_1129.retitle(tech_doc)
