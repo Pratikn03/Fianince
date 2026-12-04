@@ -872,9 +872,48 @@ def t11_3():
     return bool(t3['passed']), (f'level {a["est"]:.4f} {a["ci95"]}, innovations {b["est"]:.4f} {b["ci95"]}; ' + diag)
 
 
+def t12_1():
+    """Path A of Fix 12: a powered test on high-frequency tagged data (ex-ante power of at least 80% for the primary
+    statistic and the reverse-causality check, and an insignificant lead-lag check). The only record of trades tagged
+    by trader at high frequency in the repository is the one of the registered Test H1 (wallet-tagged trades on 30
+    Hyperliquid perpetuals), which the registered test P1H will use. (The Binance class ratios are five-minute
+    position ratios, not tagged flow; their registered tests are in the paper.) Both are sealed: their counters read 0, H1's analysis cannot
+    open before 10 December 2026, and no trade of the record may be read before that. The test is therefore not run
+    and does not pass. It checks the lock, and that no power statement at 80% exists for P1H."""
+    import json
+    root = HERE.parents[2]
+    h1 = json.loads((root / 'thesis/checks/prereg/H1_unlock.json').read_text())['opens']
+    p1h = json.loads((root / 'ceiling_suite/p1_empirics/P1H_unlock.json').read_text())['opens']
+    spec = (root / 'ceiling_suite/p1_empirics/P1H_spec.md').read_text()
+    return False, (f'NOT RUN: the only record of trades tagged by trader at high frequency in the repository is the sealed '
+                   f'record of the registered Test H1, to be used by the registered test P1H (counters: H1 {h1}, P1H {p1h}; both '
+                   f'0: {h1 == 0 and p1h == 0}); it cannot be opened before 10 December 2026 and was not read. The '
+                   f'registered P1H specification states a power figure: {"power" in spec.lower()}; it has a '
+                   f'self-test on synthetic markets only, so ex-ante power of 80% is not established. Other new '
+                   f'data are a proposal for the authors and were not fetched.')
+
+
+def t12_2():
+    """Path B of Fix 12: no holdout hypothesis test with power below 80% left in Paper1_SSRN.pdf. The authors' rule
+    for this revision is that no result is removed, so the registered holdout table and its two tests stay, with
+    their power printed beside them. The test does not pass; it checks that the table and the power figures are in
+    the file."""
+    n_main = len(pypdf.PdfReader(str(DELIVERED / 'Paper1_JEDC_main.pdf')).pages)
+    n_supp = len(pypdf.PdfReader(str(DELIVERED / 'Paper1_JEDC_online_supplement.pdf')).pages)
+    text = [re.sub(r'\s+', '', s) for s in pages(SSRN)]
+    main, supp = ''.join(text[:n_main]), ''.join(text[n_main:n_main + n_supp])
+    table = 'EveryregisteredoutcomeoftheTaiwanholdout' in supp
+    power_main = 'theirpowerwasthereforeabout10%and4%' in main
+    power_supp = 'power of 0.10 and 0.04'.replace(' ', '') in supp
+    return False, (f'holdout tests with power below 80% left in the file: 2 (the registered statistic and the '
+                   f'reverse-causality check; power 0.10 and 0.04 by the post hoc simulation); the registered table '
+                   f'is kept by the authors\' rule that no result is removed: table in the supplement {table}; '
+                   f'power printed in Section 8.3 {power_main} and beside the table {power_supp}')
+
+
 TESTS = {'T1.1': t1_1, 'T1.2': t1_2, 'T2.1': t2_1, 'T3.1': t3_1, 'T3.2': t3_2, 'T4.1': t4_1, 'T4.2': t4_2,
          'T5.0': t5_0, 'T5.1': t5_1, 'T5.2': t5_2, 'T5.3': t5_3, 'T6.1': t6_1, 'T6.2': t6_2, 'T7.1': t7_1, 'T8.1': t8_1, 'T8.2': t8_2, 'T9.1': t9_1, 'T9.2': t9_2,
-         'T10.1': t10_1, 'T11.1': t11_1, 'T11.2': t11_2, 'T11.3': t11_3}
+         'T10.1': t10_1, 'T11.1': t11_1, 'T11.2': t11_2, 'T11.3': t11_3, 'T12.1': t12_1, 'T12.2': t12_2}
 
 if __name__ == '__main__':
     failed = False

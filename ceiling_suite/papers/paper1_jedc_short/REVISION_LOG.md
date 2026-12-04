@@ -750,3 +750,56 @@ $ python3 verify_episode_sources.py                                         -> a
 
 **Status: partly done.** T11.1 PASS. T11.2 NOT RUN (the notebook is ready; the authors run it). T11.3 does not pass
 on the saved estimates; the diagnosis is in the paper with what stays open.
+
+
+## Fix 12 - powered identification or a cut - decision gate recorded; nothing removed (T12.1 not run; T12.2 FAIL by the authors' rule)
+
+**What the plan asks.** Either Path A, a test on high-frequency tagged data (at least 1e5 observations per asset)
+or on a clean regulatory shock, with ex-ante power of at least 80%; or Path B, remove every holdout hypothesis table
+with power below 80% (Table S5) and keep the calibration and the simulations. Hard rule 4 of the plan: inspect the
+repository for high-frequency tagged data first; if none is suitable, default to Path B or ask.
+
+**The gate.** Inspected on 4 December 2026:
+
+- The only record of trades tagged by trader at high frequency is the record of the registered Test H1
+  (`thesis/evidence/h1_hyperliquid.py`: wallet-tagged trades on 30 Hyperliquid perpetuals). The registered test P1H
+  (`ceiling_suite/p1_empirics/P1H_spec.md`, registered 3 December 2026 with the author's approval) uses exactly that
+  record, in five-minute bars. Both are sealed: `H1_unlock.json` and `P1H_unlock.json` read 0, H1's analysis cannot
+  open before 10 December 2026, and P1H refuses to start until H1 has been run. No trade of the record was read.
+- The Binance class ratios are five-minute position ratios, not flow tagged by trader; their registered tests are in
+  the paper (4 of 11 pass). The Binance perpetuals test is inconclusive; its prospective replication opens after
+  14 February 2027.
+- The Taiwan record is daily.
+- No regulatory-shock design with analysed data is in the repository (`P1B_spec_DRAFT.md` is a draft, not
+  registered, and did not pass its power check before any outcome data were read; the paper says so).
+
+**Decision.** Neither path was taken in full, for two rules the authors set.
+
+- Path A cannot be run now: its only data are sealed until their date, and the hard rules forbid opening them or
+  registering or amending a test without the author's approval. Path A is in fact under way as P1H. P1H's registered
+  specification has no power figure: Section 6 is a self-test on synthetic markets (large feedback passes, no
+  feedback and order splitting fail, small feedback of 0.002 fails the first test). Ex-ante power of 80% is
+  therefore not established for it, and adding a power study to a registered specification would be an amendment.
+  **Proposal for the authors, not done:** a power study of P1H on synthetic markets across effect sizes, filed as an
+  approved amendment before H1 opens on 10 December 2026.
+- Path B was not applied: the authors' instruction for this revision is that no result is removed, and the hard
+  rules keep registered outcomes in the paper verbatim. Table S5 and the two holdout tests stay.
+
+**What the paper already says, unchanged by this fix.** Section 8.3 of the main text and the paragraph after Table
+S5 in the supplement print the post hoc power: 0.10 for the registered statistic and 0.04 for the reverse-causality
+check against feedback of the estimated size, and about 9% rather than the anticipated 98% at the registered minimum
+effect. The main text says the check "can neither confirm nor exclude feedback of the estimated size", that the
+trust response "has no out-of-sample support", and quotes the registered sentence "We do not claim that tagged flow
+in Taiwan responds to price deviations." No paper text was changed for Fix 12.
+
+**Tests.**
+
+```
+$ python3 master_1204_tests.py T12.1 T12.2
+T12.1 FAIL NOT RUN: the only record of trades tagged by trader at high frequency in the repository is the sealed record of the registered Test H1, to be used by the registered test P1H (counters: H1 0, P1H 0; both 0: True); it cannot be opened before 10 December 2026 and was not read. The registered P1H specification states a power figure: False; it has a self-test on synthetic markets only, so ex-ante power of 80% is not established. Other new data are a proposal for the authors and were not fetched.
+T12.2 FAIL holdout tests with power below 80% left in the file: 2 (the registered statistic and the reverse-causality check; power 0.10 and 0.04 by the post hoc simulation); the registered table is kept by the authors' rule that no result is removed: table in the supplement True; power printed in Section 8.3 True and beside the table True
+```
+
+**Status: not done as the plan words it.** T12.1 NOT RUN (the data are sealed). T12.2 FAIL (two holdout tests with
+power below 80% stay in the file, by the authors' rule, with their power printed beside them). The release gate's
+empirical line "zero uncollected or void tests" fails for the same reason as T4.1.
