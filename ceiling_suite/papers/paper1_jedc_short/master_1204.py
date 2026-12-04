@@ -34,11 +34,18 @@ Fix 7  Charges, taxes and caps. Supplement Proposition thm:instruments (i), (iii
        new Technical Appendix section name the instruments in force and the venues without verified tags. The
        claims register gets a row for the theorem; the supplement's formal-coverage paragraph now agrees with it.
        All text is in instruments_1204.py.
+Fix 8  Trading rules that respond to policy (the Lucas critique). A new Technical Appendix section lets each class
+       choose its scale under a charge or a tax, with class-specific risk and belief parameters that the supervisor
+       does not observe. Proposition prop:lucas: existence, non-identification of the response from pre-policy
+       prices and tags, the knife-edge on which a charge is a uniform cut, the rigid limit, and identification from
+       a record made under the policy. Numbers from lucas_critique_check.py; Lean statements in
+       PublicationRevision74.lean. Pointers in the supplement and in Section 7.8. All text is in lucas_1204.py.
 """
 from pathlib import Path
 
 import improve_1203 as base
 import instruments_1204
+import lucas_1204
 import noise_posthoc_1204
 import returns_table_1204
 import thm74_audit_1204
@@ -244,6 +251,20 @@ def fix7_instruments(main, supp, tech):
     return main, supp, tech
 
 
+def fix8_lucas(main, supp, tech):
+    who = 'fix8'
+    m = lucas_1204
+    main = _sub(main, m.MAIN_OLD_HOLD, m.MAIN_NEW_HOLD, 1, who)
+    main = _sub(main, m.MAIN_OLD_CAP, m.MAIN_NEW_CAP, 1, who)
+    main = _sub(main, m.MAIN_OLD_PAPER, m.MAIN_NEW_PAPER, 1, who)
+    supp = _sub(supp, m.SUPP_OLD, m.SUPP_NEW, 1, who)
+    tech = _sub(tech, m.NEWLEAN_ANCHOR, m.newlean_row() + m.NEWLEAN_ANCHOR, 1, who)
+    tech = _sub(tech, "\n" + r"\begin{thebibliography}{99}", "\n" + m.tex_section() + r"\begin{thebibliography}{99}",
+                1, who)
+    m.mapping_table()
+    return main, supp, tech
+
+
 def apply(main, supp, tech):
     main, supp, tech = fix1_dates(main, supp, tech)
     main, supp, tech = fix2_self_contained(main, supp, tech)
@@ -252,4 +273,5 @@ def apply(main, supp, tech):
     main, supp, tech = fix5_noise_posthoc(main, supp, tech)
     main, supp, tech = fix6_returns(main, supp, tech)
     main, supp, tech = fix7_instruments(main, supp, tech)
+    main, supp, tech = fix8_lucas(main, supp, tech)
     return main, supp, tech

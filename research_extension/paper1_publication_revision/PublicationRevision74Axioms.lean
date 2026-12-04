@@ -1,0 +1,16 @@
+import PublicationRevision74
+
+#print axioms Paper1Revision74.chargeScale_optimal
+#print axioms Paper1Revision74.taxScale_optimal
+#print axioms Paper1Revision74.prepolicy_scale
+#print axioms Paper1Revision74.prepolicy_ratio_only
+#print axioms Paper1Revision74.charge_retention
+#print axioms Paper1Revision74.charge_retention_realizable
+#print axioms Paper1Revision74.tax_retention_realizable
+#print axioms Paper1Revision74.lucas_nonidentification
+#print axioms Paper1Revision74.lucas_budget_any
+#print axioms Paper1Revision74.knife_edge
+#print axioms Paper1Revision74.uniform_cut_of_common_elasticity
+#print axioms Paper1Revision74.rigid_bound
+#print axioms Paper1Revision74.rigid_bound_four
+#print axioms Paper1Revision74.rigid_limit

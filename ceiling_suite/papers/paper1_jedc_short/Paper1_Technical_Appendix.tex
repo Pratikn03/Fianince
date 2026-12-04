@@ -636,6 +636,7 @@ Thms.~\ref{M-n:cost}, \ref{S-thm:questions}, \ref{S-thm:discvalue}, Props.~\ref{
 Theorem~\ref{thm:mpv} & discrete floor tick-quantization cell coincidence, $(2K-1)$-exponent sub-tick gap with cell-center margin, closed-loop coincidence, the arithmetic of the zero-divergence case (the risk bound and unbounded sample complexity are proved on paper), and deterministic $(0,1)$ scalar interval bounds on $1 - \alpha^2/(12\sigma^2)$ and $1 - (1-a^2)\alpha^2/(6\sigma^2)$ (\texttt{tickQuantize\_eq\_of\_mem\_cell}, \texttt{quantized\_cell\_coincidence}, \texttt{sub\_tick\_response\_gap}, \texttt{sub\_tick\_closed\_loop\_coincidence}, \texttt{sub\_tick\_zero\_divergence\_bound}, \texttt{zero\_divergence\_minimax\_risk}, \texttt{sample\_complexity\_infinite}, \texttt{mpv\_threshold\_pos}, \texttt{mpv\_threshold\_mono}, \texttt{sheppard\_dither\_factor\_bounds}, \texttt{hmm\_double\_quantization\_factor\_bounds}) (\nolinkurl{PublicationRevision16.lean}; \nolinkurl{Paper1MPVQuantization.lean}) & Gaussian score integration over tick cells, reset Sheppard expansion, AR(1)/ARMA Whittle Fisher loss, and Markov-chain conditioning\\
 Conjecture~\ref{thm:batch_restoration} & CDA arrival non-commutativity witness, fixed-price two-sided cleared-volume and uniform-fill permutation invariance, order-split linearity, moment-matched batch convolution, boundary snipe fraction algebra, joint Ho--Stoll carry reduction, and stressed-floor APC buffer bounds (\texttt{cda\_fifo\_noncommutative\_witness}, \texttt{two\_sided\_cleared\_volume\_perm\_invariant}, \texttt{batch\_two\_sided\_fill\_perm\_invariant}, \texttt{batch\_order\_split\_linearity}, \texttt{batch\_kernel\_convolution\_eq}, \texttt{jittered\_boundary\_snipe\_share}, \texttt{ho\_stoll\_joint\_carry\_reduction}, \texttt{apc\_margin\_buffer\_bounds}, \texttt{apc\_stressed\_lookback\_floor}) endogenous clearing-price monotonicity, Nyquist $\omega=\pi$ stability sign, and Huberman--Stanzl spread/fee no-arbitrage bound (\texttt{batch\_clearing\_price\_monotone}, \texttt{nyquist\_pi\_stability\_sign}, \texttt{huberman\_stanzl\_round\_trip\_no\_arb}) (\nolinkurl{PublicationRevision17.lean}, \nolinkurl{PublicationRevision18.lean}; \nolinkurl{Paper1FrequentBatchAuction.lean}, \nolinkurl{Paper1FragilityAndDesign.lean}) & Poisson/uniform jitter arrival clocks and continuous-time limit order book dynamics\\
 Proposition~\ref{S-prop:natural_exp} (Sec.~\ref{S-sec:natural_experiments}) & class-removal Difference-in-Differences kernel identity, second-order endogenous depth remainder, and turnover-orthogonal stock separation (\texttt{class\_removal\_kernel\_did}) (\nolinkurl{PublicationRevision17.lean}; \nolinkurl{Paper1FrequentBatchAuction.lean}) & cross-sectional regression identification\\
+Proposition~\ref{prop:lucas} & the desk's optimal scale under a charge and under a tax (\texttt{chargeScale\_\allowbreak{}optimal}, \texttt{taxScale\_\allowbreak{}optimal}); the pre-policy scale, which depends on $(\beta, b)$ through $\beta / b$ alone (\texttt{prepolicy\_\allowbreak{}scale}, \texttt{prepolicy\_\allowbreak{}ratio\_\allowbreak{}only}); the retention under a charge (\texttt{charge\_\allowbreak{}retention}); every retention in $(0, 1)$ is produced by some $(\beta, b)$ with the given pre-policy scale (\texttt{charge\_\allowbreak{}retention\_\allowbreak{}realizable}, \texttt{tax\_\allowbreak{}retention\_\allowbreak{}realizable}); part~(ii) for a charge, $K$ classes and given positive moments, with the budget difference, and every number in $(a, S_0)$ as a budget under the charge (\texttt{lucas\_\allowbreak{}nonidentification}, \texttt{lucas\_\allowbreak{}budget\_\allowbreak{}any}); part~(iii) (\texttt{knife\_\allowbreak{}edge}, \texttt{uniform\_\allowbreak{}cut\_\allowbreak{}of\_\allowbreak{}common\_\allowbreak{}elasticity}); the bounds and the limit of part~(iv), given $D \le 4V$ (\texttt{rigid\_\allowbreak{}bound}, \texttt{rigid\_\allowbreak{}bound\_\allowbreak{}four}, \texttt{rigid\_\allowbreak{}limit}) (\nolinkurl{PublicationRevision74.lean}, with a correspondence note) & part~(i), the existence of a self-consistent equilibrium (Brouwer's theorem); positivity and continuity of the moments and $D_i \le 4V_i$; that the moments of part~(ii) are those of a stationary law; the tax in part~(ii) for several classes; the summed bounds of part~(iv); part~(v)\\
 \bottomrule
 \end{longtable}}
 
@@ -829,6 +830,93 @@ Class tags & flows attributed to classes & the Taiwan Stock Exchange's daily flo
 \emph{Relabeled sub-accounts.} Where tags exist, an owner can split flow across sub-accounts or legal entities so that each falls in another class or under a threshold. Proposition~\ref{M-n:relabelmain} prices this response, and an owner-linked audit trail removes it.
 
 In the first three settings class composition has to be inferred from prices, at the cost given in main-text Section~\ref{M-sec:cost}. In the fourth it is read from tags whose value depends on what relabeling costs.
+
+\section{Trading rules that respond to policy}\label{app:lucas}
+
+\noindent The main text holds every group's rule $(q_i, r_i)$ fixed when a policy changes. Lucas (1976, \emph{Carnegie-Rochester Conference Series on Public Policy}~1, 19--46) objected to that step in general: a rule fitted under one policy need not survive another. This section lets each class choose its scale. The limits on what prices reveal get tighter, not looser. Before a policy, prices reveal the kernel and nothing about how each class will respond. A charge that treats every desk alike is then a targeted cut whose targets are unknown, and class tags do not help. A price record made under the policy does.
+
+\paragraph{Setting.} Take the economy of main-text~\eqref{M-eq:baseline} under passive observation, with $K$ classes, distinct memory rates $r_i \in (0, 1)$, $a \in [0, 1)$, $\kappa > 0$ and news variance $\sigma^2 > 0$. Class $i$ is a unit mass of the desks of Section~\ref{S-app:instruments}, with daily revisions and no cap, and with belief and risk parameters $\beta_i > 0$ and $b_i > 0$ that differ across classes and that the supervisor does not observe. Each desk takes the price law as given and picks its scale $q \ge 0$ to maximize
+\[
+  (\beta_i V_i - \tau T_i)\,q - \tfrac12 (b_i V_i + \nu D_i)\,q^2,
+  \qquad V_i = \operatorname{Var}(y_{i,t}),\quad D_i = \operatorname{Var}(y_{i,t} - y_{i,t-1}),\quad T_i = \sqrt{2 D_i / \pi},
+\]
+where $\tau \ge 0$ is a proportional tax and $\nu \ge 0$ a quadratic charge. The class's activity weight is the scale its desks choose, $q_i = (\beta_i V_i - \tau T_i)_+ / (b_i V_i + \nu D_i)$. Before the policy this is $q_i^0 = \beta_i / b_i$, whatever the moments; write $S_0 = a + \kappa \sum_i q_i^0$. The \emph{retention} of class $i$ is $\varphi_i = q_i / q_i^0$. Under a charge alone,
+\[
+  \varphi_i = \frac{1}{1 + \nu e_i}, \qquad e_i = \frac{D_i}{b_i V_i},
+\]
+and under a tax alone $\varphi_i = (1 - \tau T_i / (\beta_i V_i))_+$. We call $e_i$ the class's \emph{elasticity}: with the moments held fixed, $-\partial \log q_i / \partial \nu = e_i$ at $\nu = 0$. The moments can be read in two ways. In the \emph{partial} reading they are the pre-policy moments, as in Proposition~\ref{S-thm:instruments}. In the \emph{self-consistent} reading they are the moments of the stationary law that the chosen scales produce, so that the scales solve a fixed-point problem. In both, the kernel and the budget under the policy are $k_m(\nu) = \sum_i \varphi_i q_i^0 (1 - r_i) r_i^m$ and $S_\nu = a + \kappa \sum_i \varphi_i q_i^0$.
+
+\begin{proposition}[Endogenous rules]\label{prop:lucas}
+Fix $(a, \kappa, \sigma^2)$, the memory rates, pre-policy scales $q_i^0 > 0$ with $S_0 < 1$, and a charge $\nu > 0$.
+\begin{enumerate}
+  \item[(i)] \emph{Existence.} For every $(b_i) \in (0, \infty)^K$ a self-consistent equilibrium exists. In every self-consistent equilibrium, and in the partial reading, $0 < \varphi_i < 1$ for each class and $a < S_\nu < S_0$.
+  \item[(ii)] \emph{The response is not identified.} The pre-policy law of prices and of every class's flow depends on $(\beta_i, b_i)$ only through the ratios $q_i^0 = \beta_i / b_i$. For every $\varphi \in (0, 1)^K$ there are parameters $(\beta_i, b_i)$ with these ratios under which the charge has retentions $\varphi$, in the partial reading and in a self-consistent equilibrium. Hence every number in $(a, S_0)$ is the budget under the charge of some economy with the given pre-policy law of prices and of tagged flows, and two such economies with retentions $\varphi$ and $\varphi'$ differ in that budget by $\kappa \sum_i (\varphi_i - \varphi'_i) q_i^0$. The same holds for a proportional tax $\tau > 0$.
+  \item[(iii)] \emph{The knife-edge.} The charge is a uniform cut, $\varphi_i = \theta$ for every $i$, if and only if the elasticities $e_i$ are equal. Then $\theta = 1 / (1 + \nu e)$ for the common value $e$, $k_m(\nu) = \theta k_m(0)$ for every $m$ and $S_\nu = a + \theta (S_0 - a)$, so that main-text Theorem~\ref{M-n:separation}(i) applies to a cut of size $\theta$. By~(ii), pre-policy prices do not reveal $\theta$. Equal risk parameters $b_i$ give equal elasticities only if $D_i / V_i$ is the same for every class.
+  \item[(iv)] \emph{The rigid limit.} For every class, $0 < 1 - \varphi_i \le \nu e_i \le 4 \nu / b_i$. Hence $|k_m(\nu) - k_m(0)| \le 4 \nu \sum_i (q_i^0 / b_i)(1 - r_i) r_i^m$ and $0 < S_0 - S_\nu \le 4 \nu \kappa \sum_i q_i^0 / b_i$. As $\min_i b_i \to \infty$ at fixed ratios $\beta_i / b_i$, every class keeps its pre-policy scale and the economy under the charge is the fixed-rule economy of the main text.
+  \item[(v)] \emph{A record under the policy.} In each reading, the economy under the charge has the form of main-text~\eqref{M-eq:baseline} with constant scales $\varphi_i q_i^0$, and it lies in every class of main-text Theorem~\ref{M-n:passiveupper} that contains the pre-policy economy. With Gaussian news and known $(a, \kappa)$, one passive pricing-error record made under the charge therefore estimates $S_\nu$ at the rate of Theorem~\ref{M-n:passiveupper}(i), whatever the elasticities.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Moments.} Let $B = \prod_i [0, q_i^0]$. For $q \in B$ the scales are non-negative and the budget $a + \kappa \sum_i q_i$ is at most $S_0 < 1$, so the economy with scales $q$ is Schur stable (main-text Section~\ref{M-sec:model}) and has one stationary law. The covariance matrix of $(x_t, y_{1,t}, \dots, y_{K,t})$ under that law solves a linear equation whose coefficients are polynomials in $q$ and whose solution is unique at every $q \in B$, so $V_i(q)$ and $D_i(q)$ are continuous on $B$. Since $y_{i,t} = r_i y_{i,t-1} + (1 - r_i) x_t$ and $y_{i,t} - y_{i,t-1} = (1 - r_i)(x_t - y_{i,t-1})$, and $x_t$ is $\varepsilon_t$ plus a function of the past, $V_i(q) \ge (1 - r_i)^2 \sigma^2$ and $D_i(q) \ge (1 - r_i)^2 \sigma^2$. By stationarity the standard deviation of $y_{i,t} - y_{i,t-1}$ is at most twice that of $y_{i,t}$, so $D_i \le 4 V_i$.
+
+\emph{The desk.} The surplus is a concave quadratic in $q$, maximized on the line at $(\beta_i V_i - \tau T_i) / (b_i V_i + \nu D_i)$ and hence on $q \ge 0$ at the positive part of that ratio. With $\tau = \nu = 0$ the maximizer is $\beta_i / b_i$; with $\tau = 0$ it is $(\beta_i / b_i) / (1 + \nu e_i)$.
+
+\emph{(i).} In the partial reading $e_i$ is positive and finite, so $0 < \varphi_i < 1$. In the self-consistent reading, the map $q \mapsto \bigl(q_i^0 / \{1 + \nu D_i(q) / (b_i V_i(q))\}\bigr)_i$ is continuous from $B$ into $\prod_i (0, q_i^0) \subset B$, and Brouwer's theorem gives a fixed point. In any self-consistent equilibrium the moments are those of a stationary law, hence positive and finite, so again $0 < \varphi_i < 1$. In both readings $a < S_\nu < S_0$.
+
+\emph{(ii).} The pre-policy scale $\beta_i / b_i$ does not involve the moments, which gives the first claim. Given $\varphi \in (0, 1)^K$, put $q_i = \varphi_i q_i^0$, let $(V_i, D_i)$ be the pre-policy moments (partial reading) or the moments at $q$ (self-consistent reading), and set
+\[
+  b_i = \frac{\nu D_i\, \varphi_i}{V_i\, (1 - \varphi_i)}, \qquad \beta_i = q_i^0\, b_i .
+\]
+Then $\nu e_i = (1 - \varphi_i) / \varphi_i$, so the desks of class $i$ choose $q_i^0 \varphi_i$; in the self-consistent reading $q$ is a fixed point by construction. The budget under the charge is $a + \kappa \sum_i \varphi_i q_i^0$, which takes every value in $(a, S_0)$ as $\varphi$ ranges over $(0, 1)^K$, and the difference of two such budgets is as stated. For a tax, take $\beta_i = \tau T_i / \{V_i (1 - \varphi_i)\}$ and $b_i = \beta_i / q_i^0$; then $1 - \tau T_i / (\beta_i V_i) = \varphi_i$.
+
+\emph{(iii).} The retention $1 / (1 + \nu e_i)$ is strictly decreasing in $e_i$, so the retentions are equal exactly when the elasticities are. With common retention $\theta$, $k_m(\nu) = \theta k_m(0)$ and $S_\nu - a = \theta (S_0 - a)$. The last sentence restates $e_i = D_i / (b_i V_i)$.
+
+\emph{(iv).} $1 - \varphi_i = \nu e_i / (1 + \nu e_i) \le \nu e_i$, and $e_i = D_i / (b_i V_i) \le 4 / b_i$. The two bounds follow by summing over classes.
+
+\emph{(v).} In a stationary equilibrium the scales are constants, the weights $\varphi_i q_i^0 (1 - r_i)$ are positive and smaller than before the policy, the memory rates are unchanged and $S_\nu < S_0$.
+\end{proof}
+
+\paragraph{What the proposition changes.} Main-text Theorem~\ref{M-n:separation} separates policies by what they need: a uniform cut needs the budget, a targeted restriction needs the composition. That sorting is by the policy's \emph{effect} on scales. When rules respond, an instrument that is uniform across desks has an effect that is uniform only on the knife-edge of part~(iii). Off it the instrument is a targeted cut. Its targets are set by the elasticities $e_i$, which leave no trace in pre-policy prices or in pre-policy tagged flows. Composition, the object that class tags reveal, is no longer enough either: two economies can agree on every class's weight and memory and disagree on the budget under the charge by any amount below $S_0 - a$. Main-text Theorem~\ref{M-n:instruments}(i) evaluates a small quadratic charge from one passive record. It rests on Proposition~\ref{S-thm:instruments}, which takes $(\beta, b)$ as common and known; part~(ii) shows what that assumption carries. What survives without it is part~(v), the logic of main-text Theorem~\ref{M-n:pilot}: a record made under the policy measures the budget under the policy, and it does so at a rate that does not depend on the number of classes or on the spacing of their memories. The proposition holds impact and persistence $(a, \kappa)$ fixed. In the dealer equilibrium of main-text Theorem~\ref{M-n:thm_inventory} they move with the policy as well, which adds to what the supervisor must know and removes nothing from part~(ii).
+
+\paragraph{Numerical check.} Table~\ref{tab:lucas} reports an example with two classes: $a = 0.3$, $\kappa = 1$, $\sigma = 1$, memory rates $(0.3, 0.9)$, pre-policy scales $(0.5, 0.1)$, so that $S_0 = 0.9$, and a charge $\nu = 1$. The parameters are design choices of an example; nothing is estimated. Every equilibrium is self-consistent and is the one reached by iterating the desks' responses from the pre-policy scales. In Panel~A, economies~A and~B have the same pre-policy scales and memory rates, hence the same pre-policy price law: the divergence rate between the two laws is exactly zero. They differ in which class is elastic. Under the charge their budgets differ by $0.259$, and the divergence rate between their price laws is $0.035$ per observation. On the grid $\{0.05, 0.25, 0.5, 0.75, 0.95\}^2$ of target retentions, the risk parameters of part~(ii) reproduce each of the $25$ targets to within $6.4 \times 10^{-15}$ when the equilibrium is solved forward from them, and the budgets under the charge range from $0.33$ to $0.87$. On the knife-edge, $b = (0.558, 0.052)$ gives the common retention $\theta = 0.5$ and the budget $0.600 = a + \theta (S_0 - a)$; equal risk parameters $b = (1, 1)$ give the retentions $(0.722, 0.972)$. Panel~B scales both classes' $(\beta_i, b_i)$ by $\lambda$ from $b = (1, 1)$ and reports the largest difference from the fixed-rule economy over five objects: the kernel and the price impulse response at lags $0$ to $199$, the budget, the divergence rate between the two price laws, and the post-cut budget of main-text Theorem~\ref{M-n:eqcut}(i) for a $50\%$ cut in the dealer equilibrium of Section~\ref{S-sec:eqcut}, with retentions computed there from pre-policy moments. The difference is $1.6 \times 10^{-14}$ at $\lambda = 10^{13}$ and exactly zero at $\lambda = \infty$, and the bound of part~(iv) holds in every row. The script is \nolinkurl{lucas_critique_check.py}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Rules that respond to a quadratic charge: two economies with the same pre-policy price law, and the rigid limit.}
+\label{tab:lucas}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\multicolumn{5}{@{}l}{\emph{Panel A: the same pre-policy law, different elasticities}}\\
+Economy & $(b_1, b_2)$ & Pre-policy scales & Retentions $(\varphi_1, \varphi_2)$ & Budget under the charge\\
+\midrule
+A & $(0.5, 50)$ & $(0.5, 0.1)$ & $(0.475, 0.999)$ & $0.637$\\
+B & $(50, 0.5)$ & $(0.5, 0.1)$ & $(0.996, 0.979)$ & $0.896$\\
+\bottomrule
+\end{tabular}
+
+\vspace{8pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\multicolumn{4}{@{}l}{\emph{Panel B: the rigid limit}}\\
+$\lambda$ & $\max_i (1 - \varphi_i)$ & Bound $\max_i 4\nu / (\lambda b_i)$ & Largest difference from fixed rules\\
+\midrule
+$1$ & $2.8 \times 10^{-1}$ & $4.0$ & $1.9 \times 10^{-1}$\\
+$10^{2}$ & $1.8 \times 10^{-3}$ & $4.0 \times 10^{-2}$ & $1.7 \times 10^{-3}$\\
+$10^{4}$ & $1.8 \times 10^{-5}$ & $4.0 \times 10^{-4}$ & $1.7 \times 10^{-5}$\\
+$10^{6}$ & $1.8 \times 10^{-7}$ & $4.0 \times 10^{-6}$ & $1.7 \times 10^{-7}$\\
+$10^{8}$ & $1.8 \times 10^{-9}$ & $4.0 \times 10^{-8}$ & $1.7 \times 10^{-9}$\\
+$10^{10}$ & $1.8 \times 10^{-11}$ & $4.0 \times 10^{-10}$ & $1.7 \times 10^{-11}$\\
+$10^{12}$ & $1.8 \times 10^{-13}$ & $4.0 \times 10^{-12}$ & $1.7 \times 10^{-13}$\\
+$10^{13}$ & $1.7 \times 10^{-14}$ & $4.0 \times 10^{-13}$ & $1.6 \times 10^{-14}$\\
+$10^{14}$ & $8.9 \times 10^{-16}$ & $4.0 \times 10^{-14}$ & $7.8 \times 10^{-16}$\\
+$\infty$ & $0$ & $0$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What is machine-checked.} The file \nolinkurl{PublicationRevision74.lean} proves fourteen statements in Lean~4, each from the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} alone and with no \texttt{sorry} (Table~\ref{tab:newlean}). They take the moments as arbitrary positive numbers and so cover both readings. They are: the desk's optimal scale under a charge and under a tax; the pre-policy scale and its dependence on $\beta_i / b_i$ alone; the retention formula; that every retention in $(0, 1)$ is produced by some $(\beta_i, b_i)$ with the given pre-policy scale, for a charge and for a tax; part~(ii) for a charge and $K$ classes, with the budget difference and the statement that every number in $(a, S_0)$ is a budget under the charge; part~(iii); and the bounds and the limit of part~(iv), given $D_i \le 4 V_i$. Proved on paper only: the existence of a self-consistent equilibrium in part~(i), the positivity and continuity of the moments and the inequality $D_i \le 4 V_i$, that the moments used in part~(ii) are those of a stationary law, the tax in part~(ii) for several classes (which follows class by class from the checked statement), the summed bounds of part~(iv), and part~(v).
 
 \begin{thebibliography}{99}\setlength{\itemsep}{2pt}\small
 \bibitem[Abramowitz and Stegun(1964)]{abramowitz1964} Abramowitz, M., and I. A. Stegun (1964). \emph{Handbook of Mathematical Functions}. National Bureau of Standards, Washington, DC.

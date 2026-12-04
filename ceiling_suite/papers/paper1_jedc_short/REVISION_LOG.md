@@ -304,7 +304,7 @@ Not covered by the audit:
   verified tags: decentralized exchanges, fragmented off-exchange pools, cross-border omnibus accounts, relabeled
   sub-accounts. The full mapping is Table T8 in the new Technical Appendix section T14 (nine stylized policies, each
   beside the nearest instrument in force and the record a supervisor needs), with its sources.
-- Claims register: a row for Theorem 7.8 in Supplement Table S7; the row of the full register (Table T5) names the
+- Claims register: a row for Theorem 7.8 in Supplement Table S6; the row of the full register (Table T5) names the
   theorem.
 - Pointers changed from the proposition to the theorem in Section 7.1, the overview figure and the conclusion.
 
@@ -349,3 +349,75 @@ $ python3 lean_statements.py                                                -> 4
 ```
 
 **Status: PASS** (T7.1), with the limit above.
+
+## Fix 8 - trading rules that respond to policy (the Lucas critique) - complete
+
+**What was done.**
+
+- New Technical Appendix Section T15, "Trading rules that respond to policy", with **Proposition T15.1**. Each class
+  is a mass of the desks of Supplement Section S20 with its own belief and risk parameters `(beta_i, b_i)`, which the
+  supervisor does not observe. Under a quadratic charge `nu` the class keeps the share `phi_i = 1 / (1 + nu e_i)` of
+  its scale, with elasticity `e_i = D_i / (b_i V_i)`; under a tax, `phi_i = (1 - tau T_i / (beta_i V_i))_+`. The
+  moments are read in two ways, both covered: pre-policy moments (as Proposition S20.1), or the moments of the law
+  that the chosen scales produce (a fixed point).
+  - (i) A self-consistent equilibrium exists (Brouwer); the budget under the charge lies strictly between `a` and
+    the pre-policy budget.
+  - (ii) The pre-policy law of prices and of tagged flows depends on `(beta_i, b_i)` only through `beta_i / b_i`.
+    Every retention vector in `(0,1)^K` is produced by some parameters with the same pre-policy law, so the budget
+    under the charge can be any number in `(a, S_0)`. The response is not identified from pre-policy prices, with
+    or without tags. Same for a tax.
+  - (iii) Knife-edge: the charge is a uniform cut if and only if the elasticities are equal; then
+    `theta = 1 / (1 + nu e)` and Theorem 7.1(i) applies. Pre-policy prices do not reveal `theta`. Equal `b_i` is
+    not the condition.
+  - (iv) Rigid limit: `1 - phi_i <= nu e_i <= 4 nu / b_i`; as the curvature grows at fixed `beta_i / b_i` the
+    economy is the fixed-rule one of the main text.
+  - (v) A price record made under the policy estimates the budget under the policy at the rate of Theorem 6.2(i).
+- A paragraph says what this changes in the paper: a charge that is uniform across desks has a uniform effect only
+  on the knife-edge; Theorem 7.8(i) rests on Proposition S20.1, which takes `(beta, b)` as common and known.
+- Main text, Section 7.8: Theorem 7.8 now states that `(beta, b)` are common and known, and one sentence after it
+  points to the proposition. Supplement Section S20: one sentence. Table T4 (machine-checked steps) and the archive
+  table `lean_mapping_table.tex`: one row each.
+- Numbers: `ceiling_suite/p1_theory/lucas_critique_check.py` writes `lucas_critique_results.json`; the section's
+  Table T9 and text are written from that file by `lucas_1204.py`. The example's parameters are design choices;
+  nothing is estimated.
+- Lean: `PublicationRevision74.lean`, 14 theorems, with `PublicationRevision74Axioms.lean` and a correspondence note;
+  added to the CI chain and to the closure audit (1,941 theorems audited, no nonstandard axiom). Lean takes the
+  moments as arbitrary positive numbers. On paper only: existence in (i), positivity and continuity of the moments,
+  `D_i <= 4 V_i`, the tax in (ii) for several classes, the summed bounds in (iv), and (v). The paper and the
+  correspondence note say so.
+
+**Reading of the test.** T8.1 says "as adjustment cost goes to infinity". The model has no separate adjustment cost.
+The quantity that makes a rule rigid is the curvature `b_i` of the desk's objective at fixed `beta_i / b_i`, and the
+test scales it by `lam`. This reading is stated in the script and in the section.
+
+**Limits, stated in the paper.** Uniqueness of the self-consistent equilibrium is not claimed; the numerical
+equilibria are the ones reached by iteration from the pre-policy scales. The proposition holds impact and
+persistence `(a, kappa)` fixed; in the dealer equilibrium they move as well.
+
+**Space.** Main text 40 pages (cap 40): the pointer costs one line and a shorter wording of part (iii) of Theorem 7.8
+gives one back ("holds for the reduction and for deciding whether it binds"). Supplement 82 pages (cap 82).
+
+**Tests.**
+
+```
+$ /opt/anaconda3/bin/python ceiling_suite/p1_theory/lucas_critique_check.py      (first and only run of the saved file)
+T8.1 PASS largest difference at lam = 1e13: 1.6153745008296028e-14 ; at infinity: 0.0
+T8.2 PASS pre-policy KL rate: 0.0 ; budget gap: 0.2587052253904203
+part C PASS
+$ lean -DwarningAsError=true PublicationRevision74.lean; lean PublicationRevision74Axioms.lean
+14 theorems, each: depends on axioms: [propext, Classical.choice, Quot.sound]
+$ lean -DwarningAsError=true PublicationRevisionClosureAudit.lean
+theorems audited: 1941; nonstandard axioms: #[]
+$ python3 make_short.py && python3 build_short.py && python3 lean_statements.py && (rebuild)
+problems: 0 in all four documents; pages: main 40, supplement 82, Technical Appendix 60, Paper1_SSRN.pdf 182
+lean_statements: 459 cited; 459 found; missing []; not elaborated []; nonstandard {}
+$ LEAN_OLEAN=... SCIPY_PYTHON=/opt/anaconda3/bin/python python3 master_1204_tests.py T8.1 T8.2
+T8.1 PASS fresh run with /opt/anaconda3/bin/python: largest difference 1.615e-14 at lam = 1e13 (limit 1e-10), 0.0 at infinity, bound holds in all 10 rows: True; printed strings identical to the fresh run: True; Lean (rigid_bound, rigid_bound_four, rigid_limit): exit 0, 3 of 3 receipts with the standard axioms only; section, proposition and register row in the Technical Appendix: True; pointers in Section 7.8 and the supplement: True; proposition number T15.1, archive mapping row: True; in the appendix PDF: True; in Paper1_SSRN.pdf: True
+T8.2 PASS pre-policy divergence rate 0.0, kernel difference 0.0; budgets under the charge 0.637328 and 0.896033, gap 0.258705 (limit 0.1); fixed-point residuals 6.1e-16, 2.9e-16: True; printed strings identical to the fresh run: True; Lean, all 14 statements: exit 0, 14 of 14 receipts with the standard axioms only
+$ python3 master_1204_tests.py T1.1 T1.2 T2.1 T3.1 T3.2 T4.2 T5.0 T5.1 T5.3 T6.1 T6.2 T7.1   -> all PASS (T4.1 fails as before, decision pending)
+$ python3 test_jedc_audit_runner.py                                         -> 76 / 76 checks passed
+$ python3 verify_taiwan_numbers.py                                          -> claims 224, numbers 1115, uncovered 0
+$ python3 verify_episode_sources.py                                         -> all facts found in their sources: True
+```
+
+**Status: PASS** (T8.1, T8.2).

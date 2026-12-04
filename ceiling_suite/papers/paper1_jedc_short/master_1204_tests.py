@@ -413,8 +413,118 @@ def t7_1():
                 f'and the mapping paragraph in Paper1_JEDC_main.pdf: {in_pdf}')
 
 
+_LUCAS = {}
+
+
+def _lucas_fresh():
+    """lucas_critique_check.py run again in a fresh process to a scratch file (once per test session)."""
+    import json, subprocess, tempfile
+    import lucas_1204 as m
+    if not _LUCAS:
+        exe = _scipy_python()
+        if exe is None:
+            _LUCAS['error'] = 'no interpreter with scipy found (set SCIPY_PYTHON)'
+        else:
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / 'again.json'
+                run = subprocess.run([exe, str(m.THEORY / 'lucas_critique_check.py'), str(out)], capture_output=True,
+                                     text=True)
+                if run.returncode:
+                    _LUCAS['error'] = 'script failed: ' + run.stderr[-300:]
+                else:
+                    _LUCAS.update(fresh=json.loads(out.read_text()), exe=exe)
+    return _LUCAS
+
+
+def _lucas_lean(names):
+    """Compile PublicationRevision74Axioms.lean now (needs LEAN_OLEAN, the folder of compiled revision files) and
+    return (ok, text): ok if the run exits 0 with warnings as errors and every name has the standard axioms only."""
+    import os, subprocess
+    olean = os.environ.get('LEAN_OLEAN')
+    if not olean:
+        return False, 'not run (set LEAN_OLEAN)'
+    env = dict(os.environ, PATH=str(Path.home() / '.elan' / 'bin') + os.pathsep + os.environ['PATH'])
+    run = subprocess.run(['lake', 'env', 'bash', '-c',
+                          f'export LEAN_PATH="{olean}:$LEAN_PATH"; lean -DwarningAsError=true --root={LEAN_DIR} '
+                          f'-o {olean}/PublicationRevision74.olean {LEAN_DIR}/PublicationRevision74.lean && '
+                          f'lean -DwarningAsError=true --root={LEAN_DIR} {LEAN_DIR}/PublicationRevision74Axioms.lean'],
+                         cwd=LAKE_DIR, env=env, capture_output=True, text=True)
+    receipts = dict(re.findall(r"'Paper1Revision74\.([^']+)' depends on axioms: \[([^\]]*)\]", run.stdout))
+    clean = [n for n in names if n in receipts and {x.strip() for x in receipts[n].split(',')} <= STANDARD]
+    ok = run.returncode == 0 and len(clean) == len(names) and 'sorryAx' not in run.stdout
+    return ok, f'exit {run.returncode}, {len(clean)} of {len(names)} receipts with the standard axioms only'
+
+
+def _lucas_in_paper():
+    """The section, the proposition, the table and the pointers are in the built documents."""
+    import lucas_1204 as m
+    tech = (HERE / 'Paper1_Technical_Appendix.tex').read_text()
+    main = (HERE / 'Paper1_JEDC_main.tex').read_text()
+    supp = (HERE / 'Paper1_JEDC_online_supplement.tex').read_text()
+    aux = (HERE / 'Paper1_Technical_Appendix.aux').read_text()
+    number = re.search(r'\\newlabel\{prop:lucas\}\{\{([^}]*)\}', aux)
+    number = number.group(1) if number else None
+    section = m.tex_section() in tech and m.newlean_row() in tech
+    pointers = m.MAIN_NEW_PAPER in main and m.MAIN_NEW_HOLD in main and m.SUPP_NEW in supp
+    mapping = m.MAPPING_ROW_74 in (HERE / 'lean_mapping_table.tex').read_text() and f'Proposition {number},' in m.MAPPING_ROW_74
+    pdf = ''.join(' '.join(pages(DELIVERED / 'Paper1_Technical_Appendix.pdf')).split())
+    in_pdf = f'Proposition{number}(Endogenousrules)' in pdf and 'Tradingrulesthatrespondtopolicy' in pdf
+    in_ssrn = 'Tradingrulesthatrespondtopolicy' in ''.join(' '.join(pages(SSRN)).split())
+    ok = section and pointers and mapping and in_pdf and in_ssrn
+    return ok, (f'section, proposition and register row in the Technical Appendix: {section}; pointers in Section 7.8 '
+                f'and the supplement: {pointers}; proposition number {number}, archive mapping row: {mapping}; in the '
+                f'appendix PDF: {in_pdf}; in Paper1_SSRN.pdf: {in_ssrn}')
+
+
+def t8_1():
+    """Boundary limit. Numerically: the script is run again; with both classes' (beta, b) scaled by lam, the largest
+    difference from the fixed-rule economy over the kernel (Theorem 4.1), the price impulse response, the budget and
+    the divergence rate of the price law (Theorem 6.2) and the dealer-equilibrium post-cut budget (Theorem 7.3) must
+    be below 1e-10 at lam = 1e13 and exactly zero at lam = infinity, the bound |phi - 1| <= 4 nu / b must hold in
+    every row, and the strings printed in the paper must be the ones the fresh run gives. Algebraically: the Lean
+    statements rigid_bound, rigid_bound_four and rigid_limit compile with the standard axioms only."""
+    import lucas_1204 as m
+    got = _lucas_fresh()
+    if 'error' in got:
+        return False, got['error']
+    a = got['fresh']['T8_1']
+    numeric = (a['largest_at_1e13'] < 1e-10 and a['largest_at_infinity'] == 0.0
+               and all(r['bound_holds'] for r in a['rows']) and a['passed'])
+    same = m.strings(got['fresh']) == m.strings()
+    lean_ok, lean = _lucas_lean(('rigid_bound', 'rigid_bound_four', 'rigid_limit'))
+    paper_ok, paper = _lucas_in_paper()
+    ok = numeric and same and lean_ok and paper_ok
+    return ok, (f'fresh run with {got["exe"]}: largest difference {a["largest_at_1e13"]:.3e} at lam = 1e13 (limit '
+                f'1e-10), {a["largest_at_infinity"]} at infinity, bound holds in all {len(a["rows"])} rows: {numeric}; '
+                f'printed strings identical to the fresh run: {same}; Lean (rigid_bound, rigid_bound_four, '
+                f'rigid_limit): {lean}; {paper}')
+
+
+def t8_2():
+    """Non-identification counterexample. The script is run again: two economies with two classes each, the same
+    pre-policy scales and memories and different risk parameters, solved forward. Pass: the divergence rate between
+    the two pre-policy price laws is exactly 0, the two kernels are identical, and the budgets under the charge
+    differ by more than 0.1. The Lean statements of non-identification compile with the standard axioms only."""
+    import lucas_1204 as m
+    got = _lucas_fresh()
+    if 'error' in got:
+        return False, got['error']
+    b = got['fresh']['T8_2']
+    eA, eB = b['economies']['A'], b['economies']['B']
+    numeric = (b['pre_policy_kl_rate'] == 0.0 and b['pre_policy_kernel_difference'] == 0.0 and b['budget_gap'] > 0.1
+               and eA['q_pre'] == eB['q_pre'] and eA['b'] != eB['b'] and max(eA['residual'], eB['residual']) < 1e-12)
+    same = m.strings(got['fresh']) == m.strings()
+    lean_ok, lean = _lucas_lean(m.LEAN_NAMES)
+    ok = numeric and same and lean_ok
+    return ok, (f'pre-policy divergence rate {b["pre_policy_kl_rate"]}, kernel difference '
+                f'{b["pre_policy_kernel_difference"]}; budgets under the charge {eA["budget_post"]:.6f} and '
+                f'{eB["budget_post"]:.6f}, gap {b["budget_gap"]:.6f} (limit 0.1); fixed-point residuals '
+                f'{eA["residual"]:.1e}, {eB["residual"]:.1e}: {numeric}; printed strings identical to the fresh run: '
+                f'{same}; Lean, all {len(m.LEAN_NAMES)} statements: {lean}')
+
+
 TESTS = {'T1.1': t1_1, 'T1.2': t1_2, 'T2.1': t2_1, 'T3.1': t3_1, 'T3.2': t3_2, 'T4.1': t4_1, 'T4.2': t4_2,
-         'T5.0': t5_0, 'T5.1': t5_1, 'T5.2': t5_2, 'T5.3': t5_3, 'T6.1': t6_1, 'T6.2': t6_2, 'T7.1': t7_1}
+         'T5.0': t5_0, 'T5.1': t5_1, 'T5.2': t5_2, 'T5.3': t5_3, 'T6.1': t6_1, 'T6.2': t6_2, 'T7.1': t7_1, 'T8.1': t8_1, 'T8.2': t8_2}
 
 if __name__ == '__main__':
     failed = False
