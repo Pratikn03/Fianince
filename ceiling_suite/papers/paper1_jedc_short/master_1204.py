@@ -23,11 +23,17 @@ Fix 5  The sample requirement without the Gaussian draw. The registered noise-in
        (independent windows, moving blocks, Student-t GARCH paths) on the 90 days of one-minute Bitcoin prices held
        in the repository. Two runs, both reported: a new section and table in the Technical Appendix
        (noise_posthoc_1204.py, written from the saved results) and four sentences in the supplement.
+Fix 6  Observable returns against unobservable pricing errors. New subsection and table in Section 7 (rates, Fisher
+       information, simulated errors, record needed for an error of 0.01), one sentence each in the abstract and the
+       introduction, all written by returns_table_1204.py from a fresh run of raw_return_penalty.py. The
+       supplement's simulation line (d) printed numbers saved before the root search was tightened; it now prints
+       the current code's numbers.
 """
 from pathlib import Path
 
 import improve_1203 as base
 import noise_posthoc_1204
+import returns_table_1204
 import thm74_audit_1204
 
 _sub = base._sub
@@ -199,6 +205,20 @@ def fix5_noise_posthoc(main, supp, tech):
     return main, supp, tech
 
 
+def fix6_returns(main, supp, tech):
+    """Fix 6: the comparison of returns with pricing errors gets its own subsection and table in Section 7; the
+    abstract and the introduction say what it costs; the supplement's simulation line follows the current code."""
+    who = 'fix6'
+    r = returns_table_1204
+    main = _sub(main, r.OLD_PARAGRAPH, r.NEW_PARAGRAPH, 1, who)
+    main = _sub(main, r"\subsection{Pilots}\label{sec:pilots}", r.subsection() + r"\subsection{Pilots}\label{sec:pilots}", 1,
+                who)
+    main = _sub(main, r.OLD_ABSTRACT, r.abstract_sentence(), 1, who)
+    main = _sub(main, r.OLD_INTRO, r.intro_sentence(), 1, who)
+    supp = _sub(supp, r.old_d(), r.new_d(), 1, who)
+    return main, supp, tech
+
+
 def anon_supplement_pre(text):
     """Before anonymize_1129.supplement: the title block of the supplement, which now carries the date macro."""
     return _sub(text, r"Niroula, Niroula and Khatiwada, \paperdate}", r"Anonymous submission, \paperdate}", 1, 'fix1 anon')
@@ -210,4 +230,5 @@ def apply(main, supp, tech):
     main, supp, tech = fix3_audit(main, supp, tech)
     main, supp, tech = fix4_calibration_frame(main, supp, tech)
     main, supp, tech = fix5_noise_posthoc(main, supp, tech)
+    main, supp, tech = fix6_returns(main, supp, tech)
     return main, supp, tech

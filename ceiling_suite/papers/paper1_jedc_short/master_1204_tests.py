@@ -305,8 +305,69 @@ def t5_3():
     return ok, f'section in appendix and SSRN file: {title in tech and title in ssrn}; slope ranges missing: {miss or "none"}; registered Table S2 text unchanged: {kept}'
 
 
+def _scipy_python():
+    """An interpreter with numpy and scipy: SCIPY_PYTHON if set, else this one, else the usual local installs."""
+    import os, shutil, subprocess
+    for exe in (os.environ.get('SCIPY_PYTHON'), sys.executable, '/opt/anaconda3/bin/python', '/usr/bin/python3',
+                shutil.which('python3')):
+        if exe and subprocess.run([exe, '-c', 'import numpy, scipy'], capture_output=True).returncode == 0:
+            return exe
+    return None
+
+
+def t6_1():
+    """Reproducibility: raw_return_penalty.py is run again from its seeds, in a fresh process, to a scratch file.
+    Every number of the table of Section 7 must agree with the fresh output to 3 significant digits, the strings
+    printed in the paper must be the ones the fresh output gives, and they must be in the delivered PDF."""
+    import json, subprocess, tempfile
+    import returns_table_1204 as r
+    saved = r.load()
+    exe = _scipy_python()
+    if exe is None:
+        return False, 'no interpreter with scipy found (set SCIPY_PYTHON)'
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / 'again.json'
+        run = subprocess.run([exe, str(r.THEORY / 'raw_return_penalty.py'), str(out)], capture_output=True, text=True)
+        if run.returncode:
+            return False, 'script failed: ' + run.stderr[-300:]
+        fresh = json.loads(out.read_text())
+        stdout = dict(line.split()[1:3] for line in run.stdout.splitlines() if line.startswith('TABLE '))
+    worst = max(abs(float(stdout[k]) - v) / abs(v) for k, v in saved['table'].items())
+    same_strings = r.strings(fresh['table']) == r.strings(saved['table'])
+    norm = lambda t: re.sub(r'\s+', ' ', t.replace('\u2212', '-'))
+    main = norm(' '.join(pages(DELIVERED / 'Paper1_JEDC_main.pdf')))
+    s = r.strings()
+    plain = lambda v: v.replace('{,}', ',').replace(' \\times 10^{8}', ' x 108')
+    want = [plain(s[k]) for k in ('fisher_lo', 'fisher_hi', 'x_err_500k', 'mo_err_500k', 'mo_err_8m', 'mo_err_32m',
+                                  'years_32m', 'years_lo', 'years_hi', 'x_days', 'x_years_daily')]
+    title = 'Observable returns and unobservable pricing errors'
+    i = main.find('Learning the uniform cut from pricing errors and from returns')
+    block = main[i:i + 3500]
+    miss = [w for w in want if w not in block]
+    env = (fresh['python'], fresh['numpy'], fresh['scipy']) == (saved['python'], saved['numpy'], saved['scipy'])
+    ok = worst < 5e-4 and same_strings and not miss and title in main and i >= 0
+    return ok, (f'{len(saved["table"])} table numbers re-run with {exe} (python {fresh["python"]}, numpy '
+                f'{fresh["numpy"]}, scipy {fresh["scipy"]}; same versions as the saved run: {env}); largest relative '
+                f'difference {worst:.2e}; printed strings identical: {same_strings}; subsection and table in the main '
+                f'PDF: {title in main and i >= 0}; table numbers missing from the PDF: {miss or "none"}')
+
+
+def t6_2():
+    """The stale simulation line is gone from the supplement and the candid sentences are in the abstract and the
+    introduction."""
+    import returns_table_1204 as r
+    supp = (HERE / 'Paper1_JEDC_online_supplement.tex').read_text()
+    main = (HERE / 'Paper1_JEDC_main.tex').read_text()
+    a, b = main.find('\\begin{abstract}'), main.find('\\end{abstract}')
+    ok = (r.old_d() not in supp and r.new_d() in supp and 'thousands of times less information' in main[a:b]
+          and r.intro_sentence() in main and r.OLD_PARAGRAPH not in main)
+    return ok, (f'old line (d) gone: {r.old_d() not in supp}; new line (d) present: {r.new_d() in supp}; abstract '
+                f'sentence: {"thousands of times less information" in main[a:b]}; introduction sentence: '
+                f'{r.intro_sentence() in main}')
+
+
 TESTS = {'T1.1': t1_1, 'T1.2': t1_2, 'T2.1': t2_1, 'T3.1': t3_1, 'T3.2': t3_2, 'T4.1': t4_1, 'T4.2': t4_2,
-         'T5.0': t5_0, 'T5.1': t5_1, 'T5.2': t5_2, 'T5.3': t5_3}
+         'T5.0': t5_0, 'T5.1': t5_1, 'T5.2': t5_2, 'T5.3': t5_3, 'T6.1': t6_1, 'T6.2': t6_2}
 
 if __name__ == '__main__':
     failed = False

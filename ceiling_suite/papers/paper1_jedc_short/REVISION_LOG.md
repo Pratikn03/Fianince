@@ -238,3 +238,52 @@ Not covered by the audit:
 - **Status:** not marked complete, because T5.2(b) does not pass everywhere and Table S2 itself was not
   regenerated. Open for the authors: whether to keep the registered table beside the post hoc one (as done), and
   whether to download the 21 registered days so the analysis can also be run on the registered archive.
+
+## Fix 6: observable returns against unobservable pricing errors — complete
+
+- **In the paper:** new Section 7.5, "Observable returns and unobservable pricing errors", with Table 5 (rates,
+  Fisher information over lags 8 to 20, simulated median errors, record needed for a median error of 0.01); the
+  three sentences that held these numbers after Theorem 7.4 now point to it. One sentence added to the abstract
+  ("Returns alone attain that rate, but in our calibration they carry thousands of times less information than
+  pricing errors.") and one to the introduction (1,000 pricing errors give the post-cut budget to within 0.01; 32
+  million returns do not). Written by `returns_table_1204.py` from the results file; wired in as
+  `master_1204.fix6_returns`.
+- **Script:** `ceiling_suite/p1_theory/raw_return_penalty.py` (new), results in
+  `raw_return_penalty_results.json`. Part A re-executes, from seed 20261129, the Fisher-information and simulation
+  parts of `exact_rate_check.py`. Part B (new, seed 20261204, 200 records per length) runs the pricing-error
+  estimator on short records. Part C is arithmetic: record lengths in trading time, and the record the return-based
+  estimator would need for an error of 0.01, extrapolated from its error at 32 million returns at the exponent
+  h/2 = 0.47 of Theorem 7.4 and at the exponent 0.35 fitted to its last two record lengths.
+- **Numbers:** fundamental news 4.6 times the pricing-error innovation; Fisher information 2,900 to 20,400 times
+  smaller from returns; at 500,000 observations the median error is 0.0009 from pricing errors and 0.31 from returns
+  (moment estimator, no admissible root in 30% of records); returns give 0.054 at 8 million and 0.033 at 32 million;
+  pricing errors reach 0.01 at 1,000 observations (2.6 days of one-minute prices, 4.0 years of daily prices);
+  returns do not reach it at 32 million (326 years of one-minute prices) and would need about 4.2e8 to 9.9e8
+  (4,320 to 10,100 years). The last figure is an extrapolation and is labelled as one.
+- **Finding: the supplement printed simulation numbers that the repository's code no longer gives.** The line
+  "(d) Median absolute errors..." in the supplement's numerical checks was written from
+  `exact_rate_check_results.json`, saved in commit `54607663` (29 November). Two things changed after that:
+  1. The helper `post_cut_from_phi` was tightened in commit `458b641d`: a fit whose pre-cut root is outside the
+     admissible interval, or whose transform is not positive, is now undefined. With the code of `54607663` the
+     saved moment-estimator numbers reproduce exactly; with the current code they are higher at the shorter
+     records (500,000: 0.310 with 30% of records without a root, against 0.198 with 15%; 2 million: 0.100 against
+     0.087) and undefined at 125,000 (65% without a root). The numbers at 8 and 32 million (0.054, 0.033) are
+     unchanged.
+  2. The Whittle fits use scipy's L-BFGS-B and depend on its version. With scipy 1.16.3 the fit at 500,000 has no
+     admissible root in half of the records; with scipy 1.13.1 its median is 0.231. At 2 and 8 million both give
+     0.049 and 0.031.
+  The pricing-error numbers and the Fisher information reproduce exactly in both environments. The supplement's
+  line (d) now prints the current code's numbers and says which fits depend on the optimizer. The two numbers the
+  main text quoted (0.031 at 8 million; 0.0009 from 500,000 pricing errors) were not affected. The new table uses
+  only the moment estimator for returns, because it uses no numerical optimizer. `exact_rate_check_results.json`
+  itself is left as saved: its part (b) needs a cone solver (cvxpy) that is not installed here, so the file cannot
+  be regenerated whole on this machine.
+- **T6.1** `python master_1204_tests.py T6.1` →
+  `T6.1 PASS 24 table numbers re-run with /opt/anaconda3/bin/python (python 3.13.5, numpy 2.1.3, scipy 1.16.3; same versions as the saved run: True); largest relative difference 1.44e-06; printed strings identical: True; subsection and table in the main PDF: True; table numbers missing from the PDF: none`
+  - A second run with `/usr/bin/python3` (python 3.9.6, numpy 2.0.2, scipy 1.13.1) gives the same 24 table numbers
+    to 3 significant digits. Only the Whittle entries, which are not in the table, differ.
+- **T6.2** `python master_1204_tests.py T6.2` →
+  `T6.2 PASS old line (d) gone: True; new line (d) present: True; abstract sentence: True; introduction sentence: True`
+- Build: 0 LaTeX problems; main 40 pages (the cap), supplement 81, appendix 53; `Paper1_SSRN.pdf` 174 pages;
+  `test_jedc_audit_runner.py` 76/76; `verify_taiwan_numbers.py` 224 claims, 1,115 numbers, uncovered 0;
+  `verify_episode_sources.py` passes; T1.1, T1.2, T2.1, T3.2, T4.2, T5.3 still pass.
