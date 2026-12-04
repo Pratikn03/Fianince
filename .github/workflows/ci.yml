@@ -117,6 +117,8 @@ jobs:
             fi
           done
           lean -DwarningAsError=true --root=../paper1_publication_revision ../paper1_publication_revision/PublicationRevisionClosureAudit.lean | tee "$proof_build/closure-audit.txt"
+          # Theorem 7.4 (first drafted with an AI tool): the 29 declarations cited for it, each on the three standard axioms
+          lean -DwarningAsError=true --root=../paper1_publication_revision ../paper1_publication_revision/PublicationRevisionTheorem74Audit.lean | tee "$proof_build/theorem74-audit.txt"
           python - "$proof_build" <<'PY_AUDIT'
           import re
           import sys
@@ -141,6 +143,12 @@ jobs:
                       for name in group.split(",") if name.strip()}
               assert "sorryAx" not in receipt, receipt_path
               assert used <= {"propext", "Classical.choice", "Quot.sound"}, (receipt_path, used)
+          theorem74 = (Path(sys.argv[1]) / "theorem74-audit.txt").read_text()
+          theorem74_receipts = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", theorem74)
+          assert len(theorem74_receipts) == 29, len(theorem74_receipts)
+          assert all({name.strip() for name in used.split(",")} <= {"propext", "Classical.choice", "Quot.sound"}
+                     for _, used in theorem74_receipts), theorem74_receipts
+          assert "Theorem 7.4 declarations audited: 29; nonstandard axioms: #[]" in theorem74
           for source_path in sorted(Path("../paper1_publication_revision").glob("PublicationRevision*.lean")):
               code = re.sub(r"/-.*?-/|--[^\n]*", "", source_path.read_text(), flags=re.S)
               assert not re.search(r"\b(sorry|admit|native_decide|implemented_by|unsafe)\b|^\s*axiom\s", code, re.M), source_path

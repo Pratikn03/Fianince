@@ -38,3 +38,88 @@ Baseline: commit `e669453e` (Lean Revisions 68-73). `Paper1_SSRN.pdf` has 120 pa
   data, `certify_numerics_1202.py` and `exact_rate_check.py` (numerical checks the proofs do not use), the Lean build
   receipt and axiom scan, and the optional Lean listing.
 - Build: 0 LaTeX problems; `test_jedc_audit_runner.py` 76/76; T1.1 and T1.2 still pass.
+
+## Fix 3: audit of Theorem 7.4 against its Lean statements — complete
+
+- **Found:** Theorem 7.4 and its proof were first drafted with an AI tool. The paper said what was machine-checked in
+  a paragraph three paragraphs after the theorem, and the AI declaration did not say what had been audited.
+- **Declarations:** the Theorem 7.4 row of the claims register (Technical Appendix, Table T5) cites 29 Lean
+  declarations, in Revisions 20, 22, 34, 36, 36a, 36f, 37k, 38a, 38i, 46, 46a, 46b and 50.
+- **Change (Lean):** new file `research_extension/paper1_publication_revision/PublicationRevisionTheorem74Audit.lean`.
+  It states no theorem. It runs `#print axioms` on each of the 29 and fails to compile if a name is missing or if
+  any of them depends on an axiom other than `propext`, `Classical.choice`, `Quot.sound`. It is compiled in CI after
+  the closure audit, and CI checks its 29 receipts. Its correspondence note
+  (`PublicationRevisionTheorem74Audit_CORRESPONDENCE.md`) holds the receipt and the table below.
+- **Change (paper):** a verification note now follows Theorem 7.4 directly (it replaces the later paragraph). It
+  gives the result of the audit and every difference between the printed statement and the Lean statements. The AI
+  declaration states the scope of the audit. The Technical Appendix has a new section T12 with the table (Table T6),
+  inside `Paper1_SSRN.pdf` (now 171 pages = 39 + 81 + 51). Source: `thm74_audit_1204.py`, `master_1204.fix3_audit`.
+- **The proof on paper** is Section S17 of the Online Supplement, inside `Paper1_SSRN.pdf`. The authors' sign-off on
+  it is recorded in `ssrn_1202.py` (`AUTHORS_CHECKED_1129`). This audit did not re-derive that proof and is not an
+  independent check of it.
+- **T3.1** `LEAN_OLEAN=<compiled revision files> python master_1204_tests.py T3.1` → `T3.1 PASS audit file names the
+  29 cited declarations: True; nonstandard in the last Lean record: {}; files with a forbidden token: []; audit file
+  compiled now: exit 0, 29 of 29 receipts with the standard axioms only`. The compile is
+  `lean -DwarningAsError=true PublicationRevisionTheorem74Audit.lean` under `lake env`, against the files built
+  locally for Revisions 20 to 73; its last line is `Theorem 7.4 declarations audited: 29; nonstandard axioms: #[]`.
+  The full chain (`lake build`, every revision file, the closure audit of 1,927 theorems) is run by CI, not by this
+  test; the last local run of the closure audit was for commit `e669453e`.
+- **T3.2** `python master_1204_tests.py T3.2` → `T3.2 PASS rows 21: same 10, Lean wider 5, Lean narrower 3, reading 2,
+  other estimator 1; counts match the printed note: True; note follows the theorem: True; correspondence note holds
+  the table and the 29 names: True; section and note in Paper1_SSRN.pdf: True; AI declaration states the scope: True`
+- **Result, stated plainly:** the alignment is not 100% identical. Every one of the 21 printed hypotheses and
+  conclusions has a Lean counterpart. 10 agree as stated and in 5 the Lean statement is wider. 6 differ: the Lean
+  statements are for finite populations with a positive memory bound (row 2); the checks from prices assume the
+  innovation variance in a known band (rows 9 and 18); part (ii) needs one group with positive memory, which every
+  population of the paper has (row 13); "strict inequalities" and "simple root" are read as positive margins, with
+  the reading argued on paper (rows 12 and 14); part (iii) is proved for a one-stage grid estimator, not the
+  two-stage estimator of Section S17 (row 18). The paper now says each of these next to the theorem.
+- Build: 0 LaTeX problems; `test_jedc_audit_runner.py` 76/76; `verify_taiwan_numbers.py` 1,129 numbers, uncovered 0;
+  `lean_statements.py` 445 cited, 445 found; T1.1, T1.2, T2.1 still pass.
+
+### Hypothesis table (T3.2)
+
+Each of the 21 printed items has a Lean counterpart. 10 agree as stated. In 5 the Lean statement is wider: it assumes less or proves more. In 3 it is narrower: it assumes more or covers less. 2 are printed words read as a quantitative Lean hypothesis, with the reading argued on paper. In 1 Lean proves the printed claim with a different estimator.
+
+In the Lean column, $b$ is $\bar r$, $n$ is the record length, $R$ and $z_0$ are post-cut roots and $f$ is the floor
+of the search interval.
+
+| Row | Printed statement | Lean statement | Agreement |
+| --- | --- | --- | --- |
+| | **Setting of Theorem 7.3(iv), which Theorem 7.4 keeps** | | |
+| 1 | Dealer primitives $(\bar a, A, \sigma_F^2, \sigma_\xi^2)$ with $\Lambda_0 > 0$, and the impact branch $\kappa_-(D) = D\{(D - \bar a) - [(D - \bar a)^2 - 4A^2\sigma_F^2\sigma_\xi^2]^{1/2}\}/(2A\sigma_\xi^2)$. | Reals $a \ge 0$, $t > 0$, $c > 0$ (`ha`, `ht`, `hc`) and `dealerImpact`, the function $\kappa_-(z) = z\,c/\{(z - a) + [(z - a)^2 - t^2]^{1/2}\}$; $a + t < f < 1$ (`hf`, `hf1`). | **Lean wider.** The same function, with $a = \bar a$, $t = 2A\sigma_F\sigma_\xi$ and $c = 2A\sigma_F^2$ (multiply and divide by the conjugate; `dealer_impact_rationalization`). $\Lambda_0 > 0$ is $a + t < 1$. In Lean $t$ and $c$ are any positive numbers. |
+| 2 | A positive population ($w_i > 0$) with memory rates at most $\bar r < 1$. | A finite family: an index set `s`, weights `w` and memories `r` with $w_i \ge 0$ and $r_i \in [0, b]$ for $i \in s$, and $b > 0$ (`hb`); $b < 1$ follows from $b + \mu \le f < 1$. | **Lean narrower.** $b = \bar r$. Lean is narrower in two respects: the population has finitely many groups (any number), and $\bar r > 0$. If the printed statement is read for a merged measure $M$ that is not finitely supported, that case rests on the proof in Section S17 alone. Lean is wider in one respect: (i) and (iii) allow zero weights and zero memories. |
+| 3 | One stationary record of the pricing error of the pre-cut principal equilibrium, with Gaussian news. | The record $y \in \mathbb{R}^n$ has the centred Gaussian law whose covariance is the $n \times n$ section of `innovationCovariance`: innovation variance $\sigma$ and moving-average coefficients $\psi_0 = 1$, $\psi_{j+1} = \sum_{k \le j} \phi_k \psi_{j-k}$. Here $\phi$ (`populationTap`) are the autoregressive coefficients of the reduced form at the pre-cut root $D$, and $D - 1 + \kappa_-(D) S_M(D) = 0$ with $S_M(z) = \sum_{i \in s} w_i/(z - r_i)$ (`finiteStieltjes`). | **Lean wider.** The same law, given the reduced form of the equilibrium (Theorem 5.4(i)); the Lean statements start from the law of the record. In (i) and (iii) Lean does not ask that $D$ be the largest pre-cut root. |
+| 4 | Effective budget at most $1 - \mathfrak{m}$. | $a/D + \{\kappa_-(D)/D\}\sum_{i \in s} \tilde w_i/(1 - r_i) \le 1 - m$ with $m > 0$ (`hm`) and $\tilde w_i = w_i (D - a)/(D - r_i)$ (`effectiveMass`). | **Same.** The left side is the budget of the reduced form. |
+| 5 | Primitive weight in $[W_{\min}, \bar W]$. | $M \le \sum_{i \in s} w_i \le U$ with $0 < M \le U$ (`hM`, `hU`). | **Same.** $W_{\min} = M$ and $\bar W = U$. |
+| 6 | Pre-cut root $D \ge \max(D_{\min}, \bar r) + \mu$, where $D_{\min} = \bar a + 2A\sigma_F\sigma_\xi$. | $D \in [f, 1]$ with $a + t < f$ (`hf`), $b + \mu \le f$ and $\mu > 0$. | **Lean wider.** The floor $f$ stands for $\max(D_{\min}, \bar r) + \mu$, and $D_{\min} = a + t$. In Lean $f$ must exceed $D_{\min}$, but not by $\mu$. |
+| 7 | $\partial_D F \ge \nu$ on $[D_\theta - \delta_1, 1]$, with $D_\theta - \delta_1 \ge \max(D_{\min}, \bar r) + \mu$. | A number $R \in [f, 1]$ with $f \le R - \delta_1$ and $R - 1 + \theta\kappa_-(R)S_M(R) = 0$, such that the derivative of $x \mapsto x - 1 + \theta\kappa_-(x)S_M(x)$ is at least $\nu$ on the open interval $(R - \delta_1, 1)$; $\delta_1 > 0$ and $\nu > 0$. | **Lean wider.** The same, with $R = D_\theta$. The slope bound makes $R$ the largest root, which is the principal one. Lean asks for the bound on the open interval only. |
+| 8 | $0 < \beta < 1$ and $\theta \in [0, 1)$; at $\theta = 0$ the known budget is $\bar a$. | $0 < \beta < 1$. In (i) and (iii), $\theta > 0$. In (ii), $0 < \theta < 1$. | **Lean wider.** In (i) and (iii) Lean does not use $\theta < 1$. At $\theta = 0$ the Lean estimator of (i) returns $a$ (`full_cut_budget`), and the budget is $\bar a$ by the formula of Theorem 7.3(i) at $D_\theta = 1$. |
+| | **Part (i): prices suffice** | | |
+| 9 | The supervisor sees only the prices $p_0, \dots, p_T$; the fundamental is unobserved. | The record is the vector of $n$ returns. Its law is centred Gaussian with covariance the section of `observedReturnCovariance`: the variance $\sigma_F > 0$ of fundamental news at lag $0$, plus the second difference of the autocovariance of the pricing error. The innovation variance lies in a band, $\sigma \in [\sigma_{Lo}, \sigma_{Hi}]$ with $0 < \sigma_{Lo} \le \sigma_{Hi}$. | **Lean narrower.** The same law of the record. The band for $\sigma$ is an added Lean hypothesis. It enters the constants only: the estimator does not take the band as an input. For an innovation variance of the form $\{\kappa_-(D)/D\}^2\xi$, `population_innovation_variance_band` proves the band $[(c/2)^2\xi, (c/t)^2\xi]$ for every $D \in [f, 1]$. No single Lean statement composes the two. |
+| 10 | The estimator of Theorem 7.3(iv) built from the return-based $\hat\phi$: $\hat d_i$ for $1 \le i \le L'$, $\hat c_u = -\sum_{i=u+1}^{L'} (i - u)\hat d_i$, the Yule–Walker equations of order $L$, and the largest root of the plug-in equation on the search interval. | `priceCutFromReturns`, with $L = \lceil \log n/(2\log(1/b)) \rceil$ (`fitOrder`), $L' = \max(L + 1, \lceil \log n/(2\log(1/\rho)) \rceil)$ (`inversionDepth`), $\hat c$ = `recordCovariance`, $\hat\phi$ = `recordYuleWalker`, and the largest root on $[f, 1]$ (`selectPrincipalRoot`). | **Same.** The construction is the paper's, in exact real arithmetic. Where the plug-in is undefined or no root is found, the paper uses a fixed fallback; Lean returns no value and counts that event as an error, so the Lean bound implies the printed one. The numerical implementation (fast Fourier transform, linear solve, root search) is tested, not formalized. |
+| 11 | With probability at least $1 - \beta$ and for $T \ge T_0$, $\lvert\hat S^*_\theta - S^*_\theta\rvert \le C(\log T)^4 T^{-\gamma(\bar r + \mu)/2}$. | `uniform_finite_population_price_rate`: there are $\rho \in (b, 1)$ and $J > 0$ such that, for all large $n$ and every population of rows 2–7, the probability that the estimator has no value or errs by more than $J(\log n)^4 n^{-\gamma/2}$ is at most $\beta$. Here $\gamma = \log(f/b)/\log(1/b)$, and the target is $1 - (1 - a/R)S_M(1)/S_M(R)$ (`priceCutBudget`). | **Same.** The Lean exponent is taken at the floor $f \ge \bar r + \mu$, so it is at least the printed $\gamma(\bar r + \mu)$ (`search_floor_exponent_mono`) and the bound is no weaker. The target is the formula of Theorem 7.3(i). |
+| | **Part (ii): no method is faster** | | |
+| 12 | $0 < \theta < 1$, and the population $M_0$ meets the hypotheses with strict inequalities. | `main_theorem_7_4_ii_harmonic`: $0 < \theta < 1$; $w_i > 0$ on the support (`hw0`); and `InCutClass` (`hcls`) with margins $\delta_1, \nu, \kappa_p, m > 0$. The class holds rows 2, 4, 6 and 7 for $M_0$ and adds $F(x; \theta) > 0$ for $x \in (z_0, 1]$, where $z_0 = D_\theta(M_0)$. | **Reading.** The printed words are read as these positive margins. The reading is argued on paper, and Lean does not check it. The weight band of row 5 is not part of `InCutClass`. |
+| 13 | Its memory rates are not all equal to $\bar r$. | Some group has $r_j < b$ (`hrj`), and some group has $r_i > 0$ (`hri`). | **Lean narrower.** `hrj` is the printed hypothesis. `hri` is an added Lean hypothesis. It holds for every population of the paper, whose memory rates lie in $(0, 1)$. |
+| 14 | Its pre-cut principal root is simple. | $\kappa_p (x - D) \le x - 1 + \kappa_-(x) S_M(x)$ for $x \in [D, 1]$, with $\kappa_p > 0$ (part of `InCutClass`). | **Reading.** Read as: $D$ is the largest pre-cut root and $\partial_D F(D; 1) > 0$. The two are equivalent by compactness; the equivalence is argued on paper. |
+| 15 | $Q'(D_\theta) \ne 0$, where $Q(D) = (1 - \bar a/D)\kappa_-(D)/(1 - D)$. | `hQ`: the derivative of `cutQ` at $z_0$ is not zero, where `cutQ` is $(1 - a/D)\,\kappa_-(D)/(1 - D)$. | **Same.**  |
+| 16 | For all large $T$ there are two finite populations, each within total variation $C(\log T)^{-4}$ of $M_0$. | For every $T \ge T_0$ there are weights $w_+$ and $w_-$ on one finite support that contains the support of $M_0$, with $\sum_k \lvert w_\pm(k) - w_0(k)\rvert \le C_{tv}/(\log T)^4$. Both are in `InCutClass` with the margins halved and the same pre-cut root $D$. | **Same.** Total variation is the sum of the absolute weight differences on the common support. |
+| 17 | Every estimator computed from the pricing-error record $x_0, \dots, x_T$ or the price record $p_0, \dots, p_T$ errs by at least $c\,T^{-h(D_\theta)/2}(\log T)^{-5}$ with probability at least $1/12$ under one of them. | For every measurable function of the record in $\mathbb{R}^{T+1}$, the larger of the two probabilities of an error of at least $c' T^{-h(z_0)/2}/(\log T)^5$ is at least $1/12$, with $c' > 0$. The same holds for every measurable function of any measurable observation of the pair formed by the pricing-error record and an independent variable with any law. | **Same.** The price record $p_t = F_t + x_t$ is one such observation. Estimators are measurable in Lean; the printed statement leaves that implicit. The two populations carry one innovation variance $\sigma > 0$ as a parameter. That the model gives them the same variance, because they share the pre-cut root, is not derived in Lean. |
+| | **Part (iii): the exponent is attained** | | |
+| 18 | An estimator computed from either record has $\lvert\hat S^*_\theta - S^*_\theta\rvert \le C(\log T)^5 T^{-h(D_\theta)/2}$ with probability at least $1 - \beta$. | `error_record_exact_rate_harmonic` (pricing-error record, any $\sigma > 0$) and `price_record_exact_rate_harmonic` (price record, $\sigma$ in a band as in row 9, $\sigma_F > 0$): there are coefficients and $J > 0$, fixed before $n$ and the population, such that for all large $n$ and every population of rows 2–7 the probability that the estimator has no value or errs by more than $J(\log n)^5 n^{-h(R)/2}$ is at most $\beta$. | **Other estimator.** The printed claim is that some estimator attains the bound, and Lean proves it with a different estimator: one search on a grid of $n$ cells (`adaptiveCutFromErrors`, `adaptivePriceCutFromReturns`), not the two-stage estimator constructed in Section S17. The paper's construction is not formalized. For the price record the band of row 9 is again an added hypothesis. |
+| 19 | $\gamma(z) < h(z)$ for every $z \in (\bar r, 1)$. | `slitHarmonicMeasure_gt_gamma`: $\log(z/b)/\log(1/b) < h(z)$ for $z \in (b, 1)$ and $0 < b < 1$. | **Same.**  |
+| | **The function $h$** | | |
+| 20 | $h$ is the unique bounded harmonic function on the slit disk with boundary limit $1$ at every point of the circle and $0$ at every point of the slit. | `slitHarmonicMeasure`, a function with these four properties: harmonic near every point of the slit disk, bounded, and the two boundary limits, taken within the slit disk. `slitHarmonicMeasure_existsUnique` proves that one function has them and that any two agree on the slit disk. | **Same.** The description by Brownian motion (Kakutani, 1944) is quoted, not formalized, and no proof uses it. |
+| | **Constants** | | |
+| 21 | The constants in (i) and (iii) depend on $\theta$ and the bounds and primitives of Theorem 7.3(iv); those in (ii) may also depend on $M_0$. | In (i) and (iii), $\rho$, $J$, the coefficients and the threshold for $n$ are fixed before the population. In (ii), $C_{tv}$, $c'$ and $T_0$ are fixed after $M_0$. | **Same.**  |
+
+Not covered by the audit:
+
+1. Populations that are not finitely supported (row 2).
+2. The reading of the words *strict inequalities* and *simple root* as positive margins (rows 12 and 14).
+3. The two-stage estimator of Section S17 (row 18).
+4. Two steps of the proof in Section S17 that the Lean proof does not use: the duality equality (15) of the supplement and Lemma B at non-real points.
+5. Kakutani's theorem (row 20).
+6. The step from the model to the law of the record (row 3), which is Theorem 5.4(i) and has its own row in Table T5.
+7. The match itself. It was made by reading the printed statement and the Lean statements side by side. Lean checks each Lean statement, not this table.

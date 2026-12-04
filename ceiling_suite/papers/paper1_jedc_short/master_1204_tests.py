@@ -69,7 +69,83 @@ def t2_1():
                 f'appendix: {missing}; links to other files: {remote}')
 
 
-TESTS = {'T1.1': t1_1, 'T1.2': t1_2, 'T2.1': t2_1}
+STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
+LEAN_DIR = HERE.parents[2] / 'research_extension' / 'paper1_publication_revision'
+LAKE_DIR = HERE.parents[2] / 'research_extension' / 'current_manuscript_lean_20261008'
+
+
+def t3_1():
+    """Axioms of Theorem 7.4. (a) The audit file names exactly the declarations cited in the Theorem 7.4 row of the
+    claims register. (b) The record of the last Lean run (lean_statements.json) gives only the three standard axioms
+    for each. (c) No revision file contains a forbidden token. (d) If LEAN_OLEAN points to the compiled revision
+    files, the audit file is compiled now with warnings as errors: exit code 0 and 29 receipts with the standard
+    axioms only. Without LEAN_OLEAN, (d) is reported as not run and the test fails."""
+    import json
+    import os
+    import subprocess
+    import thm74_audit_1204 as audit
+    tech = (HERE / 'Paper1_Technical_Appendix.tex').read_text()
+    start = tech.index(r'Thm.~\ref{M-n:exactrate} &')
+    row = tech[start:tech.index('\\\\\n', start)].replace(r'\allowbreak{}', '').replace(r'\_', '_')
+    cited = re.findall(r'\\(?:texttt|nolinkurl)\{([^}]*)\}', row)
+    audited = audit.audited_names()
+    same = sorted(n.split('.', 1)[1] for n in audited) == sorted(cited) and len(audited) == 29
+    record = json.loads((HERE / 'lean_statements.json').read_text())['statements']
+    wrong = {n: record[n].get('axioms') for n in cited
+             if n not in record or not set(record[n].get('axioms') or ['?']) <= STANDARD}
+    tokens = []
+    for source in sorted(LEAN_DIR.glob('PublicationRevision*.lean')):
+        code = re.sub(r'/-.*?-/|--[^\n]*', '', source.read_text(), flags=re.S)
+        if re.search(r'\b(sorry|admit|native_decide|implemented_by|unsafe)\b|^\s*axiom\s', code, re.M):
+            tokens.append(source.name)
+    olean = os.environ.get('LEAN_OLEAN')
+    compiled = 'not run (set LEAN_OLEAN)'
+    ok_compile = False
+    if olean:
+        env = dict(os.environ, PATH=str(Path.home() / '.elan' / 'bin') + os.pathsep + os.environ['PATH'])
+        run = subprocess.run(['lake', 'env', 'bash', '-c',
+                              f'export LEAN_PATH="{olean}:$LEAN_PATH"; lean -DwarningAsError=true '
+                              f'--root={LEAN_DIR} {audit.AUDIT_LEAN}'],
+                             cwd=LAKE_DIR, env=env, capture_output=True, text=True)
+        receipts = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", run.stdout)
+        clean = [n for n, axioms in receipts if {x.strip() for x in axioms.split(',')} <= STANDARD]
+        ok_compile = (run.returncode == 0 and sorted(clean) == sorted(audited) and 'sorryAx' not in run.stdout
+                      and 'nonstandard axioms: #[]' in run.stdout)
+        compiled = f'exit {run.returncode}, {len(clean)} of {len(audited)} receipts with the standard axioms only'
+    ok = same and not wrong and not tokens and ok_compile
+    return ok, (f'audit file names the {len(cited)} cited declarations: {same}; nonstandard in the last Lean record: '
+                f'{wrong}; files with a forbidden token: {tokens}; audit file compiled now: {compiled}')
+
+
+def t3_2():
+    """The hypothesis table of Theorem 7.4. The table has 21 rows; its counts by verdict are the ones the paper
+    prints; the correspondence note beside the audit file holds the same table; the verification note follows the
+    theorem directly in the main text; the Technical Appendix section is in the working-paper file; and the AI
+    declaration states the scope of the audit."""
+    import thm74_audit_1204 as audit
+    c = audit.counts()
+    main = (HERE / 'Paper1_JEDC_main.tex').read_text()
+    i = main.index(r'\label{n:exactrate}')
+    after = main[main.index(r'\end{theorem}', i):][:60]
+    follows = after.replace('\n', '').startswith(r'\end{theorem}\textbf{Verification note.}')
+    printed = '10 agree as stated, in 5 the Lean statement is wider, and 6 differ' in main
+    counts_ok = (len(audit.ROWS), c['same'], c['wider'], c['narrower'] + c['reading'] + c['other']) == (21, 10, 5, 6)
+    note = audit.NOTE.read_text() if audit.NOTE.exists() else ''
+    note_ok = audit.markdown_table() in note and all(n in note for n in audit.audited_names())
+    text = ' '.join(pages(SSRN))
+    squeezed = re.sub(r'\s+', ' ', text)
+    in_pdf = ('Audit of the Lean statements of Main' in squeezed
+              and 'What the audit does not cover' in squeezed and 'Verification note.' in squeezed)
+    declared = 'matched every hypothesis and conclusion of the printed statement to a Lean one' in main
+    ok = follows and printed and counts_ok and note_ok and in_pdf and declared
+    return ok, (f'rows {len(audit.ROWS)}: same {c["same"]}, Lean wider {c["wider"]}, Lean narrower {c["narrower"]}, '
+                f'reading {c["reading"]}, other estimator {c["other"]}; counts match the printed note: '
+                f'{printed and counts_ok}; note follows the theorem: {follows}; correspondence note holds the table '
+                f'and the 29 names: {note_ok}; section and note in Paper1_SSRN.pdf: {in_pdf}; AI declaration states '
+                f'the scope: {declared}')
+
+
+TESTS = {'T1.1': t1_1, 'T1.2': t1_2, 'T2.1': t2_1, 'T3.1': t3_1, 'T3.2': t3_2}
 
 if __name__ == '__main__':
     failed = False

@@ -8,10 +8,16 @@ Fix 1  One date for all documents. The main text said December 2026; the Online 
        are not touched.
 Fix 2  Paper1_SSRN.pdf is self-contained: the Technical Appendix is bound into it after the Online Supplement, with
        working links, so every result numbered T is in the posted file. The Lean listing is marked as optional.
+Fix 3  Audit of Theorem 7.4 (first drafted with an AI tool). The 29 Lean declarations cited for it are compiled by
+       PublicationRevisionTheorem74Audit.lean, which fails unless each depends only on the three standard axioms. A
+       table in the Technical Appendix (thm74_audit_1204.py) matches every printed hypothesis and conclusion to its
+       Lean counterpart and says where the two differ. A verification note follows the theorem, and the AI
+       declaration states the scope of the audit.
 """
 from pathlib import Path
 
 import improve_1203 as base
+import thm74_audit_1204
 
 _sub = base._sub
 HERE = Path(__file__).resolve().parent
@@ -69,6 +75,64 @@ def fix2_self_contained(main, supp, tech):
     return main, supp, tech
 
 
+OLD_NOTE_74 = (r"We prove Theorem~\ref{n:exactrate} in Section~\ref{S-sec:exactrate}. For finite populations, part~(i) "
+               r"is machine-checked from the Gaussian law of the price record, with the rate "
+               r"$(\log T)^4T^{-\gamma(\bar r+\mu)/2}$, and parts~(ii) and~(iii) from the Gaussian law of either "
+               r"record. In these checks $h$ is defined by that boundary-value problem. Lean proves that this function "
+               r"exists, is unique, and equals, on $(\bar r,1)$, the elliptic formula of "
+               r"Section~\ref{S-sec:exactrate}. Part~(iii) is checked for a grid version of the estimator; the checks "
+               r"from prices, in~(i) and~(iii), take the innovation variance in a known band. The Brownian-motion "
+               r"description is Kakutani's theorem, which is quoted and not formalized; no proof here uses it. The "
+               r"Lean proof does not use two steps of the argument in Section~\ref{S-sec:exactrate} that are proved "
+               r"on paper only, the duality equality and Lemma~B at non-real points.")
+
+NEW_NOTE_74 = (r"\textbf{Verification note.} Theorem~\ref{n:exactrate} is proved in Section~\ref{S-sec:exactrate}. The "
+               r"theorem and that proof were first drafted with an AI tool, so we say what has been checked and how. "
+               r"Lean~4 proves 29 declarations for it (Table~\ref{S-tab:claims}). An audit compiled them: each depends "
+               r"only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and none uses "
+               r"\texttt{sorry}. Section~\ref{T-app:thm74audit} matches each of the 21 hypotheses and conclusions of "
+               r"the printed statement to its Lean counterpart: 10 agree as stated, in 5 the Lean statement is wider, "
+               r"and 6 differ as follows. The Lean statements are for finite populations with $\bar r>0$. In~(ii), "
+               r"`strict inequalities' and `simple root' are read as positive margins, and one group must have "
+               r"positive memory, which holds here. The checks from prices, in~(i) and~(iii), take the innovation "
+               r"variance in a known band. Part~(iii) is proved for a one-stage grid estimator, not the two-stage "
+               r"estimator of Section~\ref{S-sec:exactrate}; the printed claim is that some estimator attains the "
+               r"rate. In these checks $h$ is defined by that boundary-value problem. Lean proves that this function "
+               r"exists, is unique, and equals, on $(\bar r,1)$, the elliptic formula of "
+               r"Section~\ref{S-sec:exactrate}. The Brownian-motion description is Kakutani's theorem, which is quoted "
+               r"and not formalized; no proof here uses it. The Lean proof does not use two steps of "
+               r"Section~\ref{S-sec:exactrate} that are proved on paper only, the duality equality and Lemma~B at "
+               r"non-real points.")
+
+
+def fix3_audit(main, supp, tech):
+    """Fix 3: the audit of Theorem 7.4. The paragraph that reported its machine check moves to the place right after
+    the theorem, as a verification note that states the result of the audit and every difference between the printed
+    statement and the Lean statements. The AI declaration states the scope of the audit. The Technical Appendix gains
+    the section with the hypothesis table."""
+    who = 'fix3'
+    c = thm74_audit_1204.counts()
+    assert (len(thm74_audit_1204.ROWS), c['same'], c['wider']) == (21, 10, 5), c
+    assert c['narrower'] + c['reading'] + c['other'] == 6, c
+    assert len(thm74_audit_1204.audited_names()) == 29
+    main = _sub(main, "\n\n" + OLD_NOTE_74, "", 1, who)
+    anchor = (r"The constants in~(i) and~(iii) depend on $\theta$ and the bounds and primitives listed in "
+              r"Theorem~\ref{n:eqcut}(iv). The constants in~(ii) may also depend on $M_0$." + "\n" + r"\end{theorem}")
+    main = _sub(main, anchor, anchor + "\n\n" + NEW_NOTE_74, 1, who)
+    main = _sub(main, r"Theorem~\ref{n:exactrate} and its proof were first drafted with an AI tool. Checks by AI tools "
+                r"are not independent review.",
+                r"Theorem~\ref{n:exactrate} and its proof were first drafted with an AI tool. For that theorem an "
+                r"audit, run with an AI tool, compiled the 29 Lean declarations cited for it, confirmed that each "
+                r"depends only on the three standard axioms, and matched every hypothesis and conclusion of the "
+                r"printed statement to a Lean one; the verification note after the theorem and "
+                r"Section~\ref{T-app:thm74audit} list the differences. The audit covers the Lean statements, which "
+                r"are for finite populations; it does not cover the proof in Section~\ref{S-sec:exactrate} beyond "
+                r"them. Checks by AI tools are not independent review.", 1, who)
+    tech = _sub(tech, "\n" + r"\begin{thebibliography}{99}",
+                "\n" + thm74_audit_1204.tex_section() + r"\begin{thebibliography}{99}", 1, who)
+    return main, supp, tech
+
+
 def anon_supplement_pre(text):
     """Before anonymize_1129.supplement: the title block of the supplement, which now carries the date macro."""
     return _sub(text, r"Niroula, Niroula and Khatiwada, \paperdate}", r"Anonymous submission, \paperdate}", 1, 'fix1 anon')
@@ -77,4 +141,5 @@ def anon_supplement_pre(text):
 def apply(main, supp, tech):
     main, supp, tech = fix1_dates(main, supp, tech)
     main, supp, tech = fix2_self_contained(main, supp, tech)
+    main, supp, tech = fix3_audit(main, supp, tech)
     return main, supp, tech
