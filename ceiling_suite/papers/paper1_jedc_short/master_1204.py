@@ -18,10 +18,16 @@ Fix 4  The empirical sections are framed as a calibration centred on the informa
        in the supplement no longer describe designs without analysed data; they point to the register of every
        pre-specified test in the Technical Appendix, which is unchanged. Removing rows of that register, or the
        registered holdout, is not done here: it needs the authors' decision (see REVISION_LOG.md).
+Fix 5  The sample requirement without the Gaussian draw. The registered noise-injection table is a pre-specified test
+       opened once and stays as printed. A post hoc analysis, labelled as such, resamples the noise exactly at every N
+       (independent windows, moving blocks, Student-t GARCH paths) on the 90 days of one-minute Bitcoin prices held
+       in the repository. Two runs, both reported: a new section and table in the Technical Appendix
+       (noise_posthoc_1204.py, written from the saved results) and four sentences in the supplement.
 """
 from pathlib import Path
 
 import improve_1203 as base
+import noise_posthoc_1204
 import thm74_audit_1204
 
 _sub = base._sub
@@ -181,6 +187,18 @@ def fix4_calibration_frame(main, supp, tech):
     return main, supp, tech
 
 
+def fix5_noise_posthoc(main, supp, tech):
+    """Fix 5: the registered Table S2 and its text are unchanged. The post hoc analysis without the Gaussian draw is
+    a new section of the Technical Appendix, and the supplement points to it."""
+    who = 'fix5'
+    supp = _sub(supp, r"Averaging should make heavy tails matter less as $N$ grows, but the test does not show this.",
+                r"Averaging should make heavy tails matter less as $N$ grows, but the test does not show this."
+                + noise_posthoc_1204.supp_sentences(), 1, who)
+    tech = _sub(tech, "\n" + r"\begin{thebibliography}{99}",
+                "\n" + noise_posthoc_1204.tex_section() + r"\begin{thebibliography}{99}", 1, who)
+    return main, supp, tech
+
+
 def anon_supplement_pre(text):
     """Before anonymize_1129.supplement: the title block of the supplement, which now carries the date macro."""
     return _sub(text, r"Niroula, Niroula and Khatiwada, \paperdate}", r"Anonymous submission, \paperdate}", 1, 'fix1 anon')
@@ -191,4 +209,5 @@ def apply(main, supp, tech):
     main, supp, tech = fix2_self_contained(main, supp, tech)
     main, supp, tech = fix3_audit(main, supp, tech)
     main, supp, tech = fix4_calibration_frame(main, supp, tech)
+    main, supp, tech = fix5_noise_posthoc(main, supp, tech)
     return main, supp, tech

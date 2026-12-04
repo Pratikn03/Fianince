@@ -173,3 +173,68 @@ Not covered by the audit:
 - Build: 0 LaTeX problems; main 39, supplement 81, appendix 51 pages; `test_jedc_audit_runner.py` 76/76;
   `verify_taiwan_numbers.py` 224 claims, 1,115 numbers, uncovered 0; `verify_episode_sources.py` passes; T1.1 to
   T3.2 still pass.
+
+## Fix 5: the sample requirement without the Gaussian draw — done as a post hoc analysis; T5.2 fails in part
+
+- **What the plan asks:** replace the Gaussian draw above N = 4,096 in Table S2 by a block bootstrap from the
+  one-minute Bitcoin changes, add Student-t GARCH(1,1) arms, rerun with a fixed seed, and regenerate Table S2.
+- **What was done instead of regenerating Table S2, and why:** Table S2 is a pre-specified test that was opened once
+  (specification `ceiling_suite/p1_injection/prereg/P1_injection.json`, result `results/I1_injection_test.json`), and
+  the Gaussian draw above 4,096 is part of that specification. The authors' standing rules are that a registered
+  test runs once, is reported as it came out and is not amended without their approval. So the registered table and
+  its text are unchanged (T5.3 checks this), and the new analysis is added beside it, labelled post hoc and not
+  registered. Replacing Table S2 itself is a decision for the authors.
+- **Data:** the 21 days of the registered test are not on this machine (the registered script downloaded them in
+  Colab). Nothing was downloaded. The analysis uses the Binance BTCUSDT one-minute files that are tracked in the
+  repository (`research_extension/data/raw/binance/spot/klines/BTCUSDT-1m-2025-0{1,2,3}.zip`): 90 days, 129,510
+  within-day changes, excess kurtosis 27.1 (kurtosis 30.1, against 19.4 for the registered archive). Three of the 21
+  registered days lie in this archive. SHA-256 of the three files is in the results.
+- **Script:** `ceiling_suite/p1_injection/posthoc_noise_robustness.py` (new; the registered files are not touched).
+  Economies, noise levels, estimators, failure rule, grid and N* rule are read from the registered specification
+  and `injection_core.py`. Averages of N windows are exact at every N: a draw is whole blocks of B consecutive
+  windows, and the sum over blocks is drawn through multinomial counts over all block starts. Arms: independent
+  non-overlapping windows (B = 1, the registered scheme), moving blocks of 12 and of 60 windows, GARCH(1,1) paths
+  (0.05, 0.90) with unit-variance Student-t innovations, 3, 4 and 5 degrees of freedom, resampled in blocks of 60,
+  and a Gaussian control. 200 replications per point; intervals from 2,000 resamplings of the failure indicators.
+- **Two runs, each made once, both reported:**
+  - Run 1, seed 20261204, `results/I1_posthoc_noise_robustness.json`: the design as first written. The arm with
+    independent windows found no N* at the finest spacings (two groups at 0.125; three groups at 0.32 and 0.25):
+    the failure rate is still one at N = 759,250,125. Cause, checked without random numbers (`diagnose()` in the
+    script): the average of N resampled windows converges to the archive's mean window, which is not zero position
+    by position (up to 0.016 standard deviations), and the estimator fails on that vector alone at exactly those
+    spacings and no others. Moving blocks have a nearly constant mean window (0.0001 to 0.0010), on which the
+    estimator does not fail.
+  - Run 2, seed 20261205, `results/I1_posthoc_noise_robustness_centred.json`: the same design with each archive's
+    mean window subtracted. Added after run 1 was read; the paper says so.
+  - Before the runs, the block sums and power sums were checked against brute force on small arrays, and small
+    smoke runs (40 replications, three spacings) checked that the script executes. The first smoke run used seed
+    20261205, the seed later given to run 2, with a different design (fewer replications and spacings, no
+    centring). The smoke runs are not reported and decided nothing about the design.
+- **In the paper:** new Technical Appendix Section T13 with Table T7 (both runs in full, what they show, what they
+  do not), written from the two results files by `noise_posthoc_1204.py`; four sentences at the end of the
+  supplement's section on real market noise pointing to it. Wired in as `master_1204.fix5_noise_posthoc`.
+- **T5.0 (reproduction)** `REPRODUCE=1 python master_1204_tests.py T5.0` →
+  `T5.0 PASS both runs re-executed from seeds 20261204 and 20261205; largest relative difference 0.0`
+- **T5.1 (tails kept)** `python master_1204_tests.py T5.1` → `T5.1 PASS archive-resampling arms below 15: none; Student-t GARCH arms below 15 (secondary check, reported): ['run1/garch_t4/N=10000: 9.4', 'run1/garch_t4/N=100000: 8.5', 'run1/garch_t4/N=1000000: 8.3', 'run1/garch_t5/N=10000: 4.6', 'run1/garch_t5/N=100000: 5.8', 'run1/garch_t5/N=1000000: 5.4', 'run2/garch_t4/N=10000: 12.8', 'run2/garch_t5/N=10000: 3.8', 'run2/garch_t5/N=100000: 5.0', 'run2/garch_t5/N=1000000: 4.9']; all values {'run1/windows': [30.6, 24.8, 26.9], 'run1/block12': [25.2, 29.5, 27.8], 'run1/block60': [21.0, 27.6, 26.2], 'run1/garch_t3': [35.1, 213.5, 264.8], 'run1/garch_t4': [9.4, 8.5, 8.3], 'run1/garch_t5': [4.6, 5.8, 5.4], 'run2/windows': [26.3, 26.4, 27.0], 'run2/block12': [31.3, 26.4, 26.0], 'run2/block60': [25.6, 28.2, 25.6], 'run2/garch_t3': [137.2, 62.7, 75.8], 'run2/garch_t4': [12.8, 18.0, 17.9], 'run2/garch_t5': [3.8, 5.0, 4.9]}`
+  - **PASS** for the criterion as applied: in the three arms that resample the price archive, the excess kurtosis
+    of the drawn noise is between 21.0 and 31.3 at N = 1e4, 1e5, 1e6 in both runs. The Student-t GARCH arms with 4
+    and 5 degrees of freedom are below 15 (listed above): their tails are lighter than the archive's. They are the
+    plan's secondary check and are reported as they came out.
+- **T5.2 (slopes)** `python master_1204_tests.py T5.2` → `T5.2 FAIL {'run1/K2': {'slopes': {'block12': -5.9, 'block60': -6.43, 'garch_t3': -6.44, 'garch_t4': -6.33, 'garch_t5': -6.22}, 'outside 10%': [], 'interval misses exponent': ['block60', 'garch_t3'], 'no N* at some spacing': ['windows']}, 'run1/K3': {'slopes': {'block12': -10.09, 'block60': -9.81, 'garch_t3': -9.79, 'garch_t4': -10.1, 'garch_t5': -10.11}, 'outside 10%': [], 'interval misses exponent': [], 'no N* at some spacing': ['windows']}, 'run2/K2': {'slopes': {'windows': -6.17, 'block12': -6.17, 'block60': -6.38, 'garch_t3': -6.16, 'garch_t4': -6.17, 'garch_t5': -6.17}, 'outside 10%': [], 'interval misses exponent': ['block60'], 'no N* at some spacing': []}, 'run2/K3': {'slopes': {'windows': -9.62, 'block12': -9.64, 'block60': -10.1, 'garch_t3': -9.64, 'garch_t4': -9.64, 'garch_t5': -9.96}, 'outside 10%': [], 'interval misses exponent': [], 'no N* at some spacing': []}}`
+  - Part (a), slope within 10% of -6 and -10: holds for every arm that reaches N* at all spacings (all six
+    heavy-tailed arms in run 2; five in run 1).
+  - Part (b), the 95% interval contains the exponent: holds for 11 of 12 intervals in run 2 and 8 of 10 in run 1.
+    It fails for two groups with blocks of 60 in both runs ([-6.65, -6.06] and [-6.70, -6.06]) and for two groups
+    with 3 degrees of freedom in run 1 ([-6.65, -6.16]). All three are steeper than -6. The interval counts
+    replication noise only; N* is read off a grid with steps of sqrt(2). The ordinary least-squares standard errors
+    of the two-group slopes are 0.09 to 0.16.
+  - Run 1's arm with independent windows has no slope, for the reason above.
+  - **FAIL** as the plan writes the test (every interval must contain the exponent). The result is reported in the
+    paper as it is. Nothing was tuned to change it.
+- **T5.3 (in the PDF, registered table unchanged)** `python master_1204_tests.py T5.3` → `T5.3 PASS section in appendix and SSRN file: True; slope ranges missing: none; registered Table S2 text unchanged: True`
+- Build: 0 LaTeX problems; main 39, supplement 81, appendix 53 pages; `Paper1_SSRN.pdf` 173 pages;
+  `test_jedc_audit_runner.py` 76/76; `verify_taiwan_numbers.py` 224 claims, 1,115 numbers, uncovered 0;
+  `verify_episode_sources.py` passes; T1.1 to T3.2 and T4.2 still pass (T4.1 unchanged, see Fix 4).
+- **Status:** not marked complete, because T5.2(b) does not pass everywhere and Table S2 itself was not
+  regenerated. Open for the authors: whether to keep the registered table beside the post hoc one (as done), and
+  whether to download the 21 registered days so the analysis can also be run on the registered archive.

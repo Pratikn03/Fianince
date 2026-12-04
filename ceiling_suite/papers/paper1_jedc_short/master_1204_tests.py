@@ -210,7 +210,103 @@ def t4_2():
                 f'one for the log: {counts}')
 
 
-TESTS = {'T1.1': t1_1, 'T1.2': t1_2, 'T2.1': t2_1, 'T3.1': t3_1, 'T3.2': t3_2, 'T4.1': t4_1, 'T4.2': t4_2}
+def _posthoc():
+    import noise_posthoc_1204 as n
+    return n, n.load()
+
+
+def t5_0():
+    """Reproduction: both saved runs of the post hoc noise analysis are re-executed from their fixed seeds (to
+    scratch files) and compared with the saved results, number by number. Takes about two and a half minutes; runs
+    when REPRODUCE=1."""
+    import json, os, subprocess, tempfile
+    n, runs = _posthoc()
+    if os.environ.get('REPRODUCE') != '1':
+        return True, 'skipped (set REPRODUCE=1 to re-execute both runs)'
+    script = n.INJ / 'posthoc_noise_robustness.py'
+    worst = 0.0
+
+    def compare(x, y, path=''):
+        if isinstance(x, dict):                                    # every saved key; run 1 was saved before the
+            assert set(x) <= set(y), path                           # script wrote a few more descriptive keys
+            return max([compare(x[k], y[k], path + '/' + k) for k in x] + [0.0])
+        if isinstance(x, list):
+            assert len(x) == len(y), path
+            return max([compare(u, v, path) for u, v in zip(x, y)] + [0.0])
+        if isinstance(x, float) and isinstance(y, float):
+            return abs(x - y) / max(abs(x), 1e-300)
+        assert x == y, (path, x, y)
+        return 0.0
+    for saved, flag in zip(runs, ([], ['--centred'])):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, 'again.json')
+            subprocess.run([sys.executable, '-W', 'ignore', str(script), '--reproduce', out] + flag, check=True,
+                           capture_output=True)
+            again = json.load(open(out))
+        for d in (saved, again):
+            d.pop('timestamp_utc')
+            for arm in d['arms'].values():
+                arm.pop('seconds')
+        worst = max(worst, compare(saved, again))
+    return worst == 0.0, f'both runs re-executed from seeds {runs[0]["seed"]} and {runs[1]["seed"]}; largest relative difference {worst}'
+
+
+def t5_1():
+    """Tail preservation: sample excess kurtosis of the drawn noise at N = 1e4, 1e5, 1e6 above 15. The criterion is
+    applied to the three arms that resample the price archive, in both runs. The Student-t GARCH arms are a
+    secondary check; their values are listed, and any below 15 are named."""
+    n, runs = _posthoc()
+    low, garch_low, listing = [], [], {}
+    for tag, run in zip(('run1', 'run2'), runs):
+        for arm in n.HEAVY:
+            k = run['arms'][arm]['draw_excess_kurtosis']
+            listing[f'{tag}/{arm}'] = [round(k[m], 1) for m in ('10000', '100000', '1000000')]
+            for m, v in k.items():
+                if v <= 15:
+                    (low if arm in n.EMPIRICAL else garch_low).append(f'{tag}/{arm}/N={m}: {v:.1f}')
+    return not low, (f'archive-resampling arms below 15: {low or "none"}; Student-t GARCH arms below 15 (secondary '
+                     f'check, reported): {garch_low or "none"}; all values {listing}')
+
+
+def t5_2():
+    """Barrier slope recovery, both parts of the plan's criterion, for every heavy-tailed arm of both runs: (a) the
+    slope is within 10% of -(4K-2); (b) the 95% resampling interval contains -(4K-2). PASS needs both everywhere."""
+    n, runs = _posthoc()
+    f = n.facts()
+    out, ok = {}, True
+    for tag in ('run1', 'run2'):
+        for K in ('K2', 'K3'):
+            g = f[tag][K]
+            outside = [a for a in g['slopes'] if a not in g['within10']]
+            not_cover = [a for a in g['slopes'] if a not in g['covers']]
+            ok &= not outside and not not_cover and not g['missing']
+            out[f'{tag}/{K}'] = {'slopes': {a: round(v, 2) for a, v in g['slopes'].items()},
+                                 'outside 10%': outside, 'interval misses exponent': not_cover,
+                                 'no N* at some spacing': g['missing']}
+    return ok, str(out)
+
+
+def t5_3():
+    """The post hoc section and its numbers are in the delivered Technical Appendix and Paper1_SSRN.pdf, and the
+    registered Table S2 is unchanged (its three slopes and the registered wording are still printed)."""
+    n, _ = _posthoc()
+    f = n.facts()
+    norm = lambda t: re.sub(r'\s+', ' ', t.replace('\u2212', '-'))
+    tech = norm(' '.join(pages(DELIVERED / 'Paper1_Technical_Appendix.pdf')))
+    ssrn = norm(' '.join(pages(SSRN)))
+    supp = norm(' '.join(pages(DELIVERED / 'Paper1_JEDC_online_supplement.pdf')))
+    want = [n.num(f['run2'][K][e]) for K in ('K2', 'K3') for e in ('lo', 'hi')]
+    want += [n.num(f['run1'][K][e]) for K in ('K2', 'K3') for e in ('lo', 'hi')]
+    miss = [w for w in want if w not in tech or w not in ssrn]
+    title = 'The sample requirement without the Gaussian draw'
+    kept = all(w in supp for w in ('-6.01', '-9.81', '-6.22', '-9.96', 'Test opened once',
+                                   'use the pre-specified covariance-matched Gaussian CLT draw'))
+    ok = not miss and title in tech and title in ssrn and kept and 'post hoc' in tech and 'not registered' in tech
+    return ok, f'section in appendix and SSRN file: {title in tech and title in ssrn}; slope ranges missing: {miss or "none"}; registered Table S2 text unchanged: {kept}'
+
+
+TESTS = {'T1.1': t1_1, 'T1.2': t1_2, 'T2.1': t2_1, 'T3.1': t3_1, 'T3.2': t3_2, 'T4.1': t4_1, 'T4.2': t4_2,
+         'T5.0': t5_0, 'T5.1': t5_1, 'T5.2': t5_2, 'T5.3': t5_3}
 
 if __name__ == '__main__':
     failed = False

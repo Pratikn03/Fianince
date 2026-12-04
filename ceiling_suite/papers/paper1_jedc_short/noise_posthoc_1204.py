@@ -1,0 +1,187 @@
+"""Fix 5 of the master plan of 4 December 2026: the sample requirement without the Gaussian draw.
+
+Reads the two saved runs of ceiling_suite/p1_injection/posthoc_noise_robustness.py and writes, from them alone, the
+Technical Appendix section (text and table) and the sentences added to the Online Supplement. No number is typed here:
+every figure in the output is formatted from the saved results or from the registered specification. The registered
+test and its table are not touched.
+"""
+import json
+from pathlib import Path
+
+import numpy as np
+
+INJ = Path(__file__).resolve().parents[2] / 'p1_injection'
+RUN1 = INJ / 'results' / 'I1_posthoc_noise_robustness.json'
+RUN2 = INJ / 'results' / 'I1_posthoc_noise_robustness_centred.json'
+REGISTERED = INJ / 'results' / 'I1_injection_test.json'
+HEAVY = ('windows', 'block12', 'block60', 'garch_t3', 'garch_t4', 'garch_t5')
+EMPIRICAL = ('windows', 'block12', 'block60')
+THEORY = {'K2': -6.0, 'K3': -10.0}
+LABEL = {'gaussian': 'Gaussian control', 'windows': 'Independent windows', 'block12': 'Moving blocks of 12',
+         'block60': 'Moving blocks of 60', 'garch_t3': r'GARCH, $\nu=3$',
+         'garch_t4': r'GARCH, $\nu=4$', 'garch_t5': r'GARCH, $\nu=5$'}
+ORDER = ('windows', 'block12', 'block60', 'garch_t3', 'garch_t4', 'garch_t5', 'gaussian')
+
+
+def load():
+    return json.loads(RUN1.read_text()), json.loads(RUN2.read_text())
+
+
+def num(x, d=2):
+    s = f'{abs(x):.{d}f}'
+    return ('-' if x < 0 and float(s) != 0 else '') + s
+
+
+def integer(n):
+    return f'{int(round(n)):,}'.replace(',', '{,}')
+
+
+def ols_se(d_eta, ns):
+    x, y = np.log(np.array(d_eta)), np.log(np.array(ns))
+    b, a = np.polyfit(x, y, 1)
+    res = y - (a + b * x)
+    return float(np.sqrt(res @ res / (len(x) - 2) / ((x - x.mean()) @ (x - x.mean()))))
+
+
+def facts():
+    """Everything the text states, computed from the two saved runs."""
+    r1, r2 = load()
+    f = {'pool': r2['noise_pool'], 'garch': r2['design']['garch'], 'seeds': (r1['seed'], r2['seed']),
+         'reps': r2['design']['reps'], 'n_boot': r2['design']['n_boot']}
+    f['grid_end'] = float(np.unique(np.round(2.0 ** (np.arange(60) / 2)))[-1])
+    for tag, run in (('run1', r1), ('run2', r2)):
+        arms = run['arms']
+        g = {}
+        for K in ('K2', 'K3'):
+            sl = {a: arms[a].get(f'{K}_price_slope') for a in HEAVY if f'{K}_price_slope_ci95' in arms[a]}
+            ci = {a: arms[a][f'{K}_price_slope_ci95'] for a in sl}
+            g[K] = dict(slopes=sl, ci=ci, lo=min(sl.values()), hi=max(sl.values()),
+                        within10=[a for a in sl if abs(sl[a] - THEORY[K]) <= 0.1 * abs(THEORY[K])],
+                        covers=[a for a in sl if ci[a][0] <= THEORY[K] <= ci[a][1]],
+                        se=[ols_se(arms[a][f'{K}_price_d_eta'], arms[a][f'{K}_price_N_star']) for a in sl],
+                        missing=[a for a in HEAVY if a not in sl])
+            ratios = [n / m for a in sl for n, m in zip(arms[a][f'{K}_price_N_star'],
+                                                        arms['gaussian'][f'{K}_price_N_star'])]
+            g[K]['ratio_to_gaussian'] = (min(ratios), max(ratios))
+        tg = [n for a in HEAVY for n in arms[a]['K2_tagged_N_star']]
+        g['tagged'] = (min(tg), max(tg), max(arms[a]['K2_tagged_max_over_min'] for a in HEAVY))
+        ke = [v for a in EMPIRICAL for v in arms[a]['draw_excess_kurtosis'].values()]
+        g['kurt_empirical'] = (min(ke), max(ke))
+        g['kurt'] = {a: arms[a]['draw_excess_kurtosis'] for a in HEAVY}
+        g['n_intervals'] = sum(len(g[K]['slopes']) for K in ('K2', 'K3'))
+        g['n_cover'] = sum(len(g[K]['covers']) for K in ('K2', 'K3'))
+        g['not_cover'] = [(K, a) for K in ('K2', 'K3') for a in g[K]['slopes'] if a not in g[K]['covers']]
+        f[tag] = g
+    w1 = r1['arms']['windows']
+    f['run1_windows_missing'] = {K: [d for d, n in zip(w1[f'{K}_price_d_eta'], w1[f'{K}_price_N_star']) if n is None]
+                                 for K in ('K2', 'K3')}
+    f['run1_windows_last_rate'] = {K: [p[-1] for p, n in zip(w1[f'{K}_price_failure_paths'], w1[f'{K}_price_N_star'])
+                                       if n is None] for K in ('K2', 'K3')}
+    diag = r2['diagnosis_of_run_1_windows_arm']
+    f['diag'] = diag
+    f['diag_matches'] = all([d for d, bad in zip(diag[f'windows_{K}']['d_eta'], diag[f'windows_{K}']['fails_at_limit'])
+                             if bad] == f['run1_windows_missing'][K] for K in ('K2', 'K3'))
+    f['diag_blocks_ok'] = not any(any(diag[f'{a}_{K}']['fails_at_limit']) for a in ('block12', 'block60')
+                                  for K in ('K2', 'K3'))
+    f['mean_windows_max'] = max(abs(v) for K in ('K2', 'K3') for v in diag[f'windows_{K}']['window_mean'])
+    bm = [abs(v) for a in ('block12', 'block60') for K in ('K2', 'K3') for v in diag[f'{a}_{K}']['window_mean']]
+    f['mean_blocks'] = (min(bm), max(bm))
+    reg = json.loads(REGISTERED.read_text())['metrics']
+    f['registered'] = dict(n_changes=reg['n_changes'], days=len(reg['days']),
+                           K2=reg['arms']['real']['slope_K2_price'], K3=reg['arms']['real']['slope_K3_price'])
+    return f
+
+
+def _cell(arm, K):
+    if f'{K}_price_slope_ci95' not in arm:
+        return r'none$^{\ddagger}$'
+    lo, hi = arm[f'{K}_price_slope_ci95']
+    return f"${num(arm[f'{K}_price_slope'])}$ $[{num(lo)}, {num(hi)}]$"
+
+
+def _rows(run):
+    out = []
+    for a in ORDER:
+        arm = run['arms'][a]
+        tg = arm['K2_tagged_N_star']
+        k = arm['draw_excess_kurtosis']
+        kur = ', '.join(num(k[n], 1) for n in ('10000', '100000', '1000000'))
+        out.append(f"{LABEL[a]} & {_cell(arm, 'K2')} & {_cell(arm, 'K3')} & {integer(min(tg))}--{integer(max(tg))} "
+                   f"& {kur}\\\\")
+    return '\n'.join(out)
+
+
+def _spacings(v):
+    v = [f'${x:g}$' for x in v]
+    return v[0] if len(v) == 1 else ', '.join(v[:-1]) + ' and ' + v[-1]
+
+
+def tex_section():
+    r1, r2 = load()
+    f = facts()
+    p, g, a2, a1 = f['pool'], f['garch'], f['run2'], f['run1']
+    assert f['diag_matches'] and f['diag_blocks_ok']
+    assert a1['K2']['missing'] == ['windows'] and a1['K3']['missing'] == ['windows'] and not a2['K2']['missing']
+    names = {'windows': 'independent windows', 'block12': 'blocks of 12', 'block60': 'blocks of 60',
+             'garch_t3': r'$\nu=3$', 'garch_t4': r'$\nu=4$', 'garch_t5': r'$\nu=5$'}
+
+    def misses(run):
+        assert all(K == 'K2' and run[K]['slopes'][a] < THEORY[K] for K, a in run['not_cover'])
+        v = [f"{names[a]} ($[{num(run[K]['ci'][a][0])}, {num(run[K]['ci'][a][1])}]$)" for K, a in run['not_cover']]
+        return v[0] if len(v) == 1 else ', '.join(v[:-1]) + ' and ' + v[-1]
+    kur4 = ', '.join(num(r2['arms']['garch_t4']['draw_excess_kurtosis'][n], 1) for n in ('10000', '100000', '1000000'))
+    kur4_1 = ', '.join(num(r1['arms']['garch_t4']['draw_excess_kurtosis'][n], 1) for n in ('10000', '100000', '1000000'))
+    t5 = [v for run in (r1, r2) for v in run['arms']['garch_t5']['draw_excess_kurtosis'].values()]
+    t3 = [v for run in (r1, r2) for v in run['arms']['garch_t3']['draw_excess_kurtosis'].values()]
+    return rf"""\section{{The sample requirement without the Gaussian draw: a post hoc analysis}}\label{{app:noiseposthoc}}
+
+The registered noise-injection test (Section~\ref{{S-sec:injection}}, Table~\ref{{S-tab:injection}}) resamples averages of $N$ noise windows exactly only up to $N = 4{{,}}096$. Above that it draws them as Gaussian vectors with the windows' covariance, so its large-$N$ points carry the variance of the real noise but not its tails. This section reports an analysis written and run after that test was reported. It is post hoc and not registered. It leaves the registered table as it is, and it uses a different noise archive.
+
+\paragraph{{Design.}} The economies, noise levels, estimators, failure rule, grid and rule for $N^*$ are those of the registered specification. The noise archive is every day of January to March 2025 of Binance BTCUSDT one-minute prices: {p['days']} days and ${integer(p['n_changes'])}$ within-day changes, with excess kurtosis ${num(p['excess_kurtosis'], 1)}$. The registered test used {f['registered']['days']} other days (${integer(f['registered']['n_changes'])}$ changes), which are not held locally; three of them lie inside this archive. A draw of $N$ windows consists of whole blocks of $B$ consecutive windows, and the sum over the blocks is drawn through multinomial counts over all block starts. This has the same distribution as drawing the blocks one at a time, so the average is exact at every $N$ and no Gaussian draw is used. Three arms resample the archive: independent non-overlapping windows ($B=1$, the registered scheme), moving blocks of 12 consecutive windows (60 to 84 minutes, any starting minute), and moving blocks of 60 windows (5 to 7 hours), which keep the clustering of volatility within a block. Three further arms replace the archive by a simulated GARCH(1,1) path of ${integer(g['days'] * g['per_day'])}$ changes with coefficients ${g['alpha']:g}$ and ${g['beta']:g}$ and unit-variance Student-$t$ innovations with $\nu = 3$, $4$ and $5$ degrees of freedom, resampled in blocks of 60 windows. A control arm uses i.i.d.\ Gaussian noise. Each point uses {f['reps']} replications. For the intervals, the {f['reps']} failure indicators at every grid point are resampled, $N^*$ is found again and the slope refitted, ${integer(f['n_boot'])}$ times; the interval is the 2.5 to 97.5 percentile range.
+
+\paragraph{{Two runs.}} Run~1 used the design as first written (seed {f['seeds'][0]}). In it the arm with independent windows found no $N^*$ at the finest spacings, $\Delta\eta$ of {_spacings(f['run1_windows_missing']['K2'])} for two groups and of {_spacings(f['run1_windows_missing']['K3'])} for three: the failure rate was still one at the end of the grid, $N = {integer(f['grid_end'])}$. The cause is the finite archive and not the tails. The average of $N$ resampled windows converges to the archive's mean window, which is not zero position by position (up to ${num(f['mean_windows_max'], 3)}$ standard deviations for non-overlapping windows). With no sampling noise at all, the estimator fails on that vector at exactly those spacings and at no other. Moving blocks place every minute in every window position, so their mean window is nearly constant (between ${num(f['mean_blocks'][0], 4)}$ and ${num(f['mean_blocks'][1], 4)}$), and the estimator does not fail on it. Run~2 (seed {f['seeds'][1]}) subtracts each archive's mean window, so that the resampled noise has mean zero in every position, and changes nothing else. Each run was made once. Table~\ref{{tab:noiseposthoc}} reports both in full.
+
+\begin{{table}}[!htbp]\centering\footnotesize\setlength{{\tabcolsep}}{{4pt}}
+\begin{{threeparttable}}
+\caption{{Sample requirement with exact resampling at every $N$ (post hoc, not registered): fitted slope of $\log N^*$ in $\log\Delta\eta$}}\label{{tab:noiseposthoc}}
+\begin{{tabular}}{{@{{}}lcccc@{{}}}}
+\toprule
+ & Price only, $K=2$: & Price only, $K=3$: & Tagged, $K=2$: & Excess kurtosis,\\
+Noise arm & slope [95\% interval] & slope [95\% interval] & range of $N^*$ & $N = 10^4, 10^5, 10^6$\\
+\midrule
+Theory & $-6$ & $-10$ & bounded & \\
+\midrule
+\multicolumn{{5}}{{@{{}}l}}{{\emph{{Run 2: each archive's mean window subtracted}}}}\\
+{_rows(r2)}
+\midrule
+\multicolumn{{5}}{{@{{}}l}}{{\emph{{Run 1: as first written}}}}\\
+{_rows(r1)}
+\bottomrule
+\end{{tabular}}
+\begin{{tablenotes}}\footnotesize\item Economies, noise levels, estimators, failure rule and grid as in Table~\ref{{S-tab:injection}}; {f['reps']} replications per point. The interval reflects replication noise only: each $N^*$ is read off a grid with steps of $\sqrt2$. GARCH arms: Student-$t$ innovations with $\nu$ degrees of freedom. The last column is the sample excess kurtosis of the one-minute changes in one draw of $N$ windows of length five. $^{{\ddagger}}$No $N^*$ at $\Delta\eta$ of {_spacings(f['run1_windows_missing']['K2'])} ($K=2$) and of {_spacings(f['run1_windows_missing']['K3'])} ($K=3$): the failure rate is one to the end of the grid, for the reason given in the text.\end{{tablenotes}}
+\end{{threeparttable}}
+\end{{table}}
+
+\paragraph{{What the runs show.}} First, the tails stay in the draws. In the three arms that resample the archive, the excess kurtosis of the drawn noise lies between ${num(min(a1['kurt_empirical'][0], a2['kurt_empirical'][0]), 1)}$ and ${num(max(a1['kurt_empirical'][1], a2['kurt_empirical'][1]), 1)}$ at $N = 10^4$, $10^5$ and $10^6$, in both runs. Second, the slopes stay near the theoretical exponents. In run~2 the six heavy-tailed arms give slopes between ${num(a2['K2']['lo'])}$ and ${num(a2['K2']['hi'])}$ for two groups and between ${num(a2['K3']['lo'])}$ and ${num(a2['K3']['hi'])}$ for three, all within 10\% of $-6$ and $-10$; at every spacing $N^*$ is between ${num(min(a2['K2']['ratio_to_gaussian'][0], a2['K3']['ratio_to_gaussian'][0]), 2)}$ and ${num(max(a2['K2']['ratio_to_gaussian'][1], a2['K3']['ratio_to_gaussian'][1]), 2)}$ times the Gaussian control's. In run~1 the five arms that reach $N^*$ everywhere give ${num(a1['K2']['lo'])}$ to ${num(a1['K2']['hi'])}$ and ${num(a1['K3']['lo'])}$ to ${num(a1['K3']['hi'])}$. Third, not every interval contains the exponent: {a2['n_cover']} of {a2['n_intervals']} do in run~2 and {a1['n_cover']} of {a1['n_intervals']} in run~1. The exceptions, all for two groups and all steeper than $-6$, are {misses(a2)} in run~2, and {misses(a1)} in run~1. The intervals leave out the rounding of $N^*$ to the grid; the ordinary least-squares standard errors of the slopes, which include it, lie between ${num(min(a2['K2']['se'] + a1['K2']['se']))}$ and ${num(max(a2['K2']['se'] + a1['K2']['se']))}$ for two groups and between ${num(min(a2['K3']['se'] + a1['K3']['se']))}$ and ${num(max(a2['K3']['se'] + a1['K3']['se']))}$ for three. Fourth, the tagged requirement stays bounded: between ${integer(min(a1['tagged'][0], a2['tagged'][0]))}$ and ${integer(max(a1['tagged'][1], a2['tagged'][1]))}$ experiments in every heavy-tailed arm of both runs, with largest ratio of maximum to minimum ${num(max(a1['tagged'][2], a2['tagged'][2]), 1)}$.
+
+\paragraph{{What they do not show.}} The archive is not the registered one, and the analysis was designed after the registered result was known. Run~2 was added after run~1 had been read. A finite archive has all moments, whatever the process behind it, so no arm tests noise with infinite variance. The simulated paths are not uniformly heavy-tailed either: the drawn excess kurtosis is between ${num(min(t3), 0)}$ and ${num(max(t3), 0)}$ for $\nu=3$, but ${kur4}$ (run~2) and ${kur4_1}$ (run~1) for $\nu=4$ and between ${num(min(t5), 1)}$ and ${num(max(t5), 1)}$ for $\nu=5$. The mean-window effect of run~1 is a property of resampling a short archive at large $N$; a design that resamples a short archive needs either a centred archive or, as in the registered test, another draw at large $N$.
+
+"""
+
+
+def supp_sentences():
+    f = facts()
+    a2 = f['run2']
+    return (rf" A post hoc analysis, not registered and on a different archive of {f['pool']['days']} days "
+            rf"(excess kurtosis ${num(f['pool']['excess_kurtosis'], 1)}$), removes the Gaussian draw "
+            rf"(Section~\ref{{T-app:noiseposthoc}}). It resamples the averages exactly at every $N$, by independent "
+            rf"windows, by moving blocks and from Student-$t$ GARCH paths. With each archive's mean window "
+            rf"subtracted, the fitted slopes lie between ${num(a2['K2']['lo'])}$ and ${num(a2['K2']['hi'])}$ for two "
+            rf"groups and between ${num(a2['K3']['lo'])}$ and ${num(a2['K3']['hi'])}$ for three, and "
+            rf"{a2['n_cover']} of the {a2['n_intervals']} resampling intervals contain the theoretical exponent. "
+            rf"Without that subtraction, resampling independent windows finds no $N^*$ at the finest spacings, "
+            rf"because the mean window of a finite archive is not zero.")
+
+
+if __name__ == '__main__':
+    print(json.dumps(facts(), indent=1, default=float)[:6000])

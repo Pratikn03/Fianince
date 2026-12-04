@@ -735,6 +735,51 @@ Row & Printed statement & Lean statement & Agreement\\\midrule
 
 \paragraph{What the audit does not cover.} (a)~Populations that are not finitely supported (row 2). (b)~The reading of the words \emph{strict inequalities} and \emph{simple root} as positive margins (rows 12 and 14). (c)~The two-stage estimator of Section~\ref{S-sec:exactrate} (row 18). (d)~Two steps of the proof in Section~\ref{S-sec:exactrate} that the Lean proof does not use: the duality equality \eqref{S-eq:exactdual} and Lemma~B at non-real points. (e)~Kakutani's theorem (row 20). (f)~The step from the model to the law of the record (row 3), which is Main Theorem~\ref{M-n:thm_eqreduced}(i) and has its own row in Table~\ref{tab:claims_full}. (g)~The match itself. It was made by reading the printed statement and the Lean statements side by side. Lean checks each Lean statement, not this table.
 
+\section{The sample requirement without the Gaussian draw: a post hoc analysis}\label{app:noiseposthoc}
+
+The registered noise-injection test (Section~\ref{S-sec:injection}, Table~\ref{S-tab:injection}) resamples averages of $N$ noise windows exactly only up to $N = 4{,}096$. Above that it draws them as Gaussian vectors with the windows' covariance, so its large-$N$ points carry the variance of the real noise but not its tails. This section reports an analysis written and run after that test was reported. It is post hoc and not registered. It leaves the registered table as it is, and it uses a different noise archive.
+
+\paragraph{Design.} The economies, noise levels, estimators, failure rule, grid and rule for $N^*$ are those of the registered specification. The noise archive is every day of January to March 2025 of Binance BTCUSDT one-minute prices: 90 days and $129{,}510$ within-day changes, with excess kurtosis $27.1$. The registered test used 21 other days ($30{,}219$ changes), which are not held locally; three of them lie inside this archive. A draw of $N$ windows consists of whole blocks of $B$ consecutive windows, and the sum over the blocks is drawn through multinomial counts over all block starts. This has the same distribution as drawing the blocks one at a time, so the average is exact at every $N$ and no Gaussian draw is used. Three arms resample the archive: independent non-overlapping windows ($B=1$, the registered scheme), moving blocks of 12 consecutive windows (60 to 84 minutes, any starting minute), and moving blocks of 60 windows (5 to 7 hours), which keep the clustering of volatility within a block. Three further arms replace the archive by a simulated GARCH(1,1) path of $129{,}600$ changes with coefficients $0.05$ and $0.9$ and unit-variance Student-$t$ innovations with $\nu = 3$, $4$ and $5$ degrees of freedom, resampled in blocks of 60 windows. A control arm uses i.i.d.\ Gaussian noise. Each point uses 200 replications. For the intervals, the 200 failure indicators at every grid point are resampled, $N^*$ is found again and the slope refitted, $2{,}000$ times; the interval is the 2.5 to 97.5 percentile range.
+
+\paragraph{Two runs.} Run~1 used the design as first written (seed 20261204). In it the arm with independent windows found no $N^*$ at the finest spacings, $\Delta\eta$ of $0.125$ for two groups and of $0.32$ and $0.25$ for three: the failure rate was still one at the end of the grid, $N = 759{,}250{,}125$. The cause is the finite archive and not the tails. The average of $N$ resampled windows converges to the archive's mean window, which is not zero position by position (up to $0.016$ standard deviations for non-overlapping windows). With no sampling noise at all, the estimator fails on that vector at exactly those spacings and at no other. Moving blocks place every minute in every window position, so their mean window is nearly constant (between $0.0001$ and $0.0010$), and the estimator does not fail on it. Run~2 (seed 20261205) subtracts each archive's mean window, so that the resampled noise has mean zero in every position, and changes nothing else. Each run was made once. Table~\ref{tab:noiseposthoc} reports both in full.
+
+\begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{threeparttable}
+\caption{Sample requirement with exact resampling at every $N$ (post hoc, not registered): fitted slope of $\log N^*$ in $\log\Delta\eta$}\label{tab:noiseposthoc}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Price only, $K=2$: & Price only, $K=3$: & Tagged, $K=2$: & Excess kurtosis,\\
+Noise arm & slope [95\% interval] & slope [95\% interval] & range of $N^*$ & $N = 10^4, 10^5, 10^6$\\
+\midrule
+Theory & $-6$ & $-10$ & bounded & \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Run 2: each archive's mean window subtracted}}\\
+Independent windows & $-6.17$ $[-6.33, -5.84]$ & $-9.62$ $[-10.11, -9.17]$ & 181--724 & 26.3, 26.4, 27.0\\
+Moving blocks of 12 & $-6.17$ $[-6.54, -5.95]$ & $-9.64$ $[-10.25, -9.31]$ & 256--1{,}024 & 31.3, 26.4, 26.0\\
+Moving blocks of 60 & $-6.38$ $[-6.65, -6.06]$ & $-10.10$ $[-10.40, -9.51]$ & 256--724 & 25.6, 28.2, 25.6\\
+GARCH, $\nu=3$ & $-6.16$ $[-6.49, -5.89]$ & $-9.64$ $[-10.11, -9.17]$ & 256--724 & 137.2, 62.7, 75.8\\
+GARCH, $\nu=4$ & $-6.17$ $[-6.33, -5.90]$ & $-9.64$ $[-10.12, -9.47]$ & 256--724 & 12.8, 18.0, 17.9\\
+GARCH, $\nu=5$ & $-6.17$ $[-6.33, -5.89]$ & $-9.96$ $[-10.41, -9.34]$ & 181--724 & 3.8, 5.0, 4.9\\
+Gaussian control & $-6.00$ $[-6.38, -5.84]$ & $-9.82$ $[-10.43, -9.48]$ & 181--1{,}024 & 0.0, 0.0, 0.0\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Run 1: as first written}}\\
+Independent windows & none$^{\ddagger}$ & none$^{\ddagger}$ & 256--1{,}024 & 30.6, 24.8, 26.9\\
+Moving blocks of 12 & $-5.90$ $[-6.38, -5.74]$ & $-10.09$ $[-10.42, -9.34]$ & 181--724 & 25.2, 29.5, 27.8\\
+Moving blocks of 60 & $-6.43$ $[-6.70, -6.06]$ & $-9.81$ $[-10.43, -9.33]$ & 181--724 & 21.0, 27.6, 26.2\\
+GARCH, $\nu=3$ & $-6.44$ $[-6.65, -6.16]$ & $-9.79$ $[-10.09, -9.46]$ & 181--724 & 35.1, 213.5, 264.8\\
+GARCH, $\nu=4$ & $-6.33$ $[-6.49, -5.96]$ & $-10.10$ $[-10.26, -9.78]$ & 256--724 & 9.4, 8.5, 8.3\\
+GARCH, $\nu=5$ & $-6.22$ $[-6.33, -5.74]$ & $-10.11$ $[-10.42, -9.49]$ & 256--724 & 4.6, 5.8, 5.4\\
+Gaussian control & $-5.95$ $[-6.28, -5.79]$ & $-10.12$ $[-10.45, -9.49]$ & 181--724 & 0.0, 0.0, 0.0\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize\item Economies, noise levels, estimators, failure rule and grid as in Table~\ref{S-tab:injection}; 200 replications per point. The interval reflects replication noise only: each $N^*$ is read off a grid with steps of $\sqrt2$. GARCH arms: Student-$t$ innovations with $\nu$ degrees of freedom. The last column is the sample excess kurtosis of the one-minute changes in one draw of $N$ windows of length five. $^{\ddagger}$No $N^*$ at $\Delta\eta$ of $0.125$ ($K=2$) and of $0.32$ and $0.25$ ($K=3$): the failure rate is one to the end of the grid, for the reason given in the text.\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\paragraph{What the runs show.} First, the tails stay in the draws. In the three arms that resample the archive, the excess kurtosis of the drawn noise lies between $21.0$ and $31.3$ at $N = 10^4$, $10^5$ and $10^6$, in both runs. Second, the slopes stay near the theoretical exponents. In run~2 the six heavy-tailed arms give slopes between $-6.38$ and $-6.16$ for two groups and between $-10.10$ and $-9.62$ for three, all within 10\% of $-6$ and $-10$; at every spacing $N^*$ is between $0.50$ and $1.41$ times the Gaussian control's. In run~1 the five arms that reach $N^*$ everywhere give $-6.44$ to $-5.90$ and $-10.11$ to $-9.79$. Third, not every interval contains the exponent: 11 of 12 do in run~2 and 8 of 10 in run~1. The exceptions, all for two groups and all steeper than $-6$, are blocks of 60 ($[-6.65, -6.06]$) in run~2, and blocks of 60 ($[-6.70, -6.06]$) and $\nu=3$ ($[-6.65, -6.16]$) in run~1. The intervals leave out the rounding of $N^*$ to the grid; the ordinary least-squares standard errors of the slopes, which include it, lie between $0.09$ and $0.16$ for two groups and between $0.20$ and $0.47$ for three. Fourth, the tagged requirement stays bounded: between $181$ and $1{,}024$ experiments in every heavy-tailed arm of both runs, with largest ratio of maximum to minimum $4.0$.
+
+\paragraph{What they do not show.} The archive is not the registered one, and the analysis was designed after the registered result was known. Run~2 was added after run~1 had been read. A finite archive has all moments, whatever the process behind it, so no arm tests noise with infinite variance. The simulated paths are not uniformly heavy-tailed either: the drawn excess kurtosis is between $35$ and $265$ for $\nu=3$, but $12.8, 18.0, 17.9$ (run~2) and $9.4, 8.5, 8.3$ (run~1) for $\nu=4$ and between $3.8$ and $5.8$ for $\nu=5$. The mean-window effect of run~1 is a property of resampling a short archive at large $N$; a design that resamples a short archive needs either a centred archive or, as in the registered test, another draw at large $N$.
+
 \begin{thebibliography}{99}\setlength{\itemsep}{2pt}\small
 \bibitem[Abramowitz and Stegun(1964)]{abramowitz1964} Abramowitz, M., and I. A. Stegun (1964). \emph{Handbook of Mathematical Functions}. National Bureau of Standards, Washington, DC.
 \bibitem[Blackwell(1953)]{blackwell1953} Blackwell, D. (1953). Equivalent comparisons of experiments. \emph{Annals of Mathematical Statistics} 24(2), 265--272.
