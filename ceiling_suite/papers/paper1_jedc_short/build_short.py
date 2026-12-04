@@ -490,6 +490,8 @@ def main():
     import final_1203d  # fourth pass: final edit for SSRN (the question as the core, novelty against known results)
     main_tex, doc = final_1203d.apply(main_tex, doc)
     print('final_1203d:', final_1203d.STATS)
+    import lean_1203e  # fifth pass: Lean Revisions 68-73 and the statements they changed
+    main_tex, doc, tech_doc = lean_1203e.apply(main_tex, doc, tech_doc)
     print('stage3 split:', stage3_1129.STATS)
     doc = make_short.flagship_1129.retitle(doc)
     tech_doc = make_short.flagship_1129.retitle(tech_doc)

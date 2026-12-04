@@ -1,0 +1,4 @@
+import PublicationRevision68
+
+#print axioms Paper1Revision68.exists_maximin_ge
+#print axioms Paper1Revision68.norm_constraint_duality

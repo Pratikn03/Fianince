@@ -1,0 +1,8 @@
+import PublicationRevision71
+
+#print axioms Paper1Revision71.popTaps_l1
+#print axioms Paper1Revision71.nongauss_passive_moment_matched
+#print axioms Paper1Revision71.nongauss_passive_moment_matched_length
+#print axioms Paper1Revision71.tau_pair_moments
+#print axioms Paper1Revision71.nongauss_passive_tau_pair
+#print axioms Paper1Revision71.nongauss_passive_tau_pair_length

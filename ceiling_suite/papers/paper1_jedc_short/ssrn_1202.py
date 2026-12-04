@@ -25,6 +25,8 @@ import re
 REV50 = True  # Revision 50 compiled against the fresh chain; 9 declarations, standard axioms only (2 Dec 2026)
 AUTHORS_CHECKED_1129 = True  # confirmed by the first author for all three authors, 3 Dec 2026; again after Lean Revisions 62-67;
 # carried to the final edit (final_1203d.py) on the first author's instruction of 3 Dec 2026 ("auto sign-off")
+# and to Lean Revisions 68-73 (lean_1203e.py) on the first author's instruction of 3 Dec 2026 ("make again handoff of
+# signoff true"); the statements that pass changed are listed in pdf_delivered/HANDOFF_20261203.md, section 3
 
 
 def _rep(t, old, new, count=1):

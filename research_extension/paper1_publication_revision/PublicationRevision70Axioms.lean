@@ -1,0 +1,4 @@
+import PublicationRevision70
+
+#print axioms Paper1Revision70.twoSided_lowStakes
+#print axioms Paper1Revision70.S11_2_i_lowStakes_twoSided

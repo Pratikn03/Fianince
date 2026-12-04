@@ -1,0 +1,13 @@
+import PublicationRevision72
+
+#print axioms Paper1Revision72.recoversAny_of_recoversWeights
+#print axioms Paper1Revision72.any_recovery_decides
+#print axioms Paper1Revision72.price_only_any_lower
+#print axioms Paper1Revision72.impulse_mem_priceClass
+#print axioms Paper1Revision72.tapMean_tail
+#print axioms Paper1Revision72.price_only_recovers
+#print axioms Paper1Revision72.thm_discvalue_i_price_two_sided
+#print axioms Paper1Revision72.tagged_recovers_rf
+#print axioms Paper1Revision72.minTaggedCountRF_spec
+#print axioms Paper1Revision72.thm_discvalue_i_ratio
+#print axioms Paper1Revision72.ratio_hypotheses_hold

@@ -1,0 +1,8 @@
+import PublicationRevision73
+
+#print axioms Paper1Revision73.lin_second_moment
+#print axioms Paper1Revision73.lin_tail
+#print axioms Paper1Revision73.iv_solves_normal_equations
+#print axioms Paper1Revision73.iv_error_algebra
+#print axioms Paper1Revision73.prop_tagged_finite_sample
+#print axioms Paper1Revision73.prop_tagged_finite_sample_explicit
