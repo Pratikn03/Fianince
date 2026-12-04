@@ -123,3 +123,53 @@ Not covered by the audit:
 5. Kakutani's theorem (row 20).
 6. The step from the model to the law of the record (row 3), which is Theorem 5.4(i) and has its own row in Table T5.
 7. The match itself. It was made by reading the printed statement and the Lean statements side by side. Lean checks each Lean statement, not this table.
+
+## Fix 4: empirical sections framed as a calibration — partly done, T4.1 fails, decision needed
+
+- **Found:** the abstract makes no empirical claim. The introduction, Section 8 and the conclusion already said that
+  the Taiwan exercise is "an illustration, not a test" and that the class-report tests "are not direct tests of the
+  theorems". Four places still read as validation: the subsection title "Evidence beyond Taiwan", "the Taiwan
+  evidence", "Two episodes show the separation", and the heading "Empirical illustration", which did not state the
+  one number the exercise is for. The main text and the supplement summary also described designs that have no
+  analysed data (two prospective registered designs, one unregistered design dropped at its power check).
+- **Change (done):** `master_1204.fix4_calibration_frame`.
+  - Section 8.2 is titled "Taiwan Stock Exchange tagged flows: calibration and information ratio"; Section 8.3 is
+    "Class reports and supervisory episodes"; the episodes "illustrate" the separation; the introduction says
+    "Empirical calibration" and states the ratio (about 5 × 10^5 per stock-day).
+  - The information item of Section 8.2 now states the ratio next to the two rates: 4.7 × 10^5. This is the saved
+    value `runs/primary/Q1/information_ratio_tags_to_prices` = 474,931 of `p1m_results.json`, with a new claim in
+    `taiwan_numbers_1202.json`. The plan quotes 4.8 × 10^5; that is the re-extracted baseline of the sensitivity
+    table (477,859, `p1_dev_checks_results.json`), which the paper already prints there. No number was invented.
+  - The main text no longer describes the Hyperliquid tests; it points to the register of every pre-specified test
+    (Technical Appendix, Table T3). The supplement summary replaces the three sentences on designs without analysed
+    data by one sentence and the same pointer. Tests that were run stay described in both places, including the
+    inconclusive one.
+  - `taiwan_numbers_supp_1202.json`: five claims removed, because their sentences left the supplement. The same
+    facts remain in the appendix register, which was never in that script's scope.
+- **Not done, and why:** the plan also asks to remove the Hyperliquid, Binance futures metrics, Binance perpetuals
+  and Korea rows from the PDF altogether and to move them to `preregistration_archive/`. The register in the
+  Technical Appendix still has all four rows. The authors' standing rules for this project say that failures are
+  reported and that every pre-specified test is listed (audit check 62 guards the list), and one of the four
+  (Binance perpetuals) is a test that was run, with an inconclusive result. Removing rows is a decision for the
+  authors; it is put to them, not taken here. The registered Taiwan holdout is not touched (see Fix 12).
+- **T4.1** `python master_1204_tests.py T4.1` → `T4.1 FAIL hits by part (term: pages within the part): {'main': {},
+  'supplement': {}, 'appendix': {'Hyperliquid': [17], 'Dec 10, 2026': [17], 'Jan 31, 2027': [17], '0/30': [17],
+  'void': [17], 'collecting': [17]}}`. The main text and the Online Supplement have 0 hits. All remaining hits are on
+  one page, the register table of the Technical Appendix. The test matches whole words, so "avoiding" is not a hit,
+  and it also matches "0 of 30" and day-month dates. **FAIL** until the authors decide about the register.
+- **T4.2** `python master_1204_tests.py T4.2` → `T4.2 PASS validation wording still present: []; required sentences
+  missing: []; empirical claim in the abstract: False; sentences with a causal or confirmatory word, read one by one
+  for the log: {'abstract': 0, 'introduction': 1, 'Section 8': 9, 'conclusion': 5}`
+  - The 15 sentences, read one by one. Introduction (1): "fixed causal (non-anticipating) rules" describes the
+    model. Section 8 (9): "consistent with (but not shown to be) the slicing of parent orders" is hedged in the
+    sentence; "we do not claim that daily institutional flows destabilize Taiwanese equities" is a disclaimer; six
+    are the registered holdout text or its table caption ("supportive" and "reverse-causality" are the registered
+    words, and the quoted verdict is that the test "does not provide evidence of feedback beyond prices revealing
+    past flow"); "has no out-of-sample support" is an adverse result, stated. Conclusion (5): two describe the model
+    ("linear causal rules", "bounded-support laws"); "can support targeted supervision to the extent that those
+    links hold" is a conditional policy statement; "pure causal feedback and cross-stock independence remain open"
+    and "A direct causal test of the separation would evaluate..." state what has not been shown.
+  - Result: no sentence in these four places says that data confirm a theorem or that a class causes instability.
+- Build: 0 LaTeX problems; main 39, supplement 81, appendix 51 pages; `test_jedc_audit_runner.py` 76/76;
+  `verify_taiwan_numbers.py` 224 claims, 1,115 numbers, uncovered 0; `verify_episode_sources.py` passes; T1.1 to
+  T3.2 still pass.

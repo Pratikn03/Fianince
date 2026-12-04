@@ -13,6 +13,11 @@ Fix 3  Audit of Theorem 7.4 (first drafted with an AI tool). The 29 Lean declara
        table in the Technical Appendix (thm74_audit_1204.py) matches every printed hypothesis and conclusion to its
        Lean counterpart and says where the two differ. A verification note follows the theorem, and the AI
        declaration states the scope of the audit.
+Fix 4  The empirical sections are framed as a calibration centred on the information ratio of tags to prices (the
+       primary run's 4.7e5 per stock-day, from the saved results), not as validation. The main text and the summary
+       in the supplement no longer describe designs without analysed data; they point to the register of every
+       pre-specified test in the Technical Appendix, which is unchanged. Removing rows of that register, or the
+       registered holdout, is not done here: it needs the authors' decision (see REVISION_LOG.md).
 """
 from pathlib import Path
 
@@ -133,6 +138,49 @@ def fix3_audit(main, supp, tech):
     return main, supp, tech
 
 
+def fix4_calibration_frame(main, supp, tech):
+    """Fix 4, the part that changes no record of a test: titles and wording say calibration, the information ratio
+    is stated where the two rates are, and the status of designs without analysed data is left to the register in
+    the Technical Appendix (Table tab:prespec), which keeps every row. The new number 4.7e5 is the saved
+    information_ratio_tags_to_prices of the primary run; taiwan_numbers_1202.json has its claim."""
+    who = 'fix4'
+    main = _sub(main, r"\subsection{Taiwan Stock Exchange tagged flows: an illustration}\label{sec:taiwan}",
+                r"\subsection{Taiwan Stock Exchange tagged flows: calibration and information ratio}\label{sec:taiwan}",
+                1, who)
+    main = _sub(main, r"\subsection{Evidence beyond Taiwan}\label{sec:beyond}",
+                r"\subsection{Class reports and supervisory episodes}\label{sec:beyond}", 1, who)
+    main = _sub(main, r"Two episodes show the separation in supervisory practice.",
+                r"Two episodes illustrate the separation in supervisory practice.", 1, who)
+    main = _sub(main, r"Scripts check every number of the Taiwan evidence (Section",
+                r"Scripts check every number of the Taiwan calibration (Section", 1, who)
+    main = _sub(main, r"\textbf{Empirical illustration.} Daily class-tagged institutional order flows from the Taiwan "
+                r"Stock Exchange (300 stocks, 2013--2016) illustrate the model's magnitudes (Section~\ref{sec:taiwan}).",
+                r"\textbf{Empirical calibration.} Daily class-tagged institutional order flows from the Taiwan Stock "
+                r"Exchange (300 stocks, 2013--2016) calibrate the model's magnitudes (Section~\ref{sec:taiwan}). Per "
+                r"stock-day, tagged flows carry about $5 \times 10^5$ times the information of prices about class "
+                r"composition, and that ratio is what the calibration is for.", 1, who)
+    main = _sub(main, r"and one stock-day of tagged flows $8.0 \times 10^{-7}$~nats. The whole tagged panel",
+                r"and one stock-day of tagged flows $8.0 \times 10^{-7}$~nats. The ratio, $4.7 \times 10^{5}$, is the "
+                r"number this calibration is for: it measures the information gap between prices and tags, not "
+                r"whether feedback is present. The whole tagged panel", 1, who)
+    main = _sub(main, r"Registered tests on Hyperliquid's wallet-level trades are collecting data; their analysis opens "
+                r"at the first run on or after 10 December 2026 with at least 20 evaluable coins, and on 31 January "
+                r"2027 in any case (void with fewer than 20 then).",
+                r"Table~\ref{T-tab:prespec} lists every pre-specified test, including designs whose analysis has not "
+                r"opened.", 1, who)
+    supp = _sub(supp, r"Binance futures metrics: the retrospective window is void (0 of 30 symbols met the coverage "
+                r"rule) and the prospective window is open until 14 January 2027. Hyperliquid wallets (2 tests): "
+                r"collecting; the analysis opens at the first run on or after 10 December 2026 with at least 20 "
+                r"evaluable coins, and on 31 January 2027 in any case (void with fewer than 20 then). A Korea "
+                r"short-sale-ban design, never registered, failed its power check on 2015--2019 data, and no "
+                r"2020--2025 data were read. Table~\ref{T-tab:prespec} gives the data and dates of every test.",
+                r"Three further designs have no analysed data: two registered prospective designs (three tests) whose "
+                r"analysis has not opened, one of which also had a retrospective sample that did not meet its "
+                r"coverage rule, and one unregistered design that did not pass its power check before any outcome "
+                r"data were read. Table~\ref{T-tab:prespec} gives the data, dates and status of every test.", 1, who)
+    return main, supp, tech
+
+
 def anon_supplement_pre(text):
     """Before anonymize_1129.supplement: the title block of the supplement, which now carries the date macro."""
     return _sub(text, r"Niroula, Niroula and Khatiwada, \paperdate}", r"Anonymous submission, \paperdate}", 1, 'fix1 anon')
@@ -142,4 +190,5 @@ def apply(main, supp, tech):
     main, supp, tech = fix1_dates(main, supp, tech)
     main, supp, tech = fix2_self_contained(main, supp, tech)
     main, supp, tech = fix3_audit(main, supp, tech)
+    main, supp, tech = fix4_calibration_frame(main, supp, tech)
     return main, supp, tech

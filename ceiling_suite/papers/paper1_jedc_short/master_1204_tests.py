@@ -145,7 +145,72 @@ def t3_2():
                 f'the scope: {declared}')
 
 
-TESTS = {'T1.1': t1_1, 'T1.2': t1_2, 'T2.1': t2_1, 'T3.1': t3_1, 'T3.2': t3_2}
+T41_TERMS = {'Hyperliquid': r'Hyperliquid', 'Dec 10, 2026': r'Dec(?:ember)?\.? 10, 2026|10 Dec(?:ember)?\.? 2026',
+             'Jan 31, 2027': r'Jan(?:uary)?\.? 31, 2027|31 Jan(?:uary)?\.? 2027', '0/30': r'\b0/30\b|\b0 of 30\b',
+             'void': r'\bvoid\b', 'collecting': r'\bcollecting\b'}
+
+
+def t4_1():
+    """The plan's search of Paper1_SSRN.pdf for tests without analysed data: Hyperliquid, the two opening dates,
+    0/30 (also written "0 of 30"), void and collecting, as whole words ("avoiding" is not a hit). Hits are counted
+    separately for the main text, the Online Supplement and the Technical Appendix. PASS needs 0 in all three."""
+    n = {s: len(pypdf.PdfReader(str(DELIVERED / (s + '.pdf'))).pages)
+         for s in ('Paper1_JEDC_main', 'Paper1_JEDC_online_supplement', 'Paper1_Technical_Appendix')}
+    text = pages(SSRN)
+    a, b = n['Paper1_JEDC_main'], n['Paper1_JEDC_main'] + n['Paper1_JEDC_online_supplement']
+    parts = {'main': text[:a], 'supplement': text[a:b], 'appendix': text[b:]}
+    hits = {}
+    for part, pp in parts.items():
+        found = {}
+        for i, page in enumerate(pp):
+            for term, pattern in T41_TERMS.items():
+                k = len(re.findall(pattern, re.sub(r'\s+', ' ', page)))
+                if k:
+                    found.setdefault(term, []).append(i + 1)
+        hits[part] = found
+    ok = not any(hits.values())
+    return ok, f'hits by part (term: pages within the part): {hits}'
+
+
+def t4_2():
+    """Framing of the empirical material in the abstract, the introduction, Section 8 and the conclusion: the
+    wording that read as validation is gone, the sentences that say what the exercise is not are present, the
+    registered quotes are unchanged, and the information ratio is stated with the two rates. The number of sentences
+    with a causal or confirmatory word is reported for the reading that the log records."""
+    main = (HERE / 'Paper1_JEDC_main.tex').read_text()
+
+    def part(a, b):
+        i = main.index(a)
+        return main[i:main.index(b, i)]
+    parts = {'abstract': part(r'\begin{abstract}', r'\end{abstract}'),
+             'introduction': part(r'\section{Introduction}', r'\section{Related Literature}'),
+             'Section 8': part(r'\section{Magnitudes}', r'\section{Scope and Conclusion}'),
+             'conclusion': part(r'\section{Scope and Conclusion}', r'\section*{Declarations}')}
+    flagged = (r'\b(confirm\w*|validat\w*|corroborat\w*|demonstrat\w*|establish\w*|evidence|support\w*|causal\w*|'
+               r'caus(?:e|es|ed)|destabiliz\w*|consistent with)\b')
+    counts = {}
+    for name, text in parts.items():
+        sentences = re.split(r'(?<=[.!?])\s+(?=[A-Z\\$])', text.replace('\n', ' '))
+        counts[name] = sum(1 for s in sentences if re.search(flagged, s, re.I))
+    gone = [s for s in ('Taiwan evidence', 'Evidence beyond Taiwan', 'Two episodes show the separation',
+                        'Empirical illustration.') if s in main]
+    needed = ['The exercise is an illustration, not a test.',
+              'we do not claim that daily institutional flows destabilize Taiwanese equities',
+              'These are not direct tests of the theorems.', 'Neither is a test of the model.',
+              'We do not claim that tagged flow in Taiwan responds to price deviations.',
+              'Read with its pre-specified diagnostic, the test does not provide evidence of feedback beyond prices '
+              'revealing past flow.',
+              r'The ratio, $4.7 \times 10^{5}$, is the number this calibration is for',
+              'calibration and information ratio}']
+    missing = [s for s in needed if s not in main]
+    abstract_empirical = bool(re.search(r'Taiwan|TWSE|Binance|CFTC|holdout|empiric', parts['abstract']))
+    ok = not gone and not missing and not abstract_empirical
+    return ok, (f'validation wording still present: {gone}; required sentences missing: {missing}; empirical claim '
+                f'in the abstract: {abstract_empirical}; sentences with a causal or confirmatory word, read one by '
+                f'one for the log: {counts}')
+
+
+TESTS = {'T1.1': t1_1, 'T1.2': t1_2, 'T2.1': t2_1, 'T3.1': t3_1, 'T3.2': t3_2, 'T4.1': t4_1, 'T4.2': t4_2}
 
 if __name__ == '__main__':
     failed = False
