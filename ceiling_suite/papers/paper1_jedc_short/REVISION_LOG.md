@@ -803,3 +803,120 @@ T12.2 FAIL holdout tests with power below 80% left in the file: 2 (the registere
 **Status: not done as the plan words it.** T12.1 NOT RUN (the data are sealed). T12.2 FAIL (two holdout tests with
 power below 80% stay in the file, by the authors' rule, with their power printed beside them). The release gate's
 empirical line "zero uncollected or void tests" fails for the same reason as T4.1.
+
+## Fix 13 - audits with fines, and repeated surveillance - complete, with stated limits
+
+**What the plan asks.** (1) Add a random audit with a penalty (or a staked trader identifier), with audit
+probability `p_a` and fine `F`, and derive the minimum `p_a F` that makes truthful tagging a strict equilibrium with
+a positive tag value. (2) Extend Theorem 7.7 to a repeated game with discount factor `delta_S` and grim-trigger or
+bounded punishment, and say when repetition removes the one-shot zero-monitoring collapse. (3) Formalize the
+threshold in Lean 4.
+
+**What was done.** Technical Appendix Section T19, "Audits with fines, and repeated surveillance", with two
+propositions, their proofs, two tables, a numerical check and the list of what is machine-checked
+(`enforcement_1204.py`, wired as `master_1204.fix13_enforcement`). One sentence in Section 7 of the main text, one
+in the supplement, one clause in the scope paragraph of Section T-`app:relabel`.
+
+- **Proposition T19.1 (audits and fines).** Setting of Supplement Proposition S9.3; routed activity is audited with
+  probability `p_a` and fined `f` per routed unit; `pi = p_a f` (the plan's `p_a F`; the letter `F` is already the
+  fixed cost of a record in that proposition). (i) Harmful traders route `min{1, (b_H d - pi)^+ / c_R}`; truthful
+  tagging is the unique best response if and only if `pi >= b_H d`, where `d` is the label gap. (ii) Class tags
+  attain the audit-trail value `V_A` if and only if `pi >= b_H`. (iii) Closed forms of the tag value below the
+  threshold. (iv) `max{V_C(c_R, 0), V_A min(1, pi / b_H)} <= V_C(c_R, pi) <= min{V_A, V_C(c_R, 0) + V_A pi / b_H}`,
+  so the value tends to that of Proposition 7.6 as `pi -> 0`, to zero as `pi` and `c_R` vanish together, and to
+  `V_A min(1, pi / b_H)` as `c_R -> 0`.
+  **The threshold is not the plan's `p_a F >= c_R^*`.** The exact threshold is the private gain, `p_a f >= b_H d`,
+  and the routing cost does not enter it. That is the result: cheap relabeling is where audits do the most.
+  A stake `S` per unit of activity caps the fine: full value needs `p_a S >= b_H`. A convex fine leaves the
+  threshold where it is.
+- **Proposition T19.2 (repeated surveillance).** The game of Supplement Proposition S11.2 with the one-sided
+  Gaussian test, repeated with discount factor `delta_S`. The supervisor commits to a rule: monitor in normal
+  periods; after a normal period without a rejection, `T` periods of a restriction that costs the group `B` and the
+  supervisor `K` per period (`T` infinite is a grim trigger). (i) The group faces the one-shot problem with the
+  inquiry cost replaced by `L_eff = L - delta_S (V_n - V_p)`, and `V_n - V_p = a_T (B - l) / (1 + delta_S (1 - P)
+  a_T)`. (ii) Full separation is optimal if and only if `delta_S a_T (B - L) >= L` (`delta_S >= L / B` for a
+  permanent restriction); the condition does not involve `N`. (iii) The supervisor's value of the rule is then
+  positive if and only if `v > delta_S (1 - P_1) K a_T`, hence for all large `N`, where the one-shot committed
+  payoff is negative. (iv) `|delta_S (V_n - V_p)| <= delta_S max(B, L) / (1 - delta_S)`, so the one-shot game is the
+  limit as `delta_S -> 0`.
+- **Numbers** (`ceiling_suite/p1_theory/enforcement_check.py`, one official run, `enforcement_results.json`). 400
+  random economies (267 below the threshold, 133 at or above): no policy on a refined grid beats the closed form by
+  more than 1e-15; the best grid policy is short of it by at most 1e-7 of `V_A`; the value at a zero fine equals the
+  closed form of Proposition S9.3; the bounds and the three limits hold. Repeated game, 456 combinations: the solved
+  effective stake is nonpositive exactly where the inequality holds (204), the solved distance is the one-shot
+  optimum at the solved stake, the formula of (i) holds to 1e-12; where the inequality fails (252) the group is
+  below half of `delta_0` at 246 and within one grid step of `delta_0` at 5. At `delta_S = 0.9`, `B = 2 L` the
+  supervisor's value is 8.50 at `N = 1e4, 1e6, 1e8` against a one-shot committed payoff of about -0.10. At
+  `N = 1e6` the solved distance is 0.001670, 0.001380, 0.001360, 0.001355 at `delta_S = 0.1, 0.01, 0.001, 0.0001`,
+  and the one-shot optimum is 0.001355.
+- **Lean.** `PublicationRevision77.lean`: nineteen statements, each from `propext`, `Classical.choice` and
+  `Quot.sound` alone; `PublicationRevision77Axioms.lean`; `PublicationRevision77_CORRESPONDENCE.md`; added to the CI
+  chain (`.github/workflows/ci.yml`) and to `PublicationRevisionClosureAudit.lean` (1,981 theorems audited, no
+  nonstandard axiom); two rows in Table T4 and one row in `lean_mapping_table.tex`. `lean_statements.py`: 499 names
+  cited, 499 found.
+- **References.** Becker (1968) and Green and Porter (1984) are cited in the text of the section with journal,
+  volume and pages, as the Lucas (1976) citation of Section T15 is; both were checked against a bibliographic
+  search on 4 December 2026 (title, authors, year, journal).
+
+**Rules fixed in the script before the values were computed.** Part A: A1 the refined grid maximum never exceeds
+the closed form by more than 1e-9 and is short of it by at most 1e-6 `V_A`; A2 the closed-form policy attains it to
+1e-10; A3 the threshold; A4 the bounds; A5 the zero-fine value equals the closed form of Proposition S9.3; A6 the
+three limits. Part B: B1 the solved stake is nonpositive exactly when the inequality holds, and the solved distance
+is then `delta_0`; B2 the solved distance is the one-shot optimum at the solved stake and the formula for the gap
+holds to 1e-9; B3 the myopic limit; B4 separation and a positive supervisor's value at `delta_S = 0.9`, `B = 2 L`
+where the one-shot committed payoff is negative. T13.1 passes if all hold.
+
+**Changes made during the dry runs, before the official run.** (1) A1 first used a single 401 x 401 grid with a
+tolerance of 2e-3 `V_A`; a dry run with another seed was short by 2.4e-3 at a kink of the objective. The grid is now
+refined three times around its best point and the tolerance is 1e-6. (2) B1 first asked for "distance equal to
+`delta_0` exactly when the inequality holds". That is true and cannot be seen on a grid: at `N = 1e6` the slope of
+the power at `delta_0` is below any floating-point number, so a small positive stake moves the optimum by less than
+a grid step (seven of 456 points in the dry run, four of them exact ties). The check was restated on the sign of the
+solved stake, which is what the proof uses. Both changes are recorded in the script's docstring.
+
+**Limits, as the paper states them.**
+
+- The supervisor commits to the rule, as it commits to `alpha` in the one-shot result. Whether it would carry out a
+  restriction that costs it `K` per period without commitment is not analysed. No subgame-perfect statement is
+  made.
+- Part (ii) of T19.2 is about exact separation. When its condition fails, the group's distance solves the one-shot
+  problem at a positive effective stake; how far below `delta_0` that is depends on the stake and on `N`.
+- The restriction must cost the group more than an inquiry (`B > L`), otherwise nothing is sustained. `B`, `K` and
+  `T` are taken as given.
+- In T19.1 an audit reveals routing with certainty and never fines a benign trader, the supervisor knows `b_H`, and
+  the audit probability and the cost of audits are not chosen inside the model.
+- On paper only: that a behaviour is optimal exactly when it attains the maximum in the equation for the values;
+  the optimal policy and the closed forms of T19.1(iii) and the case `n-bar < 0` of its bounds; the properties of
+  the Gaussian test; the limits; the convergence of minimizers. The numbers are computed, not proved.
+
+**Space.** The first build had main text 41 pages and supplement 83. Of eleven wordings of the main-text pointer
+tried in a scratch compile only the two shortest kept 40 pages; the pointer is now "Section T19 adds audits and
+repetition." The supplement pointer was shortened to one sentence. Main text 40 pages (cap 40). Supplement 82 pages
+(cap 82). Technical Appendix 78 pages (no cap). `Paper1_SSRN.pdf` 200 pages.
+
+**Tests.**
+
+```
+$ /opt/anaconda3/bin/python ceiling_suite/p1_theory/enforcement_check.py           (first and only run of the saved file)
+part A {'A1': True, 'A2': True, 'A3': True, 'A4': True, 'A5': True, 'A6': True}
+part B {'B1': True, 'B2': True, 'B3': True, 'B4': True} threshold points 456 disagreements 0
+T13.1 PASS
+$ lean -DwarningAsError=true PublicationRevision77.lean; lean PublicationRevision77Axioms.lean
+19 theorems, each: depends on axioms: [propext, Classical.choice, Quot.sound]
+$ lean -DwarningAsError=true PublicationRevisionClosureAudit.lean
+theorems audited: 1981; nonstandard axioms: #[]
+$ python3 make_short.py && python3 build_short.py && python3 lean_statements.py && (rebuild)
+problems: 0 in all four documents; pages: main 40, supplement 82, Technical Appendix 78, Paper1_SSRN.pdf 200
+lean_statements: 499 cited; 499 found; missing []; nonstandard {}
+$ LEAN_OLEAN=... SCIPY_PYTHON=/opt/anaconda3/bin/python python3 master_1204_tests.py
+T13.1 PASS fresh run with /opt/anaconda3/bin/python: 400 economies, seed 20261204: True; checks A1-A6 {'A1': True, 'A2': True, 'A3': True, 'A4': True, 'A5': True, 'A6': True}, B1-B4 {'B1': True, 'B2': True, 'B3': True, 'B4': True}; zero-fine value equals the closed form of Proposition S9.3 to 1.1e-16 and the three limits of the tag value hold: True; repeated game at N = 1e+06, solved distance by discount factor: 0.001670 at 0.1, 0.001380 at 0.01, 0.001360 at 0.001, 0.001355 at 0.0001, one-shot optimum 0.001355: True; threshold grid: 456 points, disagreements 0; fresh run equals the saved results: True; printed strings identical: True; section, both propositions with proofs, register rows and scope clause in the Technical Appendix: True; pointers in Section 7 and the supplement: True; proposition numbers T19.1 and T19.2, archive mapping row: True; in the appendix PDF: True; in Paper1_SSRN.pdf: True
+T13.2 PASS Lean, all 19 statements: exit 0, 19 of 19 receipts with the standard axioms only; forbidden tokens in the file: []; the theorems of the file are the ones cited: True; correspondence note: True; in the CI chain and the closure audit: True
+the other tests, unchanged in status: PASS T1.1, T1.2, T2.1, T3.1, T3.2, T4.2, T5.0, T5.3, T6.1, T6.2, T7.1, T8.1, T8.2, T9.1, T9.2, T10.1, T11.1
+FAIL as recorded under their fixes: T4.1, T5.1, T5.2, T11.2, T11.3, T12.1, T12.2
+$ python3 test_jedc_audit_runner.py                                         -> 76 / 76 checks passed
+$ python3 verify_taiwan_numbers.py                                          -> claims 224, numbers 1115, uncovered 0
+$ python3 verify_episode_sources.py                                         -> all facts found in their sources: True
+```
+
+**Status: complete.** T13.1 PASS (analytically in Propositions T19.1(iv) and T19.2(iv), numerically in the saved
+run). T13.2 PASS. The result holds under commitment to the rule; the paper says so.

@@ -911,9 +911,122 @@ def t12_2():
                    f'power printed in Section 8.3 {power_main} and beside the table {power_supp}')
 
 
+_ENF = {}
+
+
+def _enf_fresh():
+    """enforcement_check.py repeated in a fresh process, same seed, to a scratch file (once per test session)."""
+    import json, subprocess, tempfile
+    import enforcement_1204 as m
+    if not _ENF:
+        exe = _scipy_python()
+        if exe is None:
+            _ENF['error'] = 'no interpreter with scipy found (set SCIPY_PYTHON)'
+        else:
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / 'again.json'
+                run = subprocess.run([exe, str(m.THEORY / 'enforcement_check.py'), '--reproduce', str(out)],
+                                     capture_output=True, text=True)
+                if run.returncode:
+                    _ENF['error'] = 'script failed: ' + run.stderr[-300:]
+                else:
+                    _ENF.update(fresh=json.loads(out.read_text()), exe=exe)
+    return _ENF
+
+
+def _enf_in_paper():
+    import enforcement_1204 as m
+    tech = (HERE / 'Paper1_Technical_Appendix.tex').read_text()
+    main = (HERE / 'Paper1_JEDC_main.tex').read_text()
+    supp = (HERE / 'Paper1_JEDC_online_supplement.tex').read_text()
+    aux = (HERE / 'Paper1_Technical_Appendix.aux').read_text()
+    num = {}
+    for lab in ('prop:auditfine', 'prop:repeated'):
+        hit = re.search(r'\\newlabel\{' + lab + r'\}\{\{([^}]*)\}', aux)
+        num[lab] = hit.group(1) if hit else None
+    section = m.tex_section() in tech and m.newlean_row() in tech and m.SCOPE_NEW in tech
+    pointers = m.MAIN_NEW in main and m.SUPP_NEW in supp
+    mapping = (m.MAPPING_ROW_77 in (HERE / 'lean_mapping_table.tex').read_text()
+               and f"Propositions {num['prop:auditfine']} (" in m.MAPPING_ROW_77
+               and f"and {num['prop:repeated']} (" in m.MAPPING_ROW_77)
+    pdf = ''.join(' '.join(pages(DELIVERED / 'Paper1_Technical_Appendix.pdf')).split())
+    title = 'Auditswithfines,andrepeatedsurveillance'
+    in_pdf = (title in pdf and f"Proposition{num['prop:auditfine']}(Auditsandfines)" in pdf
+              and f"Proposition{num['prop:repeated']}(Repeatedsurveillance)" in pdf)
+    in_ssrn = title in ''.join(' '.join(pages(SSRN)).split())
+    ok = section and pointers and mapping and in_pdf and in_ssrn
+    return ok, (f'section, both propositions with proofs, register rows and scope clause in the Technical Appendix: '
+                f'{section}; pointers in Section 7 and the supplement: {pointers}; proposition numbers '
+                f"{num['prop:auditfine']} and {num['prop:repeated']}, archive mapping row: {mapping}; in the appendix "
+                f'PDF: {in_pdf}; in Paper1_SSRN.pdf: {in_ssrn}')
+
+
+def t13_1():
+    """Limit recovery. The plan asks that the tag value with audits return to Proposition 7.6 as the expected fine
+    p_a F vanishes (and to zero when the routing cost vanishes too), and that the repeated game return to the
+    one-shot game of Theorem 7.7 as the discount factor vanishes; "verified analytically and numerically".
+    Analytically: Proposition `prop:auditfine`(iv) and Proposition `prop:repeated`(iv) with their proofs, which the
+    test finds in the built appendix. Numerically: enforcement_check.py is run again with its fixed seed. Its rules,
+    fixed in the script before any value was computed: on 400 random economies no policy on a refined grid beats the
+    closed form, the closed-form policy attains it, the threshold and the bounds hold, the value at a zero fine
+    equals the closed form of Proposition S9.3, and the three limits hold (A1-A6); for the repeated game the
+    solved effective stake is nonpositive exactly when the threshold inequality holds, the solved distance is the
+    one-shot optimum at the solved stake, the solved distance converges to the one-shot optimum as the discount
+    factor falls to 1e-4, and the supervisor's value under the rule is positive where its one-shot committed payoff
+    is negative (B1-B4). Also required: the fresh run equals the saved results and the printed strings are those of
+    the fresh run."""
+    import json
+    import enforcement_1204 as m
+    got = _enf_fresh()
+    if 'error' in got:
+        return False, got['error']
+    fresh, saved = got['fresh'], json.loads(m.RES.read_text())
+    a, b = fresh['part_a'], fresh['part_b']
+    design = not fresh['dry'] and (a['economies'], a['seed']) == (400, 20261204)
+    checks = all(a['checks'].values()) and all(b['checks'].values()) and fresh['T13_1_passed']
+    limits = a['checks']['A5'] and a['checks']['A6'] and b['checks']['B3']
+    same_numbers = fresh == saved
+    same = m.strings(fresh) == m.strings()
+    paper_ok, paper = _enf_in_paper()
+    myo = b['myopic_limit'][0]
+    path = ', '.join(f"{x['distance']:.6f} at {x['dS']:g}" for x in myo['path'])
+    ok = design and checks and limits and same_numbers and same and paper_ok
+    return ok, (f'fresh run with {got["exe"]}: {a["economies"]} economies, seed {a["seed"]}: {design}; checks A1-A6 '
+                f'{a["checks"]}, B1-B4 {b["checks"]}; zero-fine value equals the closed form of Proposition S9.3 to '
+                f'{a["worst"]["no_audit_gap"]:.1e} and the three limits of the tag value hold: '
+                f'{a["checks"]["A5"] and a["checks"]["A6"]}; repeated game at N = {myo["N"]:.0e}, solved distance by '
+                f'discount factor: {path}, one-shot optimum {myo["static_distance"]:.6f}: {b["checks"]["B3"]}; '
+                f'threshold grid: {b["threshold_points"]} points, disagreements '
+                f'{len(b["threshold_disagreements"])}; fresh run equals the saved results: {same_numbers}; printed '
+                f'strings identical: {same}; {paper}')
+
+
+def t13_2():
+    """Lean build of the enforcement lemmas. PublicationRevision77.lean and its Axioms file are compiled now with
+    warnings as errors; every one of the nineteen statements must list the three standard axioms only. Also
+    required: no forbidden token in the file, a correspondence note, and the revision in the CI chain and in the
+    closure audit."""
+    import enforcement_1204 as m
+    lean_ok, lean = _lean_revision(77, m.LEAN_NAMES)
+    src = (LEAN_DIR / 'PublicationRevision77.lean').read_text()
+    code = re.sub(r'/-.*?-/', '', src, flags=re.S)
+    tokens = [w for w in ('sorry', 'admit', 'native_decide', 'implemented_by', 'unsafe') if re.search(rf'\b{w}\b', code)]
+    tokens += ['axiom'] if re.search(r'^\s*axiom\b', code, flags=re.M) else []
+    stated = sorted(re.findall(r'^theorem\s+(\S+)', code, flags=re.M)) == sorted(m.LEAN_NAMES)
+    note = (LEAN_DIR / 'PublicationRevision77_CORRESPONDENCE.md').exists()
+    ci = (HERE.parents[2] / '.github/workflows/ci.yml').read_text()
+    audit = (LEAN_DIR / 'PublicationRevisionClosureAudit.lean').read_text()
+    wired = ' 76 77; do' in ci and 'import PublicationRevision77' in audit and '`PublicationRevision77]' in audit
+    ok = lean_ok and not tokens and stated and note and wired
+    return ok, (f'Lean, all {len(m.LEAN_NAMES)} statements: {lean}; forbidden tokens in the file: {tokens}; the '
+                f'theorems of the file are the ones cited: {stated}; correspondence note: {note}; in the CI chain '
+                f'and the closure audit: {wired}')
+
+
 TESTS = {'T1.1': t1_1, 'T1.2': t1_2, 'T2.1': t2_1, 'T3.1': t3_1, 'T3.2': t3_2, 'T4.1': t4_1, 'T4.2': t4_2,
          'T5.0': t5_0, 'T5.1': t5_1, 'T5.2': t5_2, 'T5.3': t5_3, 'T6.1': t6_1, 'T6.2': t6_2, 'T7.1': t7_1, 'T8.1': t8_1, 'T8.2': t8_2, 'T9.1': t9_1, 'T9.2': t9_2,
-         'T10.1': t10_1, 'T11.1': t11_1, 'T11.2': t11_2, 'T11.3': t11_3, 'T12.1': t12_1, 'T12.2': t12_2}
+         'T10.1': t10_1, 'T11.1': t11_1, 'T11.2': t11_2, 'T11.3': t11_3, 'T12.1': t12_1, 'T12.2': t12_2,
+         'T13.1': t13_1, 'T13.2': t13_2}
 
 if __name__ == '__main__':
     failed = False

@@ -62,11 +62,22 @@ Fix 11 The trailing-mean filter and the sign of the foreign response. A new Tech
        first-differencing does to a level response, and a reading of the saved development-period distributed-lag
        estimates (two horizons). The registered specification and every reported table are unchanged. The per-stock
        tests of the plan need the development panel and were not run; the section says so (stationarity_1204.py).
+Fix 13 Audits with fines, and repeated surveillance. A new Technical Appendix section extends Proposition 7.6 and
+       Theorem 7.7(iii). Proposition prop:auditfine: with audits of routed activity and an expected fine per routed
+       unit, truthful tagging is the unique best response exactly when the expected fine covers the private gain
+       from the label gap; class tags attain the audit-trail value exactly when it covers the gain itself; below
+       that the tag value has a closed form, is positive at every routing cost, and tends to the value of
+       Proposition 7.6 as the fine vanishes. Proposition prop:repeated: under a committed rule that answers a
+       record without a rejection with a restriction, the group separates exactly when delta_S a_T (B - L) >= L,
+       the supervisor's value is then positive for large N, and the one-shot game is the limit as delta_S -> 0.
+       Numbers from enforcement_check.py; Lean statements in PublicationRevision77.lean. Pointers in Section 7 and
+       in the supplement. All text is in enforcement_1204.py.
 """
 from pathlib import Path
 
 import improve_1203 as base
 import aggregation_1204
+import enforcement_1204
 import stationarity_1204
 import hetimpact_1204
 import instruments_1204
@@ -324,6 +335,19 @@ def fix11_stationarity(main, supp, tech):
     return main, supp, tech
 
 
+def fix13_enforcement(main, supp, tech):
+    who = 'fix13'
+    m = enforcement_1204
+    main = _sub(main, m.MAIN_OLD, m.MAIN_NEW, 1, who)
+    supp = _sub(supp, m.SUPP_OLD, m.SUPP_NEW, 1, who)
+    tech = _sub(tech, m.SCOPE_OLD, m.SCOPE_NEW, 1, who)
+    tech = _sub(tech, m.NEWLEAN_ANCHOR, m.newlean_row() + m.NEWLEAN_ANCHOR, 1, who)
+    tech = _sub(tech, "\n" + r"\begin{thebibliography}{99}", "\n" + m.tex_section() + r"\begin{thebibliography}{99}",
+                1, who)
+    m.mapping_table()
+    return main, supp, tech
+
+
 def apply(main, supp, tech):
     main, supp, tech = fix1_dates(main, supp, tech)
     main, supp, tech = fix2_self_contained(main, supp, tech)
@@ -336,4 +360,5 @@ def apply(main, supp, tech):
     main, supp, tech = fix9_hetimpact(main, supp, tech)
     main, supp, tech = fix10_aggregation(main, supp, tech)
     main, supp, tech = fix11_stationarity(main, supp, tech)
+    main, supp, tech = fix13_enforcement(main, supp, tech)
     return main, supp, tech

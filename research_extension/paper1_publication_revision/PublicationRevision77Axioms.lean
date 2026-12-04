@@ -1,0 +1,21 @@
+import PublicationRevision77
+
+#print axioms Paper1Revision77.audit_route_optimal
+#print axioms Paper1Revision77.audit_truthful_iff
+#print axioms Paper1Revision77.audit_truthful_strict
+#print axioms Paper1Revision77.audit_welfare_le
+#print axioms Paper1Revision77.audit_welfare_eq_iff
+#print axioms Paper1Revision77.audit_full_value_iff
+#print axioms Paper1Revision77.audit_beyond_gap
+#print axioms Paper1Revision77.audit_beyond_gap_le
+#print axioms Paper1Revision77.stake_rearrange
+#print axioms Paper1Revision77.punish_value
+#print axioms Paper1Revision77.continuation_gap
+#print axioms Paper1Revision77.separation_threshold
+#print axioms Paper1Revision77.grim_threshold
+#print axioms Paper1Revision77.finite_threshold
+#print axioms Paper1Revision77.separate_of_nonpos_stake
+#print axioms Paper1Revision77.crowd_of_pos_stake
+#print axioms Paper1Revision77.supervisor_value_pos_iff
+#print axioms Paper1Revision77.myopic_stake_bound
+#print axioms Paper1Revision77.stake_stays_high
