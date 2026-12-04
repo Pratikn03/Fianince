@@ -492,6 +492,8 @@ def main():
     print('final_1203d:', final_1203d.STATS)
     import lean_1203e  # fifth pass: Lean Revisions 68-73 and the statements they changed
     main_tex, doc, tech_doc = lean_1203e.apply(main_tex, doc, tech_doc)
+    import master_1204  # master revision plan of 4 December 2026, one function per fix (log: REVISION_LOG.md)
+    main_tex, doc, tech_doc = master_1204.apply(main_tex, doc, tech_doc)
     print('stage3 split:', stage3_1129.STATS)
     doc = make_short.flagship_1129.retitle(doc)
     tech_doc = make_short.flagship_1129.retitle(tech_doc)
@@ -525,7 +527,7 @@ def main():
 {\Large\bfseries Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision}\\[6pt]
 Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{center}
 ''' + lean_body.replace('__CLAIMSNO__', claims_no) + '\n\\end{document}\n')
-    (HERE / (LEAN + '.tex')).write_text(lean_doc)
+    (HERE / (LEAN + '.tex')).write_text(master_1204.lean_companion(lean_doc))
     pdflatex(LEAN)
     pdflatex(LEAN)
     bad = {s: check(s) for s in (MAIN, SUPP, TECH, LEAN)}
@@ -556,7 +558,7 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
     # double-blind copies for submission
     import anonymize_1129
     (HERE / (MAIN + '_anon.tex')).write_text(anonymize_1129.main_text((HERE / (MAIN + '.tex')).read_text()))
-    (HERE / (SUPP + '_anon.tex')).write_text(improve_1203.anon_supplement(anonymize_1129.supplement((HERE / (SUPP + '.tex')).read_text())))
+    (HERE / (SUPP + '_anon.tex')).write_text(improve_1203.anon_supplement(anonymize_1129.supplement(master_1204.anon_supplement_pre((HERE / (SUPP + '.tex')).read_text()))))
     for _ in range(2):
         pdflatex(MAIN + '_anon')
         pdflatex(SUPP + '_anon')
