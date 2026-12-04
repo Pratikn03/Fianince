@@ -39,7 +39,37 @@ def t1_2():
     return not any(bad.values()) and marks == 0, f'undefined in logs: {sum(bad.values())}; "??" in PDFs: {marks}'
 
 
-TESTS = {'T1.1': t1_1, 'T1.2': t1_2}
+def t2_1():
+    """The working-paper file contains the Technical Appendix: its last pages are that document, every result,
+    table or section numbered T that the main text or the supplement cites exists there, and no link leaves the
+    file for another PDF."""
+    reader = pypdf.PdfReader(str(SSRN))
+    n = {s: len(pypdf.PdfReader(str(DELIVERED / (s + '.pdf'))).pages)
+         for s in ('Paper1_JEDC_main', 'Paper1_JEDC_online_supplement', 'Paper1_Technical_Appendix')}
+    text = [(p.extract_text() or '').replace('\n', ' ') for p in reader.pages]
+    tech = pages(DELIVERED / 'Paper1_Technical_Appendix.pdf')
+    front = n['Paper1_JEDC_main'] + n['Paper1_JEDC_online_supplement']
+    bundled = len(text) == sum(n.values()) and text[front:] == tech
+    kinds = r'(?:Theorems?|Propositions?|Corollar(?:y|ies)|Lemmas?|Conjectures?|Tables?|Sections?|Figures?)'
+    cited = set()
+    for t in text[:front]:
+        for m in re.finditer(kinds + r'[\s~]+((?:T\d+(?:\.\d+)?(?:(?:,| and|–|-)\s*)?)+)', t):
+            cited.update(re.findall(r'T\d+(?:\.\d+)?', m.group(1)))
+    body = ' '.join(tech)
+    missing = sorted(c for c in cited if not re.search(r'(?<![\w.])' + re.escape(c) + r'(?![\d.]*\d)', body))
+    remote = 0
+    for page in reader.pages:
+        for ref in page.get('/Annots', []) or []:
+            action = ref.get_object().get('/A')
+            if action and action.get_object().get('/S') == '/GoToR':
+                remote += 1
+    ok = bundled and not missing and remote == 0
+    return ok, (f'pages {len(text)} = {n["Paper1_JEDC_main"]} + {n["Paper1_JEDC_online_supplement"]} + '
+                f'{n["Paper1_Technical_Appendix"]}: {bundled}; T-numbers cited {len(cited)}, not found in the bundled '
+                f'appendix: {missing}; links to other files: {remote}')
+
+
+TESTS = {'T1.1': t1_1, 'T1.2': t1_2, 'T2.1': t2_1}
 
 if __name__ == '__main__':
     failed = False

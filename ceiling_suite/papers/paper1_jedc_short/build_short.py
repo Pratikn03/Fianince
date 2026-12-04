@@ -398,14 +398,14 @@ def check(stem):
 
 
 
-def join_review_pdfs(main_name, supplement_name, output, metadata):
+def join_review_pdfs(main_name, supplement_name, output, metadata, extra=()):
     """Bind named links to pages in the combined file, including cross-document links."""
     from pypdf import PdfReader, PdfWriter
     from pypdf.generic import ArrayObject, NameObject
 
     writer = PdfWriter()
     sources = {}
-    for name, label in ((main_name, 'Main text'), (supplement_name, 'Online Supplement')):
+    for name, label in ((main_name, 'Main text'), (supplement_name, 'Online Supplement'), *extra):
         reader = PdfReader(HERE / name)
         sources[name.replace('_anon.pdf', '.pdf')] = reader, len(writer.pages), reader.named_destinations
         writer.append(reader, outline_item=label)
@@ -413,6 +413,8 @@ def join_review_pdfs(main_name, supplement_name, output, metadata):
     for source in sources.values():
         reader, offset, _ = source
         for page in writer.pages[offset:offset + len(reader.pages)]:
+            dead = []  # links into a PDF that is not part of the joined file (the companion paper): the printed
+            # number stays, the link, which would point at a file the reader does not have, is removed
             for ref in page.get('/Annots', []):
                 action = ref.get_object().get('/A')
                 if not action:
@@ -426,6 +428,7 @@ def join_review_pdfs(main_name, supplement_name, output, metadata):
                 elif action.get('/S') == '/GoToR':
                     filename = str(action.get('/F')).replace('_anon.pdf', '.pdf')
                     if filename not in sources:
+                        dead.append(ref)
                         continue
                     target = sources[filename]
                     action[NameObject('/S')] = NameObject('/GoTo')
@@ -441,6 +444,8 @@ def join_review_pdfs(main_name, supplement_name, output, metadata):
                     writer.pages[target_offset + page_number].indirect_reference,
                     *dest.dest_array[1:],
                 ])
+            if dead:
+                page[NameObject('/Annots')] = ArrayObject([r for r in page['/Annots'] if r not in dead])
     writer.add_metadata(metadata)
     with output.open('wb') as handle:
         writer.write(handle)
@@ -543,13 +548,17 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
         pages[s] = int(re.search(r'Pages:\s+(\d+)', out).group(1))
     combined = HERE / 'Paper1_JEDC_main_and_supplement.pdf'
     ssrn = HERE / 'Paper1_SSRN.pdf'
-    join_review_pdfs(MAIN + '.pdf', SUPP + '.pdf', ssrn, {
+    meta = {
         '/Title': 'Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision',
         '/Author': 'Pratik Niroula, Prashant Niroula, Sujan Khatiwada',
         '/Subject': 'Main text and Online Supplement',
         '/Keywords': 'algorithmic trading; feedback trading; aggregate response; observational equivalence; market supervision; disclosure; JEL C32, D83, G14, G18',
-    })
-    shutil.copyfile(ssrn, combined)
+    }
+    join_review_pdfs(MAIN + '.pdf', SUPP + '.pdf', combined, meta)
+    # the working-paper file is self-contained: the Technical Appendix follows the supplement (master_1204, Fix 2)
+    join_review_pdfs(MAIN + '.pdf', SUPP + '.pdf', ssrn,
+                     dict(meta, **{'/Subject': 'Main text, Online Supplement and Technical Appendix'}),
+                     extra=((TECH + '.pdf', 'Technical Appendix'),))
     combined_files = (combined.name, ssrn.name)
     for dest in (ROOT / 'pdf_delivered',):  # the one tracked copy
         dest.mkdir(exist_ok=True)
