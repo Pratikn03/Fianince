@@ -566,8 +566,9 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
             shutil.copy(HERE / f, dest / f)
     # double-blind copies for submission
     import anonymize_1129
-    (HERE / (MAIN + '_anon.tex')).write_text(anonymize_1129.main_text((HERE / (MAIN + '.tex')).read_text()))
-    (HERE / (SUPP + '_anon.tex')).write_text(improve_1203.anon_supplement(anonymize_1129.supplement(master_1204.anon_supplement_pre((HERE / (SUPP + '.tex')).read_text()))))
+    import blind_1204  # Fix 14 of the master plan: the last pass on the double-blind copies, and on them only
+    (HERE / (MAIN + '_anon.tex')).write_text(blind_1204.main_text(anonymize_1129.main_text((HERE / (MAIN + '.tex')).read_text())))
+    (HERE / (SUPP + '_anon.tex')).write_text(blind_1204.supplement(improve_1203.anon_supplement(anonymize_1129.supplement(master_1204.anon_supplement_pre((HERE / (SUPP + '.tex')).read_text())))))
     for _ in range(2):
         pdflatex(MAIN + '_anon')
         pdflatex(SUPP + '_anon')

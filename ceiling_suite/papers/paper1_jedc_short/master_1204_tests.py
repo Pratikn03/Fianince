@@ -1023,10 +1023,80 @@ def t13_2():
                 f'and the closure audit: {wired}')
 
 
+T141_TERMS = ('Niroula', 'Khatiwada', 'Mankato', 'Tribhuvan', 'github.com', '807a63b', '2691584', '67fedbe')
+T141_EXTRA = ('Pratik', 'Prashant', 'Sujan', 'Minnesota State', 'Fianince', 'Pratikn03', 'a52ceea', '5045d00',
+              'd13f23b')
+
+
+def _anon_scan(pdf):
+    """Everything the leak scanner reads in one file: the text of every page, the document information and XMP
+    metadata, and the raw bytes with PDF octal escapes decoded (link destinations and embedded file names are
+    there and not in the page text)."""
+    reader = pypdf.PdfReader(str(pdf))
+    text = [(p.extract_text() or '') for p in reader.pages]
+    meta = {str(k): str(v) for k, v in (reader.metadata or {}).items()}
+    try:
+        xmp = reader.xmp_metadata
+    except Exception:
+        xmp = None
+    if xmp is not None:
+        meta['xmp'] = xmp.rdf_root.toxml() if hasattr(xmp, 'rdf_root') else str(xmp)
+    raw = re.sub(rb'\\([0-7]{3})', lambda m: bytes([int(m.group(1), 8)]), Path(pdf).read_bytes()).decode('latin-1')
+    return text, meta, raw
+
+
+def t14_1():
+    """Anonymity leak scanner (double-blind copy only). The plan's rule: over all extracted text and the PDF
+    metadata of Paper1_JEDC_anonymous_submission.pdf, zero matches of Niroula, Khatiwada, Mankato, Tribhuvan,
+    github.com, 807a63b, 2691584, 67fedbe and of the pattern \\b[0-9a-f]{7,40}\\b. The test is stricter in four ways:
+    terms are matched without regard to case and also after removing white space from the page text; the hash
+    pattern is also applied without word boundaries to strings that contain a digit (a hash printed straight after
+    a word has no boundary before it); further terms are searched (first names, the earlier withheld commit, the
+    toolchain commits, the repository's name); and the terms are searched in the raw bytes of the file, where link
+    destinations and embedded file names are. The author field must be empty."""
+    text, meta, raw = _anon_scan(ANON)
+    low_pages = [s.lower() for s in text]
+    tight_pages = [re.sub(r'\s+', '', s) for s in low_pages]
+    low_meta = ' '.join(meta.values()).lower()
+    low_raw = raw.lower()
+    hits = {}
+    for term in T141_TERMS + T141_EXTRA:
+        w = term.lower()
+        where = {'pages': [i + 1 for i, (a, b) in enumerate(zip(low_pages, tight_pages))
+                           if w in a or w.replace(' ', '') in b],
+                 'metadata': w in low_meta, 'raw bytes': low_raw.count(w)}
+        if where['pages'] or where['metadata'] or where['raw bytes']:
+            hits[term] = where
+    strict, loose = {}, {}
+    for i, s in enumerate(text + [' '.join(meta.values())]):
+        place = i + 1 if i < len(text) else 'metadata'
+        for m in re.finditer(r'\b[0-9a-f]{7,40}\b', s):
+            strict.setdefault(m.group(0), []).append(place)
+        for m in re.finditer(r'(?<![0-9a-f])[0-9a-f]{7,40}(?![0-9a-f])', s):
+            if re.search(r'\d', m.group(0)) and m.group(0) not in strict:
+                loose.setdefault(m.group(0), []).append(place)
+    author = meta.get('/Author', '')
+    plan_hits = {k: v for k, v in hits.items() if k in T141_TERMS}
+    # the fix is for the double-blind copy only: the named supplement still prints the three commits, and the
+    # redaction is the last pass of the build on the anonymous copies
+    named = ' '.join(pages(DELIVERED / 'Paper1_JEDC_online_supplement.pdf'))
+    named_kept = all(c in named for c in ('807a63b', '2691584', '67fedbe'))
+    build = (HERE / 'build_short.py').read_text()
+    wired = ("write_text(blind_1204.main_text(" in build and "write_text(blind_1204.supplement(" in build)
+    ok = not hits and not strict and not loose and author == '' and named_kept and wired
+    return ok, (f'{len(text)} pages; the plan\'s eight terms: {len(plan_hits)} with a match {plan_hits}; the plan\'s '
+                f'hash pattern: {len(strict)} strings {strict}; the same pattern without word boundaries: '
+                f'{len(loose)} more {loose}; further terms with a match: '
+                f'{ {k: v for k, v in hits.items() if k not in T141_TERMS} }; metadata keys {sorted(meta)}, author '
+                f'field empty: {author == ""}; redaction is the last pass on the anonymous copies in build_short.py: '
+                f'{wired}; the named supplement still prints the three commits (the fix is for the blind copy '
+                f'only): {named_kept}')
+
+
 TESTS = {'T1.1': t1_1, 'T1.2': t1_2, 'T2.1': t2_1, 'T3.1': t3_1, 'T3.2': t3_2, 'T4.1': t4_1, 'T4.2': t4_2,
          'T5.0': t5_0, 'T5.1': t5_1, 'T5.2': t5_2, 'T5.3': t5_3, 'T6.1': t6_1, 'T6.2': t6_2, 'T7.1': t7_1, 'T8.1': t8_1, 'T8.2': t8_2, 'T9.1': t9_1, 'T9.2': t9_2,
          'T10.1': t10_1, 'T11.1': t11_1, 'T11.2': t11_2, 'T11.3': t11_3, 'T12.1': t12_1, 'T12.2': t12_2,
-         'T13.1': t13_1, 'T13.2': t13_2}
+         'T13.1': t13_1, 'T13.2': t13_2, 'T14.1': t14_1}
 
 if __name__ == '__main__':
     failed = False

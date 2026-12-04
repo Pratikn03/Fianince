@@ -920,3 +920,71 @@ $ python3 verify_episode_sources.py                                         -> a
 
 **Status: complete.** T13.1 PASS (analytically in Propositions T19.1(iv) and T19.2(iv), numerically in the saved
 run). T13.2 PASS. The result holds under commitment to the rule; the paper says so.
+
+## Fix 14 - the double-blind copy: commit identifiers and metadata - complete (blind copy only)
+
+**What the plan asks.** In `Paper1_JEDC_anonymous_submission.pdf` only: wrap commit hashes, repository addresses,
+author names and affiliations in a conditional that prints a redaction, strip the PDF metadata, and pass a scanner
+that finds none of `Niroula`, `Khatiwada`, `Mankato`, `Tribhuvan`, `github.com`, `807a63b`, `2691584`, `67fedbe`
+and no string matching `\b[0-9a-f]{7,40}\b` in the text and the metadata. The named SSRN file is not to change.
+
+**Before** (the scanner on the file of the Fix 13 build, 122 pages):
+
+```
+T14.1 FAIL 122 pages; the plan's eight terms: 4 with a match {'Niroula': {'pages': [], 'metadata': False, 'raw bytes': 2}, '807a63b': {'pages': [108], 'metadata': False, 'raw bytes': 0}, '2691584': {'pages': [108], 'metadata': False, 'raw bytes': 0}, '67fedbe': {'pages': [108], 'metadata': False, 'raw bytes': 0}}; the plan's hash pattern: 3 strings {'0068764': [75, 75], '20261128': [98], '20261107': [108]}; the same pattern without word boundaries: 5 more {'807a63b': [108], '2691584': [108], '67fedbe': [108], '5045d00': [111], 'd13f23b': [111]}; further terms with a match: {'5045d00': {'pages': [111], 'metadata': False, 'raw bytes': 0}, 'd13f23b': {'pages': [111], 'metadata': False, 'raw bytes': 0}}; metadata keys ['/Author', '/Producer', '/Title'], author field empty: True
+```
+
+So the file carried: the three commits of the authors' repository in the list of amendments of the Taiwan test
+(page 108); the surname in two link destinations (`cite.niroula2026b`, `cite.niroula2026c`: the reference list
+prints "Anonymous", but hyperref writes the citation keys into the file); the commits of the Lean toolchain and of
+Mathlib (page 111; public, and no pointer to the authors, but they match the pattern once word boundaries are
+dropped); and three strings of digits that are not identifiers and match the plan's pattern as written: two
+bootstrap seeds (20261128, 20261107) and the digits of the decimal 0.0068764. Names, affiliations and repository
+addresses had been removed by the earlier anonymizing pass (`anonymize_1129.py`); the author field was already
+empty.
+
+**What was done.** `blind_1204.py`, the last pass of `build_short.py` on the two anonymous copies and on them only
+(`blind_1204.main_text`, `blind_1204.supplement`).
+
+- The three repository commits read "commit identifier withheld for review"; the date and time of each amendment
+  stay.
+- The Lean and Mathlib commits read "Lean 4.34.1 and a pinned Mathlib; the two commit identifiers are in the
+  replication archive".
+- Citation keys that carry the surname are renamed (`niroula2026b` to `anon2026b`), so the link destinations no
+  longer hold it.
+- The two seeds are printed with thousands separators and the decimal as `6.8764 x 10^-3`, twice. The values are
+  the same; only the anonymous copy prints them this way. This is a change made to satisfy the pattern, not a
+  redaction of anything that identifies the authors.
+- The pass stops the build if any of the plan's terms or any of the six commits is still in an anonymous copy.
+- **Not done as the plan words it:** no `\ifanonymous` switch was added to the source. The tex files are generated,
+  and the anonymous copies are already separate generated files made by passes of the build, so the redaction is a
+  pass, like the earlier ones. The effect on the PDF is the same.
+- **Metadata.** The joined file is written with an empty author field; its information dictionary holds the title,
+  the empty author and the producer string of the PDF library. It has no XMP block.
+
+**The test is stricter than the plan's rule** (`master_1204_tests.t14_1`): terms are matched without regard to case
+and also with white space removed from the page text; the hash pattern is applied a second time without word
+boundaries to strings that contain a digit; first names, the other affiliation words, the repository's name and the
+three further commits are searched as well; all terms are searched in the raw bytes of the file with PDF escapes
+decoded, where link destinations and embedded file names are; the author field must be empty; the named supplement
+must still print the three commits; and the pass must be the last one on the anonymous copies in `build_short.py`.
+
+**The named files.** `git diff` after the build: of the tex files only `Paper1_JEDC_online_supplement_anon.tex` differs (11 lines: the three commits, the toolchain commits, two seeds, the decimal, two citation keys and their two reference entries). The anonymous main text held none of the terms and is unchanged. The named main text, supplement, Technical Appendix and `Paper1_SSRN.pdf` are not touched by this fix; the test checks that the named supplement still prints the three commits.
+
+**Tests.**
+
+```
+$ python3 make_short.py && python3 build_short.py && python3 lean_statements.py && (rebuild)
+problems: 0 in all four documents; pages: main 40, supplement 82, Technical Appendix 78; anonymous copy 122 pages
+lean_statements: 499 cited; 499 found; missing []; not elaborated []; nonstandard {}; from source only 0
+$ python3 master_1204_tests.py T14.1
+T14.1 PASS 122 pages; the plan's eight terms: 0 with a match {}; the plan's hash pattern: 0 strings {}; the same pattern without word boundaries: 0 more {}; further terms with a match: {}; metadata keys ['/Author', '/Producer', '/Title'], author field empty: True; redaction is the last pass on the anonymous copies in build_short.py: True; the named supplement still prints the three commits (the fix is for the blind copy only): True
+$ LEAN_OLEAN=... SCIPY_PYTHON=/opt/anaconda3/bin/python python3 master_1204_tests.py
+PASS T1.1, T1.2, T2.1, T3.1, T3.2, T4.2, T5.0, T5.3, T6.1, T6.2, T7.1, T8.1, T8.2, T9.1, T9.2, T10.1, T11.1, T13.1, T13.2
+FAIL as recorded under their fixes: T4.1, T5.1, T5.2, T11.2, T11.3, T12.1, T12.2
+$ python3 test_jedc_audit_runner.py                                         -> AUDIT SUMMARY: 76 / 76 CHECKS PASSED (100.0%)
+$ python3 verify_taiwan_numbers.py                                          -> claims 224, numbers 1115 (data values 993), uncovered 0, all ok: True
+$ python3 verify_episode_sources.py                                         -> all facts found in their sources: True
+```
+
+**Status: complete.** T14.1 PASS on the text, the metadata and the raw bytes of the anonymous file.
