@@ -735,9 +735,146 @@ def t10_1():
                 f'Lean, all {len(m.LEAN_NAMES)} statements: {lean}; {paper}')
 
 
+_STAT = {}
+
+
+def _stat_fresh():
+    """p1_stationarity_checks.py repeated in fresh processes with its fixed seeds (the placebo and over-differencing
+    parts, and the simulation at the saved distributed-lag estimates), to scratch files (once per test session)."""
+    import json, subprocess, tempfile
+    import stationarity_1204 as m
+    if not _STAT:
+        exe = _scipy_python()
+        if exe is None:
+            _STAT['error'] = 'no interpreter with scipy found (set SCIPY_PYTHON)'
+        else:
+            with tempfile.TemporaryDirectory() as tmp:
+                a, b = Path(tmp) / 'local.json', Path(tmp) / 'horizon.json'
+                script = str(m.EMP / 'p1_stationarity_checks.py')
+                for args in (['--reproduce', str(a)], ['--a3', '--reproduce', str(b)]):
+                    run = subprocess.run([exe, script] + args, capture_output=True, text=True, cwd=str(m.EMP))
+                    if run.returncode:
+                        _STAT['error'] = 'script failed: ' + run.stderr[-300:]
+                        return _STAT
+                _STAT.update(local=json.loads(a.read_text()), horizon=json.loads(b.read_text()), exe=exe)
+    return _STAT
+
+
+def _stat_offline_tests():
+    """The two offline tests of the data part (synthetic economies; simulated exchange responses)."""
+    import subprocess
+    import stationarity_1204 as m
+    exe = _scipy_python()
+    if exe is None:
+        return False, 'no interpreter with scipy found (set SCIPY_PYTHON)'
+    out = []
+    for name in ('test_p1_stationarity_checks.py', 'test_p1_stationarity_notebook.py'):
+        run = subprocess.run([exe, str(m.EMP / name)], capture_output=True, text=True, cwd=str(m.EMP))
+        out.append(run.returncode == 0)
+    return all(out), f'offline tests of the per-stock code and of the notebook: {out}'
+
+
+def t11_1():
+    """White-noise placebo. Panels with no feedback (flows independent of prices) pass through the preprocessing and
+    the estimator of the Taiwan calibration, unchanged. Rule fixed in the script before the run: PASS if the absolute
+    mean over 20 panels of the sum of the five price coefficients is below 0.02 in the design "random walk,
+    first-differenced proxy" (the cleaned pipeline on a price with a unit root). Reported with it: white noise through
+    the registered proxy (the test as the plan words it) and a random walk through the registered proxy. Also
+    required: the script, run again with its seeds, equals the saved results number by number; the printed strings
+    are those of the fresh run; the section and its pointers are in the built papers."""
+    import json
+    import stationarity_1204 as m
+    got = _stat_fresh()
+    if 'error' in got:
+        return False, got['error']
+    saved_l, saved_h = json.loads(m.LOC.read_text()), json.loads(m.HOR.read_text())
+    drop = lambda d: {k: v for k, v in d.items() if k != 'computed_utc'}
+    same_numbers = drop(got['local']) == drop(saved_l) and drop(got['horizon']) == drop(saved_h)
+    a1 = got['local']['A1']
+    v = {k: a1[k]['sum_a']['mean'] for k in ('rw_differenced', 'wn_trailing', 'rw_trailing')}
+    rule = abs(v['rw_differenced']) < 0.02 and a1['T11_1_passed']
+    same = m.strings(got['local'], got['horizon']) == m.strings()
+    tech = (HERE / 'Paper1_Technical_Appendix.tex').read_text()
+    section = m.tex_section() in tech
+    pointers = (m.MAIN_NEW in (HERE / 'Paper1_JEDC_main.tex').read_text()
+                and m.SUPP_NEW in (HERE / 'Paper1_JEDC_online_supplement.tex').read_text())
+    title = 'Thetrailing-meanfilterandthesignoftheforeignresponse'
+    in_pdf = title in ''.join(' '.join(pages(DELIVERED / 'Paper1_Technical_Appendix.pdf')).split())
+    in_ssrn = title in ''.join(' '.join(pages(SSRN)).split())
+    ok = rule and same_numbers and same and section and pointers and in_pdf and in_ssrn
+    return ok, (f'fresh run with {got["exe"]}: 300 stocks, 982 days, 20 panels, seed 20261204; sum of the five price '
+                f'coefficients, mean over panels: random walk with the first-differenced proxy {v["rw_differenced"]:.4f} '
+                f'(rule: absolute value below 0.02: {rule}); white noise with the registered proxy '
+                f'{v["wn_trailing"]:.4f} (below 0.02: {abs(v["wn_trailing"]) < 0.02}); random walk with the registered '
+                f'proxy {v["rw_trailing"]:.4f} (below 0.02: {abs(v["rw_trailing"]) < 0.02}; the registered '
+                f'specification stays in the paper, with this value printed beside it); fresh run equals the saved '
+                f'results: {same_numbers}; printed strings identical: {same}; section in the Technical Appendix: '
+                f'{section}; pointers in Section 8.3 and the supplement: {pointers}; in the appendix PDF: {in_pdf}; '
+                f'in Paper1_SSRN.pdf: {in_ssrn}')
+
+
+def _stat_colab():
+    import json
+    import stationarity_1204 as m
+    path = m.EMP / 'results' / 'p1_stationarity_results.json'
+    return json.loads(path.read_text()) if path.exists() else None
+
+
+def t11_2():
+    """Stationarity gate. Rule fixed in p1_stationarity_checks.py: PASS if, for every class, more than 90% of stocks
+    have an own persistence estimate below one in absolute value and an ADF p-value below 0.05 (first-differenced
+    specification). The test needs the development panel stock by stock. It is run by P1_Stationarity_Colab.ipynb on
+    2013-2016 only; until its results file is in results/, the test is reported as not run and does not pass."""
+    res = _stat_colab()
+    code_ok, code = _stat_offline_tests()
+    if res is None:
+        return False, ('NOT RUN: the per-stock tests need the development panel (2013-2016), which is not held '
+                       'with the replication files as a panel; P1_Stationarity_Colab.ipynb runs them and has not '
+                       f'been run; {code}; the paper states that these tests were not run')
+    ps = res['per_stock']
+    shares = {c: ps['rules']['differenced'][c]['share_abs_r_below_1_and_adf'] for c in ps['rules']['differenced']}
+    period = res['period'][0] >= '20130102' and res['period'][1] <= '20161230'
+    ok = bool(ps['T11_2_passed']) and all(v > 0.90 for v in shares.values()) and period and code_ok
+    return ok, (f'development period {res["period"]}, {ps["stocks"]} stocks; share with |r| < 1 and ADF p < 0.05 by '
+                f'class: { {c: round(v, 3) for c, v in shares.items()} } (rule: above 0.90 for every class); {code}')
+
+
+def t11_3():
+    """Sign stability. Rule fixed in p1_stationarity_checks.py: PASS if the foreign response has the same sign under
+    the registered level proxy and under the innovations of the proxy, with both 95% intervals excluding zero. The
+    innovations need the development panel (the notebook of T11.2). Until its results file is in results/, the test
+    is decided on the saved development-period estimates of the level and the first-differenced specifications,
+    which have opposite signs: it does not pass. The two diagnostics of the paper's section are reported with it."""
+    import json
+    import stationarity_1204 as m
+    res = _stat_colab()
+    dev = json.loads(m.DEV.read_text())
+    lev = dev['specs']['baseline']['bootstrap']['ci']['w_Foreign']
+    fd = dev['specs']['first_differenced_all_days']['bootstrap']['ci']['w_Foreign']
+    loc, hor = json.loads(m.LOC.read_text()), json.loads(m.HOR.read_text())
+    fo = hor['by_class']['Foreign']
+    diag = (f'saved development estimates of the foreign response: level {lev["est"]:.4f} '
+            f'[{lev["ci95"][0]:.4f}, {lev["ci95"][1]:.4f}], first-differenced {fd["est"]:.4f} '
+            f'[{fd["ci95"][0]:.4f}, {fd["ci95"][1]:.4f}]: same sign {(lev["est"] > 0) == (fd["est"] > 0)}; '
+            f'over-differencing a level response gives {loc["A2"]["simulated_foreign_response_in_differences"]:.4f} '
+            f'(same sign as the level response: {not loc["A2"]["sign_change_is_what_over_differencing_produces"]}); '
+            f'saved distributed lags: response to a standing deviation {fo["sum_beta"]:.4f} '
+            f'[{fo["sum_beta_ci95"][0]:.4f}, {fo["sum_beta_ci95"][1]:.4f}], implied response to the last change '
+            f'{fo["implied_response_to_last_change"]:.4f}; simulation at the saved distributed lags reproduces both '
+            f'signs: {fo["level"]["same_sign"] and fo["first_differenced"]["same_sign"]}, both sizes (rule fixed '
+            f'before the run): {hor["two_horizon_reading_accounts_for_the_foreign_estimates"]}')
+    if res is None:
+        return False, ('the innovations specification was NOT RUN (it needs the development panel; notebook of '
+                       'T11.2); on the saved estimates the sign is not stable across the level and the '
+                       'first-differenced specifications; ' + diag)
+    t3 = res['T11_3']
+    a, b = t3['foreign_w_level'], t3['foreign_w_innovations']
+    return bool(t3['passed']), (f'level {a["est"]:.4f} {a["ci95"]}, innovations {b["est"]:.4f} {b["ci95"]}; ' + diag)
+
+
 TESTS = {'T1.1': t1_1, 'T1.2': t1_2, 'T2.1': t2_1, 'T3.1': t3_1, 'T3.2': t3_2, 'T4.1': t4_1, 'T4.2': t4_2,
          'T5.0': t5_0, 'T5.1': t5_1, 'T5.2': t5_2, 'T5.3': t5_3, 'T6.1': t6_1, 'T6.2': t6_2, 'T7.1': t7_1, 'T8.1': t8_1, 'T8.2': t8_2, 'T9.1': t9_1, 'T9.2': t9_2,
-         'T10.1': t10_1}
+         'T10.1': t10_1, 'T11.1': t11_1, 'T11.2': t11_2, 'T11.3': t11_3}
 
 if __name__ == '__main__':
     failed = False

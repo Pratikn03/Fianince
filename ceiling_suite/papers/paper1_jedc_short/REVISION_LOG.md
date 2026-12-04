@@ -641,3 +641,112 @@ $ python3 verify_episode_sources.py                                         -> a
 
 **Status: complete.** T10.1 PASS in the design fixed before the run; the pass depends on the memory, which the plan's
 test leaves free, and the paper says so.
+
+## Fix 11 - the trailing-mean filter and the sign of the foreign response - partly done (T11.1 PASS; T11.2 not run; T11.3 does not pass)
+
+**What the plan asks.** Remove the trailing 60-day demeaning from the empirical pipeline, run ADF and KPSS tests on
+every stock's class-flow series, and plot the response at lags 0, 1, 2, 3, 5 to settle whether the first-differenced
+estimate of -0.0063 is over-differencing noise or contrarian rebalancing at short horizons.
+
+**What was done, and why not more.** The pipeline is registered (`p1t_executor.py`, `p1m_core.py`); the registered
+estimates stay in the paper as they are and the pipeline was not changed. Everything below is post hoc, labelled so
+in the paper, and uses no holdout data.
+
+- `ceiling_suite/p1_empirics/p1_stationarity_checks.py`, Part A1: synthetic panels with no feedback (class flows are
+  noise independent of prices) pass through the exact preprocessing and the exact estimator. 300 stocks, 982 days,
+  20 panels, seed 20261204. Sum of the five price coefficients, mean over panels (standard deviation across panels):
+  random walk with the registered proxy 0.9728 (0.0005); the same panels with the first-differenced proxy -0.0035
+  (0.0035); white noise with the registered proxy -0.0047 (0.0037). The registered filter turns a unit root with no
+  feedback into a persistence of 0.97, the figure the paper reports for Taiwan (0.972); the estimated feedback
+  budget in those panels is below 2e-7 in absolute value. So the persistence is produced by the filter, and the budget is
+  not.
+- Part A2: the level model at the saved development estimates was simulated and estimated in both specifications
+  (seed 20261205). First-differencing a level response gives a foreign response of +0.110 (0.023), 46% of the level
+  value and of the same sign. Over-differencing therefore does not produce the change of sign.
+- Part A3 (`--a3`, seed 20261206): the saved development-period distributed-lag estimates (ten lags) were taken as
+  the economy. The identity `sum_j beta_j x_{t-j} = (sum beta) x_{t-1} - sum_{j>=2} (sum_{k>=j} beta_k)
+  (x_{t-j+1} - x_{t-j})` splits each rule into a response to a standing deviation and a response to recent changes.
+  For foreign investors the sum is 0.341 [0.303, 0.378] and the implied response to the last change is -1.576,
+  inside the interval of the saved first-differenced estimate (-1.530 [-1.817, -1.237]); the same holds for trusts;
+  for dealers it does not. The simulation reproduces both signs for all three classes and the size of the foreign
+  first-differenced estimate (-1.238 against [-1.817, -1.237], at the edge), and it does not reproduce the size of
+  the foreign level estimate (0.186 against 0.237 [0.207, 0.267]).
+- Part B (per-stock ADF and KPSS, per-stock persistence, a pooled rule with both terms, local projections at lags
+  0, 1, 2, 3, 5, and the rules on price-equation innovations) needs the development panel, 2013 to 2016. That panel
+  is not held with the replication files as a panel; it exists as about two thousand cached exchange responses in
+  the authors' Drive folder `P1T_raw`. The code is written and tested offline on a synthetic economy with two
+  horizons (`test_p1_stationarity_checks.py`, 10 checks pass), and `P1_Stationarity_Colab.ipynb` (built by
+  `make_stationarity_notebook.py`, tested by `test_p1_stationarity_notebook.py`) runs it on the cached responses,
+  refuses any request after 30 December 2016 and saves `p1_stationarity_results.json`. **It has not been run.** When
+  the authors run it, the results file goes to `ceiling_suite/p1_empirics/results/` and T11.2 and T11.3 then read
+  it.
+- Paper: `stationarity_1204.py` (wired as `master_1204.fix11_stationarity`) adds Technical Appendix Section T18,
+  "The trailing-mean filter and the sign of the foreign response: a post hoc analysis", with Tables T12 and T13, one
+  sentence in Section 8.3 of the main text and one in the supplement. The section says what was not run.
+
+**Rules fixed in the script before the values were computed.** T11.1: PASS if the absolute mean over panels of the
+sum of the five price coefficients is below 0.02 for the random walk with the first-differenced proxy (the cleaned
+pipeline on a price with a unit root and no feedback); the other two designs are reported with the same statistic.
+A2: the change of sign is "what over-differencing produces" only if the simulated first-differenced foreign response
+is negative. A3: the two-horizon reading "accounts for the two saved foreign estimates" if the simulated foreign
+response has the sign of the saved estimate in both specifications and its mean lies inside the saved 95% interval
+in both. T11.2: PASS if, for every class, more than 90% of stocks have `|r| < 1` and an ADF p-value below 0.05 in
+the first-differenced specification. T11.3: PASS if the foreign response has the same sign under the registered
+level proxy and under the innovations, both 95% intervals excluding zero.
+
+**Limits, as the paper states them.**
+
+- T11.1 passes for the cleaned pipeline and for white noise through the registered pipeline. A random walk through
+  the registered pipeline gives 0.9728, so the registered specification does not meet the plan's bound. It stays in
+  the paper, by the authors' rule that no registered result is removed, with that value printed beside it.
+- T11.2 was not run. No statement about the share of stationary stocks is made in the paper.
+- T11.3 does not pass. On the saved development estimates the foreign response is +0.2375 in levels and -1.530 in
+  first differences. The paper reads this as two horizons (a positive response to a standing deviation and a larger
+  negative response to the last day's change) and states three things that stay open: the rule fixed for the A3
+  simulation was not met (the level size is not reproduced), the dealers' implied response is outside its interval,
+  and the innovations specification has not been run.
+- The holdout's first-differenced estimate (-0.0063 [-0.0090, -0.0041]) is a changes-only model; the analysis here
+  uses development data and synthetic panels only and does not re-estimate anything on the holdout.
+
+**Changes made during debugging, before the official runs.** (1) A smoke run of A1 with another seed and a small
+panel used a random-walk index; the estimated betas then leak a small random-walk component into a white-noise
+level. The design was changed to a constant index before the official run; the docstring says so. (2) The first
+build failed: a table 126pt too wide and a stray `$` in a table cell. The cells are now built as complete strings
+and both tables are scaled to the line width. (3) Audit check 58 forbids one word in the main text, the supplement
+and the Technical Appendix; the first draft of the section used it. The section was reworded ("panels with no
+feedback") and the pass now aborts if the word appears.
+
+**Found and not changed.** `ceiling_suite/p1_empirics/make_p1m_notebook.py` asserts the executor's SHA-256 of
+21 November (`8d8a70a3...`) and no longer imports under the executor's current recorded version (`7dbadc5e...`,
+changed in commit `28efa9fe`), so `test_p1m_notebook.py` and `test_p1m_a1_notebook.py` cannot be imported as they
+are. The new notebook test puts a stub module in place before importing the synthetic-panel helper and says so. The
+older files were left as they are.
+
+**Space.** Main text 40 pages (cap 40). Supplement 82 pages (cap 82). Technical Appendix 72 pages (no cap).
+`Paper1_SSRN.pdf` 194 pages.
+
+**Tests.**
+
+```
+$ /opt/anaconda3/bin/python ceiling_suite/p1_empirics/p1_stationarity_checks.py         (first and only run of the saved file)
+rw_trailing sum_a 0.97276; rw_differenced sum_a -0.00355; wn_trailing sum_a -0.00465; T11_1_passed: true
+A2: level 0.2352, first-differenced 0.1096; sign_change_is_what_over_differencing_produces: false
+$ /opt/anaconda3/bin/python ceiling_suite/p1_empirics/p1_stationarity_checks.py --a3    (first and only run of the saved file)
+two_horizon_reading_accounts_for_the_foreign_estimates: false
+$ /opt/anaconda3/bin/python ceiling_suite/p1_empirics/test_p1_stationarity_checks.py    -> 10 of 10 checks pass
+$ /opt/anaconda3/bin/python ceiling_suite/p1_empirics/test_p1_stationarity_notebook.py  -> all checks pass
+$ python3 make_short.py && python3 build_short.py && python3 lean_statements.py && (rebuild)
+problems: 0 in all four documents; pages: main 40, supplement 82, Technical Appendix 72, Paper1_SSRN.pdf 194
+$ LEAN_OLEAN=... SCIPY_PYTHON=/opt/anaconda3/bin/python python3 master_1204_tests.py
+T11.1 PASS fresh run with /opt/anaconda3/bin/python: 300 stocks, 982 days, 20 panels, seed 20261204; sum of the five price coefficients, mean over panels: random walk with the first-differenced proxy -0.0035 (rule: absolute value below 0.02: True); white noise with the registered proxy -0.0047 (below 0.02: True); random walk with the registered proxy 0.9728 (below 0.02: False; the registered specification stays in the paper, with this value printed beside it); fresh run equals the saved results: True; printed strings identical: True; section in the Technical Appendix: True; pointers in Section 8.3 and the supplement: True; in the appendix PDF: True; in Paper1_SSRN.pdf: True
+T11.2 FAIL NOT RUN: the per-stock tests need the development panel (2013-2016), which is not held with the replication files as a panel; P1_Stationarity_Colab.ipynb runs them and has not been run; offline tests of the per-stock code and of the notebook: [True, True]; the paper states that these tests were not run
+T11.3 FAIL the innovations specification was NOT RUN (it needs the development panel; notebook of T11.2); on the saved estimates the sign is not stable across the level and the first-differenced specifications; saved development estimates of the foreign response: level 0.2375 [0.2065, 0.2668], first-differenced -1.5302 [-1.8173, -1.2366]: same sign False; over-differencing a level response gives 0.1096 (same sign as the level response: True); saved distributed lags: response to a standing deviation 0.3411 [0.3031, 0.3776], implied response to the last change -1.5760; simulation at the saved distributed lags reproduces both signs: True, both sizes (rule fixed before the run): False
+T1.1 T1.2 T2.1 T3.1 T3.2 T4.2 T5.0 T5.3 T6.1 T6.2 T7.1 T8.1 T8.2 T9.1 T9.2 T10.1   -> all PASS
+T4.1 FAIL (register rows kept); T5.1 and T5.2 FAIL in part (as before)
+$ python3 test_jedc_audit_runner.py                                         -> 76 / 76 checks passed
+$ python3 verify_taiwan_numbers.py                                          -> claims 224, numbers 1115, uncovered 0
+$ python3 verify_episode_sources.py                                         -> all facts found in their sources: True
+```
+
+**Status: partly done.** T11.1 PASS. T11.2 NOT RUN (the notebook is ready; the authors run it). T11.3 does not pass
+on the saved estimates; the diagnosis is in the paper with what stays open.

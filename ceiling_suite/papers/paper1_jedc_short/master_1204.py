@@ -57,11 +57,17 @@ Fix 10 Daily estimates and feedback inside the day. A new Technical Appendix sec
        the day. The exact population value of the daily estimator on a grid, the simulated panel of test T10.1 and
        a calibration at the fold of Supplement Theorem S8.1, from temporal_aggregation_check.py; Lean statements in
        PublicationRevision76.lean. Pointers in the supplement and in Section 8.2. All text is in aggregation_1204.py.
+Fix 11 The trailing-mean filter and the sign of the foreign response. A new Technical Appendix section, post hoc and
+       not registered, reports a placebo through the calibration's preprocessing and estimator, a simulation of what
+       first-differencing does to a level response, and a reading of the saved development-period distributed-lag
+       estimates (two horizons). The registered specification and every reported table are unchanged. The per-stock
+       tests of the plan need the development panel and were not run; the section says so (stationarity_1204.py).
 """
 from pathlib import Path
 
 import improve_1203 as base
 import aggregation_1204
+import stationarity_1204
 import hetimpact_1204
 import instruments_1204
 import lucas_1204
@@ -308,6 +314,16 @@ def fix10_aggregation(main, supp, tech):
     return main, supp, tech
 
 
+def fix11_stationarity(main, supp, tech):
+    who = 'fix11'
+    m = stationarity_1204
+    main = _sub(main, m.MAIN_OLD, m.MAIN_NEW, 1, who)
+    supp = _sub(supp, m.SUPP_OLD, m.SUPP_NEW, 1, who)
+    tech = _sub(tech, "\n" + r"\begin{thebibliography}{99}", "\n" + m.tex_section() + r"\begin{thebibliography}{99}",
+                1, who)
+    return main, supp, tech
+
+
 def apply(main, supp, tech):
     main, supp, tech = fix1_dates(main, supp, tech)
     main, supp, tech = fix2_self_contained(main, supp, tech)
@@ -319,4 +335,5 @@ def apply(main, supp, tech):
     main, supp, tech = fix8_lucas(main, supp, tech)
     main, supp, tech = fix9_hetimpact(main, supp, tech)
     main, supp, tech = fix10_aggregation(main, supp, tech)
+    main, supp, tech = fix11_stationarity(main, supp, tech)
     return main, supp, tech
