@@ -555,3 +555,89 @@ $ python3 verify_episode_sources.py                                         -> a
 ```
 
 **Status: PASS** (T9.1, T9.2).
+
+## Fix 10 - daily estimates and feedback inside the day - complete, with stated limits
+
+**What was done.**
+
+- New Technical Appendix Section T17, "Daily estimates and feedback inside the day", with **Proposition T17.1**
+  (temporal aggregation). The economy of Section 3 runs at a period of one minute; a day has `n` minutes; the
+  supervisor sees the daily close and the day's tagged flows.
+  - (i) The persistence `rho` of the minute economy (the root of the loop gain equal to one above the memory rates)
+    satisfies `max(S, r_max) <= rho <= 1 - (1 - S)(1 - r_max)`, with equality on the right for one class and `a = 0`.
+  - (ii) The impulse response satisfies `0 <= psi_m <= rho^m`, and `psi_m rho^(-m)` tends to `1 / mu`.
+  - (iii) The share of the daily close that the previous day's record can predict is at most
+    `R^2_n <= rho^(2n) / (1 - rho^2)`.
+  - (iv) No bound on the budget follows: for every budget below one there are minute economies whose daily record
+    shows a feedback as small as one likes.
+- Table T11 (population value of the daily estimator on a grid fixed in advance: budgets 0.5, 0.75, 0.85 and ten
+  memory half-lives from 1 to 1,950 minutes), a simulated panel (T10.1), a reading of the Taiwan figure, and a
+  calibration of the fold of Supplement Theorem S8.1.
+- Main text, Section 8.2: one sentence, "Nor does a daily estimate bound feedback that closes within the day
+  (Proposition T17.1)." Supplement Section S15: one sentence. Table T4 and the archive table
+  `lean_mapping_table.tex`: one row each.
+- Numbers: `ceiling_suite/p1_theory/temporal_aggregation_check.py` writes `temporal_aggregation_results.json`; the
+  section is written from that file by `aggregation_1204.py`. No data file was opened; the Taiwan figure used is the
+  printed `0.0017`.
+- Lean: `PublicationRevision76.lean`, 10 theorems, with `PublicationRevision76Axioms.lean` and a correspondence note;
+  added to the CI chain and to the closure audit (1,962 theorems audited, no nonstandard axiom). On paper only: that
+  the root exists and is unique, the limit `psi_m rho^(-m) -> 1/mu`, the split of the close into the day's shocks
+  and a part known at the previous close, the equality case of part (iii), and that `rho` is the spectral radius.
+  The paper and the correspondence note say so.
+
+**Rule for T10.1, fixed in the script before any value was computed.** One class, `a = 0`, budget 0.75, `n = 390`;
+primary design a memory half-life of 60 minutes; companions half-lives of 5 and 390 minutes; a panel of 300
+independent stocks, 1,000 days after a burn-in of 20, Gaussian shocks, seed 20261204; the daily estimator with stock
+fixed effects; pass if the panel estimate of the primary design lies in `[0.0005, 0.01]`. Debugging used the `--dry`
+flag, another seed and a scratch file; the saved file is the first official run. `--reproduce` repeats it elsewhere
+and the script refuses to overwrite the saved file.
+
+**Limits, as the paper states them.**
+
+- The plan's test fixes the budget and leaves the memory free. T10.1 passes in the primary design (0.00513) and the
+  two companions fall outside the window (4.9e-05 at 5 minutes, below; 0.012 at 390 minutes, above). On the grid at
+  budget 0.75 the population value is inside the window at half-lives of 30, 60 and 120 minutes only.
+- There is no fixed attenuation factor. The ratio of the budget to the daily estimate is 1.4e25, 3.8e7 and 5,464 at
+  half-lives of 1, 5 and 15 minutes, 495, 153 and 92 at 30, 60 and 120 minutes, and between 66 and 75 from 240
+  minutes on. A factor between 100 and 1,000 is one case among several.
+- The section does not reconcile the Taiwan figure with a fragile intraday market; it shows that the daily figure
+  does not tell such economies apart from a loop that closes across days. The supervisor in the section observes the
+  model's pricing error, the Taiwan estimator a proxy; the designs have `a = 0`, so their daily closes are close to
+  white noise, whereas the Taiwan proxy has a daily persistence of 0.97. Whether feedback inside the day is present
+  in Taiwan needs tagged intraday data, which the paper does not have.
+- `n = 390` was used. The Taiwan session is shorter, and the grid was not run at its length.
+- Theorem S8.1 does not say the budget reaches one at the fold: in the calibration the budget at the threshold is
+  0.796 and the conditional variance 1.162 of the fundamental variance. The primitives are stated design choices.
+- One stock does not determine the estimate: in the primary design 61% of single-stock estimates lie in the window
+  and 18% are negative.
+
+**A correction made during the rebuild.** The first supplement pointer (three lines after Theorem S8.1) took the
+supplement to 83 pages (audit check 38 failed). It was replaced by one sentence in Section S15; the supplement is
+82 pages and the check passes.
+
+**Space.** Main text 40 pages (cap 40). Supplement 82 pages (cap 82). Technical Appendix 69 pages (no cap).
+`Paper1_SSRN.pdf` 191 pages.
+
+**Tests.**
+
+```
+$ /opt/anaconda3/bin/python ceiling_suite/p1_theory/temporal_aggregation_check.py   (first and only run of the saved file)
+part A passed: True; part C (T10.1) passed: True; part D passed: True
+$ lean -DwarningAsError=true PublicationRevision76.lean; lean PublicationRevision76Axioms.lean
+10 theorems, each: depends on axioms: [propext, Classical.choice, Quot.sound]
+$ lean -DwarningAsError=true PublicationRevisionClosureAudit.lean
+theorems audited: 1962; nonstandard axioms: #[]
+$ python3 make_short.py && python3 build_short.py && python3 lean_statements.py && (rebuild)
+problems: 0 in all four documents; pages: main 40, supplement 82, Technical Appendix 69, Paper1_SSRN.pdf 191
+lean_statements: 480 cited; 480 found; missing []; nonstandard {}
+$ LEAN_OLEAN=... SCIPY_PYTHON=/opt/anaconda3/bin/python python3 master_1204_tests.py
+T10.1 PASS fresh run with /opt/anaconda3/bin/python: primary design S = 0.75, half-life 60 minutes, 300 stocks, 1000 days, seed 20261204: True; daily panel estimate 0.005127 (bootstrap s.e. 0.000323, population value 0.004898) in [0.0005, 0.01]: True; companions, not part of the rule: half-life 5: panel 4.89e-05 (s.e. 0.00022, population 1.99e-08), inside the window: False; half-life 390: panel 0.0117 (s.e. 0.00062, population 0.0106), inside the window: False; proposition checks and fold calibration (largest V/sigma_F^2 1.1621, budget at the fold 0.7957): True; fresh run equals the saved results: True; printed strings identical: True; Lean, all 10 statements: exit 0, 10 of 10 receipts with the standard axioms only; section, proposition and register row in the Technical Appendix: True; pointers in Section 8.2 and the supplement, Taiwan figure still printed: True; proposition number T17.1, archive mapping row: True; in the appendix PDF: True; in Paper1_SSRN.pdf: True
+T1.1 T1.2 T2.1 T3.1 T3.2 T4.2 T5.0 T5.3 T6.1 T6.2 T7.1 T8.1 T8.2 T9.1 T9.2   -> all PASS
+T4.1 FAIL (register rows kept, by the authors' rule that no result is removed); T5.1 and T5.2 FAIL in part (as before)
+$ python3 test_jedc_audit_runner.py                                         -> 76 / 76 checks passed
+$ python3 verify_taiwan_numbers.py                                          -> claims 224, numbers 1115, uncovered 0
+$ python3 verify_episode_sources.py                                         -> all facts found in their sources: True
+```
+
+**Status: complete.** T10.1 PASS in the design fixed before the run; the pass depends on the memory, which the plan's
+test leaves free, and the paper says so.

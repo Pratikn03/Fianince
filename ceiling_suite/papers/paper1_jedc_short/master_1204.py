@@ -50,10 +50,18 @@ Fix 9  Class-specific price impact. A new Technical Appendix section replaces th
        contributions that are not identified; stability with impacts of both signs. A calibration to the printed
        Taiwan estimates and a stress design, from heterogeneous_impact_check.py; Lean statements in
        PublicationRevision75.lean. Pointers in the supplement and in Section 8.2. All text is in hetimpact_1204.py.
+Fix 10 Daily estimates and feedback inside the day. A new Technical Appendix section relates the daily Taiwan
+       estimate to a loop that closes within the day. Proposition prop:aggregation: a bracket for the persistence of
+       the minute economy, a bound on its impulse response, and a bound on the R^2 of every daily regression of the
+       close on variables known at the previous close; a daily record therefore does not bound the budget inside
+       the day. The exact population value of the daily estimator on a grid, the simulated panel of test T10.1 and
+       a calibration at the fold of Supplement Theorem S8.1, from temporal_aggregation_check.py; Lean statements in
+       PublicationRevision76.lean. Pointers in the supplement and in Section 8.2. All text is in aggregation_1204.py.
 """
 from pathlib import Path
 
 import improve_1203 as base
+import aggregation_1204
 import hetimpact_1204
 import instruments_1204
 import lucas_1204
@@ -288,6 +296,18 @@ def fix9_hetimpact(main, supp, tech):
     return main, supp, tech
 
 
+def fix10_aggregation(main, supp, tech):
+    who = 'fix10'
+    m = aggregation_1204
+    main = _sub(main, m.MAIN_OLD, m.MAIN_NEW, 1, who)
+    supp = _sub(supp, m.SUPP_OLD, m.SUPP_NEW, 1, who)
+    tech = _sub(tech, m.NEWLEAN_ANCHOR, m.newlean_row() + m.NEWLEAN_ANCHOR, 1, who)
+    tech = _sub(tech, "\n" + r"\begin{thebibliography}{99}", "\n" + m.tex_section() + r"\begin{thebibliography}{99}",
+                1, who)
+    m.mapping_table()
+    return main, supp, tech
+
+
 def apply(main, supp, tech):
     main, supp, tech = fix1_dates(main, supp, tech)
     main, supp, tech = fix2_self_contained(main, supp, tech)
@@ -298,4 +318,5 @@ def apply(main, supp, tech):
     main, supp, tech = fix7_instruments(main, supp, tech)
     main, supp, tech = fix8_lucas(main, supp, tech)
     main, supp, tech = fix9_hetimpact(main, supp, tech)
+    main, supp, tech = fix10_aggregation(main, supp, tech)
     return main, supp, tech

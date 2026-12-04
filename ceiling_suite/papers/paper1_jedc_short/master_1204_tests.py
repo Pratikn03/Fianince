@@ -647,12 +647,101 @@ def t9_2():
                 f'fresh run: {same}')
 
 
+_AGG = {}
+
+
+def _agg_fresh():
+    """temporal_aggregation_check.py repeated in a fresh process, same seed and panel, to a scratch file (once per
+    test session)."""
+    import json, subprocess, tempfile
+    import aggregation_1204 as m
+    if not _AGG:
+        exe = _scipy_python()
+        if exe is None:
+            _AGG['error'] = 'no interpreter with scipy found (set SCIPY_PYTHON)'
+        else:
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / 'again.json'
+                run = subprocess.run([exe, str(m.THEORY / 'temporal_aggregation_check.py'), '--reproduce', str(out)],
+                                     capture_output=True, text=True)
+                if run.returncode:
+                    _AGG['error'] = 'script failed: ' + run.stderr[-300:]
+                else:
+                    _AGG.update(fresh=json.loads(out.read_text()), exe=exe)
+    return _AGG
+
+
+def _agg_in_paper():
+    import aggregation_1204 as m
+    tech = (HERE / 'Paper1_Technical_Appendix.tex').read_text()
+    main = (HERE / 'Paper1_JEDC_main.tex').read_text()
+    supp = (HERE / 'Paper1_JEDC_online_supplement.tex').read_text()
+    number = re.search(r'\\newlabel\{prop:aggregation\}\{\{([^}]*)\}',
+                       (HERE / 'Paper1_Technical_Appendix.aux').read_text())
+    number = number.group(1) if number else None
+    section = m.tex_section() in tech and m.newlean_row() in tech
+    pointers = m.MAIN_NEW in main and m.SUPP_NEW in supp and m.PRINTED_MAIN in main
+    mapping = (m.MAPPING_ROW_76 in (HERE / 'lean_mapping_table.tex').read_text()
+               and f'Proposition {number},' in m.MAPPING_ROW_76)
+    pdf = ''.join(' '.join(pages(DELIVERED / 'Paper1_Technical_Appendix.pdf')).split())
+    title = 'Dailyestimatesandfeedbackinsidetheday'
+    in_pdf = f'Proposition{number}(Temporalaggregation)' in pdf and title in pdf
+    in_ssrn = title in ''.join(' '.join(pages(SSRN)).split())
+    ok = section and pointers and mapping and in_pdf and in_ssrn
+    return ok, (f'section, proposition and register row in the Technical Appendix: {section}; pointers in Section 8.2 '
+                f'and the supplement, Taiwan figure still printed: {pointers}; proposition number {number}, archive '
+                f'mapping row: {mapping}; in the appendix PDF: {in_pdf}; in Paper1_SSRN.pdf: {in_ssrn}')
+
+
+def t10_1():
+    """Aggregation simulation. The script is run again with its fixed seed. A stationary one-minute market with
+    budget 0.75 (one class, a = 0, memory half-life 60 minutes: the primary design fixed in the script before any
+    value was computed) is simulated for 300 stocks over 1,000 trading days of 390 minutes, aggregated to daily
+    closes and daily flows, and passed through the daily estimator with stock fixed effects. Pass: the panel estimate
+    of the daily feedback lies in [0.0005, 0.01]. The companions (half-lives 5 and 390 minutes) are reported with
+    their outcome; they are not part of the pass rule. Also required: the fresh run equals the saved results number
+    by number, the printed strings are those of the fresh run, the deterministic checks of the proposition and of
+    the fold calibration hold (V < 2 sigma_F^2 on every row, budget below one at the fold), the ten Lean statements
+    of PublicationRevision76.lean compile with the standard axioms only, and the section is in the built papers."""
+    import json
+    import aggregation_1204 as m
+    got = _agg_fresh()
+    if 'error' in got:
+        return False, got['error']
+    fresh, saved = got['fresh'], json.loads(m.RES.read_text())
+    c, f = fresh['part_c'], fresh['part_d']
+    p = c['primary']
+    design = (not fresh['dry'] and (p['S'], p['half_life'], c['n_days'], c['n_stocks'], c['minutes_per_day'],
+                                    c['seed']) == (0.75, 60, 1000, 300, 390, 20261204)
+              and c['window'] == [0.0005, 0.01])
+    inside = 0.0005 <= p['panel']['U_hat'] <= 0.01
+    fold = f['passed'] and all(row['V_over_sF2'] < 2 for row in f['rows']) and f['rows'][-1]['S_star'] < 1
+    checks = fresh['part_a']['passed'] and fold
+    same_numbers = fresh == saved
+    same = m.strings(fresh) == m.strings()
+    lean_ok, lean = _lean_revision(76, m.LEAN_NAMES)
+    paper_ok, paper = _agg_in_paper()
+    comps = '; '.join(f"half-life {x['half_life']}: panel {x['panel']['U_hat']:.3g} (s.e. {x['bootstrap_se']:.2g}, "
+                      f"population {x['population']['U_hat']:.3g}), inside the window: {x['in_window']}"
+                      for x in c['companions'])
+    ok = design and inside and checks and same_numbers and same and lean_ok and paper_ok
+    return ok, (f'fresh run with {got["exe"]}: primary design S = {p["S"]}, half-life {p["half_life"]} minutes, '
+                f'{c["n_stocks"]} stocks, {c["n_days"]} days, seed {c["seed"]}: {design}; daily panel estimate '
+                f'{p["panel"]["U_hat"]:.6f} (bootstrap s.e. {p["bootstrap_se"]:.6f}, population value '
+                f'{p["population"]["U_hat"]:.6f}) in [0.0005, 0.01]: {inside}; companions, not part of the rule: '
+                f'{comps}; proposition checks and fold calibration (largest V/sigma_F^2 '
+                f'{max(row["V_over_sF2"] for row in f["rows"]):.4f}, budget at the fold {f["rows"][-1]["S_star"]:.4f}): '
+                f'{checks}; fresh run equals the saved results: {same_numbers}; printed strings identical: {same}; '
+                f'Lean, all {len(m.LEAN_NAMES)} statements: {lean}; {paper}')
+
+
 TESTS = {'T1.1': t1_1, 'T1.2': t1_2, 'T2.1': t2_1, 'T3.1': t3_1, 'T3.2': t3_2, 'T4.1': t4_1, 'T4.2': t4_2,
-         'T5.0': t5_0, 'T5.1': t5_1, 'T5.2': t5_2, 'T5.3': t5_3, 'T6.1': t6_1, 'T6.2': t6_2, 'T7.1': t7_1, 'T8.1': t8_1, 'T8.2': t8_2, 'T9.1': t9_1, 'T9.2': t9_2}
+         'T5.0': t5_0, 'T5.1': t5_1, 'T5.2': t5_2, 'T5.3': t5_3, 'T6.1': t6_1, 'T6.2': t6_2, 'T7.1': t7_1, 'T8.1': t8_1, 'T8.2': t8_2, 'T9.1': t9_1, 'T9.2': t9_2,
+         'T10.1': t10_1}
 
 if __name__ == '__main__':
     failed = False
-    for name in sys.argv[1:] or sorted(TESTS):
+    for name in sys.argv[1:] or list(TESTS):
         ok, detail = TESTS[name]()
         failed |= not ok
         print(name, 'PASS' if ok else 'FAIL', detail)
