@@ -421,3 +421,78 @@ $ python3 verify_episode_sources.py                                         -> a
 ```
 
 **Status: PASS** (T8.1, T8.2).
+
+## Fix 9 - class-specific price impact, of either sign - complete
+
+**What was done.**
+
+- New Technical Appendix Section T16, "Class-specific price impact", with **Proposition T16.1**. Each class has its
+  own impact `kappa_i`, of either sign; the price moves by `sum_i kappa_i q_i y_i` in place of
+  `kappa sum_i q_i y_i`.
+  - (i) Prices depend on the classes only through the impact-weighted measure `sum_i kappa_i w_i delta_{r_i}`, with
+    kernel `sum_i kappa_i w_i r_i^m` and budget `a + sum_i kappa_i q_i`. Dividing a class's impact by `c_i != 0` and
+    multiplying its weights by `c_i` changes nothing in the price law: impacts and weights are not identified
+    separately from prices.
+  - (ii) With one impact for every class the statements are those of Theorems 4.1, 5.1 and 6.1.
+  - (iii) A uniform cut still needs only the budget: after a cut `theta` the budget is `a + theta (S - a)`, whatever
+    the impacts.
+  - (iv) A halt of class `d` changes the budget by `- kappa_d q_d`. If that product is negative (a class that
+    supplies liquidity against its own rule), the halt raises the budget.
+  - (v) The wedge that remains with tags: two classes with one memory. Moving `d / q_1` of impact to the first and
+    `d / q_2` away from the second leaves the joint law of prices and tagged flows unchanged, and changes the budget
+    after a halt of the first class by `d`. With distinct memories, tagged flows identify every impact.
+  - (vi) Stability with impacts of both signs: budget below one is necessary but no longer sufficient; a small-gain
+    condition is sufficient and is preserved by uniform cuts.
+- Paragraphs on what this changes, a structural reading (execution shares), and the printed Taiwan estimates read
+  through the proposition. No data file was opened: the section uses only the estimates already printed in
+  Section 8.2 and Supplement Section S15. At those point estimates all three impact-weighted weights are positive
+  (dealers' impact and response are both negative); the dealers' interval contains zero. The section says so.
+- Main text, Section 8.2: one clause, "(Proposition T16.1 treats such impacts)", at the end of the sentence on
+  class-specific impacts. Supplement Section S15: one sentence. Table T4 and the archive table
+  `lean_mapping_table.tex`: one row each.
+- Numbers: `ceiling_suite/p1_theory/heterogeneous_impact_check.py` writes `heterogeneous_impact_results.json`; the
+  section's Table T10 and text are written from that file by `hetimpact_1204.py`. Design C1 is the printed Taiwan
+  point estimates; design C2 is a stated stress design, not an estimate.
+- Lean: `PublicationRevision75.lean`, 11 theorems, with `PublicationRevision75Axioms.lean` and a correspondence note;
+  added to the CI chain and to the closure audit (1,952 theorems audited, no nonstandard axiom). On paper only: that
+  the price law is a function of the kernel, the identification of a signed measure from its moments, the
+  identification of every impact when the memories are distinct, the necessity of budget below one, and the passage
+  from the bound on the loop gain to stability. The paper and the correspondence note say so.
+
+**Rule for T9.2, fixed before the run.** 400 paths of length 20,000, seed 20261204, autocovariances at lags 0 to 20,
+pass if every standardized difference from the exact value is below 4 in absolute value. Debugging used a `--dry`
+flag, another seed and a scratch file; the saved file is the first official run.
+
+**A correction made during the rebuild.** The first wording of the main-text pointer broke the sentence that the
+Taiwan numbers check anchors on (audit check 75: one number uncovered). The pointer was moved to the end of the
+sentence, the anchored words are as before, and the check passes.
+
+**Space.** Main text 40 pages (cap 40), checked by a trial compile before the build. Supplement 82 pages (cap 82).
+Technical Appendix 64 pages (no cap). `Paper1_SSRN.pdf` 186 pages.
+
+**Tests.**
+
+```
+$ /opt/anaconda3/bin/python ceiling_suite/p1_theory/heterogeneous_impact_check.py   (first and only run of the saved file)
+T9.1 PASS largest difference 3.3306690738754696e-15
+part B PASS
+T9.2 PASS  {'C1': 1.165805165055721, 'C2': 2.482777071701703}
+part D PASS
+$ lean -DwarningAsError=true PublicationRevision75.lean; lean PublicationRevision75Axioms.lean
+11 theorems, each: depends on axioms: [propext, Classical.choice, Quot.sound]
+$ lean -DwarningAsError=true PublicationRevisionClosureAudit.lean
+theorems audited: 1952; nonstandard axioms: #[]
+$ python3 make_short.py && python3 build_short.py && python3 lean_statements.py && (rebuild)
+problems: 0 in all four documents; pages: main 40, supplement 82, Technical Appendix 64, Paper1_SSRN.pdf 186
+lean_statements: 470 cited; 470 found; missing []; not elaborated []; nonstandard {}
+$ LEAN_OLEAN=... SCIPY_PYTHON=/opt/anaconda3/bin/python python3 master_1204_tests.py
+T9.1 PASS fresh run with /opt/anaconda3/bin/python: largest difference 3.331e-15 over 12 kernel/impulse/budget/spectrum cases, 2 dealer equilibria and 6 hard pairs (limit 1e-12): True; printed strings identical to the fresh run: True; Lean, all 11 statements: exit 0, 11 of 11 receipts with the standard axioms only; section, proposition and register row in the Technical Appendix: True; pointers in Section 8.2 and the supplement: True; proposition number T16.1, archive mapping row: True; in the appendix PDF: True; in Paper1_SSRN.pdf: True
+T9.2 PASS C1: signs True, stationary law True, budget 0.972647, largest |z| 1.166 (limit 4); C2: signs True, stationary law True, budget 0.614756, largest |z| 2.483 (limit 4); 400 paths of length 20000, seed 20261204: True; design C1 equals the estimates printed in the main text and the supplement: True; printed strings identical to the fresh run: True
+T1.1 T1.2 T2.1 T3.1 T3.2 T4.2 T5.0 T5.1 T5.3 T6.1 T6.2 T7.1 T8.1 T8.2   -> all PASS
+T4.1 FAIL (decision pending, as before); T5.2 FAIL in part (as before)
+$ python3 test_jedc_audit_runner.py                                         -> 76 / 76 checks passed
+$ python3 verify_taiwan_numbers.py                                          -> claims 224, numbers 1115, uncovered 0
+$ python3 verify_episode_sources.py                                         -> all facts found in their sources: True
+```
+
+**Status: PASS** (T9.1, T9.2).

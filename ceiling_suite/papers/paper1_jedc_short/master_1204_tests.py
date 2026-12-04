@@ -437,8 +437,13 @@ def _lucas_fresh():
 
 
 def _lucas_lean(names):
-    """Compile PublicationRevision74Axioms.lean now (needs LEAN_OLEAN, the folder of compiled revision files) and
-    return (ok, text): ok if the run exits 0 with warnings as errors and every name has the standard axioms only."""
+    return _lean_revision(74, names)
+
+
+def _lean_revision(rev, names):
+    """Compile PublicationRevision<rev>.lean and its Axioms file now (needs LEAN_OLEAN, the folder of compiled
+    revision files) and return (ok, text): ok if the run exits 0 with warnings as errors and every name has the
+    standard axioms only."""
     import os, subprocess
     olean = os.environ.get('LEAN_OLEAN')
     if not olean:
@@ -446,10 +451,11 @@ def _lucas_lean(names):
     env = dict(os.environ, PATH=str(Path.home() / '.elan' / 'bin') + os.pathsep + os.environ['PATH'])
     run = subprocess.run(['lake', 'env', 'bash', '-c',
                           f'export LEAN_PATH="{olean}:$LEAN_PATH"; lean -DwarningAsError=true --root={LEAN_DIR} '
-                          f'-o {olean}/PublicationRevision74.olean {LEAN_DIR}/PublicationRevision74.lean && '
-                          f'lean -DwarningAsError=true --root={LEAN_DIR} {LEAN_DIR}/PublicationRevision74Axioms.lean'],
+                          f'-o {olean}/PublicationRevision{rev}.olean {LEAN_DIR}/PublicationRevision{rev}.lean && '
+                          f'lean -DwarningAsError=true --root={LEAN_DIR} '
+                          f'{LEAN_DIR}/PublicationRevision{rev}Axioms.lean'],
                          cwd=LAKE_DIR, env=env, capture_output=True, text=True)
-    receipts = dict(re.findall(r"'Paper1Revision74\.([^']+)' depends on axioms: \[([^\]]*)\]", run.stdout))
+    receipts = dict(re.findall(rf"'Paper1Revision{rev}\.([^']+)' depends on axioms: \[([^\]]*)\]", run.stdout))
     clean = [n for n in names if n in receipts and {x.strip() for x in receipts[n].split(',')} <= STANDARD]
     ok = run.returncode == 0 and len(clean) == len(names) and 'sorryAx' not in run.stdout
     return ok, f'exit {run.returncode}, {len(clean)} of {len(names)} receipts with the standard axioms only'
@@ -523,8 +529,106 @@ def t8_2():
                 f'{same}; Lean, all {len(m.LEAN_NAMES)} statements: {lean}')
 
 
+_HET = {}
+
+
+def _het_fresh():
+    """heterogeneous_impact_check.py run again in a fresh process to a scratch file (once per test session)."""
+    import json, subprocess, tempfile
+    import hetimpact_1204 as m
+    if not _HET:
+        exe = _scipy_python()
+        if exe is None:
+            _HET['error'] = 'no interpreter with scipy found (set SCIPY_PYTHON)'
+        else:
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / 'again.json'
+                run = subprocess.run([exe, str(m.THEORY / 'heterogeneous_impact_check.py'), str(out)],
+                                     capture_output=True, text=True)
+                if run.returncode:
+                    _HET['error'] = 'script failed: ' + run.stderr[-300:]
+                else:
+                    _HET.update(fresh=json.loads(out.read_text()), exe=exe)
+    return _HET
+
+
+def _het_in_paper():
+    import hetimpact_1204 as m
+    tech = (HERE / 'Paper1_Technical_Appendix.tex').read_text()
+    main = (HERE / 'Paper1_JEDC_main.tex').read_text()
+    supp = (HERE / 'Paper1_JEDC_online_supplement.tex').read_text()
+    number = re.search(r'\\newlabel\{prop:hetimpact\}\{\{([^}]*)\}', (HERE / 'Paper1_Technical_Appendix.aux').read_text())
+    number = number.group(1) if number else None
+    section = m.tex_section() in tech and m.newlean_row() in tech
+    pointers = m.MAIN_NEW in main and m.SUPP_NEW in supp
+    mapping = (m.MAPPING_ROW_75 in (HERE / 'lean_mapping_table.tex').read_text()
+               and f'Proposition {number},' in m.MAPPING_ROW_75)
+    pdf = ''.join(' '.join(pages(DELIVERED / 'Paper1_Technical_Appendix.pdf')).split())
+    in_pdf = f'Proposition{number}(Class-specificimpact)' in pdf and 'Class-specificpriceimpact' in pdf
+    in_ssrn = 'Class-specificpriceimpact' in ''.join(' '.join(pages(SSRN)).split())
+    ok = section and pointers and mapping and in_pdf and in_ssrn
+    return ok, (f'section, proposition and register row in the Technical Appendix: {section}; pointers in Section 8.2 '
+                f'and the supplement: {pointers}; proposition number {number}, archive mapping row: {mapping}; in the '
+                f'appendix PDF: {in_pdf}; in Paper1_SSRN.pdf: {in_ssrn}')
+
+
+def t9_1():
+    """Homogeneous reduction. The script is run again. With kappa_i = lam for every class, the kernel, the price
+    impulse response, the spectrum and the budget computed class by class must equal the common-impact objects
+    (Theorem 4.1), the dealer equilibrium roots with execution shares 1 must equal those of the main-text routine
+    (Theorem 5.1), and the hard pair must keep its matched moments (Theorem 6.1): every difference at most 1e-12.
+    Symbolically: the Lean statements impactKernel_common and impactBudget_common, and the other nine statements of
+    PublicationRevision75.lean, compile with the standard axioms only."""
+    import hetimpact_1204 as m
+    got = _het_fresh()
+    if 'error' in got:
+        return False, got['error']
+    a = got['fresh']['T9_1']
+    numeric = a['passed'] and a['largest_difference'] <= 1e-12 and all(x['same_count'] for x in a['dealer'])
+    same = m.strings(got['fresh']) == m.strings()
+    lean_ok, lean = _lean_revision(75, m.LEAN_NAMES)
+    paper_ok, paper = _het_in_paper()
+    ok = numeric and same and lean_ok and paper_ok
+    return ok, (f'fresh run with {got["exe"]}: largest difference {a["largest_difference"]:.3e} over {len(a["rows"])} '
+                f'kernel/impulse/budget/spectrum cases, {len(a["dealer"])} dealer equilibria and '
+                f'{len(a["hard_pair"])} hard pairs (limit 1e-12): {numeric}; printed strings identical to the fresh '
+                f'run: {same}; Lean, all {len(m.LEAN_NAMES)} statements: {lean}; {paper}')
+
+
+def t9_2():
+    """Sign-heterogeneity calibration. The script is run again with its fixed seed. Two three-class economies with
+    kappa_Dealer < 0 < kappa_Foreign < kappa_Trust; the first uses the Taiwan point estimates that the paper prints
+    (checked here against the main text and the supplement). Pass: in both a stationary law exists (spectral radius
+    below one and every root outside the unit circle), the budget is below one, and every standardized difference
+    between simulated autocovariances and those computed from the impact-weighted kernel is below 4 in absolute
+    value (the rule fixed before the first run)."""
+    import hetimpact_1204 as m
+    got = _het_fresh()
+    if 'error' in got:
+        return False, got['error']
+    c = got['fresh']['T9_2']
+    main = (HERE / 'Paper1_JEDC_main.tex').read_text()
+    supp = (HERE / 'Paper1_JEDC_online_supplement.tex').read_text()
+    printed = (all(x in main for x in m.PRINTED_MAIN) and m.PRINTED_SUPP in supp and m.PRINTED_WALD in supp
+               and {k: c['designs']['C1'][k] for k in m.PRINTED_C1} == m.PRINTED_C1)
+    rows = {}
+    for name, v in c['designs'].items():
+        kF, kT, kD = v['kappa']
+        rows[name] = dict(signs=kD < 0 < kF < kT, exists=v['stationary_law_exists'] and v['spectral_radius'] < 1
+                          and v['smallest_root_modulus'] > 1, budget=v['budget'], max_abs_z=v['max_abs_z'])
+    numeric = (not c['dry_run'] and c['passed'] and (c['reps'], c['T'], c['seed']) == (400, 20000, 20261204)
+               and all(r['signs'] and r['exists'] and r['budget'] < 1 and r['max_abs_z'] < 4 for r in rows.values()))
+    same = m.strings(got['fresh']) == m.strings()
+    ok = numeric and printed and same
+    return ok, ('; '.join(f'{n}: signs {r["signs"]}, stationary law {r["exists"]}, budget {r["budget"]:.6f}, largest '
+                          f'|z| {r["max_abs_z"]:.3f} (limit 4)' for n, r in rows.items())
+                + f'; {c["reps"]} paths of length {c["T"]}, seed {c["seed"]}: {numeric}; design C1 equals the '
+                f'estimates printed in the main text and the supplement: {printed}; printed strings identical to the '
+                f'fresh run: {same}')
+
+
 TESTS = {'T1.1': t1_1, 'T1.2': t1_2, 'T2.1': t2_1, 'T3.1': t3_1, 'T3.2': t3_2, 'T4.1': t4_1, 'T4.2': t4_2,
-         'T5.0': t5_0, 'T5.1': t5_1, 'T5.2': t5_2, 'T5.3': t5_3, 'T6.1': t6_1, 'T6.2': t6_2, 'T7.1': t7_1, 'T8.1': t8_1, 'T8.2': t8_2}
+         'T5.0': t5_0, 'T5.1': t5_1, 'T5.2': t5_2, 'T5.3': t5_3, 'T6.1': t6_1, 'T6.2': t6_2, 'T7.1': t7_1, 'T8.1': t8_1, 'T8.2': t8_2, 'T9.1': t9_1, 'T9.2': t9_2}
 
 if __name__ == '__main__':
     failed = False

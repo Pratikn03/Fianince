@@ -1,0 +1,13 @@
+import PublicationRevision75
+
+#print axioms Paper1Revision75.impactKernel_rescale
+#print axioms Paper1Revision75.impactBudget_rescale
+#print axioms Paper1Revision75.impactKernel_common
+#print axioms Paper1Revision75.impactBudget_common
+#print axioms Paper1Revision75.impact_uniform_cut_kernel
+#print axioms Paper1Revision75.impact_uniform_cut_budget
+#print axioms Paper1Revision75.halt_budget
+#print axioms Paper1Revision75.halt_raises_iff
+#print axioms Paper1Revision75.same_memory_flow
+#print axioms Paper1Revision75.same_memory_halt_gap
+#print axioms Paper1Revision75.small_gain_cut

@@ -40,10 +40,18 @@ Fix 8  Trading rules that respond to policy (the Lucas critique). A new Technica
        prices and tags, the knife-edge on which a charge is a uniform cut, the rigid limit, and identification from
        a record made under the policy. Numbers from lucas_critique_check.py; Lean statements in
        PublicationRevision74.lean. Pointers in the supplement and in Section 7.8. All text is in lucas_1204.py.
+Fix 9  Class-specific price impact. A new Technical Appendix section replaces the common impact by one impact per
+       class, of either sign. Proposition prop:hetimpact: prices identify the impact-weighted kernel and not impacts
+       and weights separately; a common impact gives back the main text; a uniform cut still needs only the budget;
+       a halt of a class with negative contribution raises the budget; with tags, two classes of one memory have
+       contributions that are not identified; stability with impacts of both signs. A calibration to the printed
+       Taiwan estimates and a stress design, from heterogeneous_impact_check.py; Lean statements in
+       PublicationRevision75.lean. Pointers in the supplement and in Section 8.2. All text is in hetimpact_1204.py.
 """
 from pathlib import Path
 
 import improve_1203 as base
+import hetimpact_1204
 import instruments_1204
 import lucas_1204
 import noise_posthoc_1204
@@ -265,6 +273,18 @@ def fix8_lucas(main, supp, tech):
     return main, supp, tech
 
 
+def fix9_hetimpact(main, supp, tech):
+    who = 'fix9'
+    m = hetimpact_1204
+    main = _sub(main, m.MAIN_OLD, m.MAIN_NEW, 1, who)
+    supp = _sub(supp, m.SUPP_OLD, m.SUPP_NEW, 1, who)
+    tech = _sub(tech, m.NEWLEAN_ANCHOR, m.newlean_row() + m.NEWLEAN_ANCHOR, 1, who)
+    tech = _sub(tech, "\n" + r"\begin{thebibliography}{99}", "\n" + m.tex_section() + r"\begin{thebibliography}{99}",
+                1, who)
+    m.mapping_table()
+    return main, supp, tech
+
+
 def apply(main, supp, tech):
     main, supp, tech = fix1_dates(main, supp, tech)
     main, supp, tech = fix2_self_contained(main, supp, tech)
@@ -274,4 +294,5 @@ def apply(main, supp, tech):
     main, supp, tech = fix6_returns(main, supp, tech)
     main, supp, tech = fix7_instruments(main, supp, tech)
     main, supp, tech = fix8_lucas(main, supp, tech)
+    main, supp, tech = fix9_hetimpact(main, supp, tech)
     return main, supp, tech
