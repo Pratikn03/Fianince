@@ -216,13 +216,13 @@ def _posthoc():
 
 
 def t5_0():
-    """Reproduction: both saved runs of the post hoc noise analysis are re-executed from their fixed seeds (to
-    scratch files) and compared with the saved results, number by number. Takes about two and a half minutes; runs
-    when REPRODUCE=1."""
+    """Reproduction: the three saved runs of the post hoc noise analysis (runs 1 and 2 on the local archive, run 3
+    on the registered archive) are re-executed from their fixed seeds (to scratch files) and compared with the saved
+    results, number by number. Takes about three and a half minutes; runs when REPRODUCE=1."""
     import json, os, subprocess, tempfile
     n, runs = _posthoc()
     if os.environ.get('REPRODUCE') != '1':
-        return True, 'skipped (set REPRODUCE=1 to re-execute both runs)'
+        return True, 'skipped (set REPRODUCE=1 to re-execute the three runs)'
     script = n.INJ / 'posthoc_noise_robustness.py'
     worst = 0.0
 
@@ -248,17 +248,30 @@ def t5_0():
             for arm in d['arms'].values():
                 arm.pop('seconds')
         worst = max(worst, compare(saved, again))
-    return worst == 0.0, f'both runs re-executed from seeds {runs[0]["seed"]} and {runs[1]["seed"]}; largest relative difference {worst}'
+    saved3, _ = n.load3()                                           # run 3: the registered archive
+    with tempfile.TemporaryDirectory() as tmp:
+        out = os.path.join(tmp, 'again.json')
+        subprocess.run([sys.executable, '-W', 'ignore', str(n.INJ / 'posthoc_noise_registered_days.py'),
+                        '--reproduce', out], check=True, capture_output=True)
+        again3 = json.load(open(out))
+    for d in (saved3, again3):
+        d.pop('timestamp_utc')
+        for arm in d['arms'].values():
+            arm.pop('seconds')
+    worst = max(worst, compare(saved3, again3))
+    return worst == 0.0, (f'runs 1, 2 and 3 re-executed from seeds {runs[0]["seed"]}, {runs[1]["seed"]} and '
+                          f'{saved3["seed"]}; largest relative difference {worst}')
 
 
 def t5_1():
     """Tail preservation: sample excess kurtosis of the drawn noise at N = 1e4, 1e5, 1e6 above 15. The criterion is
-    applied to the three arms that resample the price archive, in both runs. The Student-t GARCH arms are a
-    secondary check; their values are listed, and any below 15 are named."""
+    applied to the three arms that resample a price archive, in runs 1 and 2 (local archive) and in run 3 (the
+    registered archive). The Student-t GARCH arms are a secondary check; their values are listed, and any below 15
+    are named. PASS needs every archive-resampling arm of every run above 15."""
     n, runs = _posthoc()
     low, garch_low, listing = [], [], {}
-    for tag, run in zip(('run1', 'run2'), runs):
-        for arm in n.HEAVY:
+    for tag, run in zip(('run1', 'run2', 'run3'), list(runs) + [n.load3()[0]]):
+        for arm in (n.EMPIRICAL if tag == 'run3' else n.HEAVY):
             k = run['arms'][arm]['draw_excess_kurtosis']
             listing[f'{tag}/{arm}'] = [round(k[m], 1) for m in ('10000', '100000', '1000000')]
             for m, v in k.items():
@@ -269,12 +282,13 @@ def t5_1():
 
 
 def t5_2():
-    """Barrier slope recovery, both parts of the plan's criterion, for every heavy-tailed arm of both runs: (a) the
-    slope is within 10% of -(4K-2); (b) the 95% resampling interval contains -(4K-2). PASS needs both everywhere."""
+    """Barrier slope recovery, both parts of the plan's criterion, for every heavy-tailed arm of runs 1 and 2 and
+    every arm of run 3 (the registered archive): (a) the slope is within 10% of -(4K-2); (b) the 95% resampling
+    interval contains -(4K-2). PASS needs both everywhere."""
     n, runs = _posthoc()
     f = n.facts()
     out, ok = {}, True
-    for tag in ('run1', 'run2'):
+    for tag in ('run1', 'run2', 'run3'):
         for K in ('K2', 'K3'):
             g = f[tag][K]
             outside = [a for a in g['slopes'] if a not in g['within10']]
@@ -287,8 +301,8 @@ def t5_2():
 
 
 def t5_3():
-    """The post hoc section and its numbers are in the delivered Technical Appendix and Paper1_SSRN.pdf, and the
-    registered Table S2 is unchanged (its three slopes and the registered wording are still printed)."""
+    """The post hoc section and its numbers (runs 1, 2 and 3) are in the delivered Technical Appendix and
+    Paper1_SSRN.pdf, and the registered Table S2 is unchanged (its three slopes and the registered wording are still printed)."""
     n, _ = _posthoc()
     f = n.facts()
     norm = lambda t: re.sub(r'\s+', ' ', t.replace('\u2212', '-'))
@@ -297,12 +311,18 @@ def t5_3():
     supp = norm(' '.join(pages(DELIVERED / 'Paper1_JEDC_online_supplement.pdf')))
     want = [n.num(f['run2'][K][e]) for K in ('K2', 'K3') for e in ('lo', 'hi')]
     want += [n.num(f['run1'][K][e]) for K in ('K2', 'K3') for e in ('lo', 'hi')]
+    want += [n.num(f['run3'][K][e]) for K in ('K2', 'K3') for e in ('lo', 'hi')]
+    want += [n.num(v) for K in ('K2', 'K3') for c in f['run3'][K]['ci'].values() for v in c]
+    run3 = 'Run 3: the registered archive'
     miss = [w for w in want if w not in tech or w not in ssrn]
     title = 'The sample requirement without the Gaussian draw'
     kept = all(w in supp for w in ('-6.01', '-9.81', '-6.22', '-9.96', 'Test opened once',
                                    'use the pre-specified covariance-matched Gaussian CLT draw'))
-    ok = not miss and title in tech and title in ssrn and kept and 'post hoc' in tech and 'not registered' in tech
-    return ok, f'section in appendix and SSRN file: {title in tech and title in ssrn}; slope ranges missing: {miss or "none"}; registered Table S2 text unchanged: {kept}'
+    ok = (not miss and title in tech and title in ssrn and kept and 'post hoc' in tech and 'not registered' in tech
+          and run3 in tech and run3 in ssrn)
+    return ok, (f'section in appendix and SSRN file: {title in tech and title in ssrn}; run 3 block in both: '
+                f'{run3 in tech and run3 in ssrn}; slopes and interval ends missing: {miss or "none"}; registered '
+                f'Table S2 text unchanged: {kept}')
 
 
 def _scipy_python():

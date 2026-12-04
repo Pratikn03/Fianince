@@ -174,7 +174,7 @@ Not covered by the audit:
   `verify_taiwan_numbers.py` 224 claims, 1,115 numbers, uncovered 0; `verify_episode_sources.py` passes; T1.1 to
   T3.2 still pass.
 
-## Fix 5: the sample requirement without the Gaussian draw — done as a post hoc analysis; T5.2 fails in part
+## Fix 5: the sample requirement without the Gaussian draw — done as a post hoc analysis; T5.1 and T5.2 fail in part (see the addendum for run 3)
 
 - **What the plan asks:** replace the Gaussian draw above N = 4,096 in Table S2 by a block bootstrap from the
   one-minute Bitcoin changes, add Student-t GARCH(1,1) arms, rerun with a fixed seed, and regenerate Table S2.
@@ -238,6 +238,65 @@ Not covered by the audit:
 - **Status:** not marked complete, because T5.2(b) does not pass everywhere and Table S2 itself was not
   regenerated. Open for the authors: whether to keep the registered table beside the post hoc one (as done), and
   whether to download the 21 registered days so the analysis can also be run on the registered archive.
+
+### Fix 5 addendum (4 December 2026): run 3, on the registered archive
+
+- **Why.** The Fix 5 entry left one point open: the 21 days of the registered test were not held locally. The
+  authors' instruction was to look in the repository's history and on Google Drive before asking, and never to
+  reduce the level of results. The days are not in git history. They are on the authors' Drive, in the folder
+  `data_injection` that the registered run (`injection_test.py`) wrote on 31 October 2026, less than a minute
+  before the registered result was saved (folder created 03:56:43 UTC, result stamped 03:57:25 UTC): 21 files `BTCUSDT-1m-<YYYY-MM>-06.npy` of 11,640 bytes, the 6th of each month from
+  January 2025 to September 2026. Nothing was downloaded from Binance or any other outside source.
+- **Check before use** (`check_against_registered` in `posthoc_noise_registered_days.py`; the run exits if it
+  fails): the same 21 days; 30,219 changes, the registered `n_changes`; the window lag-one autocorrelations recorded
+  in `results/I1_injection_test.json` reproduced to within 1.6e-17; and the three days that also lie in the tracked
+  90-day archive (6 January, 6 February, 6 March 2025) identical to it, largest absolute difference 0.0. The files
+  are in `ceiling_suite/p1_injection/data_injection/` with `SHA256SUMS`; the script refuses a file whose hash
+  differs.
+- **Run 3**, seed 20261206, made once, `results/I1_posthoc_noise_registered_days.json`: the design of run 2 (mean
+  window subtracted, 200 replications, the same grid and failure rule) for the three arms that resample an archive.
+  The simulated GARCH arms use no archive and are not repeated. Post hoc, not registered, designed after runs 1 and
+  2 had been read; the paper says so. A smoke run (other seed, 40 replications, three spacings) checked that the
+  script executes; it is not reported and decided nothing.
+
+  | Arm | two groups (theory -6) | three groups (theory -10) | tagged N* | drawn excess kurtosis |
+  |---|---|---|---|---|
+  | independent windows | -6.01 [-6.38, -5.84] | -9.79 [-10.47, -9.46] | 181 to 1,024 | 16.6, 16.5, 16.6 |
+  | moving blocks of 12 | -6.17 [-6.44, -5.85] | -9.64 [-10.41, -9.19] | 256 to 724 | 11.5, 14.0, 14.1 |
+  | moving blocks of 60 | -6.38 [-6.81, -6.11] | -9.94 [-10.27, -9.47] | 181 to 1,024 | 11.0, 11.6, 11.6 |
+
+- **In the paper:** Technical Appendix Section T13 now reports three runs. Table T7 has a third block ("Run 3: the
+  registered archive (21 days), mean window subtracted"), a paragraph gives the provenance, the check, the results
+  and what they do not show, and the supplement has one more sentence. The sentence that the registered days "are
+  not held locally" is replaced by the fact. The registered Table S2 and its wording are unchanged. No earlier
+  result was removed.
+- **T5.0 (reproduction)** `REPRODUCE=1 python master_1204_tests.py T5.0` →
+  `T5.0 PASS runs 1, 2 and 3 re-executed from seeds 20261204, 20261205 and 20261206; largest relative difference 0.0`
+- **T5.1 (tails kept)**, now applied to run 3 as well → **FAIL in part.**
+  `archive-resampling arms below 15: ['run3/block12/N=10000: 11.5', 'run3/block12/N=100000: 14.0', 'run3/block12/N=1000000: 14.1', 'run3/block60/N=10000: 11.0', 'run3/block60/N=100000: 11.6', 'run3/block60/N=1000000: 11.6']`; run 3 values `{'run3/windows': [16.6, 16.5, 16.6], 'run3/block12': [11.5, 14.0, 14.1], 'run3/block60': [11.0, 11.6, 11.6]}`.
+  - Runs 1 and 2 (the 90-day archive): unchanged, every archive-resampling arm between 21.0 and 31.3.
+  - Run 3 (the registered archive): independent windows draw 16.5 to 16.6, above 15; moving blocks draw 11.0 to
+    14.1, below it. The archive's own excess kurtosis is 16.4, so the threshold leaves little room. Cause, computed
+    without random numbers (`--describe`, saved in `results/I1_posthoc_noise_registered_days_archive.json`): a block
+    inside a day covers the minutes near either end of the day in fewer positions, and seven of the ten largest
+    changes of this archive fall in the first hour of one day (6 February 2026). With the blocks' coverage weights
+    the archive's excess kurtosis is 13.9 (blocks of 60 minutes) and 11.8 (blocks of 300 minutes), which is what the
+    block arms draw. The test is reported as failed for those two arms; nothing was tuned to change it.
+- **T5.2 (slopes)**, now applied to run 3 as well → **FAIL in part**, as before. Run 3:
+  `'run3/K2': {'slopes': {'windows': -6.01, 'block12': -6.17, 'block60': -6.38}, 'outside 10%': [], 'interval misses exponent': ['block60'], 'no N* at some spacing': []}, 'run3/K3': {'slopes': {'windows': -9.79, 'block12': -9.64, 'block60': -9.94}, 'outside 10%': [], 'interval misses exponent': [], 'no N* at some spacing': []`
+  - Part (a), slope within 10% of the exponent: holds for all six slopes of run 3.
+  - Part (b), the 95% interval contains the exponent: holds for five of the six. It fails for two groups with
+    blocks of 60 ([-6.81, -6.11]), the same arm that fails in runs 1 and 2, again steeper than -6.
+- **T5.3 (in the PDF, registered table unchanged)** → `T5.3 PASS section in appendix and SSRN file: True; run 3 block in both: True; slopes and interval ends missing: none; registered Table S2 text unchanged: True`
+- **Uncentred limit on this archive** (deterministic diagnosis in the results file): without the subtraction of
+  the mean window, independent windows would fail at the spacings 0.2, 0.16 and 0.125 for two groups and at every
+  spacing for three; moving blocks at none. This is why run 3 uses the centred design of run 2.
+- Build: 0 LaTeX problems; main 40, supplement 82, appendix 65 pages; `Paper1_SSRN.pdf` 187 pages;
+  `test_jedc_audit_runner.py` 76/76; `verify_taiwan_numbers.py` 224 claims, 1,115 numbers, uncovered 0;
+  `verify_episode_sources.py` passes. All other plan tests as before (T4.1 FAIL, see Fix 4).
+- **Status:** the open point of Fix 5 about the registered days is closed. Fix 5 stays "done as a post hoc
+  analysis": T5.1 now fails for the two block arms of run 3 and T5.2(b) fails for one arm in each run. The
+  registered Table S2 stays as printed.
 
 ## Fix 6: observable returns against unobservable pricing errors — complete
 

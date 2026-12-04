@@ -22,7 +22,10 @@ Fix 5  The sample requirement without the Gaussian draw. The registered noise-in
        opened once and stays as printed. A post hoc analysis, labelled as such, resamples the noise exactly at every N
        (independent windows, moving blocks, Student-t GARCH paths) on the 90 days of one-minute Bitcoin prices held
        in the repository. Two runs, both reported: a new section and table in the Technical Appendix
-       (noise_posthoc_1204.py, written from the saved results) and four sentences in the supplement.
+       (noise_posthoc_1204.py, written from the saved results) and four sentences in the supplement. Run 3 repeats
+       the analysis on the 21 days of the registered test, recovered from the authors' archive of the registered
+       run and checked against the registered result; it is reported in the same section and table, with one more
+       sentence in the supplement.
 Fix 6  Observable returns against unobservable pricing errors. New subsection and table in Section 7 (rates, Fisher
        information, simulated errors, record needed for an error of 0.01), one sentence each in the abstract and the
        introduction, all written by returns_table_1204.py from a fresh run of raw_return_penalty.py. The
