@@ -366,8 +366,55 @@ def t6_2():
                 f'{r.intro_sentence() in main}')
 
 
+def t7_1():
+    """Proposition S20.1 is stated and discussed in Section 7 as a theorem; every stylized policy is mapped to an
+    instrument in force (or the paper says that none has that form); Section 7 and Section 1 name the venues without
+    verified tags; no reference or citation is undefined in any of the five LaTeX logs; the question marks of an
+    unresolved reference appear nowhere in the delivered PDFs."""
+    import re
+    import instruments_1204 as m
+    main = (HERE / 'Paper1_JEDC_main.tex').read_text()
+    supp = (HERE / 'Paper1_JEDC_online_supplement.tex').read_text()
+    tech = (HERE / 'Paper1_Technical_Appendix.tex').read_text()
+    a, b = main.find(r'\section{What Supervisors Need}'), main.find(r'\section{Magnitudes}')
+    sec7 = main[a:b]
+    i, j = main.find(r'\section{Introduction}'), main.find(r'\section{Related Literature')
+    sec1 = main[i:j] if 0 <= i < j else main[:a]
+    stated = (r'\begin{theorem}[Charges, taxes and caps]\label{n:instruments}' in sec7
+              and all(x in sec7 for x in (r'\emph{Smooth charge.}', r'\emph{Exit.}', r'\emph{Cap.}', r'$O_P(n^{-1/2})$',
+                                          r'(\Delta\eta)^{-(4K-2)}', r'Proposition~\ref{S-thm:instruments}(i), (iii)')))
+    kept = (r'\label{thm:instruments}' in supp and r'Proof of Proposition~\ref{prop:instrument_bound}' in supp
+            and r'Thm.~\ref{M-n:instruments} (Prop.\ \ref{thm:instruments})' in supp)
+    numbers = re.findall(r'\\newlabel\{n:(separation|target|eqcut|exactrate|pilot|relabelmain|crowding|instruments)\}'
+                         r'\{\{([0-9.]+)\}', (HERE / 'Paper1_JEDC_main.aux').read_text())
+    numbering = dict(numbers) == {'separation': '7.1', 'target': '7.2', 'eqcut': '7.3', 'exactrate': '7.4',
+                                  'pilot': '7.5', 'relabelmain': '7.6', 'crowding': '7.7', 'instruments': '7.8'}
+    x, y = tech.find(r'\label{tab:instrumentmap}'), tech.find(r'\end{longtable}', tech.find(r'\label{tab:instrumentmap}'))
+    rows = {r.split('&')[0].strip().split('\n')[-1].strip(): [c.strip() for c in r.split('&')[1:]]
+            for r in tech[x:y].split(r'\\') if r.count('&') == 3}
+    mapped = all(p in rows and len(rows[p]) == 3 and all(len(c) > 15 for c in rows[p]) for p in m.POLICIES)
+    venues7 = all(v in sec7 for v in m.UNTAGGED)
+    venues1 = all(v in sec1 for v in ('decentralized exchanges', 'off-exchange pools', 'omnibus accounts',
+                                      'sub-accounts'))
+    logs = ['Paper1_JEDC_main', 'Paper1_JEDC_main_anon', 'Paper1_JEDC_online_supplement',
+            'Paper1_JEDC_online_supplement_anon', 'Paper1_Technical_Appendix']
+    undefined = {n: len(re.findall(r'(Reference|Citation) `[^\']*\' on page \d+ undefined|undefined references',
+                                   (HERE / (n + '.log')).read_text(errors='replace'))) for n in logs}
+    marks = sum(t.count('??') for pdf in (SSRN, ANON, DELIVERED / 'Paper1_Technical_Appendix.pdf') for t in pages(pdf))
+    pdf = ''.join(' '.join(pages(DELIVERED / 'Paper1_JEDC_main.pdf')).split())      # PDF text, spaces removed
+    in_pdf = 'Theorem7.8(Charges,taxesandcaps)' in pdf and 'Institutionalmapping' in pdf
+    ok = (stated and kept and numbering and mapped and venues7 and venues1 and not any(undefined.values())
+          and marks == 0 and in_pdf)
+    return ok, (f'theorem stated in Section 7 with its three parts: {stated}; proposition and proof kept in the '
+                f'supplement, claims-register row present: {kept}; Section 7 numbering {dict(numbers)}: {numbering}; '
+                f'policies mapped in Table tab:instrumentmap: {sorted(rows)} -> {mapped}; Section 7 names '
+                f'{list(m.UNTAGGED)}: {venues7}; Section 1 names them: {venues1}; undefined references or citations '
+                f'per log: {undefined}; "??" in the delivered PDFs: {marks}; "Theorem 7.8 (Charges, taxes and caps)" '
+                f'and the mapping paragraph in Paper1_JEDC_main.pdf: {in_pdf}')
+
+
 TESTS = {'T1.1': t1_1, 'T1.2': t1_2, 'T2.1': t2_1, 'T3.1': t3_1, 'T3.2': t3_2, 'T4.1': t4_1, 'T4.2': t4_2,
-         'T5.0': t5_0, 'T5.1': t5_1, 'T5.2': t5_2, 'T5.3': t5_3, 'T6.1': t6_1, 'T6.2': t6_2}
+         'T5.0': t5_0, 'T5.1': t5_1, 'T5.2': t5_2, 'T5.3': t5_3, 'T6.1': t6_1, 'T6.2': t6_2, 'T7.1': t7_1}
 
 if __name__ == '__main__':
     failed = False

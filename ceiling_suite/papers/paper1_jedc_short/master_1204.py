@@ -28,10 +28,17 @@ Fix 6  Observable returns against unobservable pricing errors. New subsection an
        introduction, all written by returns_table_1204.py from a fresh run of raw_return_penalty.py. The
        supplement's simulation line (d) printed numbers saved before the root search was tightened; it now prints
        the current code's numbers.
+Fix 7  Charges, taxes and caps. Supplement Proposition thm:instruments (i), (iii), (iv) is restated as the last
+       theorem of Section 7 (so Theorems 7.1 to 7.7 keep their numbers), with the proof left in the supplement. An
+       institutional-mapping paragraph in Section 7, a sentence in the introduction, and a full mapping table in a
+       new Technical Appendix section name the instruments in force and the venues without verified tags. The
+       claims register gets a row for the theorem; the supplement's formal-coverage paragraph now agrees with it.
+       All text is in instruments_1204.py.
 """
 from pathlib import Path
 
 import improve_1203 as base
+import instruments_1204
 import noise_posthoc_1204
 import returns_table_1204
 import thm74_audit_1204
@@ -103,22 +110,17 @@ OLD_NOTE_74 = (r"We prove Theorem~\ref{n:exactrate} in Section~\ref{S-sec:exactr
                r"Lean proof does not use two steps of the argument in Section~\ref{S-sec:exactrate} that are proved "
                r"on paper only, the duality equality and Lemma~B at non-real points.")
 
-NEW_NOTE_74 = (r"\textbf{Verification note.} Theorem~\ref{n:exactrate} is proved in Section~\ref{S-sec:exactrate}. The "
-               r"theorem and that proof were first drafted with an AI tool, so we say what has been checked and how. "
-               r"Lean~4 proves 29 declarations for it (Table~\ref{S-tab:claims}). An audit compiled them: each depends "
-               r"only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and none uses "
-               r"\texttt{sorry}. Section~\ref{T-app:thm74audit} matches each of the 21 hypotheses and conclusions of "
-               r"the printed statement to its Lean counterpart: 10 agree as stated, in 5 the Lean statement is wider, "
-               r"and 6 differ as follows. The Lean statements are for finite populations with $\bar r>0$. In~(ii), "
-               r"`strict inequalities' and `simple root' are read as positive margins, and one group must have "
-               r"positive memory, which holds here. The checks from prices, in~(i) and~(iii), take the innovation "
-               r"variance in a known band. Part~(iii) is proved for a one-stage grid estimator, not the two-stage "
-               r"estimator of Section~\ref{S-sec:exactrate}; the printed claim is that some estimator attains the "
-               r"rate. In these checks $h$ is defined by that boundary-value problem. Lean proves that this function "
-               r"exists, is unique, and equals, on $(\bar r,1)$, the elliptic formula of "
-               r"Section~\ref{S-sec:exactrate}. The Brownian-motion description is Kakutani's theorem, which is quoted "
-               r"and not formalized; no proof here uses it. The Lean proof does not use two steps of "
-               r"Section~\ref{S-sec:exactrate} that are proved on paper only, the duality equality and Lemma~B at "
+NEW_NOTE_74 = (r"\textbf{Verification note.} Theorem~\ref{n:exactrate} is proved in Section~\ref{S-sec:exactrate}; it and "
+               r"its proof were first drafted with an AI tool. Lean~4 proves 29 declarations for it, each from the "
+               r"axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} alone, with no "
+               r"\texttt{sorry} (Table~\ref{S-tab:claims}). Section~\ref{T-app:thm74audit} matches each of the 21 "
+               r"hypotheses and conclusions of the printed statement to its Lean counterpart: 10 agree as stated, in "
+               r"5 the Lean statement is wider, and 6 differ. The Lean statements are for finite populations with "
+               r"$\bar r>0$; in~(ii) they read `strict' and `simple' as positive margins; from prices they take the "
+               r"innovation variance in a known band; in~(iii) they use a one-stage grid estimator; and they define "
+               r"$h$ by its boundary-value problem, whose unique solution Lean shows to equal the elliptic formula of "
+               r"Section~\ref{S-sec:exactrate} on $(\bar r,1)$. Kakutani's theorem is quoted and no proof uses it. "
+               r"The Lean proof does not use two steps proved on paper only, the duality equality and Lemma~B at "
                r"non-real points.")
 
 
@@ -224,6 +226,24 @@ def anon_supplement_pre(text):
     return _sub(text, r"Niroula, Niroula and Khatiwada, \paperdate}", r"Anonymous submission, \paperdate}", 1, 'fix1 anon')
 
 
+def fix7_instruments(main, supp, tech):
+    """Fix 7: Proposition S20.1 (i), (iii), (iv) restated as the last theorem of Section 7; institutional mapping."""
+    who = 'fix7'
+    m = instruments_1204
+    main = _sub(main, m.OLD_71, m.NEW_71, 1, who)
+    main = _sub(main, m.ANCHOR_TAKEAWAY, m.SUBSECTION + m.ANCHOR_TAKEAWAY, 1, who)
+    main = _sub(main, m.OLD_INTRO, m.NEW_INTRO, 1, who)
+    main = _sub(main, m.OLD_FIGURE, m.NEW_FIGURE, 1, who)
+    main = _sub(main, m.OLD_CONCLUSION, m.NEW_CONCLUSION, 1, who)
+    supp = _sub(supp, m.OLD_LOCATION, m.NEW_LOCATION, 1, who)
+    supp = _sub(supp, m.OLD_PARTIAL, m.NEW_PARTIAL, 1, who)
+    supp = _sub(supp, m.CLAIMS_ANCHOR, m.CLAIMS_ROW + m.CLAIMS_ANCHOR, 1, who)
+    supp = _sub(supp, m.OLD_COVERAGE, m.NEW_COVERAGE, 1, who)
+    tech = _sub(tech, m.OLD_FULL_ROW, m.NEW_FULL_ROW, 1, who)
+    tech = _sub(tech, "\n" + r"\begin{thebibliography}{99}", "\n" + m.tex_section() + r"\begin{thebibliography}{99}", 1, who)
+    return main, supp, tech
+
+
 def apply(main, supp, tech):
     main, supp, tech = fix1_dates(main, supp, tech)
     main, supp, tech = fix2_self_contained(main, supp, tech)
@@ -231,4 +251,5 @@ def apply(main, supp, tech):
     main, supp, tech = fix4_calibration_frame(main, supp, tech)
     main, supp, tech = fix5_noise_posthoc(main, supp, tech)
     main, supp, tech = fix6_returns(main, supp, tech)
+    main, supp, tech = fix7_instruments(main, supp, tech)
     return main, supp, tech

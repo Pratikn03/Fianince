@@ -287,3 +287,65 @@ Not covered by the audit:
 - Build: 0 LaTeX problems; main 40 pages (the cap), supplement 81, appendix 53; `Paper1_SSRN.pdf` 174 pages;
   `test_jedc_audit_runner.py` 76/76; `verify_taiwan_numbers.py` 224 claims, 1,115 numbers, uncovered 0;
   `verify_episode_sources.py` passes; T1.1, T1.2, T2.1, T3.2, T4.2, T5.3 still pass.
+
+## Fix 7 - Proposition S20.1 promoted to a main-text theorem; institutional mapping (complete, with one stated limit)
+
+**What was done.**
+
+- New last subsection of Section 7, "Charges, taxes and caps" (7.8), with **Theorem 7.8**, which restates parts (i),
+  (iii) and (iv) of Supplement Proposition S20.1 for daily revisions: (i) a small quadratic charge is evaluated from
+  one passive pricing-error record with error `O_P(n^{-1/2})`; (ii) a tax with exit and (iii) a binding turnover cap
+  put a kink in the incidence, and the `(Δη)^{-(4K-2)}` lower bound applies. The statement is no stronger than the
+  proposition. The proof stays in Section S20 and the theorem cites it. The theorem is placed last in Section 7 so
+  that Theorems 7.1 to 7.7 keep their numbers (file names, CI messages and the Lean notes say "Theorem 7.4").
+- The sentence after the theorem says what Lean checks (the desk's optimum; the bound of (ii)-(iii) for an incidence
+  that is a polynomial plus a kink) and what is on paper (the sampling rate in (i)).
+- Institutional-mapping paragraph in Section 7.8 and one sentence in Section 1. Both name the four settings without
+  verified tags: decentralized exchanges, fragmented off-exchange pools, cross-border omnibus accounts, relabeled
+  sub-accounts. The full mapping is Table T8 in the new Technical Appendix section T14 (nine stylized policies, each
+  beside the nearest instrument in force and the record a supervisor needs), with its sources.
+- Claims register: a row for Theorem 7.8 in Supplement Table S7; the row of the full register (Table T5) names the
+  theorem.
+- Pointers changed from the proposition to the theorem in Section 7.1, the overview figure and the conclusion.
+
+**Found while doing this.** The supplement's "Formal coverage" paragraph for Proposition S20.1 said that the desk's
+optimizer and the endpoint construction are proved on paper. The claims register lists Lean declarations for both
+(`instrument_desk_constrained_opt`, `p1_instrument_exit_and_cap_kink_lower_bound`). The paragraph now agrees with the
+register. It also records a limit of the checked statement that the old text did not: the Lean theorem says the gap
+between the two budget reductions is `c_gap Δη` with `c_gap > 0`, and does not say that `c_gap` is independent of
+`Δη` (in the Lean proof it is, but the statement does not expose it). That step is listed as proved on paper.
+
+**Limit, stated in the paper.** One stylized policy, the quadratic charge, has no instrument in force of exactly that
+form. Table T8 says so and names the nearest case (a levy with no threshold and no exemption). The plan's test asks
+that every stylized policy map to a concrete instrument; eight of nine do, and the ninth is reported as it is.
+
+**Facts and sources (all read on 4 December 2026).** Section 31 fee: SEC, "Section 31 transaction fees: basic
+information for firms". The 2015 cap of ten new index-futures positions a day: Caixin Global, 17 February 2017.
+France 2012: abstract of Colliard and Hoffmann (2017), already in the reference list. Directive 2014/65/EU Art. 48(6)
+and 48(10), Delegated Regulation (EU) 2017/566, Regulation (EU) No 236/2012 Arts. 17 and 20, 17 CFR 150 (86 FR
+3236): official texts. Stock Connect Northbound investor identification, 2018: HKEX. No new entry in the reference
+list of the main text.
+
+**Space.** The main text is capped at 40 pages. To stay there, the verification note after Theorem 7.4 (Fix 3) was
+shortened from about 16 lines to about 10. It keeps the counts (29 declarations, 21 rows: 10 agree, 5 wider, 6
+differ), names each difference in a clause, and points to Section T12 for the table. One sentence of Section 7.5
+(Fix 6) was shortened; its numbers remain in Table 5. The sentence of the old Section 7.1 about a proportional tax
+that no desk leaves over moved to Table T8 (row "Flat levy, every desk active") and remains in Proposition S20.1(i).
+The main text is now exactly 40 pages with a full last page.
+
+**Tests.**
+
+```
+$ python3 make_short.py && python3 build_short.py
+Paper1_JEDC_main problems: 0 / Paper1_JEDC_online_supplement problems: 0 / Paper1_Technical_Appendix problems: 0 /
+Paper1_Lean_Statements problems: 0; pages: main 40, supplement 82, Technical Appendix 56, Paper1_SSRN.pdf 178
+$ python3 master_1204_tests.py T7.1
+T7.1 PASS theorem stated in Section 7 with its three parts: True; proposition and proof kept in the supplement, claims-register row present: True; Section 7 numbering {'separation': '7.1', 'target': '7.2', 'eqcut': '7.3', 'exactrate': '7.4', 'pilot': '7.5', 'relabelmain': '7.6', 'crowding': '7.7', 'instruments': '7.8'}: True; policies mapped in Table tab:instrumentmap: ['Class halt', 'Class tags', 'Flat levy, every desk active', 'Longer revision cycle', 'Pilot', 'Quadratic charge', 'Stylized policy', 'Tax with exit', 'Turnover cap', 'Uniform cut'] -> True; Section 7 names ['decentralized exchanges', 'off-exchange pools', 'omnibus accounts', 'sub-accounts']: True; Section 1 names them: True; undefined references or citations per log: {'Paper1_JEDC_main': 0, 'Paper1_JEDC_main_anon': 0, 'Paper1_JEDC_online_supplement': 0, 'Paper1_JEDC_online_supplement_anon': 0, 'Paper1_Technical_Appendix': 0}; "??" in the delivered PDFs: 0; "Theorem 7.8 (Charges, taxes and caps)" and the mapping paragraph in Paper1_JEDC_main.pdf: True
+$ python3 master_1204_tests.py T1.1 T1.2 T2.1 T3.2 T4.2 T5.3 T6.1 T6.2     -> all PASS (T6.1: 24 numbers, largest relative difference 1.44e-06)
+$ python3 test_jedc_audit_runner.py                                         -> 76 / 76 checks passed
+$ python3 verify_taiwan_numbers.py                                          -> claims 224, numbers 1115, uncovered 0
+$ python3 verify_episode_sources.py                                         -> all facts found in their sources: True
+$ python3 lean_statements.py                                                -> 445 cited; 445 found; missing []
+```
+
+**Status: PASS** (T7.1), with the limit above.

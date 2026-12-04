@@ -70,7 +70,7 @@ Theorem~\ref{thm:fragility} & Section~\ref{app:proofs} \\
 Corollary~\ref{cor:posthaltflip}; dealer-entry unfolding & Section~\ref{sec:mixed_sign} \\
 Proposition~\ref{n:relabel} & Section~\ref{T-app:relabel} \\
 Theorem~\ref{n:paradox} and Proposition~\ref{prop:endogenous_supervisor} & Section~\ref{app:paradox} \\
-Proposition~\ref{thm:instruments} & Sections~\ref{app:proofs}, \ref{app:instruments} and~\ref{app:passiveincidence} \\
+Theorem~\ref{M-n:instruments} (Proposition~\ref{thm:instruments}) & Sections~\ref{app:proofs}, \ref{app:instruments} and~\ref{app:passiveincidence} \\
 \bottomrule\end{tabular}\end{table}
 
 \section{Model and motivating examples}\label{sec:model}
@@ -1712,6 +1712,7 @@ Thm.~\ref{thm:discvalue} & tagged coordinates determine weight and memory; reset
 Thm.~\ref{M-n:crowding}(i)--(ii) (Thm.~\ref{n:paradox}) & comparisons and bounds on the optimal spacing; the Pinsker envelope; the whole theorem for the one-sided Gaussian test, (i) and the crowding bound for the two-sided & integer $n\ge3$ for the Gaussian tests & ---\\
 Thm.~\ref{M-n:crowding} (iii), (v) (Prop. \ref{prop:endogenous_supervisor}) & commitment collapse; no pure equilibrium; finitely supported equilibria randomize; existence if $C(\alpha_{\min}) \le C(\alpha)$, and a counterexample otherwise; unique minimizer under high stakes; tag decoupling; the testing inputs & $\bar\alpha < 1/2$; two normal tests; finite-support mixing & ---\\
 Thm.~\ref{M-n:crowding} (iv) (Thm.~\ref{n:recordvalue}) & value of information on any record space; crowding divergence and record choice, with Pinsker and the crowding bound; the two-sided bounds & $J=cN\delta^n$; integer $n\ge3$ at general $n$ & ---\\
+Thm.~\ref{M-n:instruments} (Prop.\ \ref{thm:instruments}) & the desk's optimum under a tax, a charge and a cap; the incidence under a charge and a longer revision cycle; (i): the error of the estimated reduction, given bounds on the sampling errors of the taps and of the fitted incidence; (ii)--(iii), every $K \ge 2$: a Gauss and Gauss--Radau pair with budget reductions $c_{\mathrm{gap}}\,\Delta\eta$ apart, $c_{\mathrm{gap}} > 0$, and the lower bound on $N$ for any test with both error probabilities at most $1/4$, from the Gaussian law of the reset records & (i): the sampling-error bounds; (ii)--(iii): the incidence is a polynomial of degree at most $2K-2$ plus a kink of nonzero slope & (i): square-summability and the rate $O_P(n^{-1/2})$; (ii)--(iii): the reduction of a general kinked incidence to that form, and that $c_{\mathrm{gap}}$ does not depend on $\Delta\eta$\\
 Sec.~\ref{M-sec:taiwan} & halt effect of a geometric rule, relabeling, uniform cut, Whittle integrand, Pinsker record length & Whittle's formula; Pinsker & the estimates themselves\\
 \bottomrule
 \end{longtable}
@@ -1739,7 +1740,7 @@ Fix $0 < \bar{r} < 1$, bounded total merged weight, common $(\beta, b, \rho)$, a
 \end{enumerate}
 \end{proposition}
 
-Proposition~\ref{thm:instruments} is a partial-equilibrium statement: it holds $(V, D_h, a, \kappa)$ at their pre-policy values. A policy of finite size moves $(V, D_h)$, and through Theorem~\ref{M-n:thm_inventory} also $(\kappa, D, a^*)$. Rules that act on resting orders, such as cancellation limits, would need a model of limit-order execution. In a market with contrarian traders, a proportional tax may drive out the low-margin contrarians ($w_i < 0$) first and so raise the net budget $S$.
+Main-text Theorem~\ref{M-n:instruments} restates parts~(i), (iii) and~(iv) for daily revisions ($h = 1$, so that $A_h = 1$ and $\rho$ plays no role). Proposition~\ref{thm:instruments} is a partial-equilibrium statement: it holds $(V, D_h, a, \kappa)$ at their pre-policy values. A policy of finite size moves $(V, D_h)$, and through Theorem~\ref{M-n:thm_inventory} also $(\kappa, D, a^*)$. Rules that act on resting orders, such as cancellation limits, would need a model of limit-order execution. In a market with contrarian traders, a proportional tax may drive out the low-margin contrarians ($w_i < 0$) first and so raise the net budget $S$.
 
 
 \paragraph{Perceived profits and the constant-signal response.}
@@ -1872,12 +1873,8 @@ sufficient condition. Local real analyticity, an unidentified preference paramet
 an indefinite Hessian or an optimizer moving to a constraint cannot supply it.
 
 \paragraph{Formal coverage.}
-\path{CurrentProofs/Paper1InstrumentIncidence.lean} checks five rational identities:
-the payoff difference after substitution of the interior first-order relation,
-cross-multiplied quadratic attenuation, the finite geometric sum, the truncated quadratic-cost Taylor identity, and
-cancellation of a common affine contribution in the kink budget calculation.
-The real optimizer, infinite-series and analytic arguments, endpoint construction,
-equilibrium claims, and statistical conclusions are proved on paper.
+Lean checks four steps; Table~\ref{T-tab:claims_full} names the declarations. First, the desk's optimum: no scale in $[0, c/T_h]$ earns more than the displayed $q^*$. Second, the incidence under a quadratic charge and a longer revision cycle, as an identity. Third, for~(i), the error of the estimated reduction given bounds on the sampling errors of the taps and of the fitted incidence, with the truncation tail. Fourth, for~(iii) and~(iv), for every $K \ge 2$ and an incidence equal to a polynomial of degree at most $2K-2$ plus a kink of nonzero slope: a Gauss and Gauss--Radau pair with the kink between the lowest Radau node and the lowest Gauss node, budget reductions exactly $c_{\mathrm{gap}}\,\Delta\eta$ apart for a $c_{\mathrm{gap}} > 0$, and, from the Gaussian law of the reset records, $\sigma^2 \le N C^2 (\Delta\eta)^{4K-2}$ for any test with both error probabilities at most $1/4$. \path{CurrentProofs/Paper1InstrumentIncidence.lean} also checks five rational identities: the payoff difference after substitution of the interior first-order relation, cross-multiplied quadratic attenuation, the finite geometric sum, the truncated quadratic-cost Taylor identity, and cancellation of a common affine contribution in the kink budget calculation.
+On paper only: square-summability of the Taylor coefficients and the sampling rates of~(i); the reduction of a general kinked incidence to the polynomial-plus-kink form, with its $O((\Delta\eta)^2)$ remainder; that $c_{\mathrm{gap}}$ does not depend on $\Delta\eta$ (in the Lean proof it is $\kappa W |\Delta g'| w_0 (s+1)$ with $w_0$ and $s$ fixed by $K$, but the checked statement says only that it is positive); and the equilibrium claims of this section.
 
 \paragraph{Numerical checks.} A numerical optimization checks the formula. The maximum absolute scale discrepancy is $1.3 \times 10^{-8}$. An independent AR(1) reference record supplies an estimated persistence, and independent Gaussian tap means supply the kernel. Across $320$ repetitions per sample size, the fitted log-RMSE slope is $-0.513$. Near proportional-tax exit, the fitted log budget-gap slopes for the two quadrature designs are $0.997$ and $1.001$, and the implied repetition counts for the exact Gaussian tap likelihood test at equal error $1/4$ have fitted log slopes $-5.967$ and $-9.933$. The results are finite-design diagnostics.
 
