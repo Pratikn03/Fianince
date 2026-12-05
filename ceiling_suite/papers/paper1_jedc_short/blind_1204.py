@@ -16,12 +16,81 @@ What the anonymous supplement still carried, found by scanning the built file:
     (20261128, 20261107, 0.0068764). In the anonymous copy the seeds are printed with thousands separators and the
     decimal in scientific notation. The values are unchanged.
 PDF metadata: the anonymous copies already set pdfauthor={} and the joined file is written with an empty author.
+
+Second instruction of 4 December 2026: the switch \\ifanonymous. Every source now defines it. In the named sources
+(switch_named, applied by build_short.py when it writes the three named files) it is false, and the commit
+identifiers, the author block with the affiliations, the running head and the title line with the names sit in
+its \\else branch: \\ifanonymous[redacted for blind review]\\else ... \\fi. The named PDFs print what they
+printed before. In the anonymous sources it is true and the \\else branch is EMPTY: the identifiers are not in
+those files at all (a journal may ask for the source), and the PDF prints "[redacted for blind review]" where a
+commit identifier stood. The anonymous copies are still made from the text without the switch, by the passes above;
+the self-citations, the contribution statement and the list of related manuscripts are replaced there by the
+earlier passes and are not inside the switch.
 """
 import re
 
 REPO_COMMITS = ('807a63b', '2691584', '67fedbe', 'a52ceea')
 TOOL_COMMITS = ('5045d00', 'd13f23b')
 WITHHELD = 'commit identifier withheld for review'
+REDACTED = '[redacted for blind review]'
+SWITCH = r'\newif\ifanonymous'
+ANON_TRUE = SWITCH + r'\anonymoustrue' + '  % double-blind copy: the else branches of the switch are empty\n'
+ANON_FALSE = SWITCH + r'\anonymousfalse' + '  % named copy; the double-blind copies are separate generated files\n'
+
+
+def _wrap(x):
+    return r'\ifanonymous' + REDACTED + r'\else ' + x + r'\fi'
+
+
+def _define(t, line, who):
+    """The switch, on the line after \\documentclass."""
+    i = t.index('\n', t.index(r'\documentclass')) + 1
+    if SWITCH in t:
+        raise SystemExit(f'blind_1204 [{who}]: the switch is already defined')
+    return t[:i] + line + t[i:]
+
+
+def named_reading(t):
+    """The named source as it prints: every wrapped commit identifier back to its bare form. Verifiers that match
+    exact snippets of the named text (verify_taiwan_numbers.py) read the source through this."""
+    return re.sub(r'\\ifanonymous' + re.escape(REDACTED) + r'\\else (\\texttt\{[0-9a-f]{7}\})\\fi', r'\1', t)
+
+
+def switch_named(t, who):
+    """The named sources: identifiers inside the else branch of the switch. Counts are checked."""
+    t = _define(t, ANON_FALSE, who)
+    n_commits = len(re.findall(r'\\texttt\{[0-9a-f]{7}\}', t))
+    t = re.sub(r'(\\texttt\{[0-9a-f]{7}\})', lambda m: _wrap(m.group(1)), t)
+    if who == 'main':
+        a = t.index(r'{\large Pratik Niroula\footnote{')
+        b = t.index('\n', t.index(r'Sujan Khatiwada\footnote{', a))
+        block = t[a:b]
+        if not (block.startswith(r'{\large ') and block.endswith('}}')):
+            raise SystemExit('blind_1204 [main]: author block not recognised')
+        t = t[:a] + r'{\large ' + _wrap(block[len(r'{\large '):-1]) + '}' + t[b:]
+        t = _sub(t, r"\fancyhead[L]{\small\scshape Niroula, Niroula, and Khatiwada}",
+                 r"\fancyhead[L]{\small\scshape " + _wrap("Niroula, Niroula, and Khatiwada") + "}", 1, who)
+        want = 0
+    else:
+        a = t.index(r'\author{Pratik Niroula\thanks{')
+        b = t.index('\n', t.index(r'\and Sujan Khatiwada\thanks{', a))
+        block = t[a:b]
+        if not block.endswith('}}'):
+            raise SystemExit(f'blind_1204 [{who}]: author block not recognised')
+        t = t[:a] + r'\author{' + _wrap(block[len(r'\author{'):-1]) + '}' + t[b:]
+        t = _sub(t, r"\fancyhead[L]{\small Niroula, Niroula and Khatiwada}",
+                 r"\fancyhead[L]{\small " + _wrap("Niroula, Niroula and Khatiwada") + "}", 1, who)
+        t = _sub(t, r"{\normalsize Niroula, Niroula and Khatiwada, \paperdate}",
+                 r"{\normalsize " + _wrap("Niroula, Niroula and Khatiwada") + r", \paperdate}", 1, who)
+        want = 6 if who == 'supplement' else 0
+    if n_commits != want:
+        raise SystemExit(f'blind_1204 [{who}]: {n_commits} commit identifiers found, {want} expected')
+    return t
+
+
+def _switch_anon(t, who):
+    """The anonymous sources: the switch is true and its else branches are empty."""
+    return _define(t, ANON_TRUE, who)
 
 
 def _sub(text, old, new, n, who):
@@ -44,7 +113,7 @@ def _check(t, who):
 
 
 def main_text(t):
-    return _check(_keys(t), 'main')
+    return _check(_switch_anon(_keys(t), 'main'), 'main')
 
 
 def supplement(t):
@@ -58,4 +127,8 @@ def supplement(t):
     t = _sub(t, r"seed $20261107$", r"seed $20{,}261{,}107$", 1, who)
     t = _sub(t, r"$0.0068764$ at $w=10$, against $\Phi^*=0.0068764$",
              r"$6.8764\times10^{-3}$ at $w=10$, against $\Phi^*=6.8764\times10^{-3}$", 1, who)
-    return _check(_keys(t), who)
+    n = t.count(WITHHELD)
+    if n != 4:
+        raise SystemExit(f'blind_1204 [{who}]: {n} withheld commit identifiers, 4 expected')
+    t = t.replace(WITHHELD, 'commit ' + r'\ifanonymous' + REDACTED + r'\else\fi')
+    return _check(_switch_anon(_keys(t), who), who)

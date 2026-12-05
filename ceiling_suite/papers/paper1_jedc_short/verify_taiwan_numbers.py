@@ -194,7 +194,8 @@ def main():
                 return f'printed {mant}e{exp} but value {value!r} ({part})'
         return None
 
-    texts = {k: p.read_text() for k, p in DOCS.items()}
+    import blind_1204  # the named sources carry a blind-review switch around commit identifiers
+    texts = {k: blind_1204.named_reading(p.read_text()) for k, p in DOCS.items()}
     covered = {k: set() for k in texts}
     report = {'claims': [], 'uncovered': [], 'all_ok': True}
     ok = True

@@ -593,6 +593,50 @@ def run_audit_checks():
         cert_detail = f"{len(printed)} printed values certified by ball arithmetic and present in the supplement"
     check(76, "Numerical checks of Theorems 7.3 and 7.4 certified by ball arithmetic", cert_ok, cert_detail)
 
+    # Checks 77-82: the master revision plan of 4 December 2026 and its second instruction. Each guards the text
+    # that one fix added; the numbers behind them are tested by master_1204_tests.py (CI runs it with --expect).
+    tech_text = (HERE / "Paper1_Technical_Appendix.tex").read_text(errors="replace")
+    check(77, "Fix 10: horizon-dependent aggregation figures and labelled fold calibration (Section T17)",
+          r"\label{app:aggregation}" in tech_text and "$0.0117$" in tech_text
+          and "illustrative parameters, not empirical estimates" in tech_text
+          and r"Proposition~\ref{T-prop:aggregation}" in main_text,
+          "Day-long companion printed as 0.0117; fold calibration labelled as illustrative; pointer in the main text")
+    check(78, "Fix 5: registered Table S2 beside post hoc Table T7 with the stationary-bootstrap run",
+          "Run 4: the registered archive, stationary bootstrap" in tech_text
+          and "Stationary, mean 12" in tech_text and "Stationary, mean 60" in tech_text
+          and "a stationary bootstrap of the same archive (run~4)" in supp_text
+          and "resampled exactly up to $N=4{,}096$" in supp_text,
+          "Run 4 rows in Table T7; the registered text of the supplement kept; steeper slopes stated")
+    check(79, "Fix 11: per-stock stationarity tests and responses by lag on 2013-2016, post hoc",
+          all(s in tech_text for s in (r"\label{tab:panelstat}", r"\label{tab:panelresp}",
+                                       r"\paragraph{The per-stock tests on the development panel.}",
+                                       "no date after 2016 was requested, and the holdout was not read",
+                                       "The rule is not met: the sign of the foreign response is not stable"))
+          and "What was not run" not in tech_text,
+          "Both tables present; the unmet sign rule is stated; development data only")
+    import status_1204 as _st
+    _rows = _st.facts(tech_text)
+    check(80, "Fixes 4 and 12: every pre-specified row kept and labelled; holdout reported as underpowered",
+          len(_rows) == 9 and all(lab in _st.LABELS for _, lab in _rows)
+          and dict(_rows).get("Taiwan holdout") == _st.INCONCLUSIVE
+          and "The holdout is underpowered against feedback of this size." in main_text
+          and "No row is omitted" in tech_text
+          and r"\paragraph{A high-frequency on-chain illustration that was not run.}" in tech_text,
+          f"{len(_rows)} rows with a status; no on-chain result enters the paper")
+    check(81, "Fix 13: audit-and-fine threshold and repetition summarized in Section 7",
+          "Audits make tagging truthful exactly when the expected fine covers the routing gain" in main_text
+          and r"Section~\ref{T-app:enforcement}" in main_text and r"\label{app:enforcement}" in tech_text,
+          "Summary sentence and pointer in the main text; section in the Technical Appendix")
+    import blind_1204 as _bl
+    _anon = [(HERE / n).read_text(errors="replace") for n in ("Paper1_JEDC_main_anon.tex", "Paper1_JEDC_online_supplement_anon.tex")]
+    _ids = ("Niroula", "Khatiwada", "Mankato", "Tribhuvan", "github.com", "Pratikn03", "Fianince")
+    check(82, "Fix 14: blind-review switch in every source; no identifying string in the anonymous sources",
+          all(_bl.ANON_FALSE in x for x in (main_text, supp_text, tech_text))
+          and all(_bl.ANON_TRUE in x for x in _anon)
+          and not any(i in x for i in _ids for x in _anon)
+          and not any(re.search(r"\\texttt\{[0-9a-f]{7}\}", x) for x in _anon),
+          "Named sources define the switch as false, anonymous ones as true; identifiers only in else branches")
+
     print("=" * 80)
     passed = sum(1 for _, _, s, _ in results if s == "PASS")
     total = len(results)

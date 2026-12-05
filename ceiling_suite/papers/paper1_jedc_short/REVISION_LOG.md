@@ -956,7 +956,8 @@ empty.
   the same; only the anonymous copy prints them this way. This is a change made to satisfy the pattern, not a
   redaction of anything that identifies the authors.
 - The pass stops the build if any of the plan's terms or any of the six commits is still in an anonymous copy.
-- **Not done as the plan words it:** no `\ifanonymous` switch was added to the source. The tex files are generated,
+- **Not done as the plan words it** (superseded on 4 December by the addendum to Fix 14 below, which adds the
+  switch): no `\ifanonymous` switch was added to the source. The tex files are generated,
   and the anonymous copies are already separate generated files made by passes of the build, so the redaction is a
   pass, like the earlier ones. The effect on the PDF is the same.
 - **Metadata.** The joined file is written with an empty author field; its information dictionary holds the title,
@@ -1448,4 +1449,120 @@ All other plan tests as in the Fix 12 addendum. Pages: main 40, supplement 82, T
 anonymous copy 122, Lean statements 138.
 
 **Status: complete. T13.1 PASS, T13.2 PASS.** Commit: `fix(paper1): Fix 13 - audit-penalty enforcement and repeated surveillance game`.
+
+## Fix 14, addendum: the `\ifanonymous` switch, and the plan tests and the scanner in CI
+
+**What the instruction asks beyond commit `d9ec2962`.** The first pass redacted the anonymous copies by a build
+pass and T14.1 passed on text, metadata and raw bytes, but it added no switch. The instruction asks that commit
+hashes, repository addresses, author names and affiliations be wrapped in
+`\ifanonymous [redacted for blind review] \else ... \fi`, and that the scanner run in CI.
+
+**The switch** (`blind_1204.py`, `build_short.py`).
+
+- Every generated source defines the switch after its `\documentclass` line: `\newif\ifanonymous\anonymousfalse`
+  in the three named sources (main text, supplement, Technical Appendix), `\anonymoustrue` in the two anonymous
+  sources.
+- Named sources: every commit identifier (`\texttt{<7 hex>}`; six in the supplement), the author block, the running
+  head and the title-line names are wrapped as `\ifanonymous[redacted for blind review]\else <identifier>\fi`. The
+  named PDFs print exactly what they printed before (the extracted text of the four named PDFs was compared before
+  and after in a trial build: identical).
+- Anonymous sources: the same places read `\ifanonymous[redacted for blind review]\else\fi`, with empty else
+  branches, so that no identifier is in the anonymous source at all, not even in an untaken branch. The four
+  phrases "commit identifier withheld for review" of the first pass now print "commit [redacted for blind review]".
+- The paper holds no repository address (audit check 26), so there is none to wrap. PDF metadata of the anonymous
+  file: title, empty author, producer string; no XMP block (unchanged from the first pass).
+- `verify_taiwan_numbers.py` reads the named sources through `blind_1204.named_reading`, which puts a wrapped commit
+  identifier back in its bare form, so that its exact snippets still match (audit check 75).
+
+**T14.1** now also checks the switch. Its ten terms are the instruction's: `Niroula`, `Khatiwada`, `Mankato`,
+`Tribhuvan`, `github.com`, `Pratikn03`, `Fianince`, `807a63b`, `2691584`, `67fedbe`, with the pattern
+`\b[0-9a-f]{7,40}\b`, on the full extracted text and on the metadata.
+
+**CI and audit wiring (for all fixes of the plan).**
+
+- `.github/workflows/ci.yml`, job `paper1-revision`, new step "Master revision plan tests and the double-blind
+  scanner": after the papers are rebuilt in the job, `PLAN_TESTS_CI=1 python master_1204_tests.py --expect
+  master_1204_expected.json`. The step fails if the status of any of the 27 tests differs from the recorded one
+  (a recorded FAIL that turned PASS would fail it too). `master_1204_expected.json` is written by the tests from a
+  full local run (`--write-expected`).
+- In CI mode the Lean parts of the tests are left to the Lean job (the paper job has no Lean toolchain), and a
+  repeated numerical run is compared with the saved one to a relative tolerance of 1e-6; quantities at rounding
+  level (below 1e-9, such as a largest gap of 3e-16) must stay below 1e-9, and only a printed rounding-level
+  quantity may differ as a string. A rehearsal with the job's pinned versions (numpy 2.5.4, scipy 1.18.1, pandas
+  3.1.1, pypdf 6.20.1; statsmodels 0.15.0 added for the offline tests of the per-stock code) gave the recorded
+  statuses.
+- `test_jedc_audit_runner.py`: six new checks, 77 to 82, one per fix of the second instruction (Fix 10: 0.0117 and
+  the labelled calibration; Fix 5: run 4 beside the registered text; Fix 11: both tables and the unmet sign rule;
+  Fixes 4 and 12: nine labelled rows and the underpowered holdout; Fix 13: the Section 7 summary; Fix 14: the switch
+  in every source and no identifier in the anonymous sources). The audit has 82 checks.
+
+**Commands and output.**
+
+```
+$ python3 make_short.py && python3 build_short.py           -> exit 0
+$ python3 ceiling_suite/papers/paper1_jedc_short/lean_statements.py
+   499 cited; 499 found; missing []; not elaborated []; nonstandard {}; from source only 0
+$ python3 make_short.py && python3 build_short.py           -> exit 0; problems: 0 in all four documents
+   delivered: main 40 pages, supplement 82 pages, technical appendix 80 pages; anonymous copy written
+$ python3 test_jedc_audit_runner.py                          -> AUDIT SUMMARY: 82 / 82 CHECKS PASSED (100.0%)
+$ python3 verify_taiwan_numbers.py                           -> claims 224, numbers 1115 (data values 993), uncovered 0, all ok: True
+$ python3 verify_episode_sources.py                          -> all facts found in their sources: True
+$ lake build                                                 -> exit 0; Build completed successfully (9081 jobs); 0 lines mentioning sorry
+$ lean -DwarningAsError=true PublicationRevisionClosureAudit.lean
+   exit 0; theorems audited: 1981; nonstandard axioms: #[]
+$ python3 master_1204_tests.py --write-expected master_1204_expected.json
+T14.1 PASS 122 pages; the plan's ten terms: 0 with a match {}; the plan's hash pattern: 0 strings {}; the same
+      pattern without word boundaries: 0 more {}; further terms with a match: {}; metadata keys ['/Author',
+      '/Producer', '/Title'], author field empty: True; redaction is the last pass on the anonymous copies in
+      build_short.py: True; the named supplement still prints the three commits (the fix is for the blind copy
+      only): True; switch \ifanonymous: false with the identifiers in its else branch in the three named sources
+      True; true with empty else branches and no listed term in the two anonymous sources True (terms found in
+      them: []); "[redacted for blind review]" printed 4 times in the anonymous PDF (4 commit identifiers)
+recorded statuses: 21 PASS; T4.1 RESOLVED-BY-TRANSPARENCY; T5.1 FAIL; T5.2 REPORTED - 6 OF 32 INTERVALS STEEPER
+THAN THE EXPONENT; T11.3 FAIL; T12.1 NOT RUN - FALLBACK TO OPTION 1; T12.2 INTENTIONAL TRANSPARENCY EXCEPTION
+$ PLAN_TESTS_CI=1 python master_1204_tests.py --expect master_1204_expected.json   (the CI command, pinned versions)
+   statuses that differ from the record: none
+```
+
+Pages: main 40, supplement 82, Technical Appendix 80, SSRN 202, anonymous copy 122, Lean statements 138.
+
+**Status: complete. T14.1 PASS (0 identifying strings in the text and in the metadata).**
+Commit: `fix(paper1): Fix 14 - enforce double-blind redaction and anonymity scanner`.
+
+## Lean gate with warnings as errors (Part E.1 of the second instruction): result and one exception
+
+The instruction asks that every Lean theorem pass `lake build` with `-DwarningAsError=true`, with no `sorry` and
+only the three standard axioms. What was measured:
+
+```
+$ lake build                         (the package research_extension/current_manuscript_lean_20261008, as configured)
+   exit 0; Build completed successfully (9081 jobs); 0 lines mentioning sorry
+   436 warning lines in 70 older CurrentProofs files (155 deprecation notices; the rest style linters)
+$ make -j8 -k -f olean.mk all        (every PublicationRevision file from 24 on, the flags of the CI workflow:
+                                      lean -DwarningAsError=true)
+   exit 0; 141 compiled files; 126 axiom listings; 0 errors
+$ lean -DwarningAsError=true PublicationRevisionClosureAudit.lean
+   exit 0; theorems audited: 1981; nonstandard axioms: #[]
+$ lean -DwarningAsError=true (Theorem 7.4 audit)
+   exit 0; Theorem 7.4 declarations audited: 29; nonstandard axioms: #[]
+$ python3 lean_statements.py         -> 499 cited; 499 found; missing []; not elaborated []; nonstandard {}
+$ bash research_extension/paper1_publication_revision/validation/lean_warning_gate.sh OUT
+   (every module of the package again with -DwarningAsError=true; eleven deprecation and style linters off)
+   modules: 157; exit 0: 149; exit 1: 8
+   errors by message: 14 x "`push_neg` has been deprecated. Prefer using `push Not` instead."
+   failing files: Paper1CRS71iii, Paper1EquilibriumExtras, InfoSafetyExtensions, Paper1NoisyStress, Paper1ModelLink,
+                  Paper1NearCritical, Paper1PoolingUpper, Paper1QuadratureAndStatisticalClosure
+```
+
+**PASS:** no `sorry`, no `sorryAx`, only `propext`, `Classical.choice`, `Quot.sound` in all 1981 audited theorems
+and in all 499 cited declarations; every revision file from 24 to 77, the closure audit and the Theorem 7.4 audit
+compile with warnings as errors.
+
+**EXCEPTION, stated plainly:** the older package does not build with warnings as errors as a whole. With the style
+and deprecation linters off, 149 of its 157 modules do; the other 8 stop on one message, a deprecation notice that
+Mathlib prints from the `push_neg` tactic itself and that no option switches off (14 places). The proofs are
+complete and their axioms are the standard ones; the notice is about the name of a tactic. Removing it means
+editing 8 proof files whose hashes are recorded in `thesis/SUBMISSION_MANIFEST.json` and other receipts, which
+this revision does not do without the authors' decision. It is left for them: replace the 14 calls and reseal, or
+keep the files as sealed.
 

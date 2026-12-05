@@ -252,6 +252,14 @@ jobs:
           assert rebuilt[0] is True and committed == rebuilt, (committed, rebuilt)
           PY
           (cd ceiling_suite/papers/paper1_jedc_short && python verify_taiwan_numbers.py)
+      - name: Master revision plan tests and the double-blind scanner (statuses must equal the recorded ones)
+        run: |
+          # The per-stock stationarity code is checked offline on synthetic panels; it needs statsmodels.
+          python -m pip install statsmodels==0.15.0
+          # T1.1 to T14.1 on the documents rebuilt above. T14.1 scans the text and the metadata of the anonymous
+          # PDF for names, affiliations, repository names and commit identifiers. The Lean statements are compiled
+          # by the Lean job; here the tests check the committed receipts.
+          (cd ceiling_suite/papers/paper1_jedc_short && PLAN_TESTS_CI=1 python master_1204_tests.py --expect master_1204_expected.json)
       - name: Upload offline revision checks
         if: always()
         uses: actions/upload-artifact@v4

@@ -9,8 +9,12 @@ recorded as FAIL and turns PASS is a difference too). This is the form the CI wo
 In the CI workflow (PLAN_TESTS_CI=1) two things differ from a local run, because the job that builds the papers has
 no Lean toolchain and other library versions: the Lean parts of the tests are left to the Lean job of the same
 workflow, which compiles every revision file and its axiom receipts with warnings as errors; and a repeated
-numerical run is compared with the saved one to a relative tolerance of 1e-6 instead of number by number. The
-strings printed in the papers must still be the ones the repeated run gives."""
+numerical run is compared with the saved one to a relative tolerance of 1e-6 instead of number by number
+(a quantity at rounding level, below 1e-9, must stay below 1e-9). The strings printed in the papers must still be
+the ones the repeated run gives; only a printed rounding-level quantity (d.d x 10^-n, n >= 9) may differ.
+
+    python master_1204_tests.py --write-expected master_1204_expected.json
+writes the record from a full local run."""
 import os
 import re
 import sys
@@ -1225,9 +1229,9 @@ def t13_2():
                 f'and the closure audit: {wired}')
 
 
-T141_TERMS = ('Niroula', 'Khatiwada', 'Mankato', 'Tribhuvan', 'github.com', '807a63b', '2691584', '67fedbe')
-T141_EXTRA = ('Pratik', 'Prashant', 'Sujan', 'Minnesota State', 'Fianince', 'Pratikn03', 'a52ceea', '5045d00',
-              'd13f23b')
+T141_TERMS = ('Niroula', 'Khatiwada', 'Mankato', 'Tribhuvan', 'github.com', 'Pratikn03', 'Fianince', '807a63b',
+              '2691584', '67fedbe')                # the list of the second instruction of 4 December 2026
+T141_EXTRA = ('Pratik', 'Prashant', 'Sujan', 'Minnesota State', 'a52ceea', '5045d00', 'd13f23b')
 
 
 def _anon_scan(pdf):
@@ -1250,12 +1254,17 @@ def _anon_scan(pdf):
 def t14_1():
     """Anonymity leak scanner (double-blind copy only). The plan's rule: over all extracted text and the PDF
     metadata of Paper1_JEDC_anonymous_submission.pdf, zero matches of Niroula, Khatiwada, Mankato, Tribhuvan,
-    github.com, 807a63b, 2691584, 67fedbe and of the pattern \\b[0-9a-f]{7,40}\\b. The test is stricter in four ways:
+    github.com, Pratikn03, Fianince, 807a63b, 2691584, 67fedbe and of the pattern \\b[0-9a-f]{7,40}\\b. The test is stricter in four ways:
     terms are matched without regard to case and also after removing white space from the page text; the hash
     pattern is also applied without word boundaries to strings that contain a digit (a hash printed straight after
     a word has no boundary before it); further terms are searched (first names, the earlier withheld commit, the
     toolchain commits, the repository's name); and the terms are searched in the raw bytes of the file, where link
-    destinations and embedded file names are. The author field must be empty."""
+    destinations and embedded file names are. The author field must be empty.
+
+    The switch (second instruction): every source defines \\ifanonymous. In the three named sources it is false and
+    the identifiers are in its else branch; in the two anonymous sources it is true, every else branch is empty,
+    no term of the lists above is in the file, and the PDF prints "[redacted for blind review]" for each of the
+    four commit identifiers of the registration record."""
     text, meta, raw = _anon_scan(ANON)
     low_pages = [s.lower() for s in text]
     tight_pages = [re.sub(r'\s+', '', s) for s in low_pages]
@@ -1285,14 +1294,35 @@ def t14_1():
     named_kept = all(c in named for c in ('807a63b', '2691584', '67fedbe'))
     build = (HERE / 'build_short.py').read_text()
     wired = ("write_text(blind_1204.main_text(" in build and "write_text(blind_1204.supplement(" in build)
-    ok = not hits and not strict and not loose and author == '' and named_kept and wired
-    return ok, (f'{len(text)} pages; the plan\'s eight terms: {len(plan_hits)} with a match {plan_hits}; the plan\'s '
+    import blind_1204 as bl
+    wrap = r'\ifanonymous' + bl.REDACTED + r'\else'
+    src = {s: (HERE / (s + '.tex')).read_text() for s in ('Paper1_JEDC_main', 'Paper1_JEDC_online_supplement',
+                                                         'Paper1_Technical_Appendix', 'Paper1_JEDC_main_anon',
+                                                         'Paper1_JEDC_online_supplement_anon')}
+    named_src = [s for s in src if not s.endswith('_anon')]
+    anon_src = [s for s in src if s.endswith('_anon')]
+    sw_named = (all(r'\newif\ifanonymous\anonymousfalse' in src[s] and r'\anonymoustrue' not in src[s]
+                    for s in named_src)
+                and src['Paper1_JEDC_online_supplement'].count(wrap + r' \texttt{') == 6
+                and all(src[s].count(wrap + ' ') >= 2 for s in named_src))
+    empty_else = all(src[s].count(wrap) == src[s].count(wrap + r'\fi') for s in anon_src)
+    leaks_src = sorted({term for s in anon_src for term in T141_TERMS + T141_EXTRA if term.lower() in src[s].lower()})
+    sw_anon = (all(r'\newif\ifanonymous\anonymoustrue' in src[s] and r'\anonymousfalse' not in src[s]
+                   for s in anon_src)
+               and empty_else and not leaks_src and src['Paper1_JEDC_online_supplement_anon'].count(wrap) == 4)
+    redacted = sum(re.sub(r'\s+', ' ', s).count(bl.REDACTED) for s in text)
+    switch = sw_named and sw_anon and redacted == 4
+    ok = not hits and not strict and not loose and author == '' and named_kept and wired and switch
+    return ok, (f'{len(text)} pages; the plan\'s ten terms: {len(plan_hits)} with a match {plan_hits}; the plan\'s '
                 f'hash pattern: {len(strict)} strings {strict}; the same pattern without word boundaries: '
                 f'{len(loose)} more {loose}; further terms with a match: '
                 f'{ {k: v for k, v in hits.items() if k not in T141_TERMS} }; metadata keys {sorted(meta)}, author '
                 f'field empty: {author == ""}; redaction is the last pass on the anonymous copies in build_short.py: '
                 f'{wired}; the named supplement still prints the three commits (the fix is for the blind copy '
-                f'only): {named_kept}')
+                f'only): {named_kept}; switch \\ifanonymous: false with the identifiers in its else branch in the '
+                f'three named sources {sw_named}; true with empty else branches and no listed term in the two '
+                f'anonymous sources {sw_anon} (terms found in them: {leaks_src}); "[redacted for blind review]" '
+                f'printed {redacted} times in the anonymous PDF (4 commit identifiers)')
 
 
 TESTS = {'T1.1': t1_1, 'T1.2': t1_2, 'T2.1': t2_1, 'T3.1': t3_1, 'T3.2': t3_2, 'T4.1': t4_1, 'T4.2': t4_2,
@@ -1312,12 +1342,27 @@ if __name__ == '__main__':
         i = args.index('--expect')
         expected = json.loads(Path(args[i + 1]).read_text())['status']
         del args[i:i + 2]
-    failed, changed = False, []
+    record = None
+    if '--write-expected' in args:      # the record that --expect reads: the statuses of a full local run
+        i = args.index('--write-expected')
+        record = Path(args[i + 1])
+        del args[i:i + 2]
+    failed, changed, seen = False, [], {}
     for name in args or list(TESTS):
         ok, detail = TESTS[name]()
         status = ok if isinstance(ok, str) else ('PASS' if ok else 'FAIL')
         failed |= ok is False
+        seen[name] = status
         print(name, status, detail)
+    if record is not None:
+        if args:
+            raise SystemExit('--write-expected needs a full run')
+        record.write_text(json.dumps({
+            '_about': 'Statuses of the tests of the master revision plan (master_1204_tests.py), from a full local run '
+                      'with the Lean files compiled. The CI workflow runs the tests with --expect and fails if any '
+                      'status differs. A FAIL recorded here is a test that does not pass and is reported as such in '
+                      'the paper and in REVISION_LOG.md; it is recorded so that it cannot change silently.',
+            'status': seen}, indent=1) + '\n')
         if expected is not None and expected.get(name) != status:
             changed.append(f'{name}: recorded {expected.get(name)}, now {status}')
     if expected is not None:

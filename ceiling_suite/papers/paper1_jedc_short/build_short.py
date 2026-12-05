@@ -502,9 +502,10 @@ def main():
     print('stage3 split:', stage3_1129.STATS)
     doc = make_short.flagship_1129.retitle(doc)
     tech_doc = make_short.flagship_1129.retitle(tech_doc)
-    (HERE / (MAIN + '.tex')).write_text(main_tex)
-    (HERE / (TECH + '.tex')).write_text(tech_doc)
-    (HERE / (SUPP + '.tex')).write_text(doc)
+    import blind_1204  # Fix 14, second instruction: the named sources carry their identifiers inside \\ifanonymous ... \\fi
+    (HERE / (MAIN + '.tex')).write_text(blind_1204.switch_named(main_tex, 'main'))
+    (HERE / (TECH + '.tex')).write_text(blind_1204.switch_named(tech_doc, 'appendix'))
+    (HERE / (SUPP + '.tex')).write_text(blind_1204.switch_named(doc, 'supplement'))
     print(f'supplement: {n} references to the main text rewritten; {len(dropped)} uncited references dropped')
     companion_aux()
     for _ in range(3):
@@ -566,9 +567,10 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
             shutil.copy(HERE / f, dest / f)
     # double-blind copies for submission
     import anonymize_1129
-    import blind_1204  # Fix 14 of the master plan: the last pass on the double-blind copies, and on them only
-    (HERE / (MAIN + '_anon.tex')).write_text(blind_1204.main_text(anonymize_1129.main_text((HERE / (MAIN + '.tex')).read_text())))
-    (HERE / (SUPP + '_anon.tex')).write_text(blind_1204.supplement(improve_1203.anon_supplement(anonymize_1129.supplement(master_1204.anon_supplement_pre((HERE / (SUPP + '.tex')).read_text())))))
+    # Fix 14 of the master plan: blind_1204 is the last pass on the double-blind copies. They are made from the text
+    # without the switch (main_tex, doc), so the earlier anonymizing passes see what they always saw.
+    (HERE / (MAIN + '_anon.tex')).write_text(blind_1204.main_text(anonymize_1129.main_text(main_tex)))
+    (HERE / (SUPP + '_anon.tex')).write_text(blind_1204.supplement(improve_1203.anon_supplement(anonymize_1129.supplement(master_1204.anon_supplement_pre(doc)))))
     for _ in range(2):
         pdflatex(MAIN + '_anon')
         pdflatex(SUPP + '_anon')
