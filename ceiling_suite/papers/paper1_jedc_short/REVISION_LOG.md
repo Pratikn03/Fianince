@@ -1358,7 +1358,8 @@ $ python3 ceiling_suite/papers/paper1_jedc_short/lean_statements.py
 $ python3 make_short.py && python3 build_short.py           -> exit 0; problems: 0 in all four documents
    delivered: main 40 pages, supplement 82 pages, technical appendix 80 pages; anonymous copy written
 $ python3 test_jedc_audit_runner.py                          -> AUDIT SUMMARY: 76 / 76 CHECKS PASSED (100.0%)
-   (check 62, "every pre-specified test is in Table T3", passes: the nine rows are kept)
+   (check 62, "Every registered holdout outcome tabulated from the run's output file", passes; the nine rows of
+   Table T3 are kept, which T4.1 checks)
 $ python3 verify_taiwan_numbers.py                           -> claims 224, numbers 1115 (data values 993), uncovered 0, all ok: True
 $ python3 verify_episode_sources.py                          -> all facts found in their sources: True
 $ lake build                                                 -> exit 0; Build completed successfully (9081 jobs); 0 lines mentioning sorry
@@ -1386,4 +1387,65 @@ anonymous copy 122, Lean statements 138.
 
 **Status: T4.1 `RESOLVED-BY-TRANSPARENCY`; T12.1 not run (fallback to Option 1, documented); T12.2 `INTENTIONAL
 TRANSPARENCY EXCEPTION`.** Commit: `fix(paper1): Fix 12 - align holdout framing and post-hoc high-frequency empirical check`.
+
+## Fix 13, addendum: the concise summary in Section 7
+
+**What the instruction asks beyond commit `6911882c`.** The Technical Appendix section (T19), Propositions T19.1
+and T19.2 with proofs, `PublicationRevision77.lean` with its axioms file and note, the CI chain, the closure audit
+and the register of cited Lean declarations were in place, and T13.1 and T13.2 passed. The first pass had only a
+bare pointer in Section 7 ("Section T19 adds audits and repetition."), because the main text is at 40 pages. The
+instruction asks for a concise summary there.
+
+**The change.** The paragraph after Theorem 7.7 now reads:
+
+> Part (ii) is the group's best response to a fixed test, not an equilibrium with an optimizing supervisor;
+> part (iii) lets the supervisor optimize. Payoffs rest on the inventory equilibrium and a Kalman-filtering desk
+> (Lemma S9.2). Audits make tagging truthful exactly when the expected fine covers the routing gain; repetition
+> keeps a patient enough group separated (Section T19).
+
+- The first sentence is unchanged, word for word (audit check 60 protects it). A shorter draft of this addendum
+  had dropped "not an equilibrium with an optimizing supervisor"; check 60 failed on it in a trial build and the
+  sentence was restored.
+- The summary states the two results as the appendix proves them: truthful tagging is the unique best response
+  exactly when the expected fine per routed unit covers the private gain from the label gap (Proposition T19.1;
+  in the instruction's notation, audit probability p_a times fine F at least b_H times the gap), and under a
+  committed rule the group separates exactly when delta_S a_T (B - L) >= L (Proposition T19.2). "A patient enough
+  group" is that condition in words. No new claim is made in the main text.
+- Room: the paragraph grew by one line, and trial compiles gave 41 pages. One line was gained in the paragraph on
+  the institutional mapping of Section 7.8, same meaning: "on decentralized exchanges, where an owner can replace an
+  address at no cost;" -> "on decentralized exchanges, where replacing an address costs nothing;". Main text: 40
+  pages, 0 overfull boxes.
+
+**Files.** `enforcement_1204.py` (`MAIN_NEW`, `ROOM_OLD`, `ROOM_NEW`), `master_1204.py` (applies the second
+replacement).
+
+**Commands and output.**
+
+```
+$ python3 make_short.py && python3 build_short.py           -> exit 0
+$ python3 ceiling_suite/papers/paper1_jedc_short/lean_statements.py
+   499 cited; 499 found; missing []; not elaborated []; nonstandard {}; from source only 0
+$ python3 make_short.py && python3 build_short.py           -> exit 0; problems: 0 in all four documents
+   delivered: main 40 pages, supplement 82 pages, technical appendix 80 pages; anonymous copy written
+$ python3 test_jedc_audit_runner.py                          -> AUDIT SUMMARY: 76 / 76 CHECKS PASSED (100.0%)
+$ python3 verify_taiwan_numbers.py                           -> claims 224, numbers 1115 (data values 993), uncovered 0, all ok: True
+$ python3 verify_episode_sources.py                          -> all facts found in their sources: True
+$ lake build                                                 -> exit 0; Build completed successfully (9081 jobs); 0 lines mentioning sorry
+$ lean -DwarningAsError=true PublicationRevisionClosureAudit.lean
+   exit 0; theorems audited: 1981; nonstandard axioms: #[]
+$ python3 master_1204_tests.py
+T13.1 PASS fresh run: 400 economies, seed 20261204: True; checks A1-A6 all True, B1-B4 all True; zero-fine value
+      equals the closed form of Proposition S9.3 to 1.1e-16 and the three limits of the tag value hold: True; repeated
+      game at N = 1e+06, solved distance by discount factor: 0.001670 at 0.1, 0.001380 at 0.01, 0.001360 at 0.001,
+      0.001355 at 0.0001, one-shot optimum 0.001355: True; threshold grid: 456 points, disagreements 0; fresh run
+      equals the saved results: True; printed strings identical: True; pointers in Section 7 and the supplement: True
+T13.2 PASS Lean, all 19 statements: exit 0, 19 of 19 receipts with the standard axioms only; forbidden tokens in
+      the file: []; the theorems of the file are the ones cited: True; correspondence note: True; in the CI chain and
+      the closure audit: True
+```
+
+All other plan tests as in the Fix 12 addendum. Pages: main 40, supplement 82, Technical Appendix 80, SSRN 202,
+anonymous copy 122, Lean statements 138.
+
+**Status: complete. T13.1 PASS, T13.2 PASS.** Commit: `fix(paper1): Fix 13 - audit-penalty enforcement and repeated surveillance game`.
 

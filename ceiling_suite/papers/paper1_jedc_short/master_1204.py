@@ -347,6 +347,7 @@ def fix13_enforcement(main, supp, tech):
     who = 'fix13'
     m = enforcement_1204
     main = _sub(main, m.MAIN_OLD, m.MAIN_NEW, 1, who)
+    main = _sub(main, m.ROOM_OLD, m.ROOM_NEW, 1, who)
     supp = _sub(supp, m.SUPP_OLD, m.SUPP_NEW, 1, who)
     tech = _sub(tech, m.SCOPE_OLD, m.SCOPE_NEW, 1, who)
     tech = _sub(tech, m.NEWLEAN_ANCHOR, m.newlean_row() + m.NEWLEAN_ANCHOR, 1, who)

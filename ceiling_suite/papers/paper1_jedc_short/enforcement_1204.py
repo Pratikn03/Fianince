@@ -256,11 +256,22 @@ $B / \mathcal{{L}}$ & $1$ & $5$ & $20$ & $\infty$\\
     return out
 
 
-# Main text, Section 7, after the remark that follows Theorem 7.7: one short sentence. The main text is at its cap
-# of 40 pages: of eleven wordings tried in a scratch compile, only the two shortest kept 40 pages.
-MAIN_OLD = (r"The payoffs in both games rest on the inventory equilibrium and on a Kalman-filtering desk "
-            r"(Lemma~\ref{S-lem:payoffs}).")
-MAIN_NEW = MAIN_OLD + r" Section~\ref{T-app:enforcement} adds audits and repetition."
+# Main text, Section 7, after Theorem 7.7. Second instruction of 4 December 2026: a concise summary in Section 7 in
+# place of the bare pointer of the first pass ("Section T19 adds audits and repetition."). The sentence on part (ii)
+# ("best response to a fixed test, not an equilibrium with an optimizing supervisor") is kept word for word: audit
+# check 60 protects it. The main text is at its cap of 40 pages and the page has no line to spare, so one line is
+# gained in the paragraph on the institutional mapping (ROOM_OLD -> ROOM_NEW, same meaning); trial compiles showed
+# 41 pages without it and 40 with it.
+MAIN_OLD = (r"Part~(ii) is the group's best response to a fixed test, not an equilibrium with an optimizing "
+            r"supervisor; part~(iii) lets the supervisor optimize. The payoffs in both games rest on the inventory "
+            r"equilibrium and on a Kalman-filtering desk (Lemma~\ref{S-lem:payoffs}).")
+MAIN_NEW = (r"Part~(ii) is the group's best response to a fixed test, not an equilibrium with an optimizing "
+            r"supervisor; part~(iii) lets the supervisor optimize. Payoffs rest on the inventory equilibrium and a "
+            r"Kalman-filtering desk (Lemma~\ref{S-lem:payoffs}). Audits make tagging truthful exactly when the "
+            r"expected fine covers the routing gain; repetition keeps a patient enough group separated "
+            r"(Section~\ref{T-app:enforcement}).")
+ROOM_OLD = r"on decentralized exchanges, where an owner can replace an address at no cost;"
+ROOM_NEW = r"on decentralized exchanges, where replacing an address costs nothing;"
 
 # Supplement, after the discussion of Proposition S9.3. The supplement is at its cap of 82 pages; a longer sentence
 # with the bound itself took it to 83.
