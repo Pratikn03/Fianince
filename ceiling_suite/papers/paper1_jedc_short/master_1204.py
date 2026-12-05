@@ -63,6 +63,12 @@ Fix 11 The trailing-mean filter and the sign of the foreign response. A new Tech
        estimates (two horizons). The registered specification and every reported table are unchanged. The per-stock
        tests of the plan were run on 4 December 2026 on the development panel (2013-2016, fetched again; nothing
        later requested): the stationarity rule is met, the sign rule is not (stationarity_1204.py).
+Fix 12 (with Fix 4, second instruction of 4 December 2026) No pre-specified row leaves Table T3: each of its nine
+       rows gets a status (Completed; Inconclusive / Underpowered; Pending --- Not Yet Collected). Section 8.3
+       calls the registered holdout underpowered against feedback of the estimated size; its table stays word
+       for word. A post hoc on-chain illustration was considered and not run: what the public endpoints serve
+       is recorded by ceiling_suite/p1_empirics/onchain_pilot_probe.py and stated after Table T3
+       (status_1204.py).
 Fix 13 Audits with fines, and repeated surveillance. A new Technical Appendix section extends Proposition 7.6 and
        Theorem 7.7(iii). Proposition prop:auditfine: with audits of routed activity and an expected fine per routed
        unit, truthful tagging is the unique best response exactly when the expected fine covers the private gain
@@ -80,6 +86,7 @@ import improve_1203 as base
 import aggregation_1204
 import enforcement_1204
 import stationarity_1204
+import status_1204
 import hetimpact_1204
 import instruments_1204
 import lucas_1204
@@ -349,6 +356,14 @@ def fix13_enforcement(main, supp, tech):
     return main, supp, tech
 
 
+def fix12_status(main, supp, tech):
+    """Fixes 4 and 12, second instruction: a status for every row of Table T3; the holdout is called underpowered in
+    Section 8.3; the on-chain illustration that was considered and not run is recorded after Table T3."""
+    main = status_1204.main_text(main)
+    tech = status_1204.appendix(tech)
+    return main, supp, tech
+
+
 def apply(main, supp, tech):
     main, supp, tech = fix1_dates(main, supp, tech)
     main, supp, tech = fix2_self_contained(main, supp, tech)
@@ -362,4 +377,5 @@ def apply(main, supp, tech):
     main, supp, tech = fix10_aggregation(main, supp, tech)
     main, supp, tech = fix11_stationarity(main, supp, tech)
     main, supp, tech = fix13_enforcement(main, supp, tech)
+    main, supp, tech = fix12_status(main, supp, tech)
     return main, supp, tech

@@ -1284,3 +1284,106 @@ statements 138.
 **Status: complete. T11.1 PASS, T11.2 PASS, T11.3 does not pass (reported in the paper as not met).**
 Commit: `fix(paper1): Fix 11 - post-hoc placebo, stationarity, and IRF diagnostics`.
 
+## Fix 12 (with Fix 4), addendum: a status for every row, the holdout called underpowered, and the on-chain pilot that was not run
+
+**The authors' decisions in the second instruction.** Keep every pre-registered row of Table T3 (Hyperliquid,
+Binance, Korea) and label each row's status; log T4.1 as `RESOLVED-BY-TRANSPARENCY`. Keep the registered 2019-2023
+holdout table word for word; frame Section 8 as the 2013-2016 calibration plus an honestly reported underpowered
+holdout; log T12.2 as `INTENTIONAL TRANSPARENCY EXCEPTION`. Attempt a post hoc high-frequency on-chain pilot from
+public endpoints only; if the data cannot be had cleanly, fall back to Option 1 and say why.
+
+**1. Table T3 (Technical Appendix, every pre-specified test).** A fifth column, Status, with three labels; the four
+existing cells of every row are unchanged; the caption says that the column was added on 4 December 2026 after the
+outcomes were known, that no row is omitted, and that no statement in the main text or the supplement relies on a
+pending or void row.
+
+| Row | Status |
+|---|---|
+| CFTC positions (8 tests) | Completed |
+| Noise injection (2 tests) | Completed |
+| Binance class ratios (11 registered tests; 2 exploratory checks) | Completed |
+| Taiwan calibration | Completed |
+| Taiwan holdout | Inconclusive / Underpowered |
+| Binance perpetuals | Inconclusive / Underpowered |
+| Korea short-sale ban | Inconclusive / Underpowered |
+| Binance futures metrics | Pending --- Not Yet Collected |
+| Hyperliquid wallets (2 tests) | Pending --- Not Yet Collected |
+
+**2. Section 8.3.** After the sentence with the power figures ("their power was therefore about 10% and 4%."), one
+sentence: "The holdout is underpowered against feedback of this size." The sentence with the figures is kept whole
+(the Taiwan number verifier matches it). Table S5 and every registered quote are unchanged. The abstract and the
+introduction make no empirical claim that rests on the holdout (T4.2 PASS, unchanged).
+
+**3. The on-chain pilot: attempted, not run, fallback to Option 1.**
+
+```
+$ python3 ceiling_suite/p1_empirics/onchain_pilot_probe.py
+ -> results/onchain_pilot_probe_20261204.json   made 2026-12-04T22:54:31Z
+    sha256 4b172c276c11e9e180db0e4394e843d399bc8712363312dfd8d1b688e02b7e90
+ dYdX v4 public indexer, market tape BTC-USD: HTTP 200; fields createdAt, createdAtHeight, id, price, side, size,
+   type; trader identity field: False; 4,936 trades a day at the sampled rate
+ dYdX v4 fills without an address: HTTP 400 (fills with identity are served for one address at a time)
+ dYdX v4 market-making vault: 268 markets, equity 4,437.29 USD in the BTC market (230,786 USD in all), no address field
+ Hyperliquid archive of historical fills, bucket listing without an account: HTTP 403
+   "Anonymous users cannot invoke requests against Requester Pays buckets"
+ Hyperliquid trades: not requested
+```
+
+The pilot the instruction describes needs every fill with the trader behind it, so that fills can be put into
+classes, for 7 to 30 days and at least 100,000 fills. The public dYdX tape has no trader identity and about 4,900
+BTC trades a day (30 days would give about 148,000 trades, without classes); identity is served only address by
+address; the one class that could be identified, the vault, is too small to carry a test. Hyperliquid's history
+needs a paying account, which the instruction's rule ("only if cleanly downloadable from public endpoints")
+excludes, and its recent trades fall inside the collection window of the registered wallet test (H1), which may not
+be analysed before 10 December 2026. **No data set was downloaded and nothing was analysed. No on-chain result
+enters the paper.** The Technical Appendix says this in one paragraph after Table T3 ("A high-frequency on-chain
+illustration that was not run"), with the two figures (about 4,900 trades a day; about $4,400 of vault equity).
+
+*Disclosure.* Before the probe script was written, one request to Hyperliquid's public `recentTrades` endpoint
+returned 10 live trades, which fall inside the H1 window. Only the field names and the time span of the response
+were printed; no price, size, side or address was read into an analysis, and nothing was saved. The probe script
+makes no such request. The H1 and P1H counters read 0 and no file of the registered tests was touched.
+
+**Files.** `status_1204.py` (labels, caption, the Section 8.3 sentence, the paragraph on the pilot, read from the
+probe record), `master_1204.py` (`fix12_status`, applied last), `onchain_pilot_probe.py` and its record,
+`master_1204_tests.py` (T4.1, T12.1, T12.2 return the statuses below when their conditions hold, and FAIL
+otherwise).
+
+**Commands and output.**
+
+```
+$ python3 make_short.py && python3 build_short.py           -> exit 0
+$ python3 ceiling_suite/papers/paper1_jedc_short/lean_statements.py
+   499 cited; 499 found; missing []; not elaborated []; nonstandard {}; from source only 0
+$ python3 make_short.py && python3 build_short.py           -> exit 0; problems: 0 in all four documents
+   delivered: main 40 pages, supplement 82 pages, technical appendix 80 pages; anonymous copy written
+$ python3 test_jedc_audit_runner.py                          -> AUDIT SUMMARY: 76 / 76 CHECKS PASSED (100.0%)
+   (check 62, "every pre-specified test is in Table T3", passes: the nine rows are kept)
+$ python3 verify_taiwan_numbers.py                           -> claims 224, numbers 1115 (data values 993), uncovered 0, all ok: True
+$ python3 verify_episode_sources.py                          -> all facts found in their sources: True
+$ lake build                                                 -> exit 0; Build completed successfully (9081 jobs); 0 lines mentioning sorry
+$ lean -DwarningAsError=true PublicationRevisionClosureAudit.lean
+   exit 0; theorems audited: 1981; nonstandard axioms: #[]
+$ python3 master_1204_tests.py
+T4.1 RESOLVED-BY-TRANSPARENCY Table T3: 9 rows, every row labelled True, labels printed in the PDF True, counts
+     {'Completed': 4, 'Inconclusive / Underpowered': 3, 'Pending --- Not Yet Collected': 2}; hits in the main text {}
+     and in the supplement {} (both must be empty: True); hits in the Technical Appendix ... all on the pages of the
+     section of Table T3 (appendix pages [16, 17]): True. The plan's first rule (0 hits everywhere) is not met, by
+     the authors' decision to keep every row
+T12.1 NOT RUN - FALLBACK TO OPTION 1 probe record of 4 December 2026: public tape fields [...] (trader identity:
+     False; about 4,900 trades a day in the BTC market); fills without an address: HTTP 400; market-making vault
+     equity in that market about 4,400 USD; the other venue's archive: HTTP 403, requester pays True; registered
+     wallet record sealed (counters H1 0, P1H 0): True; the appendix states that the illustration was not run, with
+     the two figures: True. No pilot was run; no power, root, impact or lead-lag statistic exists
+T12.2 INTENTIONAL TRANSPARENCY EXCEPTION holdout tests with power below 80% left in the file: 2 (the registered
+     statistic and the reverse-causality check; power 0.10 and 0.04 by the post hoc simulation), kept word for word
+     by the authors' decision: table in the supplement True; power printed in Section 8.3 True and beside the table
+     True; Section 8.3 calls the holdout underpowered True; Table T3 labels it "Inconclusive / Underpowered" True
+```
+
+All other plan tests as in the Fix 11 addendum. Pages: main 40, supplement 82, Technical Appendix 80, SSRN 202,
+anonymous copy 122, Lean statements 138.
+
+**Status: T4.1 `RESOLVED-BY-TRANSPARENCY`; T12.1 not run (fallback to Option 1, documented); T12.2 `INTENTIONAL
+TRANSPARENCY EXCEPTION`.** Commit: `fix(paper1): Fix 12 - align holdout framing and post-hoc high-frequency empirical check`.
+

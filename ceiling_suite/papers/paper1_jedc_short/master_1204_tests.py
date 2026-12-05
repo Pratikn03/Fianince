@@ -37,8 +37,34 @@ def _same_numbers(fresh, saved, rel=1e-6):
         if isinstance(x, bool) or isinstance(y, bool):
             return x == y
         if isinstance(x, (int, float)) and isinstance(y, (int, float)):
-            return abs(x - y) <= rel * max(abs(x), abs(y), 1e-12)
+            # a quantity at rounding level (a largest gap of order 1e-16) depends on the library version: both
+            # values must stay below 1e-9; every other number must agree to the relative tolerance
+            return abs(x - y) <= rel * max(abs(x), abs(y), 1e-12) or (abs(x) < 1e-9 and abs(y) < 1e-9)
         return x == y
+    return same(fresh, saved)
+
+
+_ROUNDING = re.compile(r'^\d(\.\d+)? \\times 10\^\{-(\d+)\}$')
+
+
+def _same_strings(fresh, saved):
+    """The printed strings of a fresh run against those of the saved run. Locally: identical. In the CI workflow a
+    string may differ only if both versions print a rounding-level quantity (d.d x 10^-n with n >= 9), which depends
+    on the library version; every other string must be identical."""
+    if not CI_MODE:
+        return fresh == saved
+
+    def same(a, b):
+        if isinstance(a, dict) and isinstance(b, dict):
+            return set(a) == set(b) and all(same(a[k], b[k]) for k in a)
+        if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+            return len(a) == len(b) and all(same(u, v) for u, v in zip(a, b))
+        if a == b:
+            return True
+        if isinstance(a, str) and isinstance(b, str):
+            ma, mb = _ROUNDING.match(a), _ROUNDING.match(b)
+            return bool(ma and mb and int(ma.group(2)) >= 9 and int(mb.group(2)) >= 9)
+        return False
     return same(fresh, saved)
 
 
@@ -190,7 +216,18 @@ T41_TERMS = {'Hyperliquid': r'Hyperliquid', 'Dec 10, 2026': r'Dec(?:ember)?\.? 1
 def t4_1():
     """The plan's search of Paper1_SSRN.pdf for tests without analysed data: Hyperliquid, the two opening dates,
     0/30 (also written "0 of 30"), void and collecting, as whole words ("avoiding" is not a hit). Hits are counted
-    separately for the main text, the Online Supplement and the Technical Appendix. PASS needs 0 in all three."""
+    separately for the main text, the Online Supplement and the Technical Appendix.
+
+    The plan's first rule was 0 hits in all three parts. The authors' decision of 4 December 2026 (second
+    instruction) is that no pre-specified row is removed, so the rule cannot be met and the test never reports
+    PASS. It reports RESOLVED-BY-TRANSPARENCY when all of the following hold, and FAIL otherwise:
+      (a) Table T3 of the Technical Appendix has its nine rows, and every row carries one of the three labels
+          (Completed; Inconclusive / Underpowered; Pending --- Not Yet Collected), in the tex and in the PDF;
+      (b) the main text and the Online Supplement have no hit at all, so no statement there rests on a pending or
+          void row;
+      (c) every hit in the Technical Appendix is on a page of the section that holds Table T3 (the pages are
+          reported)."""
+    import status_1204
     n = {s: len(pypdf.PdfReader(str(DELIVERED / (s + '.pdf'))).pages)
          for s in ('Paper1_JEDC_main', 'Paper1_JEDC_online_supplement', 'Paper1_Technical_Appendix')}
     text = pages(SSRN)
@@ -205,8 +242,28 @@ def t4_1():
                 if k:
                     found.setdefault(term, []).append(i + 1)
         hits[part] = found
-    ok = not any(hits.values())
-    return ok, f'hits by part (term: pages within the part): {hits}'
+    rows = status_1204.facts((HERE / 'Paper1_Technical_Appendix.tex').read_text())
+    labelled = len(rows) == 9 and all(s in status_1204.LABELS for _, s in rows)
+    flat = re.sub(r'\s+', '', ''.join(parts['appendix']))
+    printed = all(re.sub(r'\s+', '', lab.replace('---', '—')) in flat for lab in status_1204.LABELS)
+    counts = {lab: sum(1 for _, s in rows if s == lab) for lab in status_1204.LABELS}
+    clean = not hits['main'] and not hits['supplement']
+    flats = [re.sub(r'\s+', '', s) for s in parts['appendix']]
+    marks = ('Everypre-specifiedtesttiedtothemodel', 'TestDataRegisteredStatusOutcome',
+             'Ahigh-frequencyon-chainillustrationthatwasnotrun')      # the heading, the table, the note after it
+    allowed = sorted({max(i for i, s in enumerate(flats) if mark in s) + 1 for mark in marks
+                      if any(mark in s for s in flats)})
+    hit_pages = sorted({q for pp in hits['appendix'].values() for q in pp})
+    inside = len(allowed) >= 2 and all(q in allowed for q in hit_pages)
+    ok = labelled and printed and clean and inside
+    status = 'RESOLVED-BY-TRANSPARENCY' if ok else False
+    return status, (f'Table T3: {len(rows)} rows, every row labelled {labelled}, labels printed in the PDF {printed}, '
+                    f'counts {counts}; hits in the main text {hits["main"]} and in the supplement '
+                    f'{hits["supplement"]} (both must be empty: {clean}); hits in the Technical Appendix, where '
+                    f'the table and the registered specifications are (term: pages within the appendix): '
+                    f'{hits["appendix"]}; all on the pages of the section of Table T3 (its heading, the table and the '
+                    f'note after it: appendix pages {allowed}): {inside}. The plan\'s first rule (0 hits everywhere) is not met, by the authors\' '
+                    f'decision to keep every row')
 
 
 def t4_2():
@@ -432,7 +489,7 @@ def t6_1():
         fresh = json.loads(out.read_text())
         stdout = dict(line.split()[1:3] for line in run.stdout.splitlines() if line.startswith('TABLE '))
     worst = max(abs(float(stdout[k]) - v) / abs(v) for k, v in saved['table'].items())
-    same_strings = r.strings(fresh['table']) == r.strings(saved['table'])
+    same_strings = _same_strings(r.strings(fresh['table']), r.strings(saved['table']))
     norm = lambda t: re.sub(r'\s+', ' ', t.replace('\u2212', '-'))
     main = norm(' '.join(pages(DELIVERED / 'Paper1_JEDC_main.pdf')))
     s = r.strings()
@@ -597,7 +654,7 @@ def t8_1():
     a = got['fresh']['T8_1']
     numeric = (a['largest_at_1e13'] < 1e-10 and a['largest_at_infinity'] == 0.0
                and all(r['bound_holds'] for r in a['rows']) and a['passed'])
-    same = m.strings(got['fresh']) == m.strings()
+    same = _same_strings(m.strings(got['fresh']), m.strings())
     lean_ok, lean = _lucas_lean(('rigid_bound', 'rigid_bound_four', 'rigid_limit'))
     paper_ok, paper = _lucas_in_paper()
     ok = numeric and same and lean_ok and paper_ok
@@ -620,7 +677,7 @@ def t8_2():
     eA, eB = b['economies']['A'], b['economies']['B']
     numeric = (b['pre_policy_kl_rate'] == 0.0 and b['pre_policy_kernel_difference'] == 0.0 and b['budget_gap'] > 0.1
                and eA['q_pre'] == eB['q_pre'] and eA['b'] != eB['b'] and max(eA['residual'], eB['residual']) < 1e-12)
-    same = m.strings(got['fresh']) == m.strings()
+    same = _same_strings(m.strings(got['fresh']), m.strings())
     lean_ok, lean = _lucas_lean(m.LEAN_NAMES)
     ok = numeric and same and lean_ok
     return ok, (f'pre-policy divergence rate {b["pre_policy_kl_rate"]}, kernel difference '
@@ -686,7 +743,7 @@ def t9_1():
         return False, got['error']
     a = got['fresh']['T9_1']
     numeric = a['passed'] and a['largest_difference'] <= 1e-12 and all(x['same_count'] for x in a['dealer'])
-    same = m.strings(got['fresh']) == m.strings()
+    same = _same_strings(m.strings(got['fresh']), m.strings())
     lean_ok, lean = _lean_revision(75, m.LEAN_NAMES)
     paper_ok, paper = _het_in_paper()
     ok = numeric and same and lean_ok and paper_ok
@@ -719,7 +776,7 @@ def t9_2():
                           and v['smallest_root_modulus'] > 1, budget=v['budget'], max_abs_z=v['max_abs_z'])
     numeric = (not c['dry_run'] and c['passed'] and (c['reps'], c['T'], c['seed']) == (400, 20000, 20261204)
                and all(r['signs'] and r['exists'] and r['budget'] < 1 and r['max_abs_z'] < 4 for r in rows.values()))
-    same = m.strings(got['fresh']) == m.strings()
+    same = _same_strings(m.strings(got['fresh']), m.strings())
     ok = numeric and printed and same
     return ok, ('; '.join(f'{n}: signs {r["signs"]}, stationary law {r["exists"]}, budget {r["budget"]:.6f}, largest '
                           f'|z| {r["max_abs_z"]:.3f} (limit 4)' for n, r in rows.items())
@@ -799,7 +856,7 @@ def t10_1():
     fold = f['passed'] and all(row['V_over_sF2'] < 2 for row in f['rows']) and f['rows'][-1]['S_star'] < 1
     checks = fresh['part_a']['passed'] and fold
     same_numbers = _same_numbers(fresh, saved)
-    same = m.strings(fresh) == m.strings()
+    same = _same_strings(m.strings(fresh), m.strings())
     lean_ok, lean = _lean_revision(76, m.LEAN_NAMES)
     paper_ok, paper = _agg_in_paper()
     comps = '; '.join(f"half-life {x['half_life']}: panel {x['panel']['U_hat']:.3g} (s.e. {x['bootstrap_se']:.2g}, "
@@ -875,7 +932,7 @@ def t11_1():
     a1 = got['local']['A1']
     v = {k: a1[k]['sum_a']['mean'] for k in ('rw_differenced', 'wn_trailing', 'rw_trailing')}
     rule = abs(v['rw_differenced']) < 0.02 and a1['T11_1_passed']
-    same = m.strings(got['local'], got['horizon']) == m.strings()
+    same = _same_strings(m.strings(got['local'], got['horizon']), m.strings())
     tech = (HERE / 'Paper1_Technical_Appendix.tex').read_text()
     section = m.tex_section() in tech
     pointers = (m.MAIN_NEW in (HERE / 'Paper1_JEDC_main.tex').read_text()
@@ -999,42 +1056,61 @@ def t11_3():
 
 
 def t12_1():
-    """Path A of Fix 12: a powered test on high-frequency tagged data (ex-ante power of at least 80% for the primary
-    statistic and the reverse-causality check, and an insignificant lead-lag check). The only record of trades tagged
-    by trader at high frequency in the repository is the one of the registered Test H1 (wallet-tagged trades on 30
-    Hyperliquid perpetuals), which the registered test P1H will use. (The Binance class ratios are five-minute
-    position ratios, not tagged flow; their registered tests are in the paper.) Both are sealed: their counters read 0, H1's analysis cannot
-    open before 10 December 2026, and no trade of the record may be read before that. The test is therefore not run
-    and does not pass. It checks the lock, and that no power statement at 80% exists for P1H."""
+    """Path A of Fix 12: a powered test on high-frequency tagged data. Second instruction of 4 December 2026: the
+    authors allowed a post hoc on-chain pilot from public endpoints, with a clean fallback to the calibration and
+    the registered holdout if the data cannot be had. The endpoints were asked once (onchain_pilot_probe.py; the
+    record holds no trade). The test never reports PASS. It reports NOT RUN - FALLBACK TO OPTION 1 when the record
+    shows why the pilot cannot be built (the public tape has no trader identity; fills with identity need an
+    address; the historical archive of the other venue needs a paying account), the registered wallet record is
+    still sealed, and the Technical Appendix says in words that the illustration was not run; FAIL otherwise."""
     import json
+    import status_1204
     root = HERE.parents[2]
     h1 = json.loads((root / 'thesis/checks/prereg/H1_unlock.json').read_text())['opens']
     p1h = json.loads((root / 'ceiling_suite/p1_empirics/P1H_unlock.json').read_text())['opens']
-    spec = (root / 'ceiling_suite/p1_empirics/P1H_spec.md').read_text()
-    return False, (f'NOT RUN: the only record of trades tagged by trader at high frequency in the repository is the sealed '
-                   f'record of the registered Test H1, to be used by the registered test P1H (counters: H1 {h1}, P1H {p1h}; both '
-                   f'0: {h1 == 0 and p1h == 0}); it cannot be opened before 10 December 2026 and was not read. The '
-                   f'registered P1H specification states a power figure: {"power" in spec.lower()}; it has a '
-                   f'self-test on synthetic markets only, so ex-ante power of 80% is not established. Other new '
-                   f'data are a proposal for the authors and were not fetched.')
+    f = status_1204.probe_facts()                      # asserts the three facts of the record
+    n_main = len(pypdf.PdfReader(str(DELIVERED / 'Paper1_JEDC_main.pdf')).pages)
+    n_supp = len(pypdf.PdfReader(str(DELIVERED / 'Paper1_JEDC_online_supplement.pdf')).pages)
+    flat = re.sub(r'\s+', '', ''.join(pages(SSRN)[n_main + n_supp:]))
+    said = ('Ahigh-frequencyon-chainillustrationthatwasnotrun' in flat and 'Noon-chainresultentersthepaper' in flat
+            and f"{f['per_day']:,}" in flat and f"{f['btc_equity']:,}" in flat)
+    sealed = h1 == 0 and p1h == 0
+    ok = said and sealed
+    return ('NOT RUN - FALLBACK TO OPTION 1' if ok else False,
+            f'probe record of 4 December 2026: public tape fields {f["fields"]} (trader identity: {f["identity"]}; '
+            f'about {f["per_day"]:,} trades a day in the BTC market); fills without an address: HTTP '
+            f'{f["fills_status"]}; market-making vault equity in that market about {f["btc_equity"]:,} USD; the '
+            f'other venue\'s archive: HTTP {f["archive_status"]}, requester pays {f["requester_pays"]}; registered '
+            f'wallet record sealed (counters H1 {h1}, P1H {p1h}): {sealed}; the appendix states that the '
+            f'illustration was not run, with the two figures: {said}. No pilot was run; no power, root, impact or '
+            f'lead-lag statistic exists')
 
 
 def t12_2():
-    """Path B of Fix 12: no holdout hypothesis test with power below 80% left in Paper1_SSRN.pdf. The authors' rule
-    for this revision is that no result is removed, so the registered holdout table and its two tests stay, with
-    their power printed beside them. The test does not pass; it checks that the table and the power figures are in
-    the file."""
+    """Path B of Fix 12: no holdout hypothesis test with power below 80% left in Paper1_SSRN.pdf. The authors'
+    decision (second instruction of 4 December 2026) is that the registered holdout table stays word for word.
+    The plan's first rule is therefore not met and the test never reports PASS. It reports INTENTIONAL
+    TRANSPARENCY EXCEPTION when the table is in the supplement, its power is printed in Section 8.3 and beside the
+    table, Section 8.3 calls the holdout underpowered, and Table T3 labels the holdout Inconclusive /
+    Underpowered; FAIL otherwise."""
+    import status_1204
     n_main = len(pypdf.PdfReader(str(DELIVERED / 'Paper1_JEDC_main.pdf')).pages)
     n_supp = len(pypdf.PdfReader(str(DELIVERED / 'Paper1_JEDC_online_supplement.pdf')).pages)
     text = [re.sub(r'\s+', '', s) for s in pages(SSRN)]
     main, supp = ''.join(text[:n_main]), ''.join(text[n_main:n_main + n_supp])
     table = 'EveryregisteredoutcomeoftheTaiwanholdout' in supp
     power_main = 'theirpowerwasthereforeabout10%and4%' in main
+    under = 'Theholdoutisunderpoweredagainstfeedbackofthissize' in main
     power_supp = 'power of 0.10 and 0.04'.replace(' ', '') in supp
-    return False, (f'holdout tests with power below 80% left in the file: 2 (the registered statistic and the '
-                   f'reverse-causality check; power 0.10 and 0.04 by the post hoc simulation); the registered table '
-                   f'is kept by the authors\' rule that no result is removed: table in the supplement {table}; '
-                   f'power printed in Section 8.3 {power_main} and beside the table {power_supp}')
+    rows = dict(status_1204.facts((HERE / 'Paper1_Technical_Appendix.tex').read_text()))
+    label = rows.get('Taiwan holdout') == status_1204.INCONCLUSIVE
+    ok = table and power_main and under and power_supp and label
+    return ('INTENTIONAL TRANSPARENCY EXCEPTION' if ok else False,
+            f'holdout tests with power below 80% left in the file: 2 (the registered statistic and the '
+            f'reverse-causality check; power 0.10 and 0.04 by the post hoc simulation), kept word for word by '
+            f'the authors\' decision: table in the supplement {table}; power printed in Section 8.3 {power_main} '
+            f'and beside the table {power_supp}; Section 8.3 calls the holdout underpowered {under}; Table T3 '
+            f'labels it "{rows.get("Taiwan holdout")}" {label}')
 
 
 _ENF = {}
@@ -1112,7 +1188,7 @@ def t13_1():
     checks = all(a['checks'].values()) and all(b['checks'].values()) and fresh['T13_1_passed']
     limits = a['checks']['A5'] and a['checks']['A6'] and b['checks']['B3']
     same_numbers = _same_numbers(fresh, saved)
-    same = m.strings(fresh) == m.strings()
+    same = _same_strings(m.strings(fresh), m.strings())
     paper_ok, paper = _enf_in_paper()
     myo = b['myopic_limit'][0]
     path = ', '.join(f"{x['distance']:.6f} at {x['dS']:g}" for x in myo['path'])
