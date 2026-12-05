@@ -1665,3 +1665,105 @@ copies). The third line is removed in the next commit and the file has the two l
 **PASS:** 31 files removed, none referenced by a workflow, a build script, the audit or a test; no tracked LaTeX
 intermediate remains; both attribute rules apply. The full release gate is run on the cleaned tree in the next
 entry.
+
+## Sign-off mark for the material of 4 December (new pass `signoff_1204.py`)
+
+Found while preparing the release gate: the main text still said "All authors approved the final manuscript",
+with `ssrn_1202.AUTHORS_CHECKED_1129 = True`. That flag was confirmed by the first author on 3 December 2026. All
+the material of this plan was written on 4 December with an AI tool, after that confirmation, and no author has
+checked it. The authors' rule is that results they have not checked stay marked.
+
+- New pass `signoff_1204.py` with `AUTHORS_CHECKED_1204 = False`, applied last by `master_1204.apply`.
+- Main text, author contributions: "All authors approved the final manuscript." now reads "All authors approved
+  the manuscript of 3 December 2026; approval of the material of 4 December (AI declaration below) is pending."
+- Main text, AI declaration, one sentence added: "Material added or revised on 4 December 2026 (Technical Appendix
+  Sections T12-T19 and the Status column of Table T3, with the passages here and in the Online Supplement that
+  report them) was drafted with an AI tool and is still being checked by the authors."
+- Supplement, "Research use of AI tools": "the authors reviewed the output (Main Declarations)" now reads "the
+  authors reviewed the output up to 3 December 2026; what they have not yet checked is listed in the Main
+  Declarations."
+- Audit check 83 (new) fails unless the three sentences agree with the flag.
+- When the first author says the authors have read the material, set the flag to `True`; the three sentences
+  return to their earlier form. A trial compile gave 40 pages for the main text with the mark (a first, longer
+  wording gave 41 and was shortened).
+
+## Final release gate on the cleaned tree (Part E of the second instruction)
+
+Run on the tree after the cleanup commits `a82154ac` and `88c553bd`, with the sign-off pass above. One command
+(`REPRODUCE=1 PLAN_ARGS="--expect master_1204_expected.json" fullseq.sh`, the same sequence as for every fix, with
+every script of the plan re-run from its seeds). Raw output:
+
+```
+make exit 0
+build exit 0
+delivered: main 40 pages, supplement 82 pages, technical appendix 80 pages; anonymous copy written
+lean_statements exit 0
+499 cited; 499 found; missing []; not elaborated []; nonstandard {}; from source only 0
+make exit 0
+build exit 0
+Paper1_JEDC_main problems: 0
+Paper1_JEDC_online_supplement problems: 0
+Paper1_Technical_Appendix problems: 0
+Paper1_Lean_Statements problems: 0
+delivered: main 40 pages, supplement 82 pages, technical appendix 80 pages; anonymous copy written
+audit exit 0
+AUDIT SUMMARY: 83 / 83 CHECKS PASSED (100.0%)
+taiwan exit 0
+claims 224, numbers 1115 (data values 993), uncovered 0, all ok: True
+episode exit 0
+all facts found in their sources: True
+lake build exit 0; Build completed successfully (9081 jobs).; lines mentioning sorry: 0
+closure audit exit 0
+theorems audited: 1981; nonstandard axioms: #[]
+tests exit 0
+T1.1 PASS    T1.2 PASS    T2.1 PASS    T3.1 PASS    T3.2 PASS
+T4.1 RESOLVED-BY-TRANSPARENCY    T4.2 PASS
+T5.0 PASS    T5.1 FAIL    T5.2 REPORTED - 6 OF 32 INTERVALS STEEPER THAN THE EXPONENT    T5.3 PASS
+T6.1 PASS    T6.2 PASS    T7.1 PASS    T8.1 PASS    T8.2 PASS    T9.1 PASS    T9.2 PASS    T10.1 PASS
+T11.1 PASS   T11.2 PASS   T11.3 FAIL
+T12.1 NOT RUN - FALLBACK TO OPTION 1    T12.2 INTENTIONAL TRANSPARENCY EXCEPTION
+T13.1 PASS   T13.2 PASS   T14.1 PASS
+statuses that differ from the record: none
+sequence finished
+```
+
+| Gate item | Result |
+|---|---|
+| E.1 Lean: `lake build` | exit 0, 9081 jobs, 0 lines mentioning `sorry` |
+| E.1 Lean: closure audit of Revisions 35-77 (`-DwarningAsError=true`) | exit 0; 1981 theorems; nonstandard axioms `#[]` |
+| E.1 Lean: `lean_statements.py` | 499 cited, 499 found, 0 missing, 0 nonstandard |
+| E.1 Lean: older package with warnings as errors | **EXCEPTION**, see the entry "Lean gate with warnings as errors": 8 of 157 older modules stop on 14 `push_neg` deprecation notices |
+| E.2 `master_1204_tests.py`, all scripts re-run from their seeds | exit 0; all 27 statuses equal to `master_1204_expected.json` |
+| E.2 `verify_taiwan_numbers.py` | 224 claims, 1115 numbers, 0 uncovered |
+| E.2 `verify_episode_sources.py` | all facts found in their sources |
+| E.3 PDFs from the cleaned tree | main 40 pp (cap 40), supplement 82, Technical Appendix 80, `Paper1_SSRN.pdf` 202, anonymous copy 122, main and supplement 122, Lean statements 138; 0 LaTeX problems; 0 `??`; audit 83 / 83 |
+| E.3 one date | every title page prints "December 2026"; the four compiled PDFs were made in one run (4 December 2026, 21:09:03 to 21:09:19 CST); the three bound files carry no creation date |
+| E.4 T14.1 | PASS: 0 matches in text and metadata of the 122-page blind copy |
+| E.5 CI | every commit of the plan so far is green, table below; the run for the commit of this entry is recorded in the handoff |
+
+**Tests that do not pass, as they stand in the paper:** T5.1 FAIL (in part), T11.3 FAIL, T12.1 not run, T5.2
+reported with 6 of 32 intervals steeper than the exponent; T4.1 and T12.2 are the authors' transparency decisions.
+None of these changed in the gate.
+
+CI runs on `main` (`gh run list --workflow ci.yml`), all `completed success`:
+
+| Run | ID | Commit | What |
+|---|---|---|---|
+| #636 | 47397828067 | `9cb207bd` | Fix 9 (pre-flight) |
+| #637 | 47424882318 | `9d41a5db` | Fix 5 addendum, run 3 |
+| #638 | 47427108456 | `b4b322ec` | Fix 10 |
+| #639 | 47431839577 | `85672029` | Fix 11 |
+| #640 | 47432148031 | `80254ea0` | Fix 12 |
+| #641 | 47435729710 | `6911882c` | Fix 13 |
+| #642 | 47437381330 | `d9ec2962` | Fix 14 |
+| #643 | 47451900301 | `87cbe730` | Fix 10 addendum |
+| #644 | 47462940107 | `ba0ea048` | Fix 5 addendum 2 |
+| #645 | 47464992368 | `5e162a02` | Fix 11 addendum |
+| #646 | 47466639583 | `5d496e54` | Fix 12 addendum |
+| #647 | 47468207585 | `8ffeeded` | Fix 13 addendum |
+| #648 | 47470614903 | `8ea9230c` | Fix 14 addendum; first run with the plan tests and the scanner as a CI step |
+| #649 | 47471037207 | `a82154ac` | cleanup |
+| #650 | 47471093181 | `88c553bd` | `.gitattributes` correction |
+
+The review reports of the AI panel that follows this gate are kept out of the repository
+(`.gitignore`: `BLIND_PANEL_REVIEW_ROUND*.md`).

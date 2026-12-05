@@ -1,0 +1,51 @@
+"""Author sign-off for the material of the master revision plan (4 December 2026).
+
+The authors' rule: results the authors have not checked stay marked that way. The earlier flags
+(sharpen_1127.AUTHORS_CHECKED_1127, revision_1128.AUTHORS_CHECKED_1128, ssrn_1202.AUTHORS_CHECKED_1129) cover the
+manuscript up to 3 December 2026; the first author confirmed them for all three authors.
+
+Everything the plan added or revised was written on 4 December 2026 with an AI tool, after that confirmation:
+Sections T-app:thm74audit to T-app:enforcement of the Technical Appendix (the audit of the Lean statements of
+Theorem 7.4, the post hoc noise analysis, the institutional mapping, trading rules that respond to policy,
+class-specific price impact, daily estimates and feedback inside the day, the trailing-mean filter and the sign of
+the foreign response, audits with fines and repeated surveillance), the Status column of Table T3 and the paragraph
+after it, and the passages of the main text and of the Online Supplement that report them.
+
+AUTHORS_CHECKED_1204 stays False until the first author says the authors have read and checked that material.
+While it is False the main text says that approval of the 4 December material is pending, the AI declaration lists
+the material, and the supplement points there. Set it to True only on the first author's word; the three
+substitutions below then leave the text as it was.
+
+Applied last by master_1204.apply. Audit check 83 guards it.
+"""
+
+AUTHORS_CHECKED_1204 = False
+
+APPROVAL_OLD = r"All authors approved the final manuscript."
+APPROVAL_NEW = (r"All authors approved the manuscript of 3~December 2026; approval of the material of 4~December "
+                r"(AI declaration below) is pending.")
+
+DECL_OLD = r"and take full responsibility for the content of the publication."
+DECL_NEW = (r"and take full responsibility for the content of the publication. Material added or revised on "
+            r"4~December 2026 (Technical Appendix Sections~\ref{T-app:thm74audit}--\ref{T-app:enforcement} and the "
+            r"Status column of Table~\ref{T-tab:prespec}, with the passages here and in the Online Supplement that "
+            r"report them) was drafted with an AI tool and is still being checked by the authors.")
+
+SUPP_OLD = r"the authors reviewed the output (Main Declarations)."
+SUPP_NEW = (r"the authors reviewed the output up to 3~December 2026; what they have not yet checked is listed in the "
+            r"Main Declarations.")
+
+
+def _sub(text, old, new, who):
+    if text.count(old) != 1:
+        raise SystemExit(f'signoff_1204 [{who}]: expected 1 of {old[:60]!r}, found {text.count(old)}')
+    return text.replace(old, new)
+
+
+def apply(main, supp, tech):
+    if AUTHORS_CHECKED_1204:
+        return main, supp, tech
+    main = _sub(main, APPROVAL_OLD, APPROVAL_NEW, 'approval')
+    main = _sub(main, DECL_OLD, DECL_NEW, 'AI declaration')
+    supp = _sub(supp, SUPP_OLD, SUPP_NEW, 'supplement')
+    return main, supp, tech

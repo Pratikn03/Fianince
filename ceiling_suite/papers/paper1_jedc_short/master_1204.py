@@ -79,6 +79,9 @@ Fix 13 Audits with fines, and repeated surveillance. A new Technical Appendix se
        the supervisor's value is then positive for large N, and the one-shot game is the limit as delta_S -> 0.
        Numbers from enforcement_check.py; Lean statements in PublicationRevision77.lean. Pointers in Section 7 and
        in the supplement. All text is in enforcement_1204.py.
+Sign-off (signoff_1204.py) The authors have not yet checked the material of this plan, all of it written on
+       4 December 2026. While signoff_1204.AUTHORS_CHECKED_1204 is False the main text says that approval of that
+       material is pending and the AI declaration lists it. Applied last.
 """
 from pathlib import Path
 
@@ -86,6 +89,7 @@ import improve_1203 as base
 import aggregation_1204
 import enforcement_1204
 import stationarity_1204
+import signoff_1204
 import status_1204
 import hetimpact_1204
 import instruments_1204
@@ -379,4 +383,5 @@ def apply(main, supp, tech):
     main, supp, tech = fix11_stationarity(main, supp, tech)
     main, supp, tech = fix13_enforcement(main, supp, tech)
     main, supp, tech = fix12_status(main, supp, tech)
+    main, supp, tech = signoff_1204.apply(main, supp, tech)
     return main, supp, tech
