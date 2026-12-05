@@ -988,3 +988,101 @@ $ python3 verify_episode_sources.py                                         -> a
 ```
 
 **Status: complete.** T14.1 PASS on the text, the metadata and the raw bytes of the anonymous file.
+
+---
+
+# Second instruction of 4 December 2026 ("resume from commit `9cb207b`"): record
+
+The authors' second instruction arrived while Fix 14 was being built. It is written from commit `9cb207b` (Fix 9).
+By then Fixes 10 to 13 were committed and pushed (`b4b322ec`, `85672029`, `80254ea0`, `6911882c`) and Fix 14
+followed (`d9ec2962`). Pushed commits were not rewritten. What the instruction asks beyond the work already done
+is added below as one addendum per fix, in the instruction's order (10, 5, 11, 12 with 4, 13, 14), each with its own
+build, tests, entry and commit. Its new decisions:
+
+- no pre-specified row is removed from Table T3; every row gets a status (T4.1 is logged as
+  `RESOLVED-BY-TRANSPARENCY` when the test's conditions hold);
+- the registered holdout table stays word for word (T12.2 is logged as `INTENTIONAL TRANSPARENCY EXCEPTION`);
+- the page caps of the Online Supplement and the Technical Appendix may be raised; the main text stays at 40 pages;
+- permission to download the 21 registered days (done under Fix 5) and public on-chain data for a post hoc pilot
+  (Fix 12), and to delete legacy `.tex`/`.pdf` files (cleanup, after the fixes).
+
+## Pre-flight: CI on commit `9cb207b`
+
+```
+$ gh run list --repo Pratikn03/Fianince --workflow ci.yml --json headSha,status,conclusion,number,databaseId
+636  47397828067  9cb207bd  completed  success
+```
+
+**PASS.** Run #636 (id 47397828067) on `9cb207bd` finished green in every job. The runs before it on this plan's
+commits were green as well: #630 47368964632 `e669453e`, #631 47373911733 `07b05762`, #632 47380799464 `3461d07b`,
+#633 47384040505 `6839309d`, #634 47388591128 `61c06cac`, #635 47393808409 `db433c3d`; and after it #637 47424882318
+`9d41a5db` and #638 47427108456 `b4b322ec` (Fix 10). The runs on the later commits are listed in the release gate
+at the end of this log.
+
+**A break in the work, for the record.** The session that ran these steps was restarted on 4 December at about
+16:45 CST. Its temporary folder was removed with it: the compiled copies of the Lean revision files, the helper
+scripts and the logs of the build then in progress. Nothing in the repository was lost. The Lean revision files were
+compiled again in the order and with the flags of the CI workflow, the download of the 2013-2016 exchange
+responses (Fix 11) went on from its cache. For the Fix 10 addendum the rebuild had finished before the restart
+and its files were in the repository; the audit, the two verifiers, the closure audit and the plan tests were run
+again on that build after the restart, and their output is quoted below.
+
+## Fix 10, addendum: the plan's wording of the horizon findings and of the fold calibration
+
+**What the instruction asks beyond commit `b4b322ec`.** Section T17 and Proposition T17.1, the Lean file
+`PublicationRevision76.lean` with its axioms file and note, the CI and closure-audit wiring, the register row and the
+pointer in Section 8.2 were all in place. Two wordings were not the instruction's:
+
+1. the day-long companion was printed as `0.012`; the instruction quotes it as `0.0117`. `aggregation_1204.py` now
+   prints the companions to three significant figures when they are above `1e-4` (panel `0.0117`, population
+   `0.0106`). The saved run is unchanged; only the rounding of the printed string changed.
+2. the fold calibration was described as "stated design choices and not estimates". It now reads: "Its primitives are
+   illustrative parameters, not empirical estimates (they are stated design choices, and no intraday data enter)".
+
+No number, test rule or Lean statement changed. The findings stay horizon-dependent, as printed: there is no
+universal ratio between the one-minute budget and the daily estimate.
+
+| Half-life of the one-minute memory | Daily panel estimate | Population value | In [0.0005, 0.01] |
+|---|---|---|---|
+| 5 minutes | 4.89e-05 (s.e. 0.00022) | 1.99e-08 | no (below) |
+| 60 minutes (primary; budget 0.75, 300 stocks x 1,000 days) | 0.005127 (s.e. 0.000323) | 0.004898 | yes |
+| 390 minutes (one day) | 0.0117 (s.e. 0.00062) | 0.0106 | no (above) |
+
+Fold calibration: largest V / sigma_F^2 = 1.1621 (< 2), reduced-form budget at the fold 0.7957.
+
+**Commands and output** (rebuild at 16:35 CST, before the restart; the rest after it).
+
+```
+$ python3 make_short.py && python3 build_short.py          -> exit 0, 0 problems
+   delivered: main 40 pages, supplement 82 pages, technical appendix 78 pages
+$ python3 ceiling_suite/papers/paper1_jedc_short/lean_statements.py
+   499 cited; 499 found; missing []; not elaborated []; nonstandard {}
+$ python3 make_short.py && python3 build_short.py          -> exit 0, 0 problems (second pass)
+$ lake build                                                -> exit 0, 0 lines mentioning sorry
+$ python3 test_jedc_audit_runner.py                         -> AUDIT SUMMARY: 76 / 76 CHECKS PASSED (100.0%)
+$ python3 verify_taiwan_numbers.py                          -> claims 224, numbers 1115 (data values 993), uncovered 0, all ok: True
+$ python3 verify_episode_sources.py                         -> all facts found in their sources: True
+$ make -j8 -k -f olean.mk all   (the CI flags, -DwarningAsError=true, all revision files)
+   make exit 0; 141 compiled files; 126 axiom listings; 0 errors
+$ lean -DwarningAsError=true PublicationRevisionClosureAudit.lean
+   exit 0; theorems audited: 1981; nonstandard axioms: #[]
+$ lean -DwarningAsError=true (Theorem 7.4 audit)
+   exit 0; Theorem 7.4 declarations audited: 29; nonstandard axioms: #[]
+$ python3 master_1204_tests.py
+T10.1 PASS fresh run: primary design S = 0.75, half-life 60 minutes, 300 stocks, 1000 days, seed 20261204: True;
+      daily panel estimate 0.005127 (bootstrap s.e. 0.000323, population value 0.004898) in [0.0005, 0.01]: True;
+      companions, not part of the rule: half-life 5: panel 4.89e-05 (s.e. 0.00022, population 1.99e-08), inside the
+      window: False; half-life 390: panel 0.0117 (s.e. 0.00062, population 0.0106), inside the window: False;
+      proposition checks and fold calibration (largest V/sigma_F^2 1.1621, budget at the fold 0.7957): True; fresh
+      run equals the saved results: True; printed strings identical: True; Lean, all 10 statements: exit 0, 10 of 10
+      receipts with the standard axioms only; proposition number T17.1 ... in the appendix PDF: True; in
+      Paper1_SSRN.pdf: True
+```
+
+Pages: main 40, supplement 82, Technical Appendix 78, SSRN 200, anonymous copy 122 (unchanged), Lean statements 138.
+
+The other plan tests at this commit, unchanged from `d9ec2962`: T1.1, T1.2, T2.1, T3.1, T3.2, T4.2, T5.0, T5.3,
+T6.1, T6.2, T7.1, T8.1, T8.2, T9.1, T9.2, T11.1, T13.1, T13.2, T14.1 PASS; T4.1, T5.1, T5.2, T11.2, T11.3, T12.1,
+T12.2 not passing, each taken up in its own addendum below.
+
+**Status: T10.1 PASS.** Commit: `fix(paper1): Fix 10 - complete temporal aggregation and fold calibration`.
