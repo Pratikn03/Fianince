@@ -28,20 +28,22 @@ def main():
     distance=np.linalg.norm(response(r0,w0)-response(r1,w1))/.01
     tag_distance=.5*abs(w0[0]-w1[0])/.01
     ns=np.logspace(0,8,250)
-    plt.rcParams.update({'font.size':10,'axes.spines.top':False,'axes.spines.right':False,'pdf.fonttype':42})
-    fig,ax=plt.subplots(1,2,figsize=(10,4.2),layout='constrained')
+    plt.rcParams.update({'font.family':'serif','font.size':8.4,'axes.spines.top':False,'axes.spines.right':False,'pdf.fonttype':42})
+    fig,ax=plt.subplots(1,2,figsize=(5.65,2.55),layout='constrained')
     colors=['#176b87','#b35d25']
     for i in range(2):
         ax[0].plot(ds,halt[i],color=colors[i],label=f'Halt largest, economy {i}')
-        ax[0].plot(ds,common[i],color=colors[i],ls='--',alpha=.8,label=f'Common scaling, economy {i}')
+        ax[0].plot(ds,common[i],color=colors[i],ls='--',alpha=.8,label=f'Uniform cut, economy {i}')
     ax[0].axhline(.375,color='#444444',ls=':',label='Prudential ceiling')
-    ax[0].set(xlabel='Type radius Δ',ylabel='Feedback budget after action',title='A. Different effects of the same halt')
-    ax[0].legend(fontsize=7.5,loc='upper center',bbox_to_anchor=(.5,-.2),ncol=2,frameon=False)
+    ax[0].set(xlabel='Half-width Δη',ylabel='Budget after action')
+    ax[0].legend(fontsize=8.4,loc='upper center',bbox_to_anchor=(.5,-.2),ncol=2,frameon=False)
     ax[1].semilogx(ns,norm.cdf(-np.sqrt(ns)*distance/2),color=colors[0],label='Noisy public response')
     ax[1].semilogx(ns,norm.cdf(-np.sqrt(ns)*tag_distance/2),color=colors[1],label='One verified class report')
-    ax[1].set(xlabel='Independent repetitions N',ylabel='Error probability per hypothesis',ylim=(-.01,.51),title='B. Public responses and class reports')
-    ax[1].legend(fontsize=8)
-    fig.savefig(HERE/'intervention_example.pdf')
+    ax[1].set(xlabel='Independent repetitions N',ylabel='Error probability',ylim=(-.01,.51))
+    ax[1].legend(fontsize=8.4,loc='upper center',bbox_to_anchor=(.5,-.2),frameon=False,handlelength=1.6)
+    ax[0].set_title('A. Same halt, different effects',loc='left',fontsize=8.5)
+    ax[1].set_title('B. Responses or a report',loc='left',fontsize=8.5)
+    fig.savefig(HERE/'intervention_example.pdf',bbox_inches='tight')
     fig.savefig(HERE/'intervention_example.png',dpi=160)
     meta={'public_mean_distance_over_noise':float(distance),'tag_mean_distance_over_noise':float(tag_distance),
           'public_N_for_5pct_error':float((2*norm.ppf(.95)/distance)**2),

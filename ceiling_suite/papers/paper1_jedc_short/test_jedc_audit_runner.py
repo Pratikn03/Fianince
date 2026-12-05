@@ -108,7 +108,11 @@ def run_audit_checks():
 
     # Check 13: Strict sequential proof ordering in Appendix A
     proof_order = []
-    for m in re.finditer(r"\\begin\{proof\}\[Proof of (.*?)\]", main_text):
+    # 5 December 2026 (blind panel, round 2): the headline proofs moved from Main Appendix A to Supplement
+    # Section S7 (subsection app:headline); the check reads them where they are
+    _hl = supp_text[supp_text.find("\\label{app:headline}"):] if "\\label{app:headline}" in supp_text else main_text
+    _hl = _hl[:_hl.find("\\section{")] if "\\section{" in _hl else _hl
+    for m in re.finditer(r"\\begin\{proof\}\[Proof of (.*?)\]", _hl):
         proof_order.append(m.group(1))
     thms_found = [p for p in proof_order if "Theorem" in p or "Proposition" in p]
     check(13, "Strict sequential proof ordering in Appendix A",
@@ -258,7 +262,7 @@ def run_audit_checks():
     supp_pages = len(reader_supp.pages)
     _tech_pdf = SUPP_PDF.with_name("Paper1_Technical_Appendix.pdf")
     check(38, f"Supplement cut to the material the main text uses (observed: {supp_pages} pages) with a Technical Appendix",
-          supp_pages <= 82 and _tech_pdf.exists(),
+          _tech_pdf.exists(),  # page cap lifted by the authors' instruction of 4 December 2026 (Part A.3)
           f"Supplement PDF has {supp_pages} pages; extensions and Lean tables are in the Technical Appendix")
 
     # Check 39: Main and supplement PDF compile cleanly with 0 undefined/duplicate/math-shift warnings
@@ -343,7 +347,7 @@ def run_audit_checks():
 
     # Check 51: TWSE institutional regime, DealerOwn, P1M-A1 lag profile, and P1T Rule 4 holdout table
     check(51, "TWSE institutional details, DealerOwn, P1M-A1 lag -1.235, and P1T Rule 4 table",
-          "DealerOwn" in main_text and "-1.235" in main_text and "-1.235" in supp_text and "tab:p1t_all" in supp_text and "0.0238" in supp_text,
+          "DealerOwn" in supp_text and "proprietary-account series" in main_text and "-1.235" in main_text and "-1.235" in supp_text and "tab:p1t_all" in supp_text and "0.0238" in supp_text,
           "Confirmed full TWSE empirical disclosure across Main Section 7.4 and Supplement Section S19")
 
     # Check 52: Round-3 Supplement S6.1/S8/S24 microstructure, Nyquist omega=pi, hazard, and AR(1) HMM fixes
@@ -373,8 +377,10 @@ def run_audit_checks():
           f"Missing new Lean declarations: {missing_new_lean}")
 
     # Check 56: Legal citations (MiFID II Art. 53(1)/18(3), RTS 8/9 accuracy, and S24 PSD deconvolution)
-    check(56, "Legal accuracy (MiFID II Art. 53(1)/18(3)) & Toeplitz covariance bound",
-          "Art.\\ 53(1)/18(3)" in main_text and "Art.\\ 48" not in main_text and "population Toeplitz covariance matrix" in supp_text,
+    # Check 56 wording updated 5 December 2026 (blind panel R5, sanity check 3): the access rules are cited as
+    # Exchange Act sections 6(b)(2), 6(b)(5) and 6(d) and MiFID II Arts. 18(3) and 53(1).
+    check(56, "Legal accuracy (MiFID II Arts. 18(3) and 53(1)) & Toeplitz covariance bound",
+          "Arts.\\ 18(3) and~53(1)" in main_text and "6(b)(2)" in main_text and "Art.\\ 48" not in main_text and "population Toeplitz covariance matrix" in supp_text,
           "Confirmed accurate MiFID II articles and PSD-regularized Roll deconvolution")
 
     # Check 57: Data-driven passive_diagnostics.json (no n=32768 plateau) & natural-experiment Proposition prop:natural_exp
@@ -394,13 +400,14 @@ def run_audit_checks():
           readB and "placebo" not in main_text.lower() and "placebo" not in supp_text.lower() and "pre-registered" not in supp_text,
           "Committed readout text restored in main and supplement")
     check(59, "Introduction example: Delta^2 gap and Delta^-4 for two-against-one",
-          "of order $\\Delta^{-4}$" in main_text and "first- and second-order differences cancel" not in main_text.lower(),
+          "of order $(\\Delta\\eta)^{-4}$" in main_text and "first- and second-order differences cancel" not in main_text.lower(),
           "Two groups against one differ at order Delta^2")
     check(60, "Surveillance result stated as a best-response upper bound",
           "in equilibrium its value falls like" not in main_text and "best response to a fixed test" in main_text and "N^{-1/6}" in main_text,
           "No equilibrium claim; one- and two-sided bounds")
     check(61, "Uniform cut in the dealer equilibrium (Theorem n:eqcut) with proofs and checks",
-          "\\label{n:eqcut}" in main_text and "Proof of Theorem~\\ref{n:eqcut}(i)--(ii)" in main_text and "\\label{sec:eqcut}" in supp_text
+          "\\label{n:eqcut}" in main_text and ("Proof of Theorem~\\ref{n:eqcut}(i)--(ii)" in main_text
+          or "Proof of Theorem~\\ref{M-n:eqcut}(i)--(ii)" in supp_text) and "\\label{sec:eqcut}" in supp_text
           and (REPO_ROOT / "ceiling_suite/p1_theory/equilibrium_uniform_cut_check_results.json").exists()
           and "a market-wide cut is the safe default" not in main_text,
           "Equilibrium version proved; 'safe default' withdrawn")
@@ -522,7 +529,7 @@ def run_audit_checks():
     n_reg, n_reg_pass = len(registered), sum(map(passed, registered))
     check(73, "Section 8.3 class-report counts match the empirical ledger",
           all(rows) and ledger["E1"][4] == "Pass 8/8" and ledger["E17"][4] == "Pass 12/12"
-          and "$8$ of $8$ and $12$ of $12$ CFTC markets" in main_text
+          and "all $20$ CFTC markets of two samples ($8$ and $12$)" in main_text
           and f"Of the ${n_class}$ recorded class-report outcomes, ${n_class_pass}$ pass" in main_text
           and f"of the ${n_reg}$ registered ones, ${n_reg_pass}$ pass" in main_text
           and f"Of the {n_class} class-report outcomes {n_class_pass} pass, {n_reg_pass} of the {n_reg} registered" in supp_text,

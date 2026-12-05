@@ -80,7 +80,7 @@ def tex_section():
     rows = '\n'.join(rf'${lam}$ & ${phi}$ & ${bound}$ & ${big}$\\' for lam, phi, bound, big in s['rows'])
     return rf"""\section{{Trading rules that respond to policy}}\label{{app:lucas}}
 
-\noindent The main text holds every group's rule $(q_i, r_i)$ fixed when a policy changes. Lucas (1976, \emph{{Carnegie-Rochester Conference Series on Public Policy}}~1, 19--46) objected to that step in general: a rule fitted under one policy need not survive another. This section lets each class choose its scale. The limits on what prices reveal get tighter, not looser. Before a policy, prices reveal the kernel and nothing about how each class will respond. A charge that treats every desk alike is then a targeted cut whose targets are unknown, and class tags do not help. A price record made under the policy does.
+\noindent The main text holds every group's rule $(q_i, r_i)$ fixed when a policy changes. Lucas (1976) objected to that step in general: a rule fitted under one policy need not survive another. This section lets each class choose its scale. The limits on what prices reveal get tighter, not looser. Before a policy, prices reveal the kernel and nothing about how each class will respond. A charge that treats every desk alike is then a targeted cut whose targets are unknown, and class tags do not help. A price record made under the policy does.
 
 \paragraph{{Setting.}} Take the economy of main-text~\eqref{{M-eq:baseline}} under passive observation, with $K$ classes, distinct memory rates $r_i \in (0, 1)$, $a \in [0, 1)$, $\kappa > 0$ and news variance $\sigma^2 > 0$. Class $i$ is a unit mass of the desks of Section~\ref{{S-app:instruments}}, with daily revisions and no cap, and with belief and risk parameters $\beta_i > 0$ and $b_i > 0$ that differ across classes and that the supervisor does not observe. Each desk takes the price law as given and picks its scale $q \ge 0$ to maximize
 \[
@@ -154,7 +154,7 @@ $\lambda$ & $\max_i (1 - \varphi_i)$ & Bound $\max_i 4\nu / (\lambda b_i)$ & Lar
 \end{{tabular}}
 \end{{table}}
 
-\paragraph{{What is machine-checked.}} The file \nolinkurl{{PublicationRevision74.lean}} proves fourteen statements in Lean~4, each from the axioms \texttt{{propext}}, \texttt{{Classical.choice}} and \texttt{{Quot.sound}} alone and with no \texttt{{sorry}} (Table~\ref{{tab:newlean}}). They take the moments as arbitrary positive numbers and so cover both readings. They are: the desk's optimal scale under a charge and under a tax; the pre-policy scale and its dependence on $\beta_i / b_i$ alone; the retention formula; that every retention in $(0, 1)$ is produced by some $(\beta_i, b_i)$ with the given pre-policy scale, for a charge and for a tax; part~(ii) for a charge and $K$ classes, with the budget difference and the statement that every number in $(a, S_0)$ is a budget under the charge; part~(iii); and the bounds and the limit of part~(iv), given $D_i \le 4 V_i$. Proved on paper only: the existence of a self-consistent equilibrium in part~(i), the positivity and continuity of the moments and the inequality $D_i \le 4 V_i$, that the moments used in part~(ii) are those of a stationary law, the tax in part~(ii) for several classes (which follows class by class from the checked statement), the summed bounds of part~(iv), and part~(v).
+\paragraph{{What is machine-checked.}} The Lean file of this section proves fourteen statements in Lean~4, each from the axioms \texttt{{propext}}, \texttt{{Classical.choice}} and \texttt{{Quot.sound}} alone and with no \texttt{{sorry}} (Table~\ref{{tab:newlean}}). They take the moments as arbitrary positive numbers and so cover both readings. They are: the desk's optimal scale under a charge and under a tax; the pre-policy scale and its dependence on $\beta_i / b_i$ alone; the retention formula; that every retention in $(0, 1)$ is produced by some $(\beta_i, b_i)$ with the given pre-policy scale, for a charge and for a tax; part~(ii) for a charge and $K$ classes, with the budget difference and the statement that every number in $(a, S_0)$ is a budget under the charge; part~(iii); and the bounds and the limit of part~(iv), given $D_i \le 4 V_i$. Proved on paper only: the existence of a self-consistent equilibrium in part~(i), the positivity and continuity of the moments and the inequality $D_i \le 4 V_i$, that the moments used in part~(ii) are those of a stationary law, the tax in part~(ii) for several classes (which follows class by class from the checked statement), the summed bounds of part~(iv), and part~(v).
 
 """
 
@@ -169,12 +169,12 @@ SUPP_NEW = (SUPP_OLD + r" Section~\ref{T-app:lucas} lets the moments move with t
 # of part (iii) of Theorem 7.8 gives one back.
 MAIN_OLD_HOLD = (r"Hold $(V, D, a, \kappa)$ at their pre-policy values, under the conditions of "
                  r"Proposition~\ref{S-thm:instruments}.")
-MAIN_NEW_HOLD = (r"Hold $(V, D, a, \kappa)$ at their pre-policy values and let $(\beta, b)$ be common and known, "
+MAIN_NEW_HOLD = (r"Hold $(V, D, a, \kappa)$ at their pre-policy values and let $(\beta_{\mathrm{d}}, b)$ be common and known, "
                  r"under the conditions of Proposition~\ref{S-thm:instruments}.")
 MAIN_OLD_CAP = r"and the bound of~(ii) holds for estimating the reduction and for deciding whether the cap binds."
 MAIN_NEW_CAP = r"and the bound of~(ii) holds for the reduction and for deciding whether it binds."
 MAIN_OLD_PAPER = r"the sampling rate in~(i) is proved on paper (Table~\ref{S-tab:claims})."
-MAIN_NEW_PAPER = (MAIN_OLD_PAPER + r" If $(\beta, b)$ differ by class and are unobserved, pre-policy prices do not "
+MAIN_NEW_PAPER = (MAIN_OLD_PAPER + r" If $(\beta_{\mathrm{d}}, b)$ differ by class and are unobserved, pre-policy prices do not "
                   r"identify the effect of even the smooth charge; a record under it does "
                   r"(Proposition~\ref{T-prop:lucas}).")
 

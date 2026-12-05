@@ -883,7 +883,7 @@
   },
   {
    "doc": "supp",
-   "text": "the same dates for every equation, $999$ resamples, seed $20261128$",
+   "text": "the same dates for every equation, $999$ resamples, seed $20{,}261{,}128$",
    "values": [
     "DEV:equal_impact/block20/B_used",
     "DEV:equal_impact/block20/seed"
@@ -891,7 +891,7 @@
   },
   {
    "doc": "supp",
-   "text": "is $225$ ($p = 2 \\times 10^{-49}$ against $\\chi^2_2$; centred bootstrap $p = 0.001$); with mean block 60 it is $211$ ($p = 1 \\times 10^{-46}$)",
+   "text": "is $225$ ($p = 2 \\times 10^{-49}$ against $\\chi^2_2$; centered bootstrap $p = 0.001$); with mean block 60 it is $211$ ($p = 1 \\times 10^{-46}$)",
    "values": [
     "DEV:equal_impact/block20/wald_equal_impacts",
     "DEV:equal_impact/block20/p_chi2",
@@ -1058,7 +1058,7 @@
   },
   {
    "doc": "supp",
-   "text": "mean block 20, $9{,}999$ resamples, seed $20261107$; the one-sided $p$ is the share of centred resamples at least as large as $\\bar R^2_{\\mathrm{OOS}}$, and the interval is the $95\\%$ percentile interval",
+   "text": "mean block 20, $9{,}999$ resamples, seed $20{,}261{,}107$; the one-sided $p$ is the share of centered resamples at least as large as $\\bar R^2_{\\mathrm{OOS}}$, and the interval is the $95\\%$ percentile interval",
    "values": [
     "SPEC:primary/bootstrap/mean_block",
     "SPEC:primary/bootstrap/resamples",
@@ -1210,7 +1210,7 @@
   },
   {
    "doc": "supp",
-   "text": "minus its mean over the 60 preceding valid days",
+   "text": "minus its mean over the 60 preceding trading days",
    "values": [
     "@SPECMD:It needs 60 prior valid days"
    ]
@@ -1290,8 +1290,10 @@
   },
   {
    "doc": "supp",
-   "text": "computed with the executor's own functions, 4 panels for each $\\lambda$",
+   "text": "computed with the functions of the archived executor (the version of 28~November 2026), 4 panels for each $\\lambda$",
    "values": [
+    "#day of the month of the archived executor's version",
+    "#year of the archived executor's version",
     "PW:reps"
    ]
   },
@@ -1318,11 +1320,13 @@
   },
   {
    "doc": "supp",
-   "text": "the check levels off near $0.017$ beyond $\\lambda = 8$ (Monte Carlo standard errors below $0.0004$)",
+   "text": "the check levels off near $0.017$ beyond $\\lambda = 8$ (Monte Carlo standard errors below $0.0004$; for the statistic at $\\lambda = 5$ it is $0.0013$)",
    "values": [
     "=min(g['E_D_rc'] for g in raw('PW:grid') if g['lambda'] > 8) && =max(g['E_D_rc'] for g in raw('PW:grid') if g['lambda'] > 8)",
     "PW:grid[9]/lambda",
-    "=0.0004 if max(g['sd_D_rc_across_reps'] for g in raw('PW:grid')) / sqrt(v('PW:reps')) < 0.0004 else -1"
+    "=0.0004 if max(g['sd_D_rc_across_reps'] for g in raw('PW:grid')) / sqrt(v('PW:reps')) < 0.0004 else -1",
+    "PW:grid[6]/lambda",
+    "=v('PW:grid[6]/sd_D_across_reps') / sqrt(v('PW:reps'))"
    ]
   },
   {
@@ -1486,11 +1490,13 @@
   },
   {
    "doc": "supp",
-   "text": "Of the 21 class-report outcomes 9 pass, 8 of the 19 registered.",
+   "text": "Of the 21 class-report outcomes 9 pass, 8 of the 19 registered (2 of the 19, CFTC tests that both fail, were registered after earlier results on the same data).",
    "values": [
     "=len([r for r in [r for r in ledger_rows() if int(r[0].split()[0][1:]) <= 23] if r[2] != 'S'])",
     "=sum(r[4].startswith(('Pass', 'Holds')) for r in [r for r in [r for r in ledger_rows() if int(r[0].split()[0][1:]) <= 23] if r[2] != 'S'])",
     "=sum(r[4].startswith(('Pass', 'Holds')) for r in [r for r in [r for r in [r for r in ledger_rows() if int(r[0].split()[0][1:]) <= 23] if r[2] != 'S'] if 'registered' in r[6]])",
+    "=len([r for r in [r for r in [r for r in ledger_rows() if int(r[0].split()[0][1:]) <= 23] if r[2] != 'S'] if 'registered' in r[6]])",
+    "#ledger rows E4 and E5, both marked registered after earlier results on the same CFTC data",
     "=len([r for r in [r for r in [r for r in ledger_rows() if int(r[0].split()[0][1:]) <= 23] if r[2] != 'S'] if 'registered' in r[6]])"
    ]
   },
@@ -1500,6 +1506,14 @@
    "values": [
     "@LEDGER:Binance USDT perpetuals 5m, prospective 2026-11-16 to 2027-02-14",
     "@LEDGER:Binance USDT perpetuals 5m, prospective 2026-11-16 to 2027-02-14"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "The run that produced Main Table~\\ref{M-tab:taiwan} on 21~November 2026 used earlier versions of the two scripts",
+   "values": [
+    "#day of the month of the run recorded in results/p1m_results.json",
+    "#year of that run"
    ]
   }
  ]

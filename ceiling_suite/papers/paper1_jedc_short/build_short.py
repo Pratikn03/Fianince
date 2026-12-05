@@ -398,7 +398,31 @@ def check(stem):
 
 
 
-def join_review_pdfs(main_name, supplement_name, output, metadata, extra=()):
+def strip_external_links(path):
+    """Remove the link annotations that open another file (/GoToR); the text they sit on is unchanged."""
+    from pypdf import PdfReader, PdfWriter
+    from pypdf.generic import ArrayObject, NameObject
+    reader = PdfReader(path)
+    writer = PdfWriter(clone_from=reader)
+    removed = 0
+    for page in writer.pages:
+        annots = page.get('/Annots')
+        if not annots:
+            continue
+        keep = ArrayObject()
+        for ref in annots:
+            action = ref.get_object().get('/A')
+            if action is not None and action.get_object().get('/S') == '/GoToR':
+                removed += 1
+                continue
+            keep.append(ref)
+        page[NameObject('/Annots')] = keep
+    with open(path, 'wb') as fh:
+        writer.write(fh)
+    return removed
+
+
+def join_review_pdfs(main_name, supplement_name, output, metadata, extra=(), lenient=False):
     """Bind named links to pages in the combined file, including cross-document links."""
     from pypdf import PdfReader, PdfWriter
     from pypdf.generic import ArrayObject, NameObject
@@ -436,6 +460,11 @@ def join_review_pdfs(main_name, supplement_name, output, metadata, extra=()):
                 else:
                     continue
                 target_reader, target_offset, destinations = target
+                if lenient and name not in destinations:
+                    # blind file only: the anonymous appendix has no author footnotes, so a footnote anchor of the
+                    # named appendix (Hfootnote.n) can be missing; the printed number stays and the link is removed
+                    dead.append(ref)
+                    continue
                 dest = destinations[name]
                 page_number = target_reader.get_destination_page_number(dest)
                 if page_number is None or page_number < 0:
@@ -565,23 +594,30 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
         dest.mkdir(exist_ok=True)
         for f in (MAIN + '.pdf', SUPP + '.pdf', TECH + '.pdf', LEAN + '.pdf') + combined_files:
             shutil.copy(HERE / f, dest / f)
+        # blind panel of 5 December 2026 (R5-001): the stand-alone files carry no links into files that are not
+        # delivered beside them; the printed references stay
+        for f in (MAIN + '.pdf', SUPP + '.pdf', TECH + '.pdf'):
+            strip_external_links(dest / f)
     # double-blind copies for submission
     import anonymize_1129
     # Fix 14 of the master plan: blind_1204 is the last pass on the double-blind copies. They are made from the text
     # without the switch (main_tex, doc), so the earlier anonymizing passes see what they always saw.
-    (HERE / (MAIN + '_anon.tex')).write_text(blind_1204.main_text(anonymize_1129.main_text(main_tex)))
-    (HERE / (SUPP + '_anon.tex')).write_text(blind_1204.supplement(improve_1203.anon_supplement(anonymize_1129.supplement(master_1204.anon_supplement_pre(doc)))))
+    import panel_1205  # blind panel of 5 December 2026: references, clock times, data statement; appendix bound in
+    (HERE / (MAIN + '_anon.tex')).write_text(blind_1204.main_text(panel_1205.anon_main(anonymize_1129.main_text(main_tex))))
+    (HERE / (SUPP + '_anon.tex')).write_text(blind_1204.supplement(panel_1205.anon_supplement(improve_1203.anon_supplement(anonymize_1129.supplement(master_1204.anon_supplement_pre(doc))))))
+    (HERE / (TECH + '_anon.tex')).write_text(panel_1205.anon_technical(tech_doc))
     for _ in range(2):
         pdflatex(MAIN + '_anon')
         pdflatex(SUPP + '_anon')
-    anon_bad = {s: check(s) for s in (MAIN + '_anon', SUPP + '_anon')}
+        pdflatex(TECH + '_anon')
+    anon_bad = {s: check(s) for s in (MAIN + '_anon', SUPP + '_anon', TECH + '_anon')}
     if any(anon_bad.values()):
         raise SystemExit(f'anonymous copies failed validation: {anon_bad}')
     anon = HERE / 'Paper1_JEDC_anonymous_submission.pdf'
     join_review_pdfs(MAIN + '_anon.pdf', SUPP + '_anon.pdf', anon, {
         '/Title': 'Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision',
         '/Author': '',
-    })
+    }, extra=((TECH + '_anon.pdf', 'Technical Appendix'),), lenient=True)
     for dest in (ROOT / 'pdf_delivered',):  # the one tracked copy
         shutil.copy(anon, dest / anon.name)
     print(f'delivered: main {pages[MAIN]} pages, supplement {pages[SUPP]} pages, technical appendix {pages[TECH]} pages; anonymous copy written')

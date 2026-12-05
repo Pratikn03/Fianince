@@ -173,9 +173,9 @@ json.dump(out, open("nearcrit_admissible_results.json", "w"), indent=1)
 
 # figure
 BLUE, ORANGE, INK, MUTED = "#2a78d6", "#eb6834", "#222222", "#6b6b66"
-plt.rcParams.update({"font.size": 9, "axes.edgecolor": MUTED, "axes.labelcolor": INK, "xtick.color": MUTED,
+plt.rcParams.update({"font.family": "serif", "font.size": 8, "axes.edgecolor": MUTED, "axes.labelcolor": INK, "xtick.color": MUTED,
                      "ytick.color": MUTED, "axes.spines.top": False, "axes.spines.right": False})
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.0, 2.9))
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.5, 2.8))
 for K, c, mk in ((2, BLUE, "o"), (3, ORANGE, "s")):
     y = np.array(panel_a[K])
     ax1.loglog(spacings, y, color=c, lw=2, marker=mk, ms=5, label=f"$K={K}$ (fitted slope {fits[K]:.2f})")
@@ -185,7 +185,7 @@ for K, c, mk in ((2, BLUE, "o"), (3, ORANGE, "s")):
                  color=MUTED, fontsize=8)
 ax1.set_xlabel(r"spacing of memories $\Delta\eta$")
 ax1.set_ylabel("passive information per observation")
-ax1.set_title(r"(a) at $1-S=10^{-6}$", fontsize=9, color=INK, loc="left")
+ax1.set_title(r"A. At $1-S=10^{-6}$", fontsize=8.5, color=INK, loc="left")
 ax1.legend(frameon=False, fontsize=8, loc="lower right")
 ax1.grid(True, which="major", color="#e6e6e3", lw=0.6)
 ax1.set_xticks([0.025, 0.05, 0.1, 0.2]); ax1.set_xticklabels(["0.025", "0.05", "0.1", "0.2"])
@@ -196,13 +196,13 @@ for K, c, mk in (("2", BLUE, "o"), ("3", ORANGE, "s")):
     ax2.loglog(pb["margins"], pb["common_a_unrescaled"], color=c, lw=1.5, ls="--", marker=mk, ms=4, mfc="white")
 ax2.invert_xaxis()
 ax2.set_xlabel(r"margin to instability $1-S$")
-ax2.set_title(r"(b) at $\Delta\eta=0.1$", fontsize=9, color=INK, loc="left")
+ax2.set_title(r"B. At $\Delta\eta=0.1$", fontsize=8.5, color=INK, loc="left")
 hs = [Line2D([], [], color=MUTED, lw=2, label="same $a$, same budget"),
       Line2D([], [], color=MUTED, lw=1.5, ls="--", label="same $a$, budgets differ")]
-ax2.legend(handles=hs, frameon=False, fontsize=7, loc="lower right", bbox_to_anchor=(1.0, 0.14), handlelength=2.2)
+ax2.legend(handles=hs, frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, handlelength=2.2)
 ax2.set_xticks([1e-1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6])
 ax2.grid(True, which="major", color="#e6e6e3", lw=0.6)
 fig.tight_layout()
-fig.savefig("../../ceiling_suite/papers/paper1_core/fig_barrier_admissible.pdf")
+fig.savefig("../../ceiling_suite/papers/paper1_core/fig_barrier_admissible.pdf", bbox_inches="tight")
 fig.savefig("fig_barrier_admissible.png", dpi=200)
 print("figure written")

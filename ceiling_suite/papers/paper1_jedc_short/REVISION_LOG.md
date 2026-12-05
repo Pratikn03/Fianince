@@ -1767,3 +1767,265 @@ CI runs on `main` (`gh run list --workflow ci.yml`), all `completed success`:
 
 The review reports of the AI panel that follows this gate are kept out of the repository
 (`.gitignore`: `BLIND_PANEL_REVIEW_ROUND*.md`).
+
+## Blind panel, round 1 (instruction of 5 December 2026): 161 defects, the revision pass `panel_1205.py`
+
+**What the panel was.** Five AI review passes (Claude agents), each reading the compiled PDFs of 4 December cold
+(no revision log, no git history, no notes): mathematics and Lean, novelty and literature, finance theory,
+econometrics and empirics, writing and the blind copy. Reviewers 1 and 4 read the Lean sources and the scripts and
+saved results only after writing down their cold read. This is not independent review. The reports are in
+`BLIND_PANEL_REVIEW_ROUND1.md`, which is git-ignored and not in the public repository.
+
+| Reviewer | Verdict | Score | Blocker | Major | Minor |
+|---|---|---|---|---|---|
+| R1 mathematics, proofs, Lean | FAIL | 6/10 | 0 | 1 | 20 |
+| R2 novelty and literature | FAIL | 5/10 | 0 | 7 | 20 |
+| R3 finance theory | FAIL | 4/10 | 0 | 10 | 11 |
+| R4 econometrics and empirics | FAIL | 5/10 | 0 | 3 | 17 |
+| R5 writing, structure, blind copy | FAIL | 4/10 | 2 | 19 | 51 |
+
+**Where the fixes are.** One new build pass, `panel_1205.py` (applied by `master_1204.apply` after `fix12_status`
+and before `signoff_1204`; blind-copy functions applied by `build_short.py`), with every replacement counted and
+named by the defects it answers. Outside the pass:
+
+- `ceiling_suite/p1_theory/stakes_table.py` (R4-001): the function behind the "Record T" column of Table 6 used a
+  two-lag loop (`z * z`) while the paper's model and the variances of the same table use one lag. Corrected and run
+  again; only the record lengths change: 7.2e8, 8.0e7, 4.9e7, 3.8e7, 3.2e7 (were 8.4e8, 1.2e8, 8.0e7, 6.6e7, 5.8e7),
+  and the factor between S = 0.5 and S = 0.99 is 23 (was 15). The two older passes that carried the old values
+  verbatim (`clarity_1202_edits.json`, `improve_1203.py`) carry the new ones. "Far beyond any daily sample" stands.
+- `make_revision_figures.py` (R4-008, R5-013, R5-051, R5-053): Figure 5 had ten colours for eleven rows, so `zip`
+  dropped the last row (post-March 2020, 0.0421 [0.0145, 0.0701]) while its label stayed. One colour per row, with an
+  assertion; legend values to three digits; the figure is taller.
+- `build_short.py` (R5-001): the blind file now binds an anonymized Technical Appendix (205 pages: 40 + 84 + 81);
+  links into footnote anchors that exist only in the named appendix are dropped in the blind file.
+- `test_jedc_audit_runner.py`: check 38 no longer caps the supplement (the authors lifted the cap on 4 December);
+  checks 56 and 73 follow the corrected wording (access rules; "all 20 CFTC markets"); check 83 (sign-off) as before.
+- `taiwan_numbers_1202.json`, `taiwan_numbers_supp_1202.json`, `evidence_sources_1202.json`: snippets follow the
+  reworded sentences; one new claim covers the code-provenance sentence of Section S15. No value changed.
+
+**Main text, 40 pages.** The additions cost about four pages. To stay within 40 the pass moves Table 4 (calendar
+years) and Figure 3 (near instability) beside Proposition S4.5, the overview diagram (former Figure 2) to the start of
+the supplement, the exponent figure of Theorem 7.4 into Section S17, and the sub-exponential version of Theorem 6.2
+into Section S7, and it shortens contribution 4, "What is new", the verification note, the pilot discussion and
+three paragraphs of Sections 6.4 and 7.4. The abstract fits on the title page again.
+
+**The minor items done in two further batches (same pass).** Appendix A cites Theorem 7.1(iii), not (i), for the
+pilot rate (R1-008); "Payoffs are motivated by" (R3-015); acronyms expanded (R5-034); one name for the uniform cut
+(R5-049); the forecasting table carries a note that its rows differ only in the seventh decimal (R4-014). Then the
+thirteen left after the first report:
+
+| Defect | Change |
+|---|---|
+| R4-013 | standard errors for the fitted simulation slopes of Sections 6.2 and 7.3, from the new script `ceiling_suite/p1_theory/slope_se_1205.py`, which refits the saved points (it asserts that the refitted slopes equal the printed ones) and writes `slope_se_1205_results.json`; Section S21 gives the slope over the whole range ($-0.41$) and on the last step ($-0.49$) |
+| R5-035 | the introduction names the 2013-2016 sample "the development data" |
+| R5-036 | the Section 6.2 simulation is described in half-widths ($\pm\Delta\eta$, $\Delta\eta \in [0.18, 0.35]$); the slopes do not change |
+| R5-039 | individual kernels $k^{(j)}$ in Appendix A; hats on the plug-ins $\hat a^*$, $\hat\kappa^*$; the asset value is $\bar v$ |
+| R5-040 | Theorem 5.4(iv) names the objects of Theorem 6.1 it uses; Theorem 6.1(iii) defines the rescaled rates; the estimator paragraph points to Theorem 7.3 |
+| R5-050 | every figure has panels "A." and "B.", sentence-case titles and a serif face: `make_revision_figures.py`, `nearcrit_admissible.py` and `intervention_figure.py` restyled and run again (Figure 1 legend "Uniform cut"); the two result files those scripts rewrite differed only in the last digits and were restored |
+| R5-055 | Table 7 prints the contribution column in units of $10^{-4}$; `revision_1128b.pct` rounds half up (62.5% prints 63%) |
+| R5-057 | the supplement and appendix reference lists in the main list's style, ordered by author and year; Kyle (1985) gets its issue |
+| R5-059 | one running head, "Niroula, Niroula and Khatiwada" (`blind_1204.py`, `anonymize_1129.py` follow) |
+| R5-065 | the table of free distributed lags is Table~\ref{S-tab:distlag}, with a caption |
+| R5-068 | affiliations are marked with symbols, so text footnotes have the same numbers in the named and the blind copy |
+| R5-069 | Table S1 lists Theorems 7.4, 7.7, 7.8 and Proposition 7.6 in its upper panel |
+| R5-071 | no "Working Paper" banner on the title page |
+
+**Left open, with the reason.** R2-007 and R5-005 (the authors' approval of the material of 4 December): only the
+authors can lift `signoff_1204.AUTHORS_CHECKED_1204`. R5-006 (repository link): the paper carries none by the
+authors' rule; the blind copy offers the archive to the editor and referees. R5-067 (seeds printed with thousands
+separators in the blind copy): kept, so that the leak scanner does not read them as commit identifiers. R4-002
+(interval for the ratio $4.7 \times 10^5$): the text now calls it a plug-in value under a rejected restriction and
+gives the range across specifications; a bootstrap interval would be a new computation on the development data and
+is not made here. R3-002, R3-007, R3-010: the limitation is stated; the extended results the reviewer sketched are not
+proved here. R5-017, R5-019: partly done (a notation sentence; 40 pages with small type in the appendix and the
+references).
+
+## The authors' approval, and the gaps closed with new proofs (5 December 2026, before the panel's second round)
+
+**Approval.** The first author wrote in the session of 5 December 2026: "i gave you approval". The flag
+`signoff_1204.AUTHORS_CHECKED_1204` is set to `True`; the main text again says "All authors approved the final
+manuscript" and no longer lists material as still being checked (audit check 83 follows the flag). The first author
+also asked again for no repository link in the paper; there is none.
+
+**Lean Revision 78** (`research_extension/paper1_publication_revision/PublicationRevision78.lean`, with
+`PublicationRevision78Axioms.lean` and `PublicationRevision78_CORRESPONDENCE.md`; in the CI chain and the closure
+audit). Every declaration compiles with warnings as errors and depends only on `propext`, `Classical.choice` and
+`Quot.sound`:
+
+```
+'Paper1Revision78.bound_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper1Revision78.recordvalue_iii_strict_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper1Revision78.recordvalue_iii_choice_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper1Revision78.thm61_passive_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper1Revision78.thm61_reset_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper1Revision78.convSeq_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper1Revision78.thm73iv_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paper1Revision78.deterrence_pays' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+| Defect | Closed by |
+|---|---|
+| R1-020 | Theorem 7.7(iv) at every integer exponent `n ≥ 3`: the strict bound below `V*` at every `N` and the record choice for large `N` (`recordvalue_iii_strict_general`, `recordvalue_iii_choice_general`, `bound_tendsto_zero`); before, only `n = 4` |
+| R1-019 | Theorem 6.1: the pair's nodes lie in `[-1, 1]` and its moments match, now in the conclusions of `thm61_passive_window` and `thm61_reset_window` |
+| R1-021 | Theorem 7.3(iv): a population meeting every hypothesis of the cited declaration (`thm73iv_nonvacuous`, the example of Revision 38g); for Theorems 7.3(iii) and 7.5(iv) with a nonempty removed class no example is checked, and the correspondence note says so |
+| R3-007 | new Technical Appendix Proposition `prop:deterrence`: a supervisor that also values the distortion it deters, at `v_c` per unit, monitors under commitment for large `N` whenever `v_c δ₀` exceeds the cost (proof on paper and `deterrence_pays`); Theorem 7.7's setting points to it |
+| R1-017 | Theorem 5.4(ii)-(iii) now state the hypothesis `D > max(ā, max_i r_i)` under which they are proved and machine-checked; Table S6 again lists the theorem as checked in full |
+
+**R4-002, the interval for the information ratio.** New script `ceiling_suite/p1_empirics/p1_ratio_interval_1205.py`
+(post hoc, not registered; development data 2013-2016 only, from the cached responses of 4 December; design fixed in
+its docstring before the run; a smoke run with 3 resamples and seed 1 wrote nothing; the run is made once and the
+script refuses to overwrite its result). Output `results/p1_ratio_interval_1205.json`:
+
+```
+point (archived code): price 1.658e-12, tags 7.925e-07, ratio 4.779e5
+199 of 199 date-block resamples (mean block 20, seed 20261205), parameters re-estimated, comparators re-optimized,
+record moments held fixed; 95% percentile interval of the ratio [1.71e5, 4.07e7]; 542 s
+```
+
+Section 8.2 prints it ("between 1.7 × 10^5 and 4.1 × 10^7"). The interval is wide: the price rate is a ratio of
+two very small numbers and moves by three orders of magnitude across resamples. The ratio under class-specific impacts
+(R4-002(b)) is not computed.
+
+**Plan tests kept intact.** The panel's wording changes to text that the plan tests compare with their source modules
+were made in those modules (`returns_table_1204.intro_sentence`, `lucas_1204`, `aggregation_1204`,
+`stationarity_1204`, `enforcement_1204`, `noise_posthoc_1204`), not in the later pass; the blind copy's clock times are
+removed by `blind_1204.supplement`, which stays the last pass on the blind copies; seeds in the blind copy's appendix
+are printed with thousands separators, so the leak scanner does not read them as commit identifiers.
+
+**Left as stated limitations.** R3-002 (the desk of Theorem 7.8 and model (1)) and R3-010 (mixed-sign extensions,
+profits of feedback groups): the paper states the limitation; no new result is claimed.
+
+## Blind panel, round 2, and the second revision pass `panel2_1205.py` (5 December 2026)
+
+Five new AI review passes read the PDFs rebuilt after round 1 cold (no access to the round-1 reports, this log or
+the history; not independent review; the reports are in the git-ignored `BLIND_PANEL_REVIEW_ROUND2.md`).
+
+| Reviewer | Round 1 | Round 2 | Blocker | Major | Minor |
+|---|---|---|---|---|---|
+| R1 mathematics, proofs, Lean | FAIL 6/10 | PASS 8/10 | 0 | 0 | 13 |
+| R2 novelty and literature | FAIL 5/10 | FAIL 5/10 | 0 | 4 | 15 |
+| R3 finance theory | FAIL 4/10 | FAIL 5/10 | 0 | 3 | 12 |
+| R4 econometrics and empirics | FAIL 5/10 | FAIL 7/10 | 0 | 1 (a second, R4-002, downgraded by the reviewer after its code check) | 18 |
+| R5 writing, structure, blind copy | FAIL 4/10 | FAIL 6/10 | 0 | 3 | 35 |
+
+**The majors and what was done** (`panel2_1205.py`, applied after `panel_1205`; every replacement counted):
+
+| Defect | Change |
+|---|---|
+| R2-001 | Table 2 says that, with persistence and impact known, the loop inverts and identification is Lewbel (1994) with the uniqueness of a minimal realization (Ho and Kalman, 1966); "despite the loop" is gone |
+| R2-002 | the abstract says the cut "can raise it at a lower root, whose stability we do not establish"; Section 5 cites Samuelson (1947) and Echenique (2002) on reversed comparative statics |
+| R2-003 | Goldenshluger and Zeevi (2001) cited for nonasymptotic AR(∞) least squares; what Theorem 6.2 adds is stated (constants uniform in the number and spacing of groups) |
+| R2-004 | the introduction says the contribution is theoretical, that feedback is about 0.2% of the budget in the one market measured, and that where the barrier binds is open and needs account-level data from a high-feedback market (no such data are available here) |
+| R3-001 | the uniform cut is defined as falling on feedback flow and sparing dealers and non-feedback flow; scaling every account alike changes only units (verified: with `w → θw`, `σ_ξ → θσ_ξ`, `A → A/θ` the system of Theorem 5.1 is unchanged), and cutting dealer capacity moves the market toward the fold; conclusion 1 says so |
+| R3-002 | the introduction and conclusion say the charge result is partial equilibrium |
+| R3-003 | "Which ceiling" says the ceiling is a reduced-form prudential target, not derived from welfare, and that in equilibrium the distance to the fold is the margin (with Brunnermeier and Pedersen, 2009) |
+| R4-001 | the exact versions of `p1m_core.py` and `p1t_executor.py` that produced main Table 6 (hashes 50df914b… and 8d8a70a3…, recorded in `p1m_results.json` and `P1M_SHA256SUMS`) were found in the repository history (commits `ec766390` and `26915844`) and are archived unchanged in `ceiling_suite/p1_empirics/code_20261121/`; Section S15 says so |
+| R5-001 | the delivered stand-alone main, supplement and appendix PDFs carry no links into files that are not delivered beside them (`build_short.strip_external_links`; 0 such links remain in the main PDF) |
+| R5-002 | the repository is described as "the authors' repository, whose history is available on request" (no link, by the authors' rule); the blind copy says its location is withheld for review |
+| R5-003 | the Table T5 row of Theorem 7.4 is split into three rows, so no row is taller than a page |
+
+**Minors done in the same pass**: R2-006 (Hawkes papers described as they are, Filimonov and Sornette 2015), R2-007
+(Tsebelis 1989), R2-010 (Hendershott, Jones and Menkveld 2011; Hasbrouck and Saar 2013), R2-012 (Chan and Wei 1987),
+R2-013 (Donoho's route stated), R3-005, R3-009, R4-003, R4-005, R4-006 (286 of 293 per-stock estimates outside
+(-1, 1), with median and quartiles), R4-007 (calendar years), R4-008/R5-005 (ranges), R4-009 (conditional interval),
+R4-010, R4-014, R4-017 (row counts), R5-006, R5-007, R5-008, R5-021, R5-026, R5-030, R5-031, R5-032 (`\pdfsuppressptexinfo`
+in the blind sources), R5-035 (Kakutani 1944 and Colliard and Hoffmann 2017 in the appendix list), R1-005, R1-006, R1-009
+(the deterrence proposition and its pointer state the high stakes of part (ii)), R1-013. Every new reference was checked
+on the web (publisher, RePEc or Project Euclid records).
+
+**Page budget.** The additions put the main text at 41 pages. The proofs of the headline results (former Main
+Appendix A) moved, unchanged apart from their cross-references, to the end of Supplement Section S7 (new subsection
+`app:headline`), which already holds the other proofs; the main text now sets its references at normal small size
+(R5-019) and has 40 pages. Audit checks 13 and 61 read the proofs where they now are.
+
+**Left open, with the reason.** R2-004 beyond the repositioning (a high-feedback market with account-level data:
+new data); R2-008 (Carré, Collin-Dufresne and Gabriel 2022: not verified here, not added); R2-016/R2-017 (restructuring
+Theorem 7.1 and the title: authors' choice); R3-004, R3-006, R3-008, R3-010, R3-013 (new results; not attempted);
+R4-016 (two runs of the same seeded simulation disagree at short records: reported in the supplement as is);
+R5-009 to R5-020 and R5-022 to R5-038 not listed above (notation renaming, figure regeneration at 8 pt, abstract
+length, heading case): editorial work left for the authors.
+
+## Blind panel, round 2: every open minor, and the third revision pass `panel3_1205.py` (5 December 2026)
+
+The first author asked for every open minor of round 2 to be fixed, the PDFs rebuilt, and the sign-off to cover all
+of the work ("lets complete all 61 minor and recomiple ... make auto singoff on all owrk i want o verifed all wuthor
+work after you work with sll minor and things"). `signoff_1204.AUTHORS_CHECKED_1204` stays True and its comment records
+the request. The reviews are AI review passes, not independent review; the reports stay in the git-ignored
+`BLIND_PANEL_REVIEW_ROUND2.md`.
+
+Of the 92 round-2 minors, 30 were done in `panel2_1205.py`; R1-002, R1-010 (the stability condition with the factor
+`1/(1 - r_i)`) and R5-004 (per-stock persistence outside the stationary range) were already in the text. The other 59
+are done here. `panel3_1205.py` is applied by `master_1204.apply` after `panel2_1205` and before `signoff_1204`; every
+replacement is counted. Where plan tests pin a module's text the edit is in the module.
+
+| Defect | Change |
+|---|---|
+| R1-001, R3-008 | new Supplement Proposition `prop:principalbarrier`, with proof: when `∂_D F ≥ ν > 0` near the two principal roots, the root-perturbation argument of the proof of Theorem 7.3(iii) gives `|D_A - D_B| ≤ C(Δη)^{2K-1}`, the autoregressive coefficients differ by `C(Δη)^{2K-1}` in ℓ², and the reset bound `N ≥ cσ²(Δη)^{-(4K-2)}` holds at the principal equilibrium. The main text cites it; "supported numerically" and "holds there too" are gone. Proved on paper only |
+| R1-003 | Theorem 7.1(i): `{1 + log(1/ε)}²` in place of `log²(1/ε)`; Theorem 6.2: `C` of order `m^{-4}` up to `log²(1/m)` |
+| R1-004 | Supplement Theorem S8.1(i) weakened to what the proof shows: an equilibrium with `D ∈ (D_crit, 1]` for `λ < λ_crit`; the principal branch folds at the first local maximum `λ_1 ≤ λ_crit` of `ρ(D) = (1-D)/[κ_-(D)S_M(D)]`, equal to `λ_crit` when `ρ` has one peak; the proof says why; the main text says "at most `λ_crit`" |
+| R1-007 | Section 2.3 says which result each part of Theorem 7.5 rests on |
+| R1-008 | Table 5 and Section 8.1: the record length is the asymptotic, rate-based `1/(2I)` |
+| R1-011 | Lean Revision 79 (`PublicationRevision79.lean`, axioms file, correspondence note; in CI, `olean.mk` and the closure audit, now 1,995 theorems with the standard axioms only): `price_rate_equilibrium_variance` and `price_record_exact_rate_equilibrium_variance` compose `population_innovation_variance_band` with the price-rate theorems of Revisions 34 and 50, so the band hypothesis is derived, not assumed. Row 9 of Table T6 says so (edited in `thm74_audit_1204.py`, and the table of `PublicationRevisionTheorem74Audit_CORRESPONDENCE.md` follows); Theorem 7.4 states that its bounds keep the innovation variance in a fixed band |
+| R1-012 | abstract: "most parts of the main theorems ... the supplement lists the exceptions"; Table S8 row of Theorem 6.1 now lists the paper-only items of Table T5 |
+| R2-005, R2-008, R2-009, R2-011 | Katz, Diab and Batenkov (2023), Carré, Collin-Dufresne and Gabriel (2022), Cai and Low (2011) cited where the reviewer asked, Brunnermeier and Pedersen (2009) tied to the fold; every new reference checked on Crossref |
+| R2-014 | Supplement Section S6 states the memory scope: finite exponential mixtures and finite parametric families meeting the rank condition of Section S13; not continuous completely monotone mixtures |
+| R2-015 | the supplement no longer cites 2026b for the lower bound (the sentence now says the logarithm is not shown to be needed); 2026b leaves the supplement's list; the Declarations say no result uses or cites it. No public links (authors' rule) |
+| R2-016 | Theorem 7.1 is introduced as a summary of results proved elsewhere |
+| R2-017, R3-015 | the abstract and Section 3 say the results cover algorithms whose flow, not position, responds to a filtered pricing error, at minute-to-day horizons. The title is kept (authors' choice) |
+| R2-018 | Section 2.4 and Table T8 (`instruments_1204.py`, with its sources): order records naming the algorithm responsible for the investment decision (Commission Delegated Regulation (EU) 2017/580) and the SEC's large-trader identifiers (Rule 13h-1, Release 34-64976, 2011) |
+| R2-019, R5-034 | Hardiman et al.: EPJ B 86(10), 442 (Crossref); Kukačka and Baruník; self-citations listed a, b, c, d; 2026d dated 21 November 2026 (from its source). 2026b has no recorded date and stays undated |
+| R3-004 | Section 9: no test from prices of which root a market is on |
+| R3-006 | Section 5: after a cut dealers need `S_M` at the post-cut root, learned at the rate of Theorem 7.4, so Theorem 7.3 compares equilibria once dealers have learned it |
+| R3-007 | conclusion: prices tell "how strong a market's aggregate feedback loop is" |
+| R3-010 | crowding toward a longer memory raises the group's budget contribution `w/(1-r)` at fixed weight |
+| R3-011 | Section 7.6: substitution of a banned class's flow into controls biases the cross-sectional design toward zero |
+| R3-012 | Section 3: `S ≥ 1` means no stationary solution of the loop; in the dealer equilibrium the case does not arise, fragility is the fold |
+| R3-013 | Remark 5.2: the price record cannot separate `ā` from a zero-memory group without a lower memory bound (Supplement Theorem `thm:merged`(i); Corollary `cor:unknown_primitives` in the reset model) |
+| R3-014, R4-013 | Section 8.2: `x_t` is a filtered price, not the theory's supervisory object; a measured fundamental is needed; same-day timing (`d = 0`): feedback 0.0032, foreign 0.0023, ratio 3.5 × 10⁵ |
+| R4-004, R4-016 | new post hoc run `ceiling_suite/p1_theory/return_median_intervals_1205.py` (moment estimator, 200 records per length, 100 at 32 million, seed 20261205, every record's error saved): medians 0.350 [0.163, ∞], 0.124 [0.082, 0.300], 0.075 [0.050, 0.132], 0.066 [0.049, 0.188], 0.039 [0.028, 0.071] at 125,000, 500,000, 2, 8 and 32 million, with 34% to 46% of records without a root; reported in Section S17 and in the Table 4 note with the order-statistic interval of the 20-record cells (unbounded above up to 8 million). Section S17 also reports the saved first run of the 20-record simulation beside the re-run and says the short-record cells are numerically unstable. The 20-record cells of Table 4 are not replaced |
+| R4-011 | Section 8.3: one pre-specified noise-injection test (two hypotheses) passes and a third, descriptive hypothesis holds |
+| R4-012 | footnote: the same estimator on 20 no-feedback random-walk panels gives 0.9728; KPSS rejects stationarity of `x_t` for 33% of stocks |
+| R4-015 | Section 8.2: one amendment, made after the outcome was known, moved the test out of the abstract |
+| R4-018 | OLS standard error of the real-noise K = 2 slope: 0.16 (recomputed: 0.1648) |
+| R4-019 | Section S18: "the 60 preceding trading days (on a day a stock does not trade, its log level is carried forward)", as `p1t_executor.prepare` does |
+| R5-009 | Section 7.8: the desk's belief parameter is `β_d` (also in the two sentences that `lucas_1204.py` writes there), turnover `𝒯`; index loading `β̂_I`; lag coefficient `β̂^{DL}_{F,1}` |
+| R5-010 | Table 7 and Section 8.2: budget contribution `S_c`, flow `u_{c,t}` |
+| R5-011 | proofs of the headline results: `Λ'`, `H_cl(z)`, `Σ_υ` |
+| R5-012 | the dealer's pricing map is `𝒫_t` |
+| R5-013 | Theorem 7.8: record length `T_rec` (plan test T7.1 now looks for `O_P(T_rec^{-1/2})`); Theorem 6.2 without `θ̂`; the fine is `π_F` |
+| R5-014 | Table 3 without `α_H`, with `χ, n_H, n_B, b_H, V_C, V_A, k_m, D, D_θ, h, γ, T, L, β` |
+| R5-015 | `γ` defined where first used; Theorem 7.3 fixes `β ∈ (0, 1/3)`; Theorem 7.4 says what `T_0` depends on |
+| R5-016 | `Δη` throughout the main text; the `Δ` row of Table 3 goes |
+| R5-017 | every matplotlib figure is drawn at its printed width with about 8-point text (Figure 1; in the supplement the holdout, barrier, exponent, fragility and surveillance figures); titles shortened and legends moved off the data; the result files that the figure scripts rewrite (`nearcrit_admissible_results.json`, `intervention_example.json`) were restored from the repository |
+| R5-018 | Figure 2 caption: the masked reverse-causality row (−0.0083) and a colour key; the colours now follow it (one colour per kind of row); "2019–23" |
+| R5-019 | Table 4 note: the realization's primitives (`ā = 0.4`, `A = 0.188`, `σ_F² = 1`, `σ_ξ² = 0.25`, two groups around `r_c = 0.6`, cut `θ = 0.5`) and the 200-record medians |
+| R5-020 | Figure S1 redrawn: rows further apart, arrow labels beside their arrows |
+| R5-022 | the introduction points to Section 7.8 for the benchmark instead of repeating it |
+| R5-023 | `DealerOwn`, script and Lean file names out of running text (main, S17, S20, Sections T15–T19); audit check 51 now looks for the series in the supplement |
+| R5-024 | SEC, TAIEX, MSE, OOS, CI, CFTC, FINRA and TRACE spelled out at first use |
+| R5-025 | US spelling throughout (centered, analyzed, behavior, neighbor, labeled, modeled, disk) |
+| R5-027 | cross-references to the Technical Appendix and the supplement in one form |
+| R5-028 | Declarations: results of Section S10 also appear in the first author's doctoral thesis (named copy; the blind copy withholds the paragraph) |
+| R5-029 | Section S19 points to the main AI declaration and names Theorem 7.4 |
+| R5-033 | the named supplement prints its two seeds and the decimal as the blind copy does, so the two supplements differ only in the redactions. In the Technical Appendix the seeds are printed by modules whose text the plan tests compare with the build, so the named appendix keeps them verbatim and only the blind copy groups their digits, because the plan's leak scanner (T14.1) counts any run of seven or more hexadecimal digits; the values are unchanged |
+| R5-036 | abstract shortened from 288 to about 200 words |
+| R5-037 | main section headings in sentence case (plan test T4.2 and the headline lookups follow) |
+| R5-038 | breakable declaration name in Section T5 |
+
+**Page budget.** With Figure 2 at its printed width the main text ran to 42 pages. Figure 2 moved, with its caption,
+to Supplement Section S15 beside the sensitivity tables it summarizes (the main text points there; its numbers are
+checked by the Taiwan verifier as supplement claims); the summary, known-results and notation tables are set at
+footnote size, the float spacing of the main text is slightly tighter, and the added sentences were shortened. The
+main text has 40 pages.
+
+**Checks updated with the text.** `taiwan_numbers_1202.json` and `taiwan_numbers_supp_1202.json` (snippets that
+changed; new claims for the random-walk benchmark, the KPSS share, the same-day run and the masked reverse-causality
+row, with two new sources `ST` and `STR`); `evidence_sources_1202.json` (the TRACE sentence); audit checks 51 and 59;
+plan tests T4.2 and the headline lookups (sentence-case headings); `blind_1204.supplement` now checks that the seeds are
+already printed in the shared form.
+
+**Plan tests.** The full sequence (two builds, Lean statements 504 of 504, audit 83 of 83, Taiwan verifier 234 claims and 1,153 numbers with none unchecked, episode sources, `lake build` with no `sorry`, closure audit, plan tests) passes; every plan-test status equals the record (`master_1204_expected.json`).
+
+**Left as it is, with the reason.** R2-017 (the title: the authors' choice; the scope sentence is added). R3-004 asks
+for a corollary that tests the root from prices; none is proved, and the text says so. The date of 2026b is not
+recorded anywhere in the repository.

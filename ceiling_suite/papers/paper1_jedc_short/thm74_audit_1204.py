@@ -65,7 +65,7 @@ ROWS = (
      r'weights and zero memories.'),
     ('S', 3, 'wider',
      r'One stationary record of the pricing error of the pre-cut principal equilibrium, with Gaussian news.',
-     r'The record $y \in \mathbb{R}^n$ has the centred Gaussian law whose covariance is the $n \times n$ section of '
+     r'The record $y \in \mathbb{R}^n$ has the centered Gaussian law whose covariance is the $n \times n$ section of '
      r'`innovationCovariance`: innovation variance $\sigma$ and moving-average coefficients $\psi_0 = 1$, '
      r'$\psi_{j+1} = \sum_{k \le j} \phi_k \psi_{j-k}$. Here $\phi$ (`populationTap`) are the autoregressive '
      r'coefficients of the reduced form at the pre-cut root $D$, and $D - 1 + \kappa_-(D) S_M(D) = 0$ with '
@@ -100,14 +100,16 @@ ROWS = (
      r'(`full_cut_budget`), and the budget is $\bar a$ by the formula of [[T73]](i) at $D_\theta = 1$.'),
     ('I', 9, 'narrower',
      r'The supervisor sees only the prices $p_0, \dots, p_T$; the fundamental is unobserved.',
-     r'The record is the vector of $n$ returns. Its law is centred Gaussian with covariance the section of '
+     r'The record is the vector of $n$ returns. Its law is centered Gaussian with covariance the section of '
      r'`observedReturnCovariance`: the variance $\sigma_F > 0$ of fundamental news at lag $0$, plus the second '
      r'difference of the autocovariance of the pricing error. The innovation variance lies in a band, '
      r'$\sigma \in [\sigma_{Lo}, \sigma_{Hi}]$ with $0 < \sigma_{Lo} \le \sigma_{Hi}$.',
      r'The same law of the record. The band for $\sigma$ is an added Lean hypothesis. It enters the constants '
      r'only: the estimator does not take the band as an input. For an innovation variance of the form '
      r'$\{\kappa_-(D)/D\}^2\xi$, `population_innovation_variance_band` proves the band '
-     r'$[(c/2)^2\xi, (c/t)^2\xi]$ for every $D \in [f, 1]$. No single Lean statement composes the two.'),
+     r'$[(c/2)^2\xi, (c/t)^2\xi]$ for every $D \in [f, 1]$, and `price_rate_equilibrium_variance` composes the two: '
+     r'with $\sigma$ the equilibrium value, the band is derived, not assumed (for part~(iii), '
+     r'`price_record_exact_rate_equilibrium_variance`).'),
     ('I', 10, 'same',
      r"The estimator of [[T73]](iv) built from the return-based $\hat\phi$: $\hat d_i$ for $1 \le i \le L'$, "
      r"$\hat c_u = -\sum_{i=u+1}^{L'} (i - u)\hat d_i$, the Yule--Walker equations of order $L$, and the largest "

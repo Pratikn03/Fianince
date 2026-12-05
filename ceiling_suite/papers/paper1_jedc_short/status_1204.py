@@ -7,7 +7,7 @@ labels, in a new column:
   Completed                       the test or measurement was run on its registered data and is reported;
   Inconclusive / Underpowered     it was run and does not decide its question, or its design lacked power;
   Pending --- Not Yet Collected   its data are still being collected (or its window is still open) and nothing
-                                  has been analysed.
+                                  has been analyzed.
 
 Nothing else in the table changes: the four existing cells of every row are kept word for word. The labels are an
 editorial classification made on 4 December 2026, after the outcomes were known; the caption says so.
@@ -55,7 +55,7 @@ NEW_CAPTION_END = (r"``registered'' means a specification committed to the publi
                    r"and has three labels. \emph{Completed}: run on its data and reported. "
                    r"\emph{Inconclusive / Underpowered}: run without deciding its question, or built on a design "
                    r"that lacked power. \emph{Pending --- Not Yet Collected}: the data are still being collected or "
-                   r"the window is still open, and nothing has been analysed. No row is omitted, and no statement "
+                   r"the window is still open, and nothing has been analyzed. No row is omitted, and no statement "
                    r"in the main text or the Online Supplement relies on a pending or void row.}\label{tab:prespec}")
 
 OLD_MAIN = r"their power was therefore about $10\%$ and $4\%$."
@@ -91,7 +91,7 @@ def pilot_paragraph():
             f"{f['btc_equity']:,}".replace(',', '{,}') + r"$ in that market, so a vault-against-rest split would "
             r"carry almost no tagged flow. Hyperliquid's archive of historical fills cannot be read without a "
             r"paying account, and its recent trades fall inside the collection window of the registered wallet "
-            r"test of Table~\ref{tab:prespec} and may not be analysed before it opens. No on-chain result enters the "
+            r"test of Table~\ref{tab:prespec} and may not be analyzed before it opens. No on-chain result enters the "
             r"paper. Its "
             r"empirical part remains the 2013--2016 calibration and the registered holdout, reported as "
             r"registered." "\n\n")

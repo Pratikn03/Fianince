@@ -80,7 +80,7 @@ def iv(c, d=2):
 
 
 def pct(x):
-    return f'{100 * x:.0f}\\%'
+    return f'{int(100 * x + 0.5)}\\%'  # half up (62.5% prints 63%; panel R5-055)
 
 
 # ============================================================================ main text: what is at stake ==========

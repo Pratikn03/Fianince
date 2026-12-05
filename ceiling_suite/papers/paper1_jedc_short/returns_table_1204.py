@@ -113,9 +113,13 @@ def abstract_sentence():
 
 
 def intro_sentence():
+    """The introduction's sentences. Blind panel of 5 December 2026 (R5-025): the Fisher-information range is printed
+    from the saved table, as in Section 7.5 and Table 5 (it was rounded to 3,000 to 20,000 here)."""
     s = strings()
-    return (OLD_INTRO + rf" In simulation, ${s['x_record']}$ pricing errors give the post-cut budget to within $0.01$, "
-            rf"while $32$ million returns do not (Table~\ref{{tab:returnsvserrors}}).")
+    return (rf"In our calibration, returns carry ${s['fisher_lo']}$ to ${s['fisher_hi']}$ times less Fisher information "
+            r"than pricing errors about the quantity the estimator needs at truncation lags $8$ to $20$, and the gap "
+            rf"widens at longer lags. In simulation, ${s['x_record']}$ pricing errors give the post-cut budget to within "
+            r"$0.01$, while $32$ million returns do not (Table~\ref{tab:returnsvserrors}).")
 
 
 def _old_d():
@@ -159,9 +163,19 @@ def new_d():
     short = d['part_b_short_records']
     s = strings()
     first = next(r for r in short if r['T'] == d['table']['x_record_for_target'])
-    return (r"(d) Median absolute errors of the post-cut budget, from \texttt{raw\_return\_penalty.py}, which runs the "
-            r"current estimator code from the same seed (20 records each; a fit with no admissible post-cut root "
-            r"counts as an infinite error): " + '; '.join(parts) + r". The moment estimator is the common-denominator "
+    # blind panel of 5 December 2026, round 2: no script name in running text (R5-023); the saved first run of the
+    # same seeded simulation is reported beside the re-run, and the short-record cells are said to be unstable (R4-016)
+    saved = json.loads((THEORY / 'exact_rate_check_results.json').read_text())['returns_simulation']
+    first_run = ', '.join(f'${r["returns_moment_median"]:.3f}$ at ' + f'$T = {r["T"]:,}$'.replace(',', '{,}')
+                          + f' (${100 * r["returns_moment_no_root_share"]:.0f}\\%$ without a root)'
+                          for r in saved if r['T'] <= 2000000)
+    return (r"(d) Median absolute errors of the post-cut budget, from a re-run of the simulation with the current "
+            r"estimator code and the same seed (20 records each; a fit with no admissible post-cut root "
+            r"counts as an infinite error): " + '; '.join(parts) + r". The first run of the same seeded simulation, "
+            r"saved in the replication archive, gave moment-estimator medians of " + first_run + r"; at "
+            r"$8$ and $32$ million the two runs give the same medians. At the shorter lengths the cells are numerically unstable: "
+            r"whether a record has an admissible root sits on a knife edge, so they are not reproducible to the "
+            r"digit. The moment estimator is the common-denominator "
             r"FFT variant of the estimator of part~(i) and uses no numerical optimizer. The Whittle fits use "
             rf"L-BFGS-B (SciPy {d['scipy']}) and move in the third digit, and at the two shortest lengths by more, "
             r"with the optimizer's version. "

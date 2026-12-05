@@ -53,7 +53,11 @@ def variance(a, kap, r, w):
 
 
 def A_of(a, kap, r, w, z):
-    return 1 - a * z - kap * sum(wi * z * z / (1 - ri * z) for ri, wi in zip(r, w))
+    """Inverse transfer function of model (1): x_t = a x_{t-1} + kap sum_i y_{i,t-1} + e_t with
+    y_{i,t} = r_i y_{i,t-1} + w_i x_t, so the feedback term is kap z sum_i w_i/(1 - r_i z) (one lag, the recursion
+    of impulse() above). Corrected 5 December 2026: an earlier version had z*z here (a two-lag loop), which made the
+    record lengths of the last column inconsistent with the variances of the same table."""
+    return 1 - a * z - kap * sum(wi * z / (1 - ri * z) for ri, wi in zip(r, w))
 
 
 def kl_rate(a, kap, M, Mp):

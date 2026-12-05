@@ -108,9 +108,9 @@ jobs:
           for f in 6 13 15 19; do
             lean --root=../paper1_publication_revision -o "$proof_build/PublicationRevision$f.olean" ../paper1_publication_revision/PublicationRevision$f.lean
           done
-          # Revisions 35-77: Lean closure of Theorems 4.1, 4.2, 5.1 (stability), 5.4, 6.1-6.2, 7.1-7.5, 7.6 and 7.7 and of the supplement results
+          # Revisions 35-79: Lean closure of Theorems 4.1, 4.2, 5.1 (stability), 5.4, 6.1-6.2, 7.1-7.5, 7.6 and 7.7 and of the supplement results
           # S5.2 (finite-sample bound), S5.3(i), S7.1, S7.2, S8.1-S8.4, S9.4, S9.5, S10.1(iv), S10.3, S11.2, S15.1, T1.1, T1.2, T15.1, T16.1, T17.1, T19.1 and T19.2 (dependency order)
-          for f in 35 36a 36b 36c 36d 36e 36f 36g 36h 36i 36j 36 37a 37 37b 37c 37d 37e 40a 40b 40c 40 37f 37g 37h 37i 37j 37k 38a 38b 38c 38d 38e 38f 38 38g 38h 38i 39a 39 39b 39c 39d 39e 39f 39g 41a 41b 41 41d 40d 41c 41e 41f 41g 41h 41i 41j 41k 42a 42b 42 45a 45b 45c 46a 46b 46 47a 47b 47c 48a 48b 48c 48d 48e 48f 49a 49b 49 50 51a 51b 51c 52a 52b 52c 52d 53a 53b 53c 54a 54b 54c 54d 55a 55b 55c 56a 56b 57 57b 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77; do
+          for f in 35 36a 36b 36c 36d 36e 36f 36g 36h 36i 36j 36 37a 37 37b 37c 37d 37e 40a 40b 40c 40 37f 37g 37h 37i 37j 37k 38a 38b 38c 38d 38e 38f 38 38g 38h 38i 39a 39 39b 39c 39d 39e 39f 39g 41a 41b 41 41d 40d 41c 41e 41f 41g 41h 41i 41j 41k 42a 42b 42 45a 45b 45c 46a 46b 46 47a 47b 47c 48a 48b 48c 48d 48e 48f 49a 49b 49 50 51a 51b 51c 52a 52b 52c 52d 53a 53b 53c 54a 54b 54c 54d 55a 55b 55c 56a 56b 57 57b 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79; do
             lean -DwarningAsError=true --root=../paper1_publication_revision -o "$proof_build/PublicationRevision$f.olean" ../paper1_publication_revision/PublicationRevision$f.lean
             if [ -f ../paper1_publication_revision/PublicationRevision${f}Axioms.lean ]; then
               lean -DwarningAsError=true --root=../paper1_publication_revision ../paper1_publication_revision/PublicationRevision${f}Axioms.lean | tee "$proof_build/revision$f-axioms.txt"
@@ -134,7 +134,7 @@ jobs:
               assert audited == declarations, (declarations - audited, audited - declarations)
               assert used <= {"propext", "Classical.choice", "Quot.sound"}, used
 
-          # Revisions 35-77: every axiom receipt lists only the three standard axioms. Every standalone revision file
+          # Revisions 35-79: every axiom receipt lists only the three standard axioms. Every standalone revision file
           # (all of PublicationRevision*.lean, legacy revisions included) is scanned for forbidden tokens.
           receipts = sorted(Path(sys.argv[1]).glob("revision[34567][0-9]*-axioms.txt"))
           for receipt_path in receipts:

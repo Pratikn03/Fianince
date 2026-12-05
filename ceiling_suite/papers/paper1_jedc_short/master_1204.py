@@ -89,6 +89,9 @@ import improve_1203 as base
 import aggregation_1204
 import enforcement_1204
 import stationarity_1204
+import panel_1205
+import panel2_1205
+import panel3_1205
 import signoff_1204
 import status_1204
 import hetimpact_1204
@@ -383,5 +386,8 @@ def apply(main, supp, tech):
     main, supp, tech = fix11_stationarity(main, supp, tech)
     main, supp, tech = fix13_enforcement(main, supp, tech)
     main, supp, tech = fix12_status(main, supp, tech)
+    main, supp, tech = panel_1205.apply(main, supp, tech)  # blind panel, round 1 (5 December 2026)
+    main, supp, tech = panel2_1205.apply(main, supp, tech)  # blind panel, round 2 (5 December 2026)
+    main, supp, tech = panel3_1205.apply(main, supp, tech)  # blind panel, round 2 minors (5 December 2026)
     main, supp, tech = signoff_1204.apply(main, supp, tech)
     return main, supp, tech

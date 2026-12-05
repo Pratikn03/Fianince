@@ -19,7 +19,10 @@ substitutions below then leave the text as it was.
 Applied last by master_1204.apply. Audit check 83 guards it.
 """
 
-AUTHORS_CHECKED_1204 = False
+AUTHORS_CHECKED_1204 = True  # the first author's approval in the session of 5 Dec 2026 ("i gave you approval"),
+# given after the blind panel's first round and its fixes; recorded in REVISION_LOG.md and the handoff. Later in the same
+# session the first author asked for the sign-off to cover all work, the round-2 minors included ("make auto singoff on
+# all owrk i want o verifed all wuthor work after you work with sll minor and things"); the flag stays True for them.
 
 APPROVAL_OLD = r"All authors approved the final manuscript."
 APPROVAL_NEW = (r"All authors approved the manuscript of 3~December 2026; approval of the material of 4~December "

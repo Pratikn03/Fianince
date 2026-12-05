@@ -160,7 +160,9 @@ def tex_section():
         (POLICIES[8], r"flows attributed to classes",
          r"the Taiwan Stock Exchange's daily flows by class of institution (main-text Section~\ref{M-sec:taiwan}); "
          r"the Consolidated Audit Trail (SEC Rule~613); flags on algorithmic orders (Directive 2014/65/EU, "
-         r"Art.~48(10); Germany's High-Frequency Trading Act)",
+         r"Art.~48(10); Germany's High-Frequency Trading Act); order records that name the algorithm responsible for "
+         r"the investment decision (Commission Delegated Regulation (EU) 2017/580); large-trader identifiers that "
+         r"brokers record (SEC Rule~13h-1)",
          r"their value: Theorem~\ref{S-thm:discvalue}; their limits: Proposition~\ref{M-n:relabelmain}, "
          r"Theorem~\ref{M-n:crowding}"),
     ]
@@ -187,7 +189,7 @@ Stylized policy & In the model & Instrument in force & What the supervisor needs
 \end{{longtable}}
 }}
 
-\noindent\emph{{Sources.}} The legal instruments are cited in the table by their official numbers. Section~31: Securities and Exchange Commission, `Section~31 transaction fees: basic information for firms'. The 2015 cap: Zhu, L., and W.~Han, `China relaxes curbs on stock-index futures trading', \emph{{Caixin Global}}, 17~February 2017, which reports the cap of ten new positions a day imposed in August and September 2015 and its doubling in 2017. France: Colliard, J.-E., and P.~Hoffmann (2017), Financial transaction taxes, market composition, and liquidity, \emph{{Journal of Finance}} 72(6), 2685--2716. Germany: Coombs, N. (2016), What is an algorithm? Financial regulation in the era of high-frequency trading, \emph{{Economy and Society}} 45(2), 278--302. The Consolidated Audit Trail: Securities and Exchange Commission, Release No.~34-67457, 18~July 2012. All were read on 4~December 2026.
+\noindent\emph{{Sources.}} The legal instruments are cited in the table by their official numbers. Section~31: Securities and Exchange Commission, `Section~31 transaction fees: basic information for firms'. The 2015 cap: Zhu, L., and W.~Han, `China relaxes curbs on stock-index futures trading', \emph{{Caixin Global}}, 17~February 2017, which reports the cap of ten new positions a day imposed in August and September 2015 and its doubling in 2017. France: Colliard, J.-E., and P.~Hoffmann (2017), Financial transaction taxes, market composition, and liquidity, \emph{{Journal of Finance}} 72(6), 2685--2716. Germany: Coombs, N. (2016), What is an algorithm? Financial regulation in the era of high-frequency trading, \emph{{Economy and Society}} 45(2), 278--302. The Consolidated Audit Trail: Securities and Exchange Commission, Release No.~34-67457, 18~July 2012. All were read on 4~December 2026. The large-trader rule: Securities and Exchange Commission, Release No.~34-64976, 2011; order records: Commission Delegated Regulation (EU) 2017/580; both were read on 5~December 2026.
 
 \paragraph{{Where the price-only benchmark is a supervisor's position.}} The benchmark of a supervisor who sees prices but not who trades is not only a device for valuing tags. It describes four settings.
 

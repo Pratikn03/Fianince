@@ -1,0 +1,5 @@
+import PublicationRevision79
+
+#print axioms Paper1Revision79.equilibrium_band_ordered
+#print axioms Paper1Revision79.price_rate_equilibrium_variance
+#print axioms Paper1Revision79.price_record_exact_rate_equilibrium_variance

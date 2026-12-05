@@ -279,8 +279,8 @@ def fixes(main, supp, tech, authors_checked):
     # magnitudes
     main = S(main, r'Feedback is then $40\%$ to $70\%$ of the budget, against $0.2\%$ in Taiwan (Section~\ref{sec:taiwan}).',
              r'Feedback is then $40\%$ to $70\%$ of the budget, against about $0.2\%$ in Taiwan, where most of the budget is persistence that the detrending filter creates (Section~\ref{sec:taiwan}).', 1, 'E4 stakes')
-    main = S(main, r'Approaching instability shortens the record by a factor of about $15$, a bounded gain (Proposition~\ref{S-prop:nearcrit}), and leaves it far beyond any daily sample.',
-             r'Raising the budget by scaling impact shortens the record by a factor of about $15$, mostly because feedback' + "'" + r's share of the budget rises; nearness to instability alone gains a factor of $1.35$ to $2.3$ (Table~\ref{tab:years}). The record stays far beyond any daily sample.', 1, 'T m10 stakes')
+    main = S(main, r'Approaching instability shortens the record by a factor of about $23$, a bounded gain (Proposition~\ref{S-prop:nearcrit}), and leaves it far beyond any daily sample.',
+             r'Raising the budget by scaling impact shortens the record by a factor of about $23$, mostly because feedback' + "'" + r's share of the budget rises; nearness to instability alone gains a factor of $1.35$ to $2.3$ (Table~\ref{tab:years}). The record stays far beyond any daily sample.', 1, 'T m10 stakes')
     main = S(main, r'we take the decision problem of Theorems~\ref{n:cost} and~\ref{T-n:dual} to daily class-tagged',
              r'we take the decision problem of Theorem~\ref{n:cost} to daily class-tagged', 1, 'W5 taiwan')
     main = S(main, r"the range widens to $[0, 0.028]$, the cap on each class's contribution.",

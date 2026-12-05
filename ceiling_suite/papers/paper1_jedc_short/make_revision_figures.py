@@ -11,12 +11,12 @@ OUT_DIR = Path(__file__).resolve().parent
 
 plt.rcParams.update({
     "font.family": "serif",
-    "font.size": 9,
-    "axes.titlesize": 9.5,
-    "axes.labelsize": 8.8,
+    "font.size": 8,
+    "axes.titlesize": 8.5,
+    "axes.labelsize": 8,
     "xtick.labelsize": 8,
     "ytick.labelsize": 8,
-    "legend.fontsize": 7.4,
+    "legend.fontsize": 8,
     "axes.spines.top": False,
     "axes.spines.right": False,
     "figure.dpi": 300,
@@ -29,11 +29,12 @@ def make_twse_sensitivity_figure():
     hold = data["p1t_updated_holdout"]   # post hoc: limit and post-halt days masked
     reg = data["p1t_regime_split_20200323"]   # post hoc: split at the 23 March 2020 switch
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.2, 2.75), constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.5, 3.1), constrained_layout=True,
+                                   gridspec_kw={"width_ratios": [1.45, 1]})
 
     # Panel A: registered holdout first, then the post hoc reruns, each labelled.
     labels = [
-        "Registered: pooled 2019-23",
+        "Registered: pooled 2019\u201323",
         "Registered: 2019",
         "Registered: 2020",
         "Registered: 2021",
@@ -63,9 +64,12 @@ def make_twse_sensitivity_figure():
     los = [e["D"] - e["ci95"][0] for e in entries]
     his = [e["ci95"][1] - e["D"] for e in entries]
     colors = [
-        "#1f4e78", "#4a7ebb", "#4a7ebb", "#4a7ebb", "#7f8c8d", "#7f8c8d", "#c0392b",
-        "#b9770e", "#b9770e", "#b9770e",
+        "#1f4e78", "#6fa8dc", "#6fa8dc", "#6fa8dc", "#6fa8dc", "#6fa8dc", "#7f8c8d",
+        "#e69138", "#e69138", "#e69138", "#e69138",
     ]
+    # 5 December 2026 (blind panel R4-008, R5-013): the list had ten colours for eleven rows, so zip() dropped the
+    # last row (post-March 2020) from the plot while its label stayed. One colour per row, checked:
+    assert len(colors) == len(labels) == len(entries)
 
     ax1.axvline(0.0, color="#444444", linestyle="--", linewidth=0.9)
     for y, est, lo, hi, col in zip(y_pos, ests, los, his, colors):
@@ -77,8 +81,8 @@ def make_twse_sensitivity_figure():
     ax1.set_yticklabels(labels)
     ax1.set_xticks([-0.04, 0.00, 0.04, 0.08, 0.12, 0.16])
     ax1.set_xlim(-0.062, 0.162)
-    ax1.set_xlabel(r"Out-of-sample Foreign forecast gain $\bar{R}^2_{\mathrm{OOS}}$ (95% CI)")
-    ax1.set_title("Panel A: TWSE holdout (registered) and later reruns")
+    ax1.set_xlabel(r"Foreign $\bar{R}^2_{\mathrm{OOS}}$ with 95% interval")
+    ax1.set_title("A. Holdout and post hoc reruns", loc="left")
     ax1.grid(axis="x", linestyle=":", alpha=0.5)
 
     # Panel B: P1M Specification Sensitivity (Memory Rates r_c with 95% CIs on all 3 specs)
@@ -98,26 +102,26 @@ def make_twse_sensitivity_figure():
     r_dx_ci = [p1m_dx["bootstrap_ci"][f"r_{c}_dx"]["ci95"] for c in classes]
 
     ax2.bar(
-        x - w, r_base, width=w, color="#1f4e78", label=r"Baseline ($\sum \hat{a}_j=0.97$)",
+        x - w, r_base, width=w, color="#1f4e78", label=r"Baseline ($\sum \hat{a}_j=0.972$)",
         yerr=[[r_base[i] - r_base_ci[i][0] for i in range(3)], [r_base_ci[i][1] - r_base[i] for i in range(3)]],
         capsize=2.8, error_kw={"elinewidth": 1.1},
     )
     ax2.bar(
-        x, r_lim, width=w, color="#5b9bd5", label=r"Excl. limits ($\hat\kappa=0.0041$)",
+        x, r_lim, width=w, color="#5b9bd5", label=r"Limit days excluded ($\hat\kappa=0.00409$)",
         yerr=[[r_lim[i] - r_lim_ci[i][0] for i in range(3)], [r_lim_ci[i][1] - r_lim[i] for i in range(3)]],
         capsize=2.8, error_kw={"elinewidth": 1.1},
     )
     ax2.bar(
-        x + w, r_dx, width=w, color="#ed7d31", label=r"First-diff $\Delta x$ ($\sum \hat{a}_j=-0.11$)",
+        x + w, r_dx, width=w, color="#ed7d31", label=r"First differences $\Delta x$ ($\sum \hat{a}_j=-0.109$)",
         yerr=[[r_dx[i] - r_dx_ci[i][0] for i in range(3)], [r_dx_ci[i][1] - r_dx[i] for i in range(3)]],
         capsize=2.8, error_kw={"elinewidth": 1.1},
     )
     ax2.set_xticks(x)
     ax2.set_xticklabels(classes)
-    ax2.set_ylim(0, 0.64)
-    ax2.set_ylabel(r"Estimated memory persistence $\hat{r}_c$")
-    ax2.set_title("Panel B: Class Memory Stability Across Specifications")
-    ax2.legend(frameon=False, loc="upper right", fontsize=7.1)
+    ax2.set_ylim(0, 0.5)
+    ax2.set_ylabel(r"Persistence $\hat{r}_c$")
+    ax2.set_title("B. Class persistence", loc="left")
+    ax2.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.12), fontsize=8)
     ax2.grid(axis="y", linestyle=":", alpha=0.5)
 
     out_path = OUT_DIR / "fig_twse_sensitivity.pdf"
@@ -156,7 +160,7 @@ def make_fragility_figure():
     depth_unst = D_unst / km_unst
     V_unst = (sF ** 2) + (km_unst / D_unst) ** 2 * (sXi ** 2)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.2, 3.15), constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.1, 2.8), constrained_layout=True)
 
     ax1.plot(lam_stab, depth_stab, color="#1f4e78", linewidth=1.9, label=r"Principal branch $D(\lambda)/\kappa(\lambda)$")
     ax1.plot(lam_unst, depth_unst, color="#c0392b", linestyle="--", linewidth=1.4, label=r"Lower branch ($\partial_D F<0$)")
@@ -166,8 +170,8 @@ def make_fragility_figure():
     ax1.set_xlim(0, lam_crit * 1.08)
     ax1.set_xlabel(r"Feedback intensity scale $\lambda$")
     ax1.set_ylabel(r"Effective market depth $D / \kappa$")
-    ax1.set_title("Panel A: Square-Root Liquidity Collapse near the Threshold")
-    ax1.legend(frameon=False, fontsize=7.4, loc=(0.03, 0.36))
+    ax1.set_title("A. Square-root liquidity collapse near the threshold")
+    ax1.legend(frameon=False, fontsize=8, loc=(0.03, 0.36))
     ax1.grid(True, linestyle=":", alpha=0.4)
 
     ax2.plot(lam_stab, V_stab, color="#1f4e78", linewidth=1.9, label=r"Principal branch $V(\lambda)$")
@@ -179,8 +183,8 @@ def make_fragility_figure():
     ax2.set_xlim(0, lam_crit * 1.08)
     ax2.set_xlabel(r"Feedback intensity scale $\lambda$")
     ax2.set_ylabel(r"Conditional variance $V(\lambda)$")
-    ax2.set_title(r"Panel B: Finite Threshold Variance $V(\lambda_{\mathrm{crit}}) < 2\sigma_F^2$")
-    ax2.legend(frameon=False, fontsize=7.4, loc="center left")
+    ax2.set_title(r"B. Finite threshold variance $V(\lambda_{\mathrm{crit}}) < 2\sigma_F^2$")
+    ax2.legend(frameon=False, fontsize=8, loc="center left")
     ax2.grid(True, linestyle=":", alpha=0.4)
 
     out_path = OUT_DIR / "fig_supp_fragility_equilibrium.pdf"
@@ -193,7 +197,7 @@ def make_surveillance_and_adaptive_figure():
     diag_path = ROOT / "research_extension/paper1_publication_revision/passive_tax_followup/passive_diagnostics.json"
     diag = json.loads(diag_path.read_text())
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.2, 3.15), constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.1, 2.8), constrained_layout=True)
 
     # Panel A: Surveillance Crowding Rates (n=4 benchmark)
     N = np.logspace(2, 6, 200)
@@ -206,8 +210,8 @@ def make_surveillance_and_adaptive_figure():
     ax1.loglog(N, J_1side, color="#c0392b", linewidth=1.5, linestyle=":", label=r"KL divergence $J_N^* \asymp N^{-1} \to 0$")
     ax1.set_xlabel(r"Sample size $N$")
     ax1.set_ylabel("Equilibrium spacing / divergence")
-    ax1.set_title("Panel A: Surveillance Paradox Crowding Rates")
-    ax1.legend(frameon=False, fontsize=7.3, loc="lower left")
+    ax1.set_title("A. Crowding rates under surveillance")
+    ax1.legend(frameon=False, fontsize=8, loc="lower left")
     ax1.grid(True, which="both", linestyle=":", alpha=0.4)
 
     # Panel B: Section S23 Adaptive Passive Incidence RMSE (from passive_diagnostics.json)
@@ -224,8 +228,8 @@ def make_surveillance_and_adaptive_figure():
     ax2.loglog(ns, ref_line, ":", color="#7f8c8d", linewidth=1.2, label=r"$O(n^{-1/2})$ reference slope")
     ax2.set_xlabel(r"Passive sample size $n$")
     ax2.set_ylabel("Quadratic-cost incidence RMSE")
-    ax2.set_title("Panel B: Adaptive Passive Truncation")
-    ax2.legend(frameon=False, fontsize=7.3, loc="upper right")
+    ax2.set_title("B. Adaptive passive truncation")
+    ax2.legend(frameon=False, fontsize=8, loc="lower left")
     ax2.grid(True, which="both", linestyle=":", alpha=0.4)
 
     out_path = OUT_DIR / "fig_supp_surveillance_mpv.pdf"

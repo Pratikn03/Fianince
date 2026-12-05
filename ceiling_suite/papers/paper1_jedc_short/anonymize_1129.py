@@ -21,7 +21,7 @@ def _self_bib_supp(t):
 
 def main_text(t):
     t = re.sub(r"pdfauthor=\{[^}]*\}", "pdfauthor={}", t)
-    t = t.replace(r"\fancyhead[L]{\small\scshape Niroula, Niroula, and Khatiwada}", r"\fancyhead[L]{\small\scshape Anonymous}")
+    t = t.replace(r"\fancyhead[L]{\small\scshape Niroula, Niroula and Khatiwada}", r"\fancyhead[L]{\small\scshape Anonymous}")
     a = t.index(r"{\large Pratik Niroula")
     b = t.index("\n", t.index("Sujan Khatiwada", a))
     t = t[:a] + r"{\large Anonymous submission}" + t[b:]

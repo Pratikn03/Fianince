@@ -68,8 +68,8 @@ def switch_named(t, who):
         if not (block.startswith(r'{\large ') and block.endswith('}}')):
             raise SystemExit('blind_1204 [main]: author block not recognised')
         t = t[:a] + r'{\large ' + _wrap(block[len(r'{\large '):-1]) + '}' + t[b:]
-        t = _sub(t, r"\fancyhead[L]{\small\scshape Niroula, Niroula, and Khatiwada}",
-                 r"\fancyhead[L]{\small\scshape " + _wrap("Niroula, Niroula, and Khatiwada") + "}", 1, who)
+        t = _sub(t, r"\fancyhead[L]{\small\scshape Niroula, Niroula and Khatiwada}",
+                 r"\fancyhead[L]{\small\scshape " + _wrap("Niroula, Niroula and Khatiwada") + "}", 1, who)
         want = 0
     else:
         a = t.index(r'\author{Pratik Niroula\thanks{')
@@ -89,8 +89,9 @@ def switch_named(t, who):
 
 
 def _switch_anon(t, who):
-    """The anonymous sources: the switch is true and its else branches are empty."""
-    return _define(t, ANON_TRUE, who)
+    """The anonymous sources: the switch is true and its else branches are empty. Blind panel of 5 December 2026
+    (R5-032): pdfTeX writes no file names or dates of the included figures into the blind PDF."""
+    return _define(t, ANON_TRUE + '\\pdfsuppressptexinfo=-1\n', who)
 
 
 def _sub(text, old, new, n, who):
@@ -123,12 +124,19 @@ def supplement(t):
     t = _sub(t, r"15:58 UTC, commit \texttt{67fedbe})", r"15:58 UTC; " + WITHHELD + ")", 1, who)
     t = _sub(t, r"(Lean 4.34.1 commit \texttt{5045d00}, Mathlib commit \texttt{d13f23b})",
              r"(Lean 4.34.1 and a pinned Mathlib; the two commit identifiers are in the replication archive)", 1, who)
-    t = _sub(t, r"seed $20261128$", r"seed $20{,}261{,}128$", 1, who)
-    t = _sub(t, r"seed $20261107$", r"seed $20{,}261{,}107$", 1, who)
-    t = _sub(t, r"$0.0068764$ at $w=10$, against $\Phi^*=0.0068764$",
-             r"$6.8764\times10^{-3}$ at $w=10$, against $\Phi^*=6.8764\times10^{-3}$", 1, who)
+    # since 5 December 2026 (blind panel round 2, R5-033) the named supplement prints the seeds and the decimal in this
+    # form already (panel3_1205), so the two copies differ only in the redactions; the step checks that
+    for old in (r"seed $20261128$", r"seed $20261107$", r"$0.0068764$"):
+        if old in t:
+            raise SystemExit(f'blind_1204 [{who}]: {old} still printed')
     n = t.count(WITHHELD)
     if n != 4:
         raise SystemExit(f'blind_1204 [{who}]: {n} withheld commit identifiers, 4 expected')
     t = t.replace(WITHHELD, 'commit ' + r'\ifanonymous' + REDACTED + r'\else\fi')
+    # blind panel of 5 December 2026 (R5-003): no clock time of a commit or a data request in the blind copy
+    t = re.sub(r",? at \d{2}:\d{2} UTC", "", t)
+    t = re.sub(r" \(\d{2}:\d{2} UTC\)", "", t)
+    t = re.sub(r", \d{2}:\d{2} UTC", "", t)
+    if re.search(r"\d{2}:\d{2} UTC", t):
+        raise SystemExit(f'blind_1204 [{who}]: a clock time is left')
     return _check(_switch_anon(_keys(t), who), who)

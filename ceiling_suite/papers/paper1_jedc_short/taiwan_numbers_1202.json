@@ -10,7 +10,10 @@
   "A1A": "results/p1m_a1_partA_results.json",
   "A1B": "results/p1m_a1_partB_results.json",
   "RG": "results/p1_dev_ranges_results.json",
-  "SPEC": "P1T_taiwan_spec.json"
+  "SPEC": "P1T_taiwan_spec.json",
+  "RI": "results/p1_ratio_interval_1205.json",
+  "ST": "results/p1_stationarity_local.json",
+  "STR": "results/p1_stationarity_results.json"
  },
  "texts": {
   "P1M": "P1M_measurement_protocol.md",
@@ -104,7 +107,7 @@
   },
   {
    "doc": "main",
-   "text": "Aggregate dealers ($w_D = -0.022$) mix warrant hedging with proprietary accounts (\\texttt{DealerOwn}, $\\hat w = +0.00295$).",
+   "text": "Aggregate dealers ($w_D = -0.022$) mix warrant hedging with proprietary accounts (the dealers' proprietary-account series, $\\hat w = +0.00295$).",
    "values": [
     "M:runs/primary/theta/w[2]",
     "M:runs/dealer_own_account/theta/w[2]"
@@ -112,7 +115,7 @@
   },
   {
    "doc": "main",
-   "text": "Distributed lags show a day-1 reversal followed by persistence, consistent with (but not shown to be) the slicing of parent orders by TWAP/VWAP algorithms ($\\hat\\beta_{F,1} = -1.235$;",
+   "text": "Distributed lags show a day-1 reversal followed by persistence, consistent with (but not shown to be) the slicing of parent orders by time- or volume-weighted average price algorithms (first distributed-lag coefficient of foreign flow $\\hat\\beta^{\\mathrm{DL}}_{F,1} = -1.235$;",
    "values": [
     "#lag index (day 1)",
     "A1B:runs/primary/rules/Foreign/beta[0]"
@@ -120,26 +123,27 @@
   },
   {
    "doc": "main",
-   "text": "Estimated tagged trading rules in Taiwan, 2013--2016 (300 stocks, 270,060 stock-days; stock fixed effects with 95\\% date-block bootstrap intervals, mean block 20).",
+   "text": "Estimated tagged trading rules in Taiwan, 2013--2016 (300 stocks; 270,060 stock-days in the price equation and 271,260 in the rule equations; stock fixed effects with 95\\% date-block bootstrap intervals, mean block 20).",
    "values": [
     "=int(raw('M:period[0]')[:4])",
     "=int(raw('M:period[1]')[:4])",
     "M:runs/primary/equations/price/stocks",
     "M:runs/primary/equations/price/rows",
+    "M:runs/primary/equations/Foreign/rows && M:runs/primary/equations/Trust/rows && M:runs/primary/equations/Dealers/rows",
     "#confidence level of the intervals (P1M protocol: 95% intervals)",
     "M:runs/primary/bootstrap/mean_block"
    ]
   },
   {
    "doc": "main",
-   "text": "Budget contribution $u_c = \\kappa w_c / (1 - r_c)$",
+   "text": "Budget contribution $S_c = \\kappa w_c / (1 - r_c)$",
    "values": [
     "#constant in the formula"
    ]
   },
   {
    "doc": "main",
-   "text": "Foreign investors & $0.35 \\; [0.31, 0.38]$ & $0.24 \\; [0.21, 0.27]$ & $0.0014 \\; [0.0012, 0.0016]$",
+   "text": "Foreign investors & $0.35 \\; [0.31, 0.38]$ & $0.24 \\; [0.21, 0.27]$ & $14 \\; [12, 16]$",
    "values": [
     "M:runs/primary/bootstrap/ci/r_Foreign/est",
     "M:runs/primary/bootstrap/ci/r_Foreign/ci95[0]",
@@ -147,14 +151,14 @@
     "M:runs/primary/bootstrap/ci/w_Foreign/est",
     "M:runs/primary/bootstrap/ci/w_Foreign/ci95[0]",
     "M:runs/primary/bootstrap/ci/w_Foreign/ci95[1]",
-    "M:runs/primary/bootstrap/ci/H_Foreign/est",
-    "M:runs/primary/bootstrap/ci/H_Foreign/ci95[0]",
-    "M:runs/primary/bootstrap/ci/H_Foreign/ci95[1]"
+    "=1e4*v('M:runs/primary/bootstrap/ci/H_Foreign/est')",
+    "=1e4*v('M:runs/primary/bootstrap/ci/H_Foreign/ci95[0]')",
+    "=1e4*v('M:runs/primary/bootstrap/ci/H_Foreign/ci95[1]')"
    ]
   },
   {
    "doc": "main",
-   "text": "Investment trusts & $0.41 \\; [0.39, 0.43]$ & $0.066 \\; [0.057, 0.076]$ & $4.2 \\times 10^{-4} \\; [3.3 \\times 10^{-4}, 5.3 \\times 10^{-4}]$",
+   "text": "Investment trusts & $0.41 \\; [0.39, 0.43]$ & $0.066 \\; [0.057, 0.076]$ & $4.2 \\; [3.3, 5.3]$",
    "values": [
     "M:runs/primary/bootstrap/ci/r_Trust/est",
     "M:runs/primary/bootstrap/ci/r_Trust/ci95[0]",
@@ -162,14 +166,14 @@
     "M:runs/primary/bootstrap/ci/w_Trust/est",
     "M:runs/primary/bootstrap/ci/w_Trust/ci95[0]",
     "M:runs/primary/bootstrap/ci/w_Trust/ci95[1]",
-    "M:runs/primary/bootstrap/ci/H_Trust/est",
-    "M:runs/primary/bootstrap/ci/H_Trust/ci95[0]",
-    "M:runs/primary/bootstrap/ci/H_Trust/ci95[1]"
+    "=1e4*v('M:runs/primary/bootstrap/ci/H_Trust/est')",
+    "=1e4*v('M:runs/primary/bootstrap/ci/H_Trust/ci95[0]')",
+    "=1e4*v('M:runs/primary/bootstrap/ci/H_Trust/ci95[1]')"
    ]
   },
   {
    "doc": "main",
-   "text": "Dealers           & $0.33 \\; [0.22, 0.42]$ & $-0.022 \\; [-0.028, -0.017]$ & $-1.3 \\times 10^{-4} \\; [-1.8 \\times 10^{-4}, -8.2 \\times 10^{-5}]$",
+   "text": "Dealers           & $0.33 \\; [0.22, 0.42]$ & $-0.022 \\; [-0.028, -0.017]$ & $-1.3 \\; [-1.8, -0.82]$",
    "values": [
     "M:runs/primary/bootstrap/ci/r_Dealers/est",
     "M:runs/primary/bootstrap/ci/r_Dealers/ci95[0]",
@@ -177,9 +181,9 @@
     "M:runs/primary/bootstrap/ci/w_Dealers/est",
     "M:runs/primary/bootstrap/ci/w_Dealers/ci95[0]",
     "M:runs/primary/bootstrap/ci/w_Dealers/ci95[1]",
-    "M:runs/primary/bootstrap/ci/H_Dealers/est",
-    "M:runs/primary/bootstrap/ci/H_Dealers/ci95[0]",
-    "M:runs/primary/bootstrap/ci/H_Dealers/ci95[1]"
+    "=1e4*v('M:runs/primary/bootstrap/ci/H_Dealers/est')",
+    "=1e4*v('M:runs/primary/bootstrap/ci/H_Dealers/ci95[0]')",
+    "=1e4*v('M:runs/primary/bootstrap/ci/H_Dealers/ci95[1]')"
    ]
   },
   {
@@ -194,7 +198,7 @@
   },
   {
    "doc": "main",
-   "text": "Within-stock $R^2$: price equation $0.95$; rules $0.14$ (Foreign), $0.18$ (Trust) and $0.10$ (Dealers).",
+   "text": "Within-stock $R^2$: price equation $0.95$, about what the detrending filter gives a random walk; rules $0.14$ (Foreign), $0.18$ (Trust) and $0.10$ (Dealers).",
    "values": [
     "M:runs/primary/equations/price/R2",
     "M:runs/primary/equations/Foreign/R2",
@@ -203,7 +207,7 @@
    ]
   },
   {
-   "doc": "main",
+   "doc": "supp",
    "text": "TWSE 2019--2023 out-of-sample holdout and specification sensitivity.",
    "values": [
     "=int(raw('HO:primary_file/holdout_window[0]')[:4])",
@@ -211,7 +215,7 @@
    ]
   },
   {
-   "doc": "main",
+   "doc": "supp",
    "text": "with $95\\%$ block-20 intervals.",
    "values": [
     "#confidence level of the intervals (P1M protocol: 95% intervals)",
@@ -219,7 +223,7 @@
    ]
   },
   {
-   "doc": "main",
+   "doc": "supp",
    "text": "pooled $0.0426$, annual subsamples, and the pre-specified reverse-causality check $-0.0065$.",
    "values": [
     "HR:primary_block20/D",
@@ -227,8 +231,8 @@
    ]
   },
   {
-   "doc": "main",
-   "text": "limit and post-halt days masked ($0.0410$), and a split at the 23~March~2020 switch to continuous matching, which coincided with the COVID-19 sell-off ($0.0319$ and $0.0421$).",
+   "doc": "supp",
+   "text": "limit and post-halt days masked ($0.0410$), and a split at the 23~March~2020 switch to continuous matching, which coincided with the COVID-19 sell-off ($0.0319$ and $0.0421$)",
    "values": [
     "R3:p1t_updated_holdout/primary_block20/D",
     "=int(raw('R3:p1t_regime_split_20200323/post_20200323_continuous_matching/window[0]')[6:8])",
@@ -239,8 +243,8 @@
    ]
   },
   {
-   "doc": "main",
-   "text": "Panel~B: estimated persistence $\\hat{r}_c$ ($95\\%$ CI) across Baseline, Limit-Excluded ($\\hat{\\kappa}=0.00409$), and First-Differenced $\\Delta x_t$ ($\\sum \\hat{a}_j=-0.109$, $\\hat{\\kappa}_{\\Delta x}=0.00209$).",
+   "doc": "supp",
+   "text": "Panel~B: estimated persistence $\\hat{r}_c$ ($95\\%$ confidence interval) across the baseline, limit days excluded ($\\hat{\\kappa}=0.00409$), and first differences $\\Delta x_t$ ($\\sum \\hat{a}_j=-0.109$, $\\hat{\\kappa}_{\\Delta x}=0.00209$).",
    "values": [
     "#confidence level of the intervals (P1M protocol: 95% intervals)",
     "R3:p1m_exclude_limits/theta/kappa",
@@ -338,7 +342,7 @@
   },
   {
    "doc": "main",
-   "text": "(Wald test, centred bootstrap $p = 0.001$, the floor with $999$ resamples;",
+   "text": "(Wald test, centered bootstrap $p = 0.001$, the floor with $999$ resamples;",
    "values": [
     "DEV:equal_impact/block20/p_bootstrap",
     "DEV:equal_impact/block20/B_used"
@@ -423,7 +427,7 @@
   },
   {
    "doc": "main",
-   "text": "The reported $p = 0.000$ is rounded: no centred bootstrap resample out of $9{,}999$ reached the observed $\\bar R^2_{\\mathrm{OOS}}$, so $p \\le 10^{-4}$.",
+   "text": "The reported $p = 0.000$ is rounded: no centered bootstrap resample out of $9{,}999$ reached the observed $\\bar R^2_{\\mathrm{OOS}}$, so $p \\le 10^{-4}$.",
    "values": [
     "HR:primary_block20/p_one_sided",
     "HR:primary_block20/B",
@@ -704,7 +708,7 @@
   },
   {
    "doc": "supp",
-   "text": "Reverse-causality check (\\S7.1) & $-0.0065$ & $[-0.0316, 0.0165]$ & inconclusive & 284 & median stock $d = 0.0118$; 67.6\\% $> 0$",
+   "text": "Reverse-causality check (protocol \\S7.1) & $-0.0065$ & $[-0.0316, 0.0165]$ & inconclusive & 284 & median stock $d = 0.0118$; 67.6\\% $> 0$",
    "values": [
     "HR:reverse_causality/D",
     "HR:reverse_causality/ci95[0]",
@@ -717,7 +721,7 @@
   },
   {
    "doc": "supp",
-   "text": "Per-stock gains (\\S7.2) & median $0.0351$ & quartiles $[0.0047, 0.0878]$ & --- & 284 & 79.6\\% $> 0$",
+   "text": "Per-stock gains (protocol \\S7.2) & median $0.0351$ & quartiles $[0.0047, 0.0878]$ & --- & 284 & 79.6\\% $> 0$",
    "values": [
     "HO:diagnostics/per_stock/median_d",
     "HO:diagnostics/per_stock/quartiles_d[0]",
@@ -1004,7 +1008,7 @@
   },
   {
    "doc": "supp",
-   "text": "``$p = 0.000$'' means that no centred resample out of $9{,}999$ reached $\\bar R^2_{\\mathrm{OOS}}$ ($p \\le 10^{-4}$; for the diagnostics, out of $1{,}999$, $p \\le 5 \\times 10^{-4}$).",
+   "text": "``$p = 0.000$'' means that no centered resample out of $9{,}999$ reached $\\bar R^2_{\\mathrm{OOS}}$ ($p \\le 10^{-4}$; for the diagnostics, out of $1{,}999$, $p \\le 5 \\times 10^{-4}$).",
    "values": [
     "HR:primary_block20/p_one_sided",
     "HR:primary_block20/B",
@@ -1015,18 +1019,101 @@
   },
   {
    "doc": "main",
-   "text": "with the tighter cap $2\\max_c|\\hat H_c|$ the range is $[0, 0.0027]$.",
+   "text": "with the tighter cap of twice the largest tagged contribution in Table~\\ref{tab:taiwan} the range is $[0, 0.0027]$.",
    "values": [
-    "#the factor two in the cap's definition (a design constant)",
     "A1A:configs/T_g0.00_tight_panel/H_Foreign/min",
     "A1A:configs/T_g0.00_tight_panel/H_Foreign/max"
    ]
   },
   {
    "doc": "main",
-   "text": "A longer bootstrap block changes no sign (widths by at most $27\\%$).",
+   "text": "A longer bootstrap block changes no sign and changes interval widths by at most $27\\%$.",
    "values": [
     "=100 * max(abs((v('DEV:block60/bootstrap/ci/%s/ci95[1]' % k) - v('DEV:block60/bootstrap/ci/%s/ci95[0]' % k)) / (v('DEV:specs/baseline/bootstrap/ci/%s/ci95[1]' % k) - v('DEV:specs/baseline/bootstrap/ci/%s/ci95[0]' % k)) - 1) for k in ('r_Foreign', 'r_Trust', 'r_Dealers', 'w_Foreign', 'w_Trust', 'w_Dealers', 'H_Foreign', 'H_Trust', 'H_Dealers', 'kappa'))"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "(units of $10^{-4}$)",
+   "values": [
+    "#unit of the column (a power of ten)"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "(effects in units of $10^{-4}$, with $95\\%$ intervals)",
+   "values": [
+    "#unit of the effects (a power of ten)",
+    "#confidence level of the intervals (95% intervals)"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "A post hoc bootstrap over the estimated parameters on the development data ($199$ date-block resamples; the record's moments are held fixed, so the interval is conditional on the realized record) puts it between $1.7 \\times 10^{5}$ and $4.1 \\times 10^{7}$ ($95\\%$; $4.8 \\times 10^{5}$ at the point estimates of the archived code",
+   "values": [
+    "RI:B_used",
+    "RI:ci95/ratio[0]",
+    "RI:ci95/ratio[1]",
+    "#confidence level of the percentile interval (2.5% and 97.5%)",
+    "RI:point/ratio"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "the per-stock foreign persistence estimates lie outside $(-1, 1)$ for $286$ of $293$ stocks (median $2.54$, interquartile range $[-5.54, 6.69]$)",
+   "values": [
+    "#the stationary range (-1, 1) of a persistence",
+    "#the stationary range (-1, 1) of a persistence",
+    "HO:diagnostics/S3/n_excluded_abs_r_ge_1",
+    "HO:diagnostics/S2/Foreign/eval/n_stocks",
+    "HO:diagnostics/S2/Foreign/eval/r_median",
+    "HO:diagnostics/S2/Foreign/eval/r_iqr[0]",
+    "HO:diagnostics/S2/Foreign/eval/r_iqr[1]"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "By calendar year the gain meets the registered criterion in 2019, 2020 and 2021, and not in 2022 ($0.0141$) or 2023 ($-0.0158$).",
+   "values": [
+    "#calendar year (result key 2019, verdict supportive)",
+    "#calendar year (result key 2020, verdict supportive)",
+    "#calendar year (result key 2021, verdict supportive)",
+    "#calendar year (result key 2022)",
+    "HO:diagnostics/stability/2022/D",
+    "#calendar year (result key 2023)",
+    "HO:diagnostics/stability/2023/D"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "and the same estimator on $20$ simulated random-walk panels without feedback gives $\\sum_j \\hat a_j = 0.9728$ on average",
+   "values": [
+    "#20 simulated no-feedback random-walk panels (p1_stationarity_local.json, A1; plan test T11.1)",
+    "ST:A1/rw_trailing/sum_a/mean"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "the KPSS test rejects stationarity of $x_t$ for $33\\%$ of the stocks",
+   "values": [
+    "=100 * (1 - v('STR:per_stock/series/proxy/share_kpss_p_above_0_05'))"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "With same-day timing ($d = 0$) feedback contributes $0.0032$ (foreign $0.0023$, information ratio $3.5 \\times 10^{5}$",
+   "values": [
+    "M:runs/same_day_timing/delay",
+    "M:runs/same_day_timing/effects/U",
+    "M:runs/same_day_timing/effects/H[0]",
+    "M:runs/same_day_timing/Q1/information_ratio_tags_to_prices"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "and the reverse-causality check of the masked sample ($-0.0083$)",
+   "values": [
+    "R3:p1t_updated_holdout/diagnostics/reverse_causality/D"
    ]
   }
  ]

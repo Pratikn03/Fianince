@@ -281,9 +281,9 @@ def t4_2():
         i = main.index(a)
         return main[i:main.index(b, i)]
     parts = {'abstract': part(r'\begin{abstract}', r'\end{abstract}'),
-             'introduction': part(r'\section{Introduction}', r'\section{Related Literature}'),
-             'Section 8': part(r'\section{Magnitudes}', r'\section{Scope and Conclusion}'),
-             'conclusion': part(r'\section{Scope and Conclusion}', r'\section*{Declarations}')}
+             'introduction': part(r'\section{Introduction}', r'\section{Related literature}'),
+             'Section 8': part(r'\section{Magnitudes}', r'\section{Scope and conclusion}'),
+             'conclusion': part(r'\section{Scope and conclusion}', r'\section*{Declarations}')}
     flagged = (r'\b(confirm\w*|validat\w*|corroborat\w*|demonstrat\w*|establish\w*|evidence|support\w*|causal\w*|'
                r'caus(?:e|es|ed)|destabiliz\w*|consistent with)\b')
     counts = {}
@@ -536,12 +536,12 @@ def t7_1():
     main = (HERE / 'Paper1_JEDC_main.tex').read_text()
     supp = (HERE / 'Paper1_JEDC_online_supplement.tex').read_text()
     tech = (HERE / 'Paper1_Technical_Appendix.tex').read_text()
-    a, b = main.find(r'\section{What Supervisors Need}'), main.find(r'\section{Magnitudes}')
+    a, b = main.find(r'\section{What supervisors need}'), main.find(r'\section{Magnitudes}')
     sec7 = main[a:b]
-    i, j = main.find(r'\section{Introduction}'), main.find(r'\section{Related Literature')
+    i, j = main.find(r'\section{Introduction}'), main.find(r'\section{Related literature')
     sec1 = main[i:j] if 0 <= i < j else main[:a]
     stated = (r'\begin{theorem}[Charges, taxes and caps]\label{n:instruments}' in sec7
-              and all(x in sec7 for x in (r'\emph{Smooth charge.}', r'\emph{Exit.}', r'\emph{Cap.}', r'$O_P(n^{-1/2})$',
+              and all(x in sec7 for x in (r'\emph{Smooth charge.}', r'\emph{Exit.}', r'\emph{Cap.}', r'$O_P(T_{\mathrm{rec}}^{-1/2})$',
                                           r'(\Delta\eta)^{-(4K-2)}', r'Proposition~\ref{S-thm:instruments}(i), (iii)')))
     kept = (r'\label{thm:instruments}' in supp and r'Proof of Proposition~\ref{prop:instrument_bound}' in supp
             and r'Thm.~\ref{M-n:instruments} (Prop.\ \ref{thm:instruments})' in supp)
@@ -1222,7 +1222,8 @@ def t13_2():
     note = (LEAN_DIR / 'PublicationRevision77_CORRESPONDENCE.md').exists()
     ci = (HERE.parents[2] / '.github/workflows/ci.yml').read_text()
     audit = (LEAN_DIR / 'PublicationRevisionClosureAudit.lean').read_text()
-    wired = ' 76 77; do' in ci and 'import PublicationRevision77' in audit and '`PublicationRevision77]' in audit
+    wired = (re.search(r' 76 77( \w+)*; do', ci) is not None and 'import PublicationRevision77' in audit
+             and re.search(r'`PublicationRevision77[,\]]', audit) is not None)
     ok = lean_ok and not tokens and stated and note and wired
     return ok, (f'Lean, all {len(m.LEAN_NAMES)} statements: {lean}; forbidden tokens in the file: {tokens}; the '
                 f'theorems of the file are the ones cited: {stated}; correspondence note: {note}; in the CI chain '

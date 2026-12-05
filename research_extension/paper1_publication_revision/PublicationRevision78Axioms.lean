@@ -1,0 +1,10 @@
+import PublicationRevision78
+
+#print axioms Paper1Revision78.bound_tendsto_zero
+#print axioms Paper1Revision78.recordvalue_iii_strict_general
+#print axioms Paper1Revision78.recordvalue_iii_choice_general
+#print axioms Paper1Revision78.thm61_passive_window
+#print axioms Paper1Revision78.thm61_reset_window
+#print axioms Paper1Revision78.convSeq_succ
+#print axioms Paper1Revision78.thm73iv_nonvacuous
+#print axioms Paper1Revision78.deterrence_pays
