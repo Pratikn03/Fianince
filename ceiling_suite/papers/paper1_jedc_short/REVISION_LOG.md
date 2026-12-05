@@ -1566,3 +1566,100 @@ editing 8 proof files whose hashes are recorded in `thesis/SUBMISSION_MANIFEST.j
 this revision does not do without the authors' decision. It is left for them: replace the 14 calls and reseal, or
 keep the files as sealed.
 
+
+## Repository cleanup (Part D of the second instruction): 31 files removed, `.gitignore` and `.gitattributes` set
+
+Done after all fixes had passed (HEAD `8ea9230c`). No file of the paper build, of the audit or of CI was touched.
+
+### What was checked before anything was deleted
+
+```
+$ ls .github/workflows/                       (every workflow read for paths)
+$ grep for each candidate, by full path and by file name, in *.py *.sh *.yml *.yaml Makefile *.mk *.toml *.tex
+  *.lean *.cfg  (this covers Makefile, reproduce_paper_suite.sh, test_jedc_audit_runner.py, tests/)
+   files that name one of the 31 deleted paths: 0
+   the file name Paper1_QE.pdf occurs in .github/workflows/paper1-pdf-baselines.yml, for
+   ceiling_suite/papers/versions/Paper1_QE.pdf and ceiling_suite/papers/pdf_delivered/Paper1_QE.pdf (both kept);
+   the copies in paper/ and submission/SUBMISSION_BUNDLE/ are not named by any code
+$ pytest tests/ -q        in a scratch checkout, before and after the 31 deletions
+   before: 2 failed  (tests/test_theorem_code_bridge.py::test_every_paper_theorem_has_code_mapping,
+                      tests/test_institutional_gateway.py::...::test_latency_profile_sub_100us)
+   after:  1 failed  (tests/test_theorem_code_bridge.py::test_every_paper_theorem_has_code_mapping)
+   the first runs `lake build` with a 240-second limit and times out in a scratch checkout that has no compiled
+   Lean library (it passes in CI, which has the cache); the second is a timing test of the machine and passed on
+   the second run. Neither reads a deleted file.
+```
+
+### Deleted: 11 superseded Paper 1 and combined-draft files (8 PDF, 3 TeX)
+
+| File | Why it was dead |
+|---|---|
+| `paper/Paper1_Auditable_Memory.pdf` | old Paper 1 draft; current paper is in `ceiling_suite/papers/pdf_delivered/` |
+| `paper/Paper1_Auditable_Memory_2026.pdf` | the same, later copy |
+| `paper/Paper1_QE.pdf` | old journal-format copy; the built copy lives in `ceiling_suite/papers/versions/` |
+| `paper/Machine_Markets_Full_Archive.pdf`, `.tex` | combined draft of October, no build reads it |
+| `paper/Machine_Markets_Concise_Final_Integrated_Paper.pdf`, `.tex` | the same |
+| `paper/Machine_Markets_Next_Research_Paper.pdf`, `.tex` | the same |
+| `submission/SUBMISSION_BUNDLE/Paper1_Auditable_Memory_2026.pdf` | duplicate of the file in `paper/` |
+| `submission/SUBMISSION_BUNDLE/Paper1_QE.pdf` | duplicate of the file in `paper/` |
+
+### Deleted: 20 tracked LaTeX transcripts
+
+All in `research_extension/paper1_publication_revision/validation/`: `canonical_paper1_full_{1,2,3}.log`,
+`canonical_paper1_jedc_{1,2,3}.log`, `canonical_paper1_ssrn_{1,2,3}.log`, `canonical_paper1b_companion_{1,2}.log`,
+`companion_pass{1,2}.log`, `latex_final{1,2,3}.log`, `latex_pass{1,2,3,4}.log`. These were the only tracked LaTeX
+build intermediates:
+
+```
+$ git ls-files | grep -E '\.(aux|out|toc|bbl|blg|fls|fdb_latexmk|nav|snm|lof|lot)$|\.synctex\.gz$' | wc -l
+   0
+$ git ls-files | grep -c '\.log$'
+   50        (after the deletion; all 50 are outputs of check scripts and CI records, none is a LaTeX transcript)
+```
+
+### Kept, and why
+
+- `thesis/`, `paper3/`, `paper2.pdf` and every Paper 2 file: not to be deleted (instruction).
+- `paper/Machine_Markets_JF_Format_Candidate_20261008.tex`: read by three build scripts in
+  `research_extension/gap_closure_20261006/`.
+- `paper/Machine_Markets_Combined_Master.pdf`, `Machine_Markets_Mathematical_Supplement.{pdf,tex}`,
+  `Machine_Markets_Final_Integrated_Paper.{pdf,tex}`, `Machine_Markets_JF_Submission.{pdf,tex}` and their copies
+  in `submission/SUBMISSION_BUNDLE/`: named by CI, tests, the reproduction scripts or lock files.
+- `archive/`: holds the Paper 2 flagship package and its figures; nothing of Paper 1.
+- `qa/jf_source_repair_20261008/`: 141 PNG page renders, no `.tex` and no `.pdf`; the instruction names TeX and
+  PDF drafts, so the folder was left as it is. `review_packets/`: one Markdown file, left.
+
+### Mentions that remain, by name only
+
+Older documents and dated inventories still list some of the deleted files: `docs/MANUSCRIPT_CHANGELOG.md`,
+`review_packets/HUMAN_AUTHorship_ETHICS_REVIEW.md`, `output/validation_20261015/source_manifest.json` (and the zip
+of that date), `research_extension/outputs/evidence_manifest.json`,
+`research_extension/integrated_research_audit_20261014/pdf_inventory.json`,
+`research_extension/paper_revision_20261006/{existing_evidence_search,t9_archive_audit}.json`. They are records of
+what the repository held on their dates and were not rewritten; no code checks them against the tree.
+
+### `.gitignore` and `.gitattributes`
+
+`.gitignore` already ignored `*.aux`, `*.log`, `*.out`, `*.toc`, `*.fls`, `*.fdb_latexmk`, `*.bbl`, `*.blg`. Added:
+`*.synctex.gz`, `*.nav`, `*.snm`, `*.lof`, `*.lot`; and, after the existing exception that keeps the validation
+records of `research_extension/paper1_publication_revision/validation/*.log` tracked, four lines that ignore the
+LaTeX transcripts there (`canonical_paper1*.log`, `companion_pass*.log`, `latex_final*.log`, `latex_pass*.log`).
+
+`.gitattributes` (new). The instruction gives two lines. The second, `pdf_delivered/**`, is anchored at the top of
+the repository, where no such folder exists (the delivered PDFs are in `ceiling_suite/papers/pdf_delivered/`), so
+on its own it matches nothing; it is kept as written and a third line with a leading `**/` is added so that the
+rule applies to the real folder:
+
+```
+*.tex linguist-documentation
+pdf_delivered/** linguist-generated
+**/pdf_delivered/** linguist-generated
+$ git check-attr linguist-documentation -- ceiling_suite/papers/paper1_jedc_short/Paper1_JEDC_main.tex
+   linguist-documentation: set
+$ git check-attr linguist-generated -- ceiling_suite/papers/pdf_delivered/Paper1_SSRN.pdf
+   with the two lines of the instruction only: unspecified;  with the third line: set
+```
+
+**PASS:** 31 files removed, none referenced by a workflow, a build script, the audit or a test; no tracked LaTeX
+intermediate remains; both attribute rules apply. The full release gate is run on the cleaned tree in the next
+entry.
