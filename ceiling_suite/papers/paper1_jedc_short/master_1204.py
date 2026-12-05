@@ -61,7 +61,8 @@ Fix 11 The trailing-mean filter and the sign of the foreign response. A new Tech
        not registered, reports a placebo through the calibration's preprocessing and estimator, a simulation of what
        first-differencing does to a level response, and a reading of the saved development-period distributed-lag
        estimates (two horizons). The registered specification and every reported table are unchanged. The per-stock
-       tests of the plan need the development panel and were not run; the section says so (stationarity_1204.py).
+       tests of the plan were run on 4 December 2026 on the development panel (2013-2016, fetched again; nothing
+       later requested): the stationarity rule is met, the sign rule is not (stationarity_1204.py).
 Fix 13 Audits with fines, and repeated surveillance. A new Technical Appendix section extends Proposition 7.6 and
        Theorem 7.7(iii). Proposition prop:auditfine: with audits of routed activity and an expected fine per routed
        unit, truthful tagging is the unique best response exactly when the expected fine covers the private gain

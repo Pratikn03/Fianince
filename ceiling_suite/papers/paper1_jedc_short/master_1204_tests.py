@@ -902,56 +902,100 @@ def _stat_colab():
     return json.loads(path.read_text()) if path.exists() else None
 
 
+def _panel_printed():
+    """The per-stock paragraphs and Tables T-panelstat and T-panelresp: every printed string of
+    stationarity_1204.panel_strings() is in the Technical Appendix source and, as text, in its PDF."""
+    import re
+    import stationarity_1204 as m
+    P = m.panel_strings()
+    tex = (HERE / 'Paper1_Technical_Appendix.tex').read_text()
+    cells = [c for rows in (P['stat_rows'], P['resp_rows'], P['lp_rows']) for row in rows for c in row[1:] if c != '--']
+    cells += [P[k] for k in ('F_lev', 'F_inn', 'F_fd', 'F_enc_lev', 'F_enc_chg', 'proxy_adf', 'proxy_kpss',
+                             'kpss_F_rejects', 'new_lev', 'new_fd', 'rho1', 'responses')]
+    missing = [c for c in cells if c not in tex]
+    squash = lambda x: re.sub(r'\s+', '', x.replace('\u2212', '-'))
+    pdf = squash(' '.join((pg.extract_text() or '') for pg in
+                          pypdf.PdfReader(str(DELIVERED / 'Paper1_Technical_Appendix.pdf')).pages))
+    plain = lambda c: squash(c.replace('$', '').replace('\\%', '%').replace('{,}', ','))
+    missing_pdf = [c for c in cells if plain(c) not in pdf]
+    heads = all(h in tex for h in (r'\paragraph{The per-stock tests on the development panel.}', r'\paragraph{Unit roots.}',
+                                   r'\paragraph{The sign of the foreign response on the panel.}',
+                                   r'\label{tab:panelstat}', r'\label{tab:panelresp}'))
+    gone = 'What was not run' not in tex
+    return (not missing and not missing_pdf and heads and gone,
+            f'printed strings checked {len(cells)}, missing in the source {missing}, in the PDF {missing_pdf}; '
+            f'paragraphs and both tables present: {heads}; the "not run" paragraph is gone: {gone}'), P
+
+
+def _panel_run():
+    """The results file was written by the committed code on the development period, and the fetch record shows no
+    request outside 2013-2016."""
+    import hashlib
+    import json
+    import stationarity_1204 as m
+    res, fetch = json.loads(m.RES.read_text()), json.loads(m.FETCH.read_text())
+    code = all(hashlib.sha256((m.EMP / name).read_bytes()).hexdigest() == h for name, h in res['source_sha256'].items())
+    period = res['period'] == ['20130102', '20161230'] and res['n_days'] == 982
+    clean = (fetch['dates_after_development_period'] == 0 and fetch['dates_before_2013'] == 0
+             and fetch['last_date_requested'] <= '20161231' and fetch['hosts'] == ['https://www.twse.com.tw'])
+    return (code and period and clean,
+            f'results written by the committed scripts (4 hashes): {code}; period {res["period"]}, {res["n_days"]} days; '
+            f'{fetch["responses"]} responses fetched, dates requested {fetch["first_date_requested"]} to '
+            f'{fetch["last_date_requested"]}, after 2016: {fetch["dates_after_development_period"]}')
+
+
 def t11_2():
     """Stationarity gate. Rule fixed in p1_stationarity_checks.py: PASS if, for every class, more than 90% of stocks
     have an own persistence estimate below one in absolute value and an ADF p-value below 0.05 (first-differenced
-    specification). The test needs the development panel stock by stock. It is run by P1_Stationarity_Colab.ipynb on
-    2013-2016 only; until its results file is in results/, the test is reported as not run and does not pass."""
+    specification). Run once on 4 December 2026 on the development panel (2013-2016), which was fetched again for it;
+    the test reads the saved results, checks that the committed code wrote them and that nothing after 2016 was
+    requested, and that the paper prints them."""
     res = _stat_colab()
     code_ok, code = _stat_offline_tests()
     if res is None:
-        return False, ('NOT RUN: the per-stock tests need the development panel (2013-2016), which is not held '
-                       'with the replication files as a panel; P1_Stationarity_Colab.ipynb runs them and has not '
-                       f'been run; {code}; the paper states that these tests were not run')
+        return False, ('NOT RUN: the results file of the per-stock tests is not in results/; ' + code)
     ps = res['per_stock']
     shares = {c: ps['rules']['differenced'][c]['share_abs_r_below_1_and_adf'] for c in ps['rules']['differenced']}
-    period = res['period'][0] >= '20130102' and res['period'][1] <= '20161230'
-    ok = bool(ps['T11_2_passed']) and all(v > 0.90 for v in shares.values()) and period and code_ok
-    return ok, (f'development period {res["period"]}, {ps["stocks"]} stocks; share with |r| < 1 and ADF p < 0.05 by '
-                f'class: { {c: round(v, 3) for c, v in shares.items()} } (rule: above 0.90 for every class); {code}')
+    adf = {c: ps['series'][c]['share_adf_p_below_0_05'] for c in shares}
+    kpss = {c: ps['series'][c]['share_kpss_p_above_0_05'] for c in shares}
+    run_ok, run = _panel_run()
+    (pr_ok, pr), _ = _panel_printed()
+    ok = bool(ps['T11_2_passed']) and all(v > 0.90 for v in shares.values()) and run_ok and code_ok and pr_ok
+    r3 = lambda d: {c: round(v, 3) for c, v in d.items()}
+    return ok, (f'{ps["stocks"]} stocks; share with |r| < 1 and ADF p < 0.05 by class: {r3(shares)} (rule: above '
+                f'0.90 for every class); ADF p < 0.05: {r3(adf)}; KPSS p > 0.05: {r3(kpss)}; {run}; {pr}; {code}')
 
 
 def t11_3():
     """Sign stability. Rule fixed in p1_stationarity_checks.py: PASS if the foreign response has the same sign under
-    the registered level proxy and under the innovations of the proxy, with both 95% intervals excluding zero. The
-    innovations need the development panel (the notebook of T11.2). Until its results file is in results/, the test
-    is decided on the saved development-period estimates of the level and the first-differenced specifications,
-    which have opposite signs: it does not pass. The two diagnostics of the paper's section are reported with it."""
+    the registered level proxy and under the innovations of the proxy, with both 95% intervals excluding zero. Run
+    once on 4 December 2026 on the development panel. The rule is not met: the signs differ. The test reports the
+    figures, the pooled rule with both horizons and the local projections at lags 0, 1, 2, 3 and 5, and checks that
+    the paper prints them and says that the rule is not met."""
     import json
     import stationarity_1204 as m
     res = _stat_colab()
+    if res is None:
+        return False, 'NOT RUN: the results file of the per-stock tests is not in results/'
+    t3 = res['T11_3']
+    a, b, c = t3['foreign_w_level'], t3['foreign_w_innovations'], t3['foreign_w_first_differenced']
+    enc, lp = res['encompassing']['Foreign'], res['local_projections']['Foreign']
+    r4 = lambda v: f'{v["est"]:.4f} [{v["ci95"][0]:.4f}, {v["ci95"][1]:.4f}]'
+    (pr_ok, pr), P = _panel_printed()
+    tex = (HERE / 'Paper1_Technical_Appendix.tex').read_text()
+    said = ('The rule is not met: the sign of the foreign response is not stable across these specifications.' in tex)
     dev = json.loads(m.DEV.read_text())
     lev = dev['specs']['baseline']['bootstrap']['ci']['w_Foreign']
     fd = dev['specs']['first_differenced_all_days']['bootstrap']['ci']['w_Foreign']
-    loc, hor = json.loads(m.LOC.read_text()), json.loads(m.HOR.read_text())
-    fo = hor['by_class']['Foreign']
-    diag = (f'saved development estimates of the foreign response: level {lev["est"]:.4f} '
-            f'[{lev["ci95"][0]:.4f}, {lev["ci95"][1]:.4f}], first-differenced {fd["est"]:.4f} '
-            f'[{fd["ci95"][0]:.4f}, {fd["ci95"][1]:.4f}]: same sign {(lev["est"] > 0) == (fd["est"] > 0)}; '
-            f'over-differencing a level response gives {loc["A2"]["simulated_foreign_response_in_differences"]:.4f} '
-            f'(same sign as the level response: {not loc["A2"]["sign_change_is_what_over_differencing_produces"]}); '
-            f'saved distributed lags: response to a standing deviation {fo["sum_beta"]:.4f} '
-            f'[{fo["sum_beta_ci95"][0]:.4f}, {fo["sum_beta_ci95"][1]:.4f}], implied response to the last change '
-            f'{fo["implied_response_to_last_change"]:.4f}; simulation at the saved distributed lags reproduces both '
-            f'signs: {fo["level"]["same_sign"] and fo["first_differenced"]["same_sign"]}, both sizes (rule fixed '
-            f'before the run): {hor["two_horizon_reading_accounts_for_the_foreign_estimates"]}')
-    if res is None:
-        return False, ('the innovations specification was NOT RUN (it needs the development panel; notebook of '
-                       'T11.2); on the saved estimates the sign is not stable across the level and the '
-                       'first-differenced specifications; ' + diag)
-    t3 = res['T11_3']
-    a, b = t3['foreign_w_level'], t3['foreign_w_innovations']
-    return bool(t3['passed']), (f'level {a["est"]:.4f} {a["ci95"]}, innovations {b["est"]:.4f} {b["ci95"]}; ' + diag)
+    detail = (f'foreign response: level {r4(a)}, innovations {r4(b)}, first-differenced {r4(c)}; same sign with both '
+              f'intervals excluding zero: {bool(t3["passed"])}; pooled rule: to the level {r4(enc["response_to_level"])}, '
+              f'to the last change {r4(enc["response_to_last_change"])}; local projections at lags 0, 1, 2, 3, 5: '
+              f'{ {h: round(lp[h]["est"], 4) for h in m.LP_LAGS} }; saved development estimates reproduced by the '
+              f'rebuilt panel (level {lev["est"]:.4f}, first-differenced {fd["est"]:.4f}): {P["reproduces_saved"]}; '
+              f'the paper says the rule is not met: {said}; {pr}')
+    if not (pr_ok and said and P['reproduces_saved']):
+        return False, 'the paper does not print the results as saved; ' + detail
+    return bool(t3['passed']), detail
 
 
 def t12_1():

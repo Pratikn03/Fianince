@@ -7,7 +7,9 @@ from files that scripts wrote; none is typed here:
   ceiling_suite/p1_empirics/results/p1_stationarity_horizon.json  simulation at the saved distributed-lag estimates
   ceiling_suite/p1_empirics/results/p1_dev_checks_results.json    saved development-period specifications (28 November)
   ceiling_suite/p1_empirics/results/p1m_a1_partB_results.json     saved development-period distributed lags (22 November)
-The per-stock tests of the plan need the development panel and were not run; the section says so.
+  ceiling_suite/p1_empirics/results/p1_stationarity_results.json  per-stock tests on the development panel, run on
+                                                                  4 December 2026 (p1_stationarity_checks.py, part B)
+  ceiling_suite/p1_empirics/results/p1_stationarity_fetch_20261204.json  what was fetched for that run
 """
 import json
 import math
@@ -21,6 +23,9 @@ LOC = EMP / 'results' / 'p1_stationarity_local.json'
 HOR = EMP / 'results' / 'p1_stationarity_horizon.json'
 DEV = EMP / 'results' / 'p1_dev_checks_results.json'
 DL = EMP / 'results' / 'p1m_a1_partB_results.json'
+RES = EMP / 'results' / 'p1_stationarity_results.json'
+FETCH = EMP / 'results' / 'p1_stationarity_fetch_20261204.json'
+LP_LAGS = ('0', '1', '2', '3', '5')
 BOUND = 0.02                                   # the plan's bound on the placebo's sum of price coefficients
 CLASSES = ('Foreign', 'Trust', 'Dealers')
 NAMES = {'Foreign': 'Foreign', 'Trust': 'Investment trusts', 'Dealers': 'Dealers'}
@@ -149,6 +154,72 @@ def strings(loc=None, hor=None):
     return s
 
 
+def pct(x):
+    return rf'{100 * x:.1f}\%'
+
+
+def est_ci(v, n=2):
+    return rf"${f(v['est'], n)}$ ${ci(v['ci95'], n)}$"
+
+
+def panel_strings():
+    """Every number of the per-stock paragraphs and of Tables tab:panelstat and tab:panelresp, as printed, and the
+    facts the text states in words. Tests T11.2 and T11.3 compare them with the results file and the built PDF."""
+    res, fetch, dev = (json.loads(q.read_text()) for q in (RES, FETCH, DEV))
+    ps = res['per_stock']
+    s = {'stocks': str(ps['stocks']), 'days': str(res['n_days']), 'responses': f"{fetch['responses']:,}".replace(',', '{,}'),
+         'rule_T11_2': bool(ps['T11_2_passed']), 'rule_T11_3': bool(res['T11_3']['passed'])}
+    s['fetch_ok'] = (fetch['dates_after_development_period'] == 0 and fetch['dates_before_2013'] == 0
+                     and res['period'] == ['20130102', '20161230'])
+    rows = []
+    for c in CLASSES:
+        sr, dr = ps['series'][c], ps['rules']['differenced'][c]
+        q = dr['r_quantiles_05_50_95']
+        rows.append((NAMES[c] + ', flow', pct(sr['share_adf_p_below_0_05']), pct(sr['share_kpss_p_above_0_05']),
+                     pct(dr['share_abs_r_below_1']), pct(dr['share_abs_r_below_1_and_adf']),
+                     f'${f(q[0], 2)}$, ${f(q[1], 2)}$, ${f(q[2], 2)}$'))
+    for key, name in (('proxy', 'Pricing-error proxy'), ('proxy_differenced', 'Proxy, first difference')):
+        sr = ps['series'][key]
+        rows.append((name, pct(sr['share_adf_p_below_0_05']), pct(sr['share_kpss_p_above_0_05']), '--', '--', '--'))
+    s['stat_rows'] = rows
+    s['adf'] = [pct(ps['series'][c]['share_adf_p_below_0_05']) for c in CLASSES]
+    s['kpss'] = [pct(ps['series'][c]['share_kpss_p_above_0_05']) for c in CLASSES]
+    s['kpss_F_rejects'] = pct(1 - ps['series']['Foreign']['share_kpss_p_above_0_05'])
+    s['gate'] = [pct(ps['rules']['differenced'][c]['share_abs_r_below_1_and_adf']) for c in CLASSES]
+    s['gate_all_above_90'] = all(ps['rules']['differenced'][c]['share_abs_r_below_1_and_adf'] > 0.90 for c in CLASSES)
+    s['proxy_adf'], s['proxy_kpss'] = pct(ps['series']['proxy']['share_adf_p_below_0_05']), pct(ps['series']['proxy']['share_kpss_p_above_0_05'])
+    s['dproxy_both_100'] = (ps['series']['proxy_differenced']['share_adf_p_below_0_05'] == 1.0
+                            and ps['series']['proxy_differenced']['share_kpss_p_above_0_05'] == 1.0)
+    # responses by specification
+    lev, inn, fd, enc = res['rules_level'], res['rules_innovations'], res['rules_first_differenced'], res['encompassing']
+    s['resp_rows'] = [(NAMES[c], est_ci(lev[c]['w'], 3), est_ci(inn[c]['w']), est_ci(fd[c]['w']),
+                       est_ci(enc[c]['response_to_level'], 3), est_ci(enc[c]['response_to_last_change']))
+                      for c in CLASSES]
+    lp = res['local_projections']
+    s['lp_rows'] = [(NAMES[c],) + tuple(est_ci(lp[c][h]) for h in LP_LAGS) for c in CLASSES]
+    F = 'Foreign'
+    s['F_lev'], s['F_inn'], s['F_fd'] = est_ci(lev[F]['w'], 3), est_ci(inn[F]['w']), est_ci(fd[F]['w'])
+    s['F_enc_lev'], s['F_enc_chg'] = est_ci(enc[F]['response_to_level'], 3), est_ci(enc[F]['response_to_last_change'])
+    s['F_lp'] = [est_ci(lp[F][h]) for h in LP_LAGS]
+    s['F_lp_est'] = [f(lp[F][h]['est'], 2) for h in LP_LAGS]
+    s['rho1'] = f(inn['price_lags'][0], 2)
+    excl = lambda v: v['ci95'][0] > 0 or v['ci95'][1] < 0
+    s['signs_differ'] = (lev[F]['w']['est'] > 0 > inn[F]['w']['est'] and excl(lev[F]['w']) and excl(inn[F]['w'])
+                         and fd[F]['w']['est'] < 0 and excl(fd[F]['w']))
+    s['enc_both_excl'] = (enc[F]['response_to_level']['est'] > 0 > enc[F]['response_to_last_change']['est']
+                          and excl(enc[F]['response_to_level']) and excl(enc[F]['response_to_last_change']))
+    s['lp_pattern'] = (lp[F]['1']['est'] < 0 and excl(lp[F]['1'])
+                       and all(lp[F][h]['est'] > 0 and excl(lp[F][h]) for h in ('2', '3', '5')))
+    # the rebuilt panel returns the saved development estimates
+    bci = dev['specs']['baseline']['bootstrap']['ci']
+    fci = dev['specs']['first_differenced_all_days']['bootstrap']['ci']
+    s['saved_lev'], s['saved_fd'] = f(bci['w_Foreign']['est'], 4), f(fci['w_Foreign']['est'], 4)
+    s['new_lev'], s['new_fd'] = f(lev[F]['w']['est'], 4), f(fd[F]['w']['est'], 4)
+    s['reproduces_saved'] = all(abs(a[c]['w']['est'] - b[f'w_{c}']['est']) < 5e-6 and abs(a[c]['r']['est'] - b[f'r_{c}']['est']) < 5e-6
+                                for a, b in ((lev, bci), (fd, fci)) for c in CLASSES)
+    return s
+
+
 def _yes(flag, a, b):
     return a if flag else b
 
@@ -165,6 +236,11 @@ def tex_section():
     prow = '\n'.join(rf'{n} & {a} & {w} & {k} & {u}\\' for n, a, w, k, u in s['placebo_rows'])
     drow = '\n'.join(rf'{n} & ${a}$ & ${w}$ & ${k}$ & ${u}$\\' for n, a, w, k, u in s['dev_rows'])
     hrow = '\n'.join(' & '.join(row) + r'\\' for row in s['h_rows'])
+    P = panel_strings()
+    if not (P['fetch_ok'] and P['rule_T11_2'] and P['gate_all_above_90'] and not P['rule_T11_3']
+            and P['signs_differ'] and P['enc_both_excl'] and P['lp_pattern'] and P['dproxy_both_100']
+            and P['reproduces_saved'] and P['new_lev'] == P['saved_lev'] and P['new_fd'] == P['saved_fd']):
+        raise SystemExit('stationarity_1204: a per-stock result differs from what the section text says; rewrite the text')
     srow = '\n'.join(' & '.join(row) + r'\\' for row in s['sim_rows'])
     t = r"""\section{The trailing-mean filter and the sign of the foreign response: a post hoc analysis}\label{app:stationarity}
 
@@ -226,7 +302,43 @@ Class & Level, simulated & Level, saved & First-differenced, simulated & First-d
 
 \paragraph{Reading.} In the development data the foreign response has two horizons: negative to the previous day's price change and positive to a standing deviation. The level specification reports mostly the second and the first-differenced specification the first. Neither figure alone is the foreign feedback, and the change of sign between them is a difference of horizon and not an effect of the filter or of differencing. The budget $S$ is the loop gain at frequency zero, where only the sum of the responses enters. In the specification that has both horizons the foreign contribution to it is $<<dl_H>>$ $<<dl_H_ci>>$ (Section~\ref{S-app:barrier}), and its interval lies above zero in each of the <<n_runs_word>> saved runs. The figure of $<<dev_fdl_H>>$ $<<dev_fdl_H_ci>>$ under first differencing (Main Section~\ref{M-sec:taiwan}) is the contribution in a model where flows respond to changes only. That model sets the response to a standing deviation to zero, and the saved interval for that response, $<<F.sum_ci>>$, excludes zero. Three things stay open. The saved estimates do not say whether the first-day response is contrarian trading, the splitting of parent orders or something else. The ten-lag form does not account for the size of the level estimate. And a kernel that is negative at the first lag and positive after it is not a mixture of exponential memories with positive weights: for the foreign class the statements for weights of both signs apply, under which a budget below one excludes a root at frequency zero and is not sufficient for stability (Proposition~\ref{prop:hetimpact}(vi)).
 
-\paragraph{What was not run.} The revision plan also asks for unit-root and stationarity tests (augmented Dickey--Fuller and KPSS) on every stock's class flows, for the share of stocks whose own persistence estimate is below one in absolute value, and for the response at lags 0, 1, 2, 3 and 5. These need the development panel stock by stock. The replication files hold the saved estimates and not the assembled panel, and the tests were not run. They are written: \nolinkurl{p1_stationarity_checks.py} has the per-stock tests, a pooled rule with the level and the last change together, local projections at the five lags and the rules on the innovations of the proxy, each with its pass rule fixed in the script, and \nolinkurl{P1_Stationarity_Colab.ipynb} runs them on 2013--2016 only and requests nothing later. Offline tests on synthetic economies check the code. No statement in this paper rests on these tests. The pooled persistence estimates of the calibration are $<<r0>>$, $<<r1>>$ and $<<r2>>$ for the three classes. The per-stock instrumental-variable estimates of the registered test (Table~\ref{S-tab:p1t_all}) come from a different estimator; they are erratic in the fit period and in the holdout, and they are reported there as registered.
+\paragraph{The per-stock tests on the development panel.} The revision plan also asks for unit-root and stationarity tests (augmented Dickey--Fuller and KPSS) on every stock's class flows, for the share of stocks whose own persistence estimate is below one in absolute value, and for the response at lags 0, 1, 2, 3 and 5. These need the development panel stock by stock, and the replication files hold the saved estimates and not the assembled panel. On 4~December~2026 the exchange's public daily files for 2~January~2013 to 30~December~2016 were fetched again ($<<P.responses>>$ responses; no date after 2016 was requested, and the holdout was not read), the panel was rebuilt with the registered code, and \nolinkurl{p1_stationarity_checks.py} was run on it once. The analysis is post hoc and not registered. Its rules were fixed in the script before the panel was read. The rebuilt panel returns the saved development estimates: for foreign investors $<<P.new_lev>>$ under the level specification and $<<P.new_fd>>$ under first differencing, the saved values to the digits shown.
+
+\paragraph{Unit roots.} Table~\ref{tab:panelstat} has the per-stock tests (<<P.stocks>> stocks, <<P.days>> days). The Dickey--Fuller test rejects a unit root at the 5\% level in the class flow of <<P.adf0>>, <<P.adf1>> and <<P.adf2>> of the stocks (foreign investors, investment trusts, dealers). The KPSS test, whose null hypothesis is stationarity, does not reject for <<P.kpss0>>, <<P.kpss1>> and <<P.kpss2>>. It rejects for <<P.kpss_F_rejects>> of the stocks' foreign flows, so for foreign investors the two tests disagree on about a quarter of the stocks. The rule fixed before the run asks, for every class, that more than 90\% of the stocks have an own persistence estimate below one in absolute value and a Dickey--Fuller rejection in the first-differenced specification. The shares are <<P.gate0>>, <<P.gate1>> and <<P.gate2>>, and the rule is met. The proxy is less clear than the flows: the Dickey--Fuller test rejects for <<P.proxy_adf>> of the stocks and the KPSS test does not reject for <<P.proxy_kpss>>. For its first difference both shares are 100\%.
+
+\begin{table}[!htbp]
+\centering
+\caption{Per-stock tests on the development panel (2013--2016, <<P.stocks>> stocks; post hoc). Shares of stocks. ADF: augmented Dickey--Fuller test with a constant, lag by AIC, rejection of a unit root at 5\%. KPSS: test with a constant, automatic lags, no rejection of stationarity at 5\%. $\hat r$: the persistence of the stock's own rule under the first-differenced proxy.}
+\label{tab:panelstat}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Series & ADF rejects & KPSS does not reject & $|\hat r| < 1$ & $|\hat r| < 1$ and ADF rejects & $\hat r$: 5\%, median, 95\%\\
+\midrule
+<<P.statrow>>
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{The sign of the foreign response on the panel.} The rule fixed before the run asks whether the foreign response keeps its sign when the proxy is replaced by its innovation (the residual of the five-lag price equation), with both 95\% intervals excluding zero. It does not. The response is <<P.F_lev>> to the proxy and <<P.F_inn>> to its innovation; under first differencing it is <<P.F_fd>> (Table~\ref{tab:panelresp}, upper panel). The rule is not met: the sign of the foreign response is not stable across these specifications. The first coefficient of the price equation is $<<P.rho1>>$, so the innovation of the proxy is close to its one-day change, and the innovations specification agrees in sign with the first-differenced one, and is close to it in size, for all three classes. A pooled rule with both terms, $u_t = r u_{t-1} + c_1 x_{t-1} + c_2 x_{t-2}$, has a response of $c_1 + c_2$ to the level and of $-c_2$ to the last change. For foreign investors these are <<P.F_enc_lev>> and <<P.F_enc_chg>>, and each interval excludes zero: both horizons are present in one regression on the panel. The lower panel has the response of each class's flow $h$ days after a one-day change of the proxy, given the lagged flow and five lagged changes. For foreign investors it is $<<P.F_lp1>>$ after one day (interval <<P.F_lp1ci>>) and $<<P.F_lp2>>$, $<<P.F_lp3>>$ and $<<P.F_lp5>>$ after two, three and five days, each interval excluding zero. The same-day figure of $<<P.F_lp0>>$ is not a response of flows to prices, because flow and price are determined together on that day. These figures agree with the reading above (negative to the last change, positive to a standing deviation) and do not settle the three points it leaves open. No statement in the main text or the Online Supplement is changed by these tests. The pooled persistence estimates of the calibration are $<<r0>>$, $<<r1>>$ and $<<r2>>$ for the three classes. The per-stock instrumental-variable estimates of the registered test (Table~\ref{S-tab:p1t_all}) come from a different estimator; they are erratic in the fit period and in the holdout, and they are reported there as registered.
+
+\begin{table}[!htbp]
+\centering
+\caption{Responses of class flows on the development panel (2013--2016; post hoc), with 95\% intervals from a stationary bootstrap over dates. Upper panel: the response $\hat w$ under the registered level proxy, under the innovation of the proxy and under its first difference, and the two responses of the pooled rule. Lower panel: local projections, the response $h$ days after a one-day change of the proxy.}
+\label{tab:panelresp}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Class & Level & Innovation & First difference & Pooled: level & Pooled: last change\\
+\midrule
+<<P.resprow>>
+\midrule
+Class & $h = 0$ & $h = 1$ & $h = 2$ & $h = 3$ & $h = 5$\\
+\midrule
+<<P.lprow>>
+\bottomrule
+\end{tabular}}
+\end{table}
 
 """
     words = ('zero', 'one', 'two', 'three', 'four', 'five')
@@ -244,6 +356,19 @@ Class & Level, simulated & Level, saved & First-differenced, simulated & First-d
         for k, v in s[c].items():
             if isinstance(v, str):
                 rep[f'{short}.{k}'] = v
+    import re as _re
+    lp_ci = _re.search(r'\$(\[[^$]*\])\$', P['F_lp'][1]).group(1)
+    rep.update({'P.statrow': '\n'.join(' & '.join(row) + r'\\' for row in P['stat_rows']),
+                'P.resprow': '\n'.join(' & '.join(row) + r'\\' for row in P['resp_rows']),
+                'P.lprow': '\n'.join(' & '.join(row) + r'\\' for row in P['lp_rows']),
+                'P.F_lp0': P['F_lp_est'][0], 'P.F_lp1': P['F_lp_est'][1], 'P.F_lp2': P['F_lp_est'][2],
+                'P.F_lp3': P['F_lp_est'][3], 'P.F_lp5': P['F_lp_est'][4], 'P.F_lp1ci': '$' + lp_ci + '$'})
+    for k in ('adf', 'kpss', 'gate'):
+        for i in range(3):
+            rep[f'P.{k}{i}'] = P[k][i]
+    for k, v in P.items():
+        if isinstance(v, str):
+            rep[f'P.{k}'] = v
     for k, v in rep.items():
         t = t.replace(f'<<{k}>>', v)
     if 'placebo' in t.lower():

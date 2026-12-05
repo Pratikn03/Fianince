@@ -1174,3 +1174,113 @@ anonymous copy 122, Lean statements 138.
 **Status: complete as a post hoc analysis. T5.0 PASS, T5.1 FAIL in part (reported), T5.2 REPORTED, T5.3 PASS.**
 Commit: `fix(paper1): Fix 5 - complete 21-day heavy-tail block-bootstrap robustness`.
 
+## Fix 11, addendum: the per-stock tests and the responses by lag, run on the development panel
+
+**What the instruction asks beyond commit `85672029`.** T11.1 (the no-feedback panels through the preprocessing and
+the estimator) was run and passes. T11.2 (unit-root and stationarity tests stock by stock, the share with
+|r| < 1 and ADF p < 0.05) and T11.3 (responses at lags 0, 1, 2, 3, 5; the sign under the level proxy and under its
+innovations) had been written and not run, because the replication files hold the saved estimates and not the
+assembled panel. The instruction orders them on the 2013-2016 development data.
+
+**Data, stated plainly.** The panel was assembled again from the exchange's public daily files for 2 January 2013
+to 30 December 2016, on the authors' instruction to run T11.2 on the development data. The code cell of
+`P1_Stationarity_Colab.ipynb` was run locally; it fetches a response only when it is not already cached.
+
+```
+$ python3 ceiling_suite/p1_empirics/p1_stationarity_fetch_record.py <manifest.jsonl>
+ responses 2060 (T86 982, MI 982, FMTQIK 48, TWT49U 48); host https://www.twse.com.tw
+ first date requested 20130101, last date requested 20161231
+ dates after the development period: 0; dates before 2013: 0
+ fetched 2026-12-04T22:22:25Z to 2026-12-05T01:14:41Z (one restart of the session in between; the fetch resumed from its cache)
+ manifest sha256 2a1760b213ea129afb333af5998aa62d190014d012a7fead03f2779d182afaaa
+ -> ceiling_suite/p1_empirics/results/p1_stationarity_fetch_20261204.json
+```
+
+Nothing after 2016 was requested. The Taiwan holdout (2019-2023) was not read. The responses themselves are kept
+outside the repository (they are the exchange's files and are not redistributed); the record above and the results
+file are committed.
+
+**The run** (once; rules fixed in `p1_stationarity_checks.py` before the panel was read; post hoc, not registered).
+
+```
+results/p1_stationarity_results.json   computed 2026-12-05T01:15:20Z   982 trading days, 300 stocks
+sha256 4dd1803070f68d5b0f9c7a79a7a7d80e7fe929eaa2ff2785a497c12425a9f31c
+the four scripts that wrote it have the hashes of the committed files (p1t_executor.py, p1m_core.py,
+p1_dev_checks.py, p1_stationarity_checks.py)
+
+=== SUMMARY ===
+stocks tested: 300
+Foreign ADF p < 0.05: 0.997 | KPSS p > 0.05: 0.763 | own |r| < 1 and ADF, first-differenced rule: 0.997
+Trust ADF p < 0.05: 1.0 | KPSS p > 0.05: 0.913 | own |r| < 1 and ADF, first-differenced rule: 1.0
+Dealers ADF p < 0.05: 1.0 | KPSS p > 0.05: 0.98 | own |r| < 1 and ADF, first-differenced rule: 0.997
+T11.2 PASS
+foreign response: level 0.2375 [0.2050, 0.2702] | innovations -1.4031 [-1.7006, -1.1023] | first-differenced -1.5302 [-1.8191, -1.2428]
+T11.3 FAIL
+foreign, both horizons: response to the level 0.2600 [0.2289, 0.2917] | to the last change -1.6065 [-1.8916, -1.3241]
+foreign local projections (lag: estimate): {'0': 3.3019, '1': -0.2821, '2': 0.2436, '3': 0.304, '5': 0.3426}
+```
+
+**Check of the rebuilt panel.** The level and the first-differenced specifications return the saved development
+estimates of 28 November for all three classes, persistence and response, to within 5e-6 (foreign: 0.2375 and
+-1.5302). The panel of this run is the panel of the calibration.
+
+**Reading, as printed in Section T18** (paragraphs "The per-stock tests on the development panel", "Unit roots",
+"The sign of the foreign response on the panel"; Tables T14 and T15):
+
+- *T11.2 PASS.* Exact shares with |r| < 1 and ADF p < 0.05 in the first-differenced specification: foreign
+  investors 99.7%, investment trusts 100.0%, dealers 99.7% (rule: above 90% in every class). Reported with it and
+  not hidden: the KPSS test rejects stationarity for 23.7% of the stocks' foreign flows, so the two tests disagree
+  there; for the proxy itself ADF rejects for 95.7% of the stocks and KPSS does not reject for 67.0%.
+- *T11.3 does not pass.* The foreign response is positive under the level proxy and negative under the innovations
+  of the proxy, with both 95% intervals excluding zero. The rule (same sign) is not met, and the paper says so in
+  these words: "The rule is not met: the sign of the foreign response is not stable across these specifications."
+  The diagnosis the instruction asks for: the first coefficient of the price equation is 0.98, so the innovation of
+  the proxy is close to its one-day change and the innovations specification agrees with the first-differenced one;
+  a pooled rule with both terms has a positive response to the level and a negative response to the last change,
+  each interval excluding zero; the local projections are -0.28 [-0.53, -0.04] one day after a change and 0.24,
+  0.30 and 0.34 after two, three and five days. The change of sign in the paper's two specifications is a
+  difference of horizon. The same-day figure (3.30) is not a response of flows to prices and the paper says so.
+- No statement in the main text or the supplement is changed by these results. The three points the section left
+  open stay open.
+
+**Files.** `stationarity_1204.py` (the paragraph "What was not run" is replaced by the three paragraphs and two
+tables; every number is read from the results file; the build stops if a result differs from what the text says),
+`p1_stationarity_fetch_record.py`, the two results files, `master_1204_tests.py` (T11.2 and T11.3 read the saved
+results, check that the committed code wrote them, that no date outside 2013-2016 was requested, and that all 61
+printed strings are in the appendix source and PDF), `master_1204.py` (description).
+
+**Commands and output.**
+
+```
+$ python3 make_short.py && python3 build_short.py           -> exit 0
+$ python3 ceiling_suite/papers/paper1_jedc_short/lean_statements.py
+   499 cited; 499 found; missing []; not elaborated []; nonstandard {}; from source only 0
+$ python3 make_short.py && python3 build_short.py           -> exit 0; problems: 0 in all four documents
+   delivered: main 40 pages, supplement 82 pages, technical appendix 80 pages; anonymous copy written
+$ python3 test_jedc_audit_runner.py                          -> AUDIT SUMMARY: 76 / 76 CHECKS PASSED (100.0%)
+$ python3 verify_taiwan_numbers.py                           -> claims 224, numbers 1115 (data values 993), uncovered 0, all ok: True
+$ python3 verify_episode_sources.py                          -> all facts found in their sources: True
+$ lake build                                                 -> exit 0; Build completed successfully (9081 jobs); 0 lines mentioning sorry
+$ lean -DwarningAsError=true PublicationRevisionClosureAudit.lean
+   exit 0; theorems audited: 1981; nonstandard axioms: #[]
+$ python3 master_1204_tests.py
+T11.1 PASS fresh run: 300 stocks, 982 days, 20 panels, seed 20261204 ...
+T11.2 PASS 300 stocks; share with |r| < 1 and ADF p < 0.05 by class: {'Foreign': 0.997, 'Trust': 1.0, 'Dealers': 0.997}
+      (rule: above 0.90 for every class); ADF p < 0.05: {'Foreign': 0.997, 'Trust': 1.0, 'Dealers': 1.0}; KPSS p > 0.05:
+      {'Foreign': 0.763, 'Trust': 0.913, 'Dealers': 0.98}; results written by the committed scripts (4 hashes): True;
+      period ['20130102', '20161230'], 982 days; 2060 responses fetched, dates requested 20130101 to 20161231, after
+      2016: 0; printed strings checked 61, missing in the source [], in the PDF []; offline tests: [True, True]
+T11.3 FAIL foreign response: level 0.2375 [0.2050, 0.2702], innovations -1.4031 [-1.7006, -1.1023], first-differenced
+      -1.5302 [-1.8191, -1.2428]; same sign with both intervals excluding zero: False; pooled rule: to the level 0.2600
+      [0.2289, 0.2917], to the last change -1.6065 [-1.8916, -1.3241]; local projections at lags 0, 1, 2, 3, 5:
+      {'0': 3.3019, '1': -0.2821, '2': 0.2436, '3': 0.304, '5': 0.3426}; saved development estimates reproduced by the
+      rebuilt panel: True; the paper says the rule is not met: True
+```
+
+All other plan tests as in the Fix 5 addendum. The Technical Appendix has two more pages (the page cap was lifted by
+the instruction). Pages: main 40, supplement 82, Technical Appendix 80, SSRN 202, anonymous copy 122, Lean
+statements 138.
+
+**Status: complete. T11.1 PASS, T11.2 PASS, T11.3 does not pass (reported in the paper as not met).**
+Commit: `fix(paper1): Fix 11 - post-hoc placebo, stationarity, and IRF diagnostics`.
+

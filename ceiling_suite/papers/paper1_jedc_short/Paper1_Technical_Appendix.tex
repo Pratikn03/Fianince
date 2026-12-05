@@ -1166,7 +1166,51 @@ Dealers & $-0.044$ ($0.003$) & $-0.022$ $[-0.028, -0.017]$ & $-0.264$ ($0.010$) 
 
 \paragraph{Reading.} In the development data the foreign response has two horizons: negative to the previous day's price change and positive to a standing deviation. The level specification reports mostly the second and the first-differenced specification the first. Neither figure alone is the foreign feedback, and the change of sign between them is a difference of horizon and not an effect of the filter or of differencing. The budget $S$ is the loop gain at frequency zero, where only the sum of the responses enters. In the specification that has both horizons the foreign contribution to it is $0.0013$ $[0.0011, 0.0015]$ (Section~\ref{S-app:barrier}), and its interval lies above zero in each of the four saved runs. The figure of $-0.0063$ $[-0.0090, -0.0041]$ under first differencing (Main Section~\ref{M-sec:taiwan}) is the contribution in a model where flows respond to changes only. That model sets the response to a standing deviation to zero, and the saved interval for that response, $[0.303, 0.378]$, excludes zero. Three things stay open. The saved estimates do not say whether the first-day response is contrarian trading, the splitting of parent orders or something else. The ten-lag form does not account for the size of the level estimate. And a kernel that is negative at the first lag and positive after it is not a mixture of exponential memories with positive weights: for the foreign class the statements for weights of both signs apply, under which a budget below one excludes a root at frequency zero and is not sufficient for stability (Proposition~\ref{prop:hetimpact}(vi)).
 
-\paragraph{What was not run.} The revision plan also asks for unit-root and stationarity tests (augmented Dickey--Fuller and KPSS) on every stock's class flows, for the share of stocks whose own persistence estimate is below one in absolute value, and for the response at lags 0, 1, 2, 3 and 5. These need the development panel stock by stock. The replication files hold the saved estimates and not the assembled panel, and the tests were not run. They are written: \nolinkurl{p1_stationarity_checks.py} has the per-stock tests, a pooled rule with the level and the last change together, local projections at the five lags and the rules on the innovations of the proxy, each with its pass rule fixed in the script, and \nolinkurl{P1_Stationarity_Colab.ipynb} runs them on 2013--2016 only and requests nothing later. Offline tests on synthetic economies check the code. No statement in this paper rests on these tests. The pooled persistence estimates of the calibration are $0.35$, $0.41$ and $0.33$ for the three classes. The per-stock instrumental-variable estimates of the registered test (Table~\ref{S-tab:p1t_all}) come from a different estimator; they are erratic in the fit period and in the holdout, and they are reported there as registered.
+\paragraph{The per-stock tests on the development panel.} The revision plan also asks for unit-root and stationarity tests (augmented Dickey--Fuller and KPSS) on every stock's class flows, for the share of stocks whose own persistence estimate is below one in absolute value, and for the response at lags 0, 1, 2, 3 and 5. These need the development panel stock by stock, and the replication files hold the saved estimates and not the assembled panel. On 4~December~2026 the exchange's public daily files for 2~January~2013 to 30~December~2016 were fetched again ($2{,}060$ responses; no date after 2016 was requested, and the holdout was not read), the panel was rebuilt with the registered code, and \nolinkurl{p1_stationarity_checks.py} was run on it once. The analysis is post hoc and not registered. Its rules were fixed in the script before the panel was read. The rebuilt panel returns the saved development estimates: for foreign investors $0.2375$ under the level specification and $-1.5302$ under first differencing, the saved values to the digits shown.
+
+\paragraph{Unit roots.} Table~\ref{tab:panelstat} has the per-stock tests (300 stocks, 982 days). The Dickey--Fuller test rejects a unit root at the 5\% level in the class flow of 99.7\%, 100.0\% and 100.0\% of the stocks (foreign investors, investment trusts, dealers). The KPSS test, whose null hypothesis is stationarity, does not reject for 76.3\%, 91.3\% and 98.0\%. It rejects for 23.7\% of the stocks' foreign flows, so for foreign investors the two tests disagree on about a quarter of the stocks. The rule fixed before the run asks, for every class, that more than 90\% of the stocks have an own persistence estimate below one in absolute value and a Dickey--Fuller rejection in the first-differenced specification. The shares are 99.7\%, 100.0\% and 99.7\%, and the rule is met. The proxy is less clear than the flows: the Dickey--Fuller test rejects for 95.7\% of the stocks and the KPSS test does not reject for 67.0\%. For its first difference both shares are 100\%.
+
+\begin{table}[!htbp]
+\centering
+\caption{Per-stock tests on the development panel (2013--2016, 300 stocks; post hoc). Shares of stocks. ADF: augmented Dickey--Fuller test with a constant, lag by AIC, rejection of a unit root at 5\%. KPSS: test with a constant, automatic lags, no rejection of stationarity at 5\%. $\hat r$: the persistence of the stock's own rule under the first-differenced proxy.}
+\label{tab:panelstat}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Series & ADF rejects & KPSS does not reject & $|\hat r| < 1$ & $|\hat r| < 1$ and ADF rejects & $\hat r$: 5\%, median, 95\%\\
+\midrule
+Foreign, flow & 99.7\% & 76.3\% & 100.0\% & 99.7\% & $0.11$, $0.38$, $0.60$\\
+Investment trusts, flow & 100.0\% & 91.3\% & 100.0\% & 100.0\% & $0.06$, $0.35$, $0.53$\\
+Dealers, flow & 100.0\% & 98.0\% & 99.7\% & 99.7\% & $-0.24$, $0.02$, $0.32$\\
+Pricing-error proxy & 95.7\% & 67.0\% & -- & -- & --\\
+Proxy, first difference & 100.0\% & 100.0\% & -- & -- & --\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{The sign of the foreign response on the panel.} The rule fixed before the run asks whether the foreign response keeps its sign when the proxy is replaced by its innovation (the residual of the five-lag price equation), with both 95\% intervals excluding zero. It does not. The response is $0.238$ $[0.205, 0.270]$ to the proxy and $-1.40$ $[-1.70, -1.10]$ to its innovation; under first differencing it is $-1.53$ $[-1.82, -1.24]$ (Table~\ref{tab:panelresp}, upper panel). The rule is not met: the sign of the foreign response is not stable across these specifications. The first coefficient of the price equation is $0.98$, so the innovation of the proxy is close to its one-day change, and the innovations specification agrees in sign with the first-differenced one, and is close to it in size, for all three classes. A pooled rule with both terms, $u_t = r u_{t-1} + c_1 x_{t-1} + c_2 x_{t-2}$, has a response of $c_1 + c_2$ to the level and of $-c_2$ to the last change. For foreign investors these are $0.260$ $[0.229, 0.292]$ and $-1.61$ $[-1.89, -1.32]$, and each interval excludes zero: both horizons are present in one regression on the panel. The lower panel has the response of each class's flow $h$ days after a one-day change of the proxy, given the lagged flow and five lagged changes. For foreign investors it is $-0.28$ after one day (interval $[-0.53, -0.04]$) and $0.24$, $0.30$ and $0.34$ after two, three and five days, each interval excluding zero. The same-day figure of $3.30$ is not a response of flows to prices, because flow and price are determined together on that day. These figures agree with the reading above (negative to the last change, positive to a standing deviation) and do not settle the three points it leaves open. No statement in the main text or the Online Supplement is changed by these tests. The pooled persistence estimates of the calibration are $0.35$, $0.41$ and $0.33$ for the three classes. The per-stock instrumental-variable estimates of the registered test (Table~\ref{S-tab:p1t_all}) come from a different estimator; they are erratic in the fit period and in the holdout, and they are reported there as registered.
+
+\begin{table}[!htbp]
+\centering
+\caption{Responses of class flows on the development panel (2013--2016; post hoc), with 95\% intervals from a stationary bootstrap over dates. Upper panel: the response $\hat w$ under the registered level proxy, under the innovation of the proxy and under its first difference, and the two responses of the pooled rule. Lower panel: local projections, the response $h$ days after a one-day change of the proxy.}
+\label{tab:panelresp}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Class & Level & Innovation & First difference & Pooled: level & Pooled: last change\\
+\midrule
+Foreign & $0.238$ $[0.205, 0.270]$ & $-1.40$ $[-1.70, -1.10]$ & $-1.53$ $[-1.82, -1.24]$ & $0.260$ $[0.229, 0.292]$ & $-1.61$ $[-1.89, -1.32]$\\
+Investment trusts & $0.066$ $[0.056, 0.075]$ & $0.44$ $[0.37, 0.52]$ & $0.41$ $[0.34, 0.48]$ & $0.059$ $[0.049, 0.068]$ & $0.39$ $[0.33, 0.46]$\\
+Dealers & $-0.022$ $[-0.028, -0.018]$ & $-0.46$ $[-0.55, -0.35]$ & $-0.45$ $[-0.54, -0.35]$ & $-0.013$ $[-0.018, -0.008]$ & $-0.45$ $[-0.53, -0.34]$\\
+\midrule
+Class & $h = 0$ & $h = 1$ & $h = 2$ & $h = 3$ & $h = 5$\\
+\midrule
+Foreign & $3.30$ $[3.05, 3.56]$ & $-0.28$ $[-0.53, -0.04]$ & $0.24$ $[0.16, 0.33]$ & $0.30$ $[0.23, 0.38]$ & $0.34$ $[0.27, 0.42]$\\
+Investment trusts & $0.99$ $[0.87, 1.10]$ & $0.80$ $[0.70, 0.92]$ & $0.37$ $[0.32, 0.43]$ & $0.24$ $[0.19, 0.28]$ & $0.14$ $[0.11, 0.18]$\\
+Dealers & $1.14$ $[0.99, 1.31]$ & $-0.04$ $[-0.09, 0.00]$ & $0.02$ $[-0.01, 0.05]$ & $0.05$ $[0.00, 0.08]$ & $-0.03$ $[-0.08, 0.01]$\\
+\bottomrule
+\end{tabular}}
+\end{table}
 
 \section{Audits with fines, and repeated surveillance}\label{app:enforcement}
 
