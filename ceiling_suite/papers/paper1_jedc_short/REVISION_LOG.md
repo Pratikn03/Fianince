@@ -1086,3 +1086,91 @@ T6.1, T6.2, T7.1, T8.1, T8.2, T9.1, T9.2, T11.1, T13.1, T13.2, T14.1 PASS; T4.1,
 T12.2 not passing, each taken up in its own addendum below.
 
 **Status: T10.1 PASS.** Commit: `fix(paper1): Fix 10 - complete temporal aggregation and fold calibration`.
+
+## Fix 5, addendum 2: run 4, the stationary bootstrap of the 21 registered days
+
+**What the instruction asks beyond the earlier Fix 5 work.** The 21 registered days were downloaded and resampled in
+run 3 (addendum above, with the authors' permission for the download). The instruction names the
+stationary block bootstrap, asks for T5.1 at N = 1e4, 1e5, 1e6 and for T5.2 as an honest report of the K = 2 and
+K = 3 slopes with their 95% intervals, saying where slopes are steeper than the exponent.
+
+**Run 4** (`ceiling_suite/p1_injection/posthoc_noise_stationary.py`, post hoc, not registered, designed after runs
+1 to 3 had been read; the paper says so). Design fixed in the script's header before the run:
+
+- the stationary bootstrap of Politis and Romano (1994): the 21 days are joined end to end on a circle (30,219
+  one-minute changes; 21 joins between different days, 20 inside the archive and the one that closes the circle);
+  a block starts at a uniformly drawn minute and holds a geometric number of windows with mean 12 (`sb12`) or 60
+  (`sb60`); nothing is subtracted, because every minute has the same weight;
+- economies, noise levels, estimators, failure rule, grid, N* rule, 200 replications and 2,000 resamples for the
+  intervals as in runs 1 to 3, read from the registered specification (its sha256 is in the results file);
+- exactness: up to 2^17 windows a draw is built block by block and holds exactly N windows; above that the number
+  of blocks is 1 + Binomial(N - 1, 1/B) and the window counts by starting minute are generated exactly for that
+  law. **No Gaussian draw is used at any N.**
+- one run, seed 20261207. A smoke run with another seed and a small size was made first to check that the script
+  runs; it is not a result and was not kept. The script refuses to overwrite the saved file.
+
+```
+results/I1_posthoc_noise_stationary.json   made 2026-12-04T22:31:36Z   numpy 2.5.3
+sha256 394c8d0325704bcaf8049d781bbe5a43773eb77f7eacf52ff1a0b989a9f335d0
+
+arm    K = 2 slope [95% interval]        K = 3 slope [95% interval]         excess kurtosis at N = 1e4, 1e5, 1e6
+sb12   -6.2743 [-6.5957, -6.0064]        -9.9629 [-10.2810, -9.1394]        10.69, 14.23, 16.23
+sb60   -6.2725 [-6.7565, -6.1649]        -9.6527 [-10.1135, -9.3162]        18.08, 15.46, 16.52
+(exponents of the theorem: -6 for K = 2, -10 for K = 3; archive excess kurtosis 16.4)
+```
+
+**Reading, as printed in Table T7 and the paragraph "Run 4: the stationary bootstrap".**
+
+- *T5.1 (excess kurtosis above 15 at all three N):* `sb60` passes (18.1, 15.5, 16.5). `sb12` does not at
+  N = 1e4 and 1e5 (10.7, 14.2) and does at 1e6 (16.2). The prediction written in the script before the run
+  ("values near the archive's 16.4") was right for `sb60` and wrong for `sb12` at the two smaller N. Across all
+  runs, the archive-resampling arms above 15 at the three N are run1/block12, run1/block60, run1/windows,
+  run2/block12, run2/block60, run2/windows, run3/windows and run4/sb60; below 15 at some N are run3/block12,
+  run3/block60 and run4/sb12. **T5.1 FAIL in part**, reported as it came out.
+- *T5.2 (slopes and intervals):* all 32 slopes are within 10% of the exponent. 6 of the 32 intervals miss the
+  exponent, **every one of them on the steeper side** (run1/K2/block60, run1/K2/garch_t3, run2/K2/block60,
+  run3/K2/block60, run4/K2/sb12, run4/K2/sb60); none is flatter. A steeper slope means the sample requirement
+  grows faster than the theorem's lower bound says, which is consistent with a lower bound and does not weaken
+  it; the appendix says this and does not claim the exponent is confirmed where the interval misses it. Two arms
+  (run1 windows, K = 2 and K = 3) have no requirement at some spacing and are printed as "none".
+  The test now returns the status `REPORTED - 6 OF 32 INTERVALS STEEPER THAN THE EXPONENT` in place of PASS/FAIL.
+- The registered Table S2 and its text are unchanged (T5.3 checks the text word for word). The supplement gets one
+  clause after the sentence on run 3: "a stationary bootstrap of the same archive (run 4) gives -6.27 and -6.27 for
+  two groups, both steeper than -6, and -9.96 and -9.65 for three."
+
+**Files.** `noise_posthoc_1204.py` (run 4 block in Table T7, the paragraph, the supplement clause; shorter row
+labels after a 9.9 pt overfull box in a trial build), `posthoc_noise_stationary.py` and its results file,
+`master_1204_tests.py` (T5.0 re-executes run 4 as well; T5.1 and T5.2 read run 4; a status may be a word other than
+PASS/FAIL; an option `--expect FILE` compares every status with a recorded one, for CI).
+
+**Commands and output.**
+
+```
+$ python3 make_short.py && python3 build_short.py           -> exit 0
+$ python3 ceiling_suite/papers/paper1_jedc_short/lean_statements.py
+   499 cited; 499 found; missing []; not elaborated []; nonstandard {}; from source only 0
+$ python3 make_short.py && python3 build_short.py           -> exit 0; problems: 0 in all four documents
+   delivered: main 40 pages, supplement 82 pages, technical appendix 78 pages; anonymous copy written
+$ python3 test_jedc_audit_runner.py                          -> AUDIT SUMMARY: 76 / 76 CHECKS PASSED (100.0%)
+$ python3 verify_taiwan_numbers.py                           -> claims 224, numbers 1115 (data values 993), uncovered 0, all ok: True
+$ python3 verify_episode_sources.py                          -> all facts found in their sources: True
+$ lake build                                                 -> exit 0; Build completed successfully (9081 jobs); 0 lines mentioning sorry
+$ lean -DwarningAsError=true PublicationRevisionClosureAudit.lean
+   exit 0; theorems audited: 1981; nonstandard axioms: #[]
+$ REPRODUCE=1 python3 master_1204_tests.py
+T5.0 PASS runs 1, 2, 3 and 4 re-executed from seeds 20261204, 20261205, 20261206 and 20261207; largest relative difference 0.0
+T5.1 FAIL archive-resampling arms below 15: ['run3/block12/N=10000: 11.5', 'run3/block12/N=100000: 14.0',
+     'run3/block12/N=1000000: 14.1', 'run3/block60/N=10000: 11.0', 'run3/block60/N=100000: 11.6',
+     'run3/block60/N=1000000: 11.6', 'run4/sb12/N=10000: 10.7', 'run4/sb12/N=100000: 14.2']
+T5.2 REPORTED - 6 OF 32 INTERVALS STEEPER THAN THE EXPONENT part (a), slopes outside 10% of the exponent: 0;
+     part (b), intervals that miss the exponent: 6 of 32, steeper [...], flatter []
+T5.3 PASS section in appendix and SSRN file: True; run 3 block in both: True; run 4 block in both: True; slopes
+     and interval ends missing: none; registered Table S2 text unchanged: True
+```
+
+All other plan tests as in the Fix 10 addendum. Pages: main 40, supplement 82, Technical Appendix 78, SSRN 200,
+anonymous copy 122, Lean statements 138.
+
+**Status: complete as a post hoc analysis. T5.0 PASS, T5.1 FAIL in part (reported), T5.2 REPORTED, T5.3 PASS.**
+Commit: `fix(paper1): Fix 5 - complete 21-day heavy-tail block-bootstrap robustness`.
+

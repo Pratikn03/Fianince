@@ -1,11 +1,46 @@
 """Tests of the master revision plan of 4 December 2026. Usage: python master_1204_tests.py T1.1 T1.2 ...
-Each test prints one line, `<id> PASS|FAIL <detail>`, and the script exits nonzero if any test fails. The tests read
-the delivered PDFs and the LaTeX logs of the last build; they change nothing."""
+Each test prints one line, `<id> <status> <detail>`, and the script exits nonzero if any test fails. The tests read
+the delivered PDFs and the LaTeX logs of the last build; they change nothing.
+
+    python master_1204_tests.py --expect master_1204_expected.json
+compares the status of every test with the recorded one and exits nonzero on any difference (a test that is
+recorded as FAIL and turns PASS is a difference too). This is the form the CI workflow runs.
+
+In the CI workflow (PLAN_TESTS_CI=1) two things differ from a local run, because the job that builds the papers has
+no Lean toolchain and other library versions: the Lean parts of the tests are left to the Lean job of the same
+workflow, which compiles every revision file and its axiom receipts with warnings as errors; and a repeated
+numerical run is compared with the saved one to a relative tolerance of 1e-6 instead of number by number. The
+strings printed in the papers must still be the ones the repeated run gives."""
+import os
 import re
 import sys
 from pathlib import Path
 
 import pypdf
+
+CI_MODE = os.environ.get('PLAN_TESTS_CI') == '1'
+LEAN_ELSEWHERE = 'left to the Lean job of the CI workflow'
+
+
+def _same_numbers(fresh, saved, rel=1e-6):
+    """Number by number locally; in the CI workflow, floats to a relative tolerance and everything else exactly.
+    Keys that describe the machine (versions, timings) are not compared in the CI workflow."""
+    if not CI_MODE:
+        return fresh == saved
+    skip = {'python', 'numpy', 'scipy', 'platform', 'seconds', 'timestamp_utc', 'made'}
+
+    def same(x, y):
+        if isinstance(x, dict) and isinstance(y, dict):
+            return set(x) - skip == set(y) - skip and all(same(x[k], y[k]) for k in x if k not in skip)
+        if isinstance(x, list) and isinstance(y, list):
+            return len(x) == len(y) and all(same(u, v) for u, v in zip(x, y))
+        if isinstance(x, bool) or isinstance(y, bool):
+            return x == y
+        if isinstance(x, (int, float)) and isinstance(y, (int, float)):
+            return abs(x - y) <= rel * max(abs(x), abs(y), 1e-12)
+        return x == y
+    return same(fresh, saved)
+
 
 HERE = Path(__file__).resolve().parent
 DELIVERED = HERE.parents[2] / 'pdf_delivered'
@@ -101,6 +136,8 @@ def t3_1():
     olean = os.environ.get('LEAN_OLEAN')
     compiled = 'not run (set LEAN_OLEAN)'
     ok_compile = False
+    if CI_MODE and not olean:
+        compiled, ok_compile = LEAN_ELSEWHERE, True
     if olean:
         env = dict(os.environ, PATH=str(Path.home() / '.elan' / 'bin') + os.pathsep + os.environ['PATH'])
         run = subprocess.run(['lake', 'env', 'bash', '-c',
@@ -216,13 +253,13 @@ def _posthoc():
 
 
 def t5_0():
-    """Reproduction: the three saved runs of the post hoc noise analysis (runs 1 and 2 on the local archive, run 3
-    on the registered archive) are re-executed from their fixed seeds (to scratch files) and compared with the saved
-    results, number by number. Takes about three and a half minutes; runs when REPRODUCE=1."""
+    """Reproduction: the four saved runs of the post hoc noise analysis (runs 1 and 2 on the local archive, runs 3
+    and 4 on the registered archive) are re-executed from their fixed seeds (to scratch files) and compared with the
+    saved results, number by number. Takes about six minutes; runs when REPRODUCE=1."""
     import json, os, subprocess, tempfile
     n, runs = _posthoc()
     if os.environ.get('REPRODUCE') != '1':
-        return True, 'skipped (set REPRODUCE=1 to re-execute the three runs)'
+        return True, 'skipped (set REPRODUCE=1 to re-execute the four runs)'
     script = n.INJ / 'posthoc_noise_robustness.py'
     worst = 0.0
 
@@ -259,49 +296,87 @@ def t5_0():
         for arm in d['arms'].values():
             arm.pop('seconds')
     worst = max(worst, compare(saved3, again3))
-    return worst == 0.0, (f'runs 1, 2 and 3 re-executed from seeds {runs[0]["seed"]}, {runs[1]["seed"]} and '
-                          f'{saved3["seed"]}; largest relative difference {worst}')
+    saved4 = n.load4()                                              # run 4: the stationary bootstrap
+    with tempfile.TemporaryDirectory() as tmp:
+        out = os.path.join(tmp, 'again.json')
+        subprocess.run([sys.executable, '-W', 'ignore', str(n.INJ / 'posthoc_noise_stationary.py'),
+                        '--reproduce', out], check=True, capture_output=True)
+        again4 = json.load(open(out))
+    for d in (saved4, again4):
+        d.pop('timestamp_utc')
+        for arm in d['arms'].values():
+            arm.pop('seconds')
+    worst = max(worst, compare(saved4, again4))
+    return worst == 0.0, (f'runs 1, 2, 3 and 4 re-executed from seeds {runs[0]["seed"]}, {runs[1]["seed"]}, '
+                          f'{saved3["seed"]} and {saved4["seed"]}; largest relative difference {worst}')
 
 
 def t5_1():
     """Tail preservation: sample excess kurtosis of the drawn noise at N = 1e4, 1e5, 1e6 above 15. The criterion is
-    applied to the three arms that resample a price archive, in runs 1 and 2 (local archive) and in run 3 (the
-    registered archive). The Student-t GARCH arms are a secondary check; their values are listed, and any below 15
-    are named. PASS needs every archive-resampling arm of every run above 15."""
+    applied to the arms that resample a price archive: three in runs 1 and 2 (local archive) and in run 3 (the
+    registered archive), two in run 4 (the registered archive, stationary bootstrap). The Student-t GARCH arms are a
+    secondary check; their values are listed, and any below 15 are named. PASS needs every archive-resampling arm
+    of every run above 15."""
     n, runs = _posthoc()
     low, garch_low, listing = [], [], {}
-    for tag, run in zip(('run1', 'run2', 'run3'), list(runs) + [n.load3()[0]]):
-        for arm in (n.EMPIRICAL if tag == 'run3' else n.HEAVY):
+    for tag, run in zip(('run1', 'run2', 'run3', 'run4'), list(runs) + [n.load3()[0], n.load4()]):
+        for arm in (n.EMPIRICAL if tag == 'run3' else n.STATIONARY if tag == 'run4' else n.HEAVY):
             k = run['arms'][arm]['draw_excess_kurtosis']
             listing[f'{tag}/{arm}'] = [round(k[m], 1) for m in ('10000', '100000', '1000000')]
             for m, v in k.items():
                 if v <= 15:
-                    (low if arm in n.EMPIRICAL else garch_low).append(f'{tag}/{arm}/N={m}: {v:.1f}')
-    return not low, (f'archive-resampling arms below 15: {low or "none"}; Student-t GARCH arms below 15 (secondary '
-                     f'check, reported): {garch_low or "none"}; all values {listing}')
+                    (low if arm in n.EMPIRICAL + n.STATIONARY else garch_low).append(f'{tag}/{arm}/N={m}: {v:.1f}')
+    clear = sorted(k for k, v in listing.items() if min(v) > 15 and k.split('/')[1] in n.EMPIRICAL + n.STATIONARY)
+    return not low, (f'archive-resampling arms below 15: {low or "none"}; archive-resampling arms above 15 at the '
+                     f'three N: {clear}; Student-t GARCH arms below 15 (secondary check, reported): '
+                     f'{garch_low or "none"}; all values {listing}')
 
 
 def t5_2():
-    """Barrier slope recovery, both parts of the plan's criterion, for every heavy-tailed arm of runs 1 and 2 and
-    every arm of run 3 (the registered archive): (a) the slope is within 10% of -(4K-2); (b) the 95% resampling
-    interval contains -(4K-2). PASS needs both everywhere."""
+    """Barrier slope recovery for every heavy-tailed arm of runs 1 and 2 and every arm of runs 3 and 4 (the
+    registered archive): (a) the slope is within 10% of -(4K-2); (b) the 95% resampling interval contains -(4K-2).
+
+    The plan's first rule was (a) and (b) everywhere; it is not met, because some intervals lie wholly on the
+    steeper side of the exponent, and the test never reports PASS. The second instruction of 4 December 2026 asks
+    for the exact slopes and intervals, with a note where a slope is steeper than the exponent. The test reports
+    REPORTED - n OF m INTERVALS STEEPER THAN THE EXPONENT when (a) holds everywhere, no interval lies wholly on the
+    flatter side (which would be against the lower bound), and the Technical Appendix has the paragraph that says
+    which intervals miss and on which side; FAIL otherwise. Arms without a requirement at some spacing are named."""
     n, runs = _posthoc()
     f = n.facts()
     out, ok = {}, True
-    for tag in ('run1', 'run2', 'run3'):
+    steeper, flatter = [], []
+    for tag in ('run1', 'run2', 'run3', 'run4'):
         for K in ('K2', 'K3'):
             g = f[tag][K]
             outside = [a for a in g['slopes'] if a not in g['within10']]
             not_cover = [a for a in g['slopes'] if a not in g['covers']]
             ok &= not outside and not not_cover and not g['missing']
+            theory = n.THEORY[K]
+            steeper += [f'{tag}/{K}/{a}' for a in not_cover if g['ci'][a][1] < theory]
+            flatter += [f'{tag}/{K}/{a}' for a in not_cover if g['ci'][a][0] > theory]
             out[f'{tag}/{K}'] = {'slopes': {a: round(v, 2) for a, v in g['slopes'].items()},
+                                 'intervals': {a: [round(x, 2) for x in g['ci'][a]] for a in g['slopes']},
                                  'outside 10%': outside, 'interval misses exponent': not_cover,
                                  'no N* at some spacing': g['missing']}
-    return ok, str(out)
+    n_out = sum(len(v["outside 10%"]) for v in out.values())
+    n_all = sum(len(v["slopes"]) for v in out.values())
+    missing = [f'{k}/{a}' for k, v in out.items() for a in v['no N* at some spacing']]
+    n_main = len(pypdf.PdfReader(str(DELIVERED / 'Paper1_JEDC_main.pdf')).pages)
+    n_supp = len(pypdf.PdfReader(str(DELIVERED / 'Paper1_JEDC_online_supplement.pdf')).pages)
+    flat = re.sub(r'\s+', '', ''.join(pages(SSRN)[n_main + n_supp:]))
+    noted = 'Slopessteeperthantheexponent.' in flat and 'asteeperslopedoesnotcontradictit' in flat
+    reported = n_out == 0 and not flatter and noted
+    status = True if ok else (f'REPORTED - {len(steeper)} OF {n_all} INTERVALS STEEPER THAN THE EXPONENT'
+                              if reported else False)
+    return status, (f'part (a), slopes outside 10% of the exponent: {n_out}; part (b), intervals that miss the '
+                    f'exponent: {len(steeper) + len(flatter)} of {n_all}, steeper than the exponent {steeper}, '
+                    f'flatter {flatter}; arms with no requirement at some spacing (printed as "none" in Table T7): '
+                    f'{missing}; the appendix has the paragraph on steeper slopes: {noted}; ' + str(out))
 
 
 def t5_3():
-    """The post hoc section and its numbers (runs 1, 2 and 3) are in the delivered Technical Appendix and
+    """The post hoc section and its numbers (runs 1 to 4) are in the delivered Technical Appendix and
     Paper1_SSRN.pdf, and the registered Table S2 is unchanged (its three slopes and the registered wording are still printed)."""
     n, _ = _posthoc()
     f = n.facts()
@@ -313,15 +388,19 @@ def t5_3():
     want += [n.num(f['run1'][K][e]) for K in ('K2', 'K3') for e in ('lo', 'hi')]
     want += [n.num(f['run3'][K][e]) for K in ('K2', 'K3') for e in ('lo', 'hi')]
     want += [n.num(v) for K in ('K2', 'K3') for c in f['run3'][K]['ci'].values() for v in c]
+    want += [n.num(f['run4'][K][e]) for K in ('K2', 'K3') for e in ('lo', 'hi')]
+    want += [n.num(v) for K in ('K2', 'K3') for c in f['run4'][K]['ci'].values() for v in c]
+    want += [n.num(v, 1) for a in n.STATIONARY for v in f['run4']['kurt'][a].values()]
+    run4 = 'Run 4: the registered archive, stationary bootstrap'
     run3 = 'Run 3: the registered archive'
     miss = [w for w in want if w not in tech or w not in ssrn]
     title = 'The sample requirement without the Gaussian draw'
     kept = all(w in supp for w in ('-6.01', '-9.81', '-6.22', '-9.96', 'Test opened once',
                                    'use the pre-specified covariance-matched Gaussian CLT draw'))
     ok = (not miss and title in tech and title in ssrn and kept and 'post hoc' in tech and 'not registered' in tech
-          and run3 in tech and run3 in ssrn)
+          and run3 in tech and run3 in ssrn and run4 in tech and run4 in ssrn)
     return ok, (f'section in appendix and SSRN file: {title in tech and title in ssrn}; run 3 block in both: '
-                f'{run3 in tech and run3 in ssrn}; slopes and interval ends missing: {miss or "none"}; registered '
+                f'{run3 in tech and run3 in ssrn}; run 4 block in both: {run4 in tech and run4 in ssrn}; slopes and interval ends missing: {miss or "none"}; registered '
                 f'Table S2 text unchanged: {kept}')
 
 
@@ -466,6 +545,8 @@ def _lean_revision(rev, names):
     standard axioms only."""
     import os, subprocess
     olean = os.environ.get('LEAN_OLEAN')
+    if CI_MODE and not olean:
+        return True, LEAN_ELSEWHERE
     if not olean:
         return False, 'not run (set LEAN_OLEAN)'
     env = dict(os.environ, PATH=str(Path.home() / '.elan' / 'bin') + os.pathsep + os.environ['PATH'])
@@ -717,7 +798,7 @@ def t10_1():
     inside = 0.0005 <= p['panel']['U_hat'] <= 0.01
     fold = f['passed'] and all(row['V_over_sF2'] < 2 for row in f['rows']) and f['rows'][-1]['S_star'] < 1
     checks = fresh['part_a']['passed'] and fold
-    same_numbers = fresh == saved
+    same_numbers = _same_numbers(fresh, saved)
     same = m.strings(fresh) == m.strings()
     lean_ok, lean = _lean_revision(76, m.LEAN_NAMES)
     paper_ok, paper = _agg_in_paper()
@@ -789,7 +870,8 @@ def t11_1():
         return False, got['error']
     saved_l, saved_h = json.loads(m.LOC.read_text()), json.loads(m.HOR.read_text())
     drop = lambda d: {k: v for k, v in d.items() if k != 'computed_utc'}
-    same_numbers = drop(got['local']) == drop(saved_l) and drop(got['horizon']) == drop(saved_h)
+    same_numbers = (_same_numbers(drop(got['local']), drop(saved_l))
+                    and _same_numbers(drop(got['horizon']), drop(saved_h)))
     a1 = got['local']['A1']
     v = {k: a1[k]['sum_a']['mean'] for k in ('rw_differenced', 'wn_trailing', 'rw_trailing')}
     rule = abs(v['rw_differenced']) < 0.02 and a1['T11_1_passed']
@@ -985,7 +1067,7 @@ def t13_1():
     design = not fresh['dry'] and (a['economies'], a['seed']) == (400, 20261204)
     checks = all(a['checks'].values()) and all(b['checks'].values()) and fresh['T13_1_passed']
     limits = a['checks']['A5'] and a['checks']['A6'] and b['checks']['B3']
-    same_numbers = fresh == saved
+    same_numbers = _same_numbers(fresh, saved)
     same = m.strings(fresh) == m.strings()
     paper_ok, paper = _enf_in_paper()
     myo = b['myopic_limit'][0]
@@ -1099,9 +1181,26 @@ TESTS = {'T1.1': t1_1, 'T1.2': t1_2, 'T2.1': t2_1, 'T3.1': t3_1, 'T3.2': t3_2, '
          'T13.1': t13_1, 'T13.2': t13_2, 'T14.1': t14_1}
 
 if __name__ == '__main__':
-    failed = False
-    for name in sys.argv[1:] or list(TESTS):
+    # A test returns True (PASS), False (FAIL) or a status in words. A status in words is used where the authors
+    # decided against the plan's first rule (T4.1, T12.2), where the plan allows a fallback (T12.1) or where the
+    # second instruction asks for a report and not a threshold (T5.2); such a test never prints PASS, and it prints
+    # FAIL when the conditions of its status do not hold.
+    import json
+    args = sys.argv[1:]
+    expected = None
+    if '--expect' in args:
+        i = args.index('--expect')
+        expected = json.loads(Path(args[i + 1]).read_text())['status']
+        del args[i:i + 2]
+    failed, changed = False, []
+    for name in args or list(TESTS):
         ok, detail = TESTS[name]()
-        failed |= not ok
-        print(name, 'PASS' if ok else 'FAIL', detail)
+        status = ok if isinstance(ok, str) else ('PASS' if ok else 'FAIL')
+        failed |= ok is False
+        print(name, status, detail)
+        if expected is not None and expected.get(name) != status:
+            changed.append(f'{name}: recorded {expected.get(name)}, now {status}')
+    if expected is not None:
+        print('statuses that differ from the record:', changed or 'none')
+        sys.exit(1 if changed else 0)
     sys.exit(1 if failed else 0)
