@@ -1594,7 +1594,7 @@ $ pytest tests/ -q        in a scratch checkout, before and after the 31 deletio
 
 | File | Why it was dead |
 |---|---|
-| `paper/Paper1_Auditable_Memory.pdf` | old Paper 1 draft; current paper is in `ceiling_suite/papers/pdf_delivered/` |
+| `paper/Paper1_Auditable_Memory.pdf` | old Paper 1 draft; the current paper is in `pdf_delivered/` |
 | `paper/Paper1_Auditable_Memory_2026.pdf` | the same, later copy |
 | `paper/Paper1_QE.pdf` | old journal-format copy; the built copy lives in `ceiling_suite/papers/versions/` |
 | `paper/Machine_Markets_Full_Archive.pdf`, `.tex` | combined draft of October, no build reads it |
@@ -1645,20 +1645,22 @@ what the repository held on their dates and were not rewritten; no code checks t
 records of `research_extension/paper1_publication_revision/validation/*.log` tracked, four lines that ignore the
 LaTeX transcripts there (`canonical_paper1*.log`, `companion_pass*.log`, `latex_final*.log`, `latex_pass*.log`).
 
-`.gitattributes` (new). The instruction gives two lines. The second, `pdf_delivered/**`, is anchored at the top of
-the repository, where no such folder exists (the delivered PDFs are in `ceiling_suite/papers/pdf_delivered/`), so
-on its own it matches nothing; it is kept as written and a third line with a leading `**/` is added so that the
-rule applies to the real folder:
+`.gitattributes` (new), the two lines of the instruction:
 
 ```
 *.tex linguist-documentation
 pdf_delivered/** linguist-generated
-**/pdf_delivered/** linguist-generated
 $ git check-attr linguist-documentation -- ceiling_suite/papers/paper1_jedc_short/Paper1_JEDC_main.tex
    linguist-documentation: set
-$ git check-attr linguist-generated -- ceiling_suite/papers/pdf_delivered/Paper1_SSRN.pdf
-   with the two lines of the instruction only: unspecified;  with the third line: set
+$ git check-attr linguist-generated -- pdf_delivered/Paper1_SSRN.pdf
+   linguist-generated: set
 ```
+
+*Correction, same day.* Commit `a82154ac` carried a third line, `**/pdf_delivered/** linguist-generated`, and a
+sentence here saying that no `pdf_delivered/` folder exists at the top of the repository. That sentence was wrong:
+the delivered PDFs of this paper are in `pdf_delivered/` at the top, and the check had been made against the older
+folder `ceiling_suite/papers/pdf_delivered/` (which holds earlier builds, `paper1.pdf`, `Paper1_QE.pdf` and Paper 2
+copies). The third line is removed in the next commit and the file has the two lines of the instruction.
 
 **PASS:** 31 files removed, none referenced by a workflow, a build script, the audit or a test; no tracked LaTeX
 intermediate remains; both attribute rules apply. The full release gate is run on the cleaned tree in the next
