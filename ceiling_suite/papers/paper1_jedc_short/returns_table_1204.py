@@ -118,7 +118,7 @@ def intro_sentence():
     s = strings()
     # blind panel round 4 (R7-022): the range at the post-cut root, where the estimator needs the information
     return (rf"In our numerical example, returns carry ${s['fisher_lo']}$ to ${s['fisher_hi']}$ times less Fisher information "
-            rf"than pricing errors about the truncated $S_M$ at lags $8$ to $20$ ($5{{,}}500$ to ${s['fisher_hi']}$ at the "
+            rf"than pricing errors about the truncated $S_M$ at depths $8$, $13$ and $20$ ($5{{,}}500$ to ${s['fisher_hi']}$ at the "
             r"post-cut root, where the estimator needs it), and the gap "
             rf"widens at longer lags. In simulation, ${s['x_record']}$ pricing errors give the post-cut budget with median "
             r"error below $0.01$, while $32$ million returns do not (Table~\ref{tab:returnsvserrors}).")
@@ -261,10 +261,10 @@ def table_as_defined():
  & Pricing errors $x_t$ (as defined) & Returns $\Delta p_t$ (as defined)\\
 \midrule
 Rate, up to logarithms & $T^{{-{s['gamma_floor_half']}}}$ guaranteed by truncation ($\gamma(\bar r + \mu)/2$, Theorem~\ref{{n:eqcut}}(iv)); $T^{{-{s['h_half']}}}$ minimax over growing populations (Theorem~\ref{{n:exactrate}}(ii)), not a bound for this fixed population & the same\\
-Fisher information, lags 8 to 20 & $1$ & $1/{s['fisher_hi']}$ to $1/{s['fisher_lo']}$\\
+Fisher information, depths 8, 13, 20 & $1$ & $1/{s['fisher_hi']}$ to $1/{s['fisher_lo']}$\\
 Median error, $T = 500{{,}}000$ & ${s['x500']}$ {s['x500_ci']} (no fallback) & no root in ${s['r500_fb']}\%$ of records; ${s['r500_root']}$ {s['r500_root_ci']} in the ${s['r500_n']}$ with a root\\
-Median error, longer records & not run beyond $500{{,}}000$; ${s['x125']}$ {s['x125_ci']} at $125{{,}}000$ (no fallback) & $8$ million: no root in ${s['r8m_fb']}\%$, ${s['r8m_root']}$ {s['r8m_root_ci']} in the rest, ${s['r8m']}$ {s['r8m_ci']} over all records; $32$ million: ${s['r32m_fb']}\%$, ${s['r32m_root']}$ {s['r32m_root_ci']}, ${s['r32m']}$ {s['r32m_ci']} over all\\
-Record for a median error of $0.01$ & between $500$ and ${s['x_record']}$ observations (${s['x500c']}$ at $500$; ${s['x1k']}$ {s['x1k_ci']} at ${s['x_record']}$): at most ${s['x_days']}$ days of one-minute prices, or ${s['x_years_daily']}$ years of daily prices & not reached at $32$ million (${s['years_32m']}$ years of one-minute prices); extrapolated from the median of the records with a root, as an order of magnitude, ${s['need_lo']}$ to ${s['need_hi']}$ (${s['years_lo']}$ to ${s['years_hi']}$ years), with ${s['r32m_fb']}\%$ of records still without a root at $32$ million\\
+Median error, other lengths & not run beyond $500{{,}}000$; ${s['x125']}$ {s['x125_ci']} at $125{{,}}000$ (no fallback) & $8$ million: no root in ${s['r8m_fb']}\%$, ${s['r8m_root']}$ {s['r8m_root_ci']} in the rest, ${s['r8m']}$ {s['r8m_ci']} over all records; $32$ million: ${s['r32m_fb']}\%$, ${s['r32m_root']}$ {s['r32m_root_ci']}, ${s['r32m']}$ {s['r32m_ci']} over all\\
+Record for a median error of $0.01$ & between $500$ and ${s['x_record']}$ observations (${s['x500c']}$ at $500$; ${s['x1k']}$ {s['x1k_ci']} at ${s['x_record']}$): at most ${s['x_days']}$ days of one-minute prices, or ${s['x_years_daily']}$ years of daily prices & not reached at $32$ million (${s['years_32m']}$ years of one-minute prices); extrapolated from the median of the records with a root (a conditional median, unlike the cells above), as an order of magnitude, ${s['need_lo']}$ to ${s['need_hi']}$ (${s['years_lo']}$ to ${s['years_hi']}$ years), with ${s['r32m_fb']}\%$ of records still without a root at $32$ million\\
 \bottomrule
 \end{{tabularx}}
 

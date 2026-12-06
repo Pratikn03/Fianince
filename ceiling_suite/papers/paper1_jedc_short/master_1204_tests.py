@@ -253,15 +253,16 @@ def t4_1():
     counts = {lab: sum(1 for _, s in rows if s == lab) for lab in status_1204.LABELS}
     clean = not hits['main'] and not hits['supplement']
     flats = [re.sub(r'\s+', '', s) for s in parts['appendix']]
-    marks = ('Everypre-specifiedtesttiedtothemodel', 'TestDataRegisteredStatusOutcome',
+    marks = ('Logofpre-specifiedtests', 'TestDataRegisteredStatusOutcome',  # heading renamed 6 December (R7-024)
              'Ahigh-frequencyon-chainillustrationthatwasnotrun')      # the heading, the table, the note after it
     allowed = sorted({max(i for i, s in enumerate(flats) if mark in s) + 1 for mark in marks
                       if any(mark in s for s in flats)})
     # the note after the table can run on until the next section begins (5 December 2026, round 5): every page from
     # the section's heading to the page where the next section starts belongs to the section of Table T3
     nxt = 'Continuousdoubleauctions,latencypreemption'
-    if allowed and any(nxt in s for s in flats):
-        end = min(i for i, s in enumerate(flats) if nxt in s) + 1
+    # 6 December (R4-014): Table T2 now names that section too, so only pages from the heading on are searched
+    if allowed and any(nxt in s for s in flats[allowed[0] - 1:]):
+        end = min(i for i, s in enumerate(flats) if nxt in s and i + 1 >= allowed[0]) + 1
         allowed = list(range(allowed[0], max(end, allowed[-1]) + 1))
     hit_pages = sorted({q for pp in hits['appendix'].values() for q in pp})
     inside = len(allowed) >= 2 and all(q in allowed for q in hit_pages)
@@ -1111,7 +1112,9 @@ def t12_2():
     main, supp = ''.join(text[:n_main]), ''.join(text[n_main:n_main + n_supp])
     table = 'EveryregisteredoutcomeoftheTaiwanholdout' in supp
     power_main = 'theirpowerwasthereforeabout10%and4%' in main
-    under = 'Theholdoutisunderpoweredagainstfeedbackofthissize' in main
+    # 6 December: the sentence may straddle a page break in the PDF, so the source is read as well
+    under = ('Theholdoutisunderpoweredagainstfeedbackofthissize' in main
+             or 'The holdout is underpowered against feedback of this size' in (HERE / 'Paper1_JEDC_main.tex').read_text())
     power_supp = 'power of 0.10 and 0.04'.replace(' ', '') in supp
     rows = dict(status_1204.facts((HERE / 'Paper1_Technical_Appendix.tex').read_text()))
     label = rows.get('Taiwan holdout') == status_1204.INCONCLUSIVE

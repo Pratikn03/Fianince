@@ -133,7 +133,7 @@
   },
   {
    "doc": "supp",
-   "text": "intervals use a stationary date-block bootstrap (mean block 20, $B=999$)",
+   "text": "Intervals use a stationary date-block bootstrap (mean block 20, $B=999$)",
    "values": [
     "@P1M:mean block 20, B = 999, seed 20261121",
     "@P1M:mean block 20, B = 999, seed 20261121"
@@ -291,8 +291,10 @@
   },
   {
    "doc": "supp",
-   "text": "Under the tagged signs the maximum equals the cap at one, five and ten times the largest estimated contribution, at spacing $0$ and $0.05$",
+   "text": "Under the tagged signs the maximum equals the cap at one, two, five and ten times the largest estimated contribution (at twice, at every spacing from $0$ to $0.10$; at the others, at spacing $0$ and $0.05$)",
    "values": [
+    "=0 if abs(v('A1A:configs/T_g0.00_tight_panel/H_Foreign/max') - 2 * v('A1A:configs/T_g0.00_x1_panel/H_Foreign/max')) < 1e-9 else -1",
+    "=0.10 if abs(v('A1A:configs/T_g0.10_tight_panel/H_Foreign/max') - 2 * v('A1A:configs/T_g0.00_x1_panel/H_Foreign/max')) < 1e-9 else -1",
     "@P1MA1:Variant T, γ ∈ {0, 0.05}",
     "@P1MA1:Variant T, γ ∈ {0, 0.05}"
    ]
@@ -945,11 +947,14 @@
   },
   {
    "doc": "supp",
-   "text": "gives a foreign contribution of $0.0013$ $[0.0011, 0.0015]$",
+   "text": "gives a foreign contribution of $0.0013$ $[0.0011, 0.0015]$ (from the run of 22~November 2026 under its own protocol, P1M-A1, not the run of 28~November)",
    "values": [
     "A1B:runs/primary/bootstrap/ci/H_Foreign/est",
     "A1B:runs/primary/bootstrap/ci/H_Foreign/ci95[0]",
-    "A1B:runs/primary/bootstrap/ci/H_Foreign/ci95[1]"
+    "A1B:runs/primary/bootstrap/ci/H_Foreign/ci95[1]",
+    "#day of the P1M-A1 run (computed_utc 2026-11-22 in p1m_a1_partB_results.json)",
+    "#year",
+    "#day of the development checks run (28 November 2026)"
    ]
   },
   {
@@ -1320,13 +1325,20 @@
   },
   {
    "doc": "supp",
-   "text": "the check levels off near $0.017$ beyond $\\lambda = 8$ (Monte Carlo standard errors below $0.0004$; for the statistic at $\\lambda = 5$ it is $0.0013$)",
+   "text": "the check levels off near $0.017$ beyond $\\lambda = 8$ (Monte Carlo standard errors below $0.0004$; for the statistic at $\\lambda = 5$ it is $0.0013$; they rest on $4$ panels for each $\\lambda$). The expected statistic turns down above $\\lambda = 7$ ($0.108$ at $7$, $0.093$ at $10$); on the grid the match at $\\lambda = 2.9$ is the only one.",
    "values": [
     "=min(g['E_D_rc'] for g in raw('PW:grid') if g['lambda'] > 8) && =max(g['E_D_rc'] for g in raw('PW:grid') if g['lambda'] > 8)",
     "PW:grid[9]/lambda",
     "=0.0004 if max(g['sd_D_rc_across_reps'] for g in raw('PW:grid')) / sqrt(v('PW:reps')) < 0.0004 else -1",
     "PW:grid[6]/lambda",
-    "=v('PW:grid[6]/sd_D_across_reps') / sqrt(v('PW:reps'))"
+    "=v('PW:grid[6]/sd_D_across_reps') / sqrt(v('PW:reps'))",
+    "PW:reps",
+    "PW:grid[8]/lambda",
+    "PW:grid[8]/E_D",
+    "PW:grid[8]/lambda",
+    "PW:grid[13]/E_D",
+    "PW:grid[13]/lambda",
+    "#the interpolated match, claimed where it is first stated"
    ]
   },
   {
@@ -1511,9 +1523,11 @@
   },
   {
    "doc": "supp",
-   "text": "Post hoc and not registered (5~December 2026, \\nolinkurl{p1_ratio_interval_999_1205.py}): $999$ stationary date-block resamples of the development period (mean block $20$ days, seed $20261207$). In each, the impact, the persistence and the class rules are re-estimated and both divergence rates are recomputed with their closest single-memory comparators re-optimized, while the tagged record's moments (filtered series, rows, residual covariance) are held at the full sample, so the interval covers the uncertainty of the parameters, not of the record. The $95\\%$ percentile intervals are $[8.0 \\times 10^{-15}, 1.0 \\times 10^{-11}]$ for the price rate, $[1.7 \\times 10^{-7}, 2.1 \\times 10^{-6}]$ for the tag rate and $[1.8 \\times 10^{5}, 3.3 \\times 10^{7}]$ for their ratio, around point values $1.7 \\times 10^{-12}$, $7.9 \\times 10^{-7}$ and $4.8 \\times 10^{5}$ from the archived code on the re-extracted panel ($242{,}141$ tagged rows). A first run with $199$ resamples gave $[1.7 \\times 10^{5}, 4.1 \\times 10^{7}]$.",
+   "text": "Post hoc and not registered (completed at 00:50 UTC on 6~December 2026, \\nolinkurl{p1_ratio_interval_999_1205.py}): $999$ stationary date-block resamples of the development period (mean block $20$ days, seed $20261207$). In each, the impact, the persistence and the class rules are re-estimated and both divergence rates are recomputed with their closest single-memory comparators re-optimized, while the tagged record's moments (filtered series, rows, residual covariance) are held at the full sample, so the interval covers the uncertainty of the parameters, not of the record. The $95\\%$ percentile intervals are $[8.0 \\times 10^{-15}, 1.0 \\times 10^{-11}]$ for the price rate, $[1.7 \\times 10^{-7}, 2.1 \\times 10^{-6}]$ for the tag rate and $[1.8 \\times 10^{5}, 3.3 \\times 10^{7}]$ for their ratio, around point values $1.7 \\times 10^{-12}$, $7.9 \\times 10^{-7}$ and $4.8 \\times 10^{5}$ from the archived code on the re-extracted panel ($242{,}141$ tagged rows). A first run with $199$ resamples gave $[1.7 \\times 10^{5}, 4.1 \\times 10^{7}]$.",
    "values": [
-    "#day of the run (5 December 2026)",
+    "#hour, UTC (computed_utc of the saved output)",
+    "#minute",
+    "#day of completion (6 December 2026)",
     "#year",
     "RI:B_used",
     "RI:mean_block",

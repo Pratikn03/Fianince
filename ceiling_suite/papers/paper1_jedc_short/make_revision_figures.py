@@ -171,7 +171,7 @@ def make_fragility_figure():
     ax1.set_xlabel(r"Feedback intensity scale $\lambda$")
     ax1.set_ylabel(r"Effective market depth $D / \kappa$")
     ax1.set_title("A. Square-root liquidity collapse near the threshold")
-    ax1.legend(frameon=False, fontsize=8, loc=(0.03, 0.36))
+    ax1.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.22))
     ax1.grid(True, linestyle=":", alpha=0.4)
 
     ax2.plot(lam_stab, V_stab, color="#1f4e78", linewidth=1.9, label=r"Principal branch $V(\lambda)$")
@@ -180,15 +180,14 @@ def make_fragility_figure():
     vmin = min(min(V_stab), min(V_unst)); vmax = max(max(V_stab), max(V_unst))
     pad = 0.15 * (vmax - vmin)
     ax2.set_ylim(vmin - pad, vmax + pad)
-    ax2.text(0.03, 0.06, rf"ceiling $2\sigma_F^2 = {2*sF**2:.3f}$" + "\n" + "lies above this range", transform=ax2.transAxes,
-             fontsize=8, va="bottom", color="#444444")  # round 5 (R7-039): clear of the threshold line
+    ax2.plot([], [], " ", label=rf"ceiling $2\sigma_F^2 = {2*sF**2:.3f}$ lies above this range")  # in the legend
     ax2.axvline(lam_crit, color="#444444", linestyle=":", linewidth=1.1)
     ax2.scatter([lam_crit], [V_stab[0]], color="#c0392b", zorder=5, s=30)
     ax2.set_xlim(0, lam_crit * 1.08)
     ax2.set_xlabel(r"Feedback intensity scale $\lambda$")
     ax2.set_ylabel(r"Conditional variance $V(\lambda)$")
     ax2.set_title(r"B. $V(\lambda_{\mathrm{crit}}) < 2\sigma_F^2$", loc="left")  # R7-039: shorter, not clipped
-    ax2.legend(frameon=False, fontsize=8, loc="center left", bbox_to_anchor=(0.0, 0.62))
+    ax2.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.22))
     ax2.grid(True, linestyle=":", alpha=0.4)
 
     out_path = OUT_DIR / "fig_supp_fragility_equilibrium.pdf"
@@ -233,6 +232,10 @@ def make_surveillance_and_adaptive_figure():
     ax2.set_xlabel(r"Passive sample size $n$")
     ax2.set_ylabel("Quadratic-cost incidence RMSE")
     ax2.set_title("B. Adaptive passive truncation")
+    from matplotlib.ticker import LogLocator, FuncFormatter
+    ax2.yaxis.set_minor_locator(LogLocator(base=10, subs=(2.0, 5.0)))
+    ax2.yaxis.set_minor_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+    ax2.tick_params(axis="y", which="minor", labelsize=7)
     ax2.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.2))
     ax2.grid(True, which="both", linestyle=":", alpha=0.4)
 

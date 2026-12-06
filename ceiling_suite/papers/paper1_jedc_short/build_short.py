@@ -489,7 +489,8 @@ def join_review_pdfs(main_name, supplement_name, output, metadata, extra=(), len
             if dead:
                 page[NameObject('/Annots')] = ArrayObject([r for r in page['/Annots'] if r not in dead])
     if not lenient:  # R7-006, R7-035: the date of this version in the named file (the blind copy has no long digit runs)
-        stamp = 'D:20261205180000Z'
+        from datetime import datetime, timezone  # round 10 (R7-025): the time the parts are joined
+        stamp = datetime.now(timezone.utc).strftime('D:%Y%m%d%H%M%SZ')
         metadata = {'/CreationDate': stamp, '/ModDate': stamp, '/Creator': 'pdfLaTeX with hyperref; parts joined with pypdf',
                     **metadata}
     # R7-036: page labels that match the printed folios (title page, main pages, S-, T-)

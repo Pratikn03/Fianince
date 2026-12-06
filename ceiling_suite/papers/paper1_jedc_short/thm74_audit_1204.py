@@ -30,7 +30,7 @@ REFS = {  # key: (LaTeX in the Technical Appendix, aux file, label, Markdown pre
     'T74': (r'Main Theorem~\ref{M-n:exactrate}', 'Paper1_JEDC_main.aux', 'n:exactrate', 'Theorem '),
     'T54': (r'Main Theorem~\ref{M-n:thm_eqreduced}', 'Paper1_JEDC_main.aux', 'n:thm_eqreduced', 'Theorem '),
     'SEC': (r'Section~\ref{S-sec:exactrate}', 'Paper1_JEDC_online_supplement.aux', 'sec:exactrate', 'Section '),
-    'EQ': (r'\eqref{S-eq:exactdual}', 'Paper1_JEDC_online_supplement.aux', 'eq:exactdual', 'supplement equation '),
+    'EQ': (r'equation~\eqref{S-eq:exactdual}', 'Paper1_JEDC_online_supplement.aux', 'eq:exactdual', 'supplement equation '),
     'REG': (r'Table~\ref{tab:claims_full}', 'Paper1_Technical_Appendix.aux', 'tab:claims_full', 'Table '),
 }
 
@@ -191,9 +191,10 @@ ROWS = (
      r'The printed claim is that some estimator attains the bound, and Lean proves it with a different estimator: '
      r'one search on a grid of $n$ cells (`adaptiveCutFromErrors`, `adaptivePriceCutFromReturns`), not the '
      r"two-stage estimator constructed in [[SEC]]. The paper's construction is not formalized, and the Lean table of "
-     r'coefficients is chosen non-constructively (an existence statement of Lemma~B). For the price record the Lean '
-     r'statement lets the table depend also on the band for $\sigma$, which the printed list of inputs excludes. For the price record '
-     r'`price_record_exact_rate_equilibrium_variance` derives the band of row 9.'),
+     r'coefficients is chosen non-constructively (an existence statement of Lemma~B). For the price record the '
+     r'first-named Lean statement lets the table depend also on the band for $\sigma$; in the composed statement '
+     r'`price_record_exact_rate_equilibrium_variance` the band is derived from the dealer primitives (row 9), so the '
+     r'table depends on them alone.'),
     ('III', 19, 'same',
      r'$\gamma(z) < h(z)$ for every $z \in (\bar r, 1)$.',
      r'`slitHarmonicMeasure_gt_gamma`: $\log(z/b)/\log(1/b) < h(z)$ for $z \in (b, 1)$ and $0 < b < 1$.',
@@ -271,7 +272,8 @@ def summary_tex():
          11: 'eleven', 12: 'twelve', 21: 'twenty-one'}
     return (r'Each of the %s printed items has a Lean counterpart. %s agree as stated. In %s the Lean statement is '
             r'wider: it assumes less or proves more. In %s it is narrower: it assumes more or covers less. In %s Lean '
-            r'proves the printed claim with a different estimator.'
+            r'proves the printed claim with a different estimator. A row counts as agreeing when the Lean statement adds '
+            r'only a hypothesis that the model implies (row 13).'
             % (w[len(ROWS)], w[c['same']].capitalize(), w[c['wider']], w[c['narrower']], w[c['other']]))
 
 
@@ -309,6 +311,9 @@ def tex_section():
         '',
         r'\paragraph{Hypotheses.} Table~\ref{tab:thm74audit} matches each hypothesis and each conclusion of the printed '
         r'statement to the Lean hypothesis or conclusion that stands for it. The Lean statements are: ' + stmts + '. '
+        r'For (i) and for the price record of (iii), ' + _tt('price_rate_equilibrium_variance') + r' and '
+        + _tt('price_record_exact_rate_equilibrium_variance') + r' compose these with the derivation of the band '
+        r'for $\sigma$ (row 9). '
         r'In the Lean column, $b$ is $\bar r$, $n$ is the record length, $R$ and $z_0$ are post-cut roots, and $f$ is '
         r'the floor of the search interval. ' + summary_tex(),
         '',

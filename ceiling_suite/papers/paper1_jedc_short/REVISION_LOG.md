@@ -2345,3 +2345,60 @@ git-ignored BLIND_PANEL_REVIEW_ROUND11.md. R3: FAIL with one major, fixed:
   now listed on paper in Tables S10 and T5.
 Minor: "Katz et al. (2024)" in the main text, matching the reference list. R1, R2, R4, R5, R6 and R7 of round 11 are
 to be resumed after the reset.
+
+## 6 December 2026: every open minor of rounds 10 and 11 (panel13_1206.py)
+
+The first author asked that every open minor be closed and the signed-off PDFs be rebuilt. The latest report of each
+of the seven AI review passes (not independent review; R3 from round 11, the others from round 10) listed 121 minor
+findings, several of them the same item seen by two or three reviewers. The six round-11 reviews that the usage limit
+stopped were not rerun, so this pass has not itself been reviewed.
+
+**Closed by a change (about 105).**
+- Statements and proofs: kappa_-(D) defined in Section 5; Theorem 5.1 states that the market clears at every state,
+  and its proof matches coefficients on that basis (no reachability argument; the Lean statement assumes the same);
+  Theorem 5.4(iv) is marked an existence statement about low-impact equilibria with the probe priced as noise; D_crit
+  defined in Theorem S8.1; the proof of 7.3(iv) says it gives 1 - 2 beta, which implies the stated 1 - 3 beta;
+  7.5(ii) passive version with probability 1 - 4 beta; the S4.1 and 7.2(iii) proofs use one symbol each; Theorem T9.1
+  defines its input, responses and bound and states its scope (bounded inputs, no Gaussian news); Section T7 is split
+  into Proposition T7.1 (the fixed-batch facts, machine-checked) and Conjecture T7.2 (the open claim), with the clock
+  probabilities as an informal remark; Corollary T4.3 states the quadratic routing cost.
+- Registers (Tables S10, T4, T5, T6, Section T12): captions say what the two record-law declarations state (the
+  causal moving-average solution; positive-semidefinite covariance sections); fixed-impact rows name the part left on
+  paper; Theorem 5.1 (necessity; hypotheses of the uniform expansion), 5.4 (p1_eq_reduced_form, p1_eq_realize_dealer
+  cited), 7.3 (hypotheses in one wording, s_0 defined, the factorial note moved), S9.2, S13.1, T1.4, T9.1 (arithmetic
+  identities that credit nothing are labelled so), Corollary T1.2, the Section 8.2 row (Pinsker is a premise of
+  pinsker_record_length); Table T6: the convention for row 13, the Revision 79 statements named, row 18; the longest
+  rows of Table T5 are split so that pages are no longer mostly blank.
+- Numbers and empirics: the same-activity uniform cut is saved (p1_theory/stakes_same_activity_1206.py: 0.22% and
+  1.15%); Table 3 names the economy of two columns; Table 2 row labels; cap multiples in S15 (one, two, five, ten);
+  dates of the P1M-A1 run (22 November) and of the ratio bootstrap (00:50 UTC, 6 December); "thirteen times"
+  (0.01115 / 0.000877); the dagger on the H1 row of Table S5; the power grid rests on 4 panels and turns down above
+  lambda = 7; the registered S2 text (development interval) against the executor (fit-period interval).
+- Economics and wording: "prudential ceiling" throughout; Theorem 7.3 as a comparison of stationary equilibria;
+  known incidence in the introduction; what applying a uniform cut presupposes; the 2010 and 2014 episodes; Toth,
+  Palit, Lillo and Farmer (2015), van Kervel and Menkveld (2019) and Danielsson, Shin and Zigrand (2004) cited
+  (Crossref-verified).
+- Presentation: Figure S3 redrawn with legends below the axes; Figure S6 with labelled ticks and its parameters in the
+  caption; numbered PDF bookmarks, with bookmarks for Declarations and the three reference lists; the join time as the
+  creation date of the bound PDF and the printed keywords in the appendix metadata; duplicate section titles renamed;
+  the notation table lists the symbols reused locally; Tables S7, T1 and T2 cited; Table T1 lists the scripts of S12,
+  S17, T13, T19 and Section 8.1. Main text kept at 40 pages by shortening sentences whose last line held a few words.
+
+**Closed by disclosure, because the fix needs new data, the holdout files or a new Lean proof (not done).**
+- R5-003: the 23 March 2020 split is not reconciled with the registered annual rows (the holdout files were not
+  reopened); the text says so.
+- R5-011: the power simulation still has 4 panels per lambda (raising the count is a new simulation).
+- R5-018: no residual-autocorrelation test of the rule equations is run; the text states the consequence. Proposal for
+  the authors: an LM or Arellano-Bond-type test on the development panel.
+- R3-008: the positive-semidefinite hypothesis of actual_error_record_law is stated, not removed by a Lean proof.
+- R3-003: the docstring of PublicationRevision16.lean keeps its old numbering (Lean files are not edited); Table T4
+  says what the declaration is.
+
+**Not changed, with the reason.**
+- R7-033: the abstract has about 258 words; the journal's limit was not confirmed, so it was not cut.
+- Theorem 7.3(i) example: the groups at memory 0 stay (stated as the limiting case eta = 1; replacing them would
+  change certified numbers).
+- R7-022(2): the four Niroula entries stay in suffix order (an earlier round asked for it).
+- R7-025: no XMP metadata stream is added. R7-019: Figure S6 keeps its place. R7-023: the supplement's list keeps its
+  duplicates; the rule is stated under the list. Notation clashes (R4-022, R6-011, R7-014) are declared in the
+  notation table and at the head of Section T19, not renamed.
