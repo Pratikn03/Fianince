@@ -2278,3 +2278,22 @@ of the lower root; Section 2.5 inspection games; S9(b) tagging formula; Theorem 
 7.8 cross-references; Table 2 depth rule with its +5 offset. Not changed: the Grabovsky-Hovsepyan page range (Crossref
 gives 140-171, as printed); Table 2's 2,300 years (2.22e8 / 98,280 = 2,259, rounded as printed); Theorem 7.3(iv)'s
 1 - 3 beta (weaker than proved, true).
+
+## 6 December 2026: blind panel, round 8 (panel9_1206.py)
+
+Seven AI review passes (not independent review) read the round-7 build (commit 6d963367); reports in the git-ignored
+BLIND_PANEL_REVIEW_ROUND8.md. Verdicts: R1, R2, R5 PASS; R3, R4, R6, R7 FAIL. The majors were one register issue seen
+by four reviewers and one sign error:
+- Registers (R3-001, R4-001, R4-002, R7-001, R6-003): every Lean statement about a passive record starts from the
+  record's stationary Gaussian law (recordLaw, stationaryRecordLaw); the captions of Tables S10, T4 and T5 now say the
+  step from recursion (1) to that law is on paper for every row, and the rows of Theorems 6.2, 7.1, 7.3, 7.5 and
+  Proposition 7.2 say it too. Table T4 rows of 6.2 and 7.3 no longer say "none" or "end to end".
+- Theorem 7.3(iii): the Lean statement p1_eqcut_iii (Paper1EquilibriumCut.lean, hypotheses hDB, hDBl, hSA1) takes the
+  largest post-cut root of F_B and S_{M_A}(1) >= s_0 as hypotheses; the main text and registers now say so, both
+  proved on paper.
+- Theorem S9.1 (R6-002, R7-002): Tables S10 and T4 list extended-valued losses and price-contingent rules on paper and
+  Lean's invariance on R^K; Theorem 7.1's rows point to them.
+- Section 7.6 (R6-001): a class that moves its flow from treated to untreated securities overstates a
+  treated-minus-untreated contrast (it does not bias it toward zero).
+Minors: Table 2 depth constant printed as rho = 0.79072 (0.791 gives 31 at T = 125,000; the run used 30); the
+"5 differ" split (4 narrower, 1 different estimator); kappa > 0 in Section 5; minimax_uniform located in Revision 10.
