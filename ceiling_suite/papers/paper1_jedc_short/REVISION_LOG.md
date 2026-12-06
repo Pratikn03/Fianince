@@ -2317,3 +2317,20 @@ Also: register captions say what Lean proves of the record-law step (cohort_stat
 actual_error_record_law); Section 8.1 "1.1%" (recomputed with p1_theory/stakes_table.py: 1.4096 against 1.4260); U != 0
 in Section 7.7; "end to end" removed for 7.3(iv). Not changed: the memory-0 groups of the 7.3(i) example (already
 labelled the limit eta = 1; replacing them would change certified numbers).
+
+## 6 December 2026: blind panel, round 10 (panel11_1206.py)
+
+Seven AI review passes (not independent review) read the round-9 build (commit c28230a5); reports in the git-ignored
+BLIND_PANEL_REVIEW_ROUND10.md. Verdicts: R5, R6, R7 PASS; R1, R2, R3, R4 FAIL. Majors, all fixed:
+- Theorem T9.1 (R2-003, R4-001: counterexample to the closed-loop branch; the induction step x~B = x~A was false):
+  the theorem is weakened to rounding by an observer of the unrounded record, where |p^A - p^B| <= ||h^A - h^B||_1
+  ||v||_inf <= C v-bar (Delta-eta)^{2K-1} holds at every date; closed-loop tick clearing is stated as not covered.
+  The register row now credits Lean with the one-date rounding step only (R1-002, R2-002, R3-001).
+- Theorem 5.4 (R1-001, R3-002): no longer "checked in full"; the step from the record law to phi_0 and the Schur
+  stability of the common root are listed on paper (Lean: the identity p1_eqcut_phi0; a budget inequality).
+- Section 7.8 (R2-001): the middle tier is for incidences whose Taylor coefficients grow at most polynomially (by
+  Theorem S10.1(i) the cost is sigma^2 A_g(T) eps^-2; geometric growth costs a power of 1/eps).
+Minors: Table T6 row 9 sign (minus the second difference); Katz, Diab and Batenkov (2024) published version
+(Crossref: Applied and Computational Harmonic Analysis 73, 101687); the 2010 and 2014 episodes are events of
+minutes; the pre-set check of the two-horizon reading fails (p1_stationarity_horizon.json) and the text says so;
+"near-parametric" for Theorem 7.5(ii).

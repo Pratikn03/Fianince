@@ -104,7 +104,7 @@ ROWS = (
     ('I', 9, 'same',
      r'The supervisor sees only the prices $p_0, \dots, p_T$; the fundamental is unobserved.',
      r'The record is the vector of $n$ returns. Its law is centered Gaussian with covariance the section of '
-     r'`observedReturnCovariance`: the variance $\sigma_F^2 > 0$ of fundamental news (written $\sigma_F$ in Lean) at lag $0$, plus the second '
+     r'`observedReturnCovariance`: the variance $\sigma_F^2 > 0$ of fundamental news (written $\sigma_F$ in Lean) at lag $0$, minus the second '
      r'difference of the autocovariance of the pricing error. The innovation variance lies in a band, '
      r'$\sigma \in [\sigma_{Lo}, \sigma_{Hi}]$ with $0 < \sigma_{Lo} \le \sigma_{Hi}$.',
      r'The same law of the record. The declaration cited in Table T5 takes a band for $\sigma$ as a hypothesis; '

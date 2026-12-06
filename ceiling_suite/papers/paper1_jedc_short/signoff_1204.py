@@ -29,6 +29,7 @@ AUTHORS_CHECKED_1204 = True  # the first author's approval in the session of 5 D
 # Round 7 (panel8_1206, 6 Dec 2026): the same auto sign-off applies.
 # Round 8 (panel9_1206, 6 Dec 2026): the same auto sign-off applies.
 # Round 9 (panel10_1206, 6 Dec 2026): the same auto sign-off applies.
+# Round 10 (panel11_1206, 6 Dec 2026): the same auto sign-off applies.
 
 APPROVAL_OLD = r"All authors approved the final manuscript."
 APPROVAL_NEW = (r"All authors approved the manuscript of 3~December 2026; approval of the material of 4~December "

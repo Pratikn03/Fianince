@@ -381,5 +381,6 @@ Class & $h = 0$ & $h = 1$ & $h = 2$ & $h = 3$ & $h = 5$\\
 SUPP_OLD = r"the ratio of tag to price information stays above $10^5$ in every specification."
 SUPP_NEW = SUPP_OLD + r" Section~\ref{T-app:stationarity} reads the change of sign as a difference of horizon."
 MAIN_OLD = r"and no composition with nonnegative weights matches the record."
-MAIN_NEW = (r"and no composition with nonnegative weights matches the record (the two specifications measure the "
-            r"response at different horizons; Section~\ref{T-app:stationarity}).")
+MAIN_NEW = (r"and no composition with nonnegative weights matches the record (the two specifications may measure the "
+            r"response at different horizons, but the check of that reading set in Section~\ref{T-app:stationarity} "
+            r"fails).")  # round 10 (R5-004): p1_stationarity_horizon.json, two_horizon_reading_accounts_for_the_foreign_estimates: false
