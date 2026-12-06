@@ -25,6 +25,7 @@ AUTHORS_CHECKED_1204 = True  # the first author's approval in the session of 5 D
 # all owrk i want o verifed all wuthor work after you work with sll minor and things"); the flag stays True for them.
 # The first author then asked for the round-3 and round-4 fixes, and for those of round 5, each with an auto sign-off
 # ("do auto singoff after working"); the flag stays True for the work of panel4_1205 and panel5_1205.
+# Round 6 (panel7_1206, 6 Dec 2026): the first author asked that every reviewer pass; the same auto sign-off applies.
 
 APPROVAL_OLD = r"All authors approved the final manuscript."
 APPROVAL_NEW = (r"All authors approved the manuscript of 3~December 2026; approval of the material of 4~December "

@@ -609,7 +609,7 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
         '/Title': 'Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision',
         '/Author': 'Pratik Niroula, Prashant Niroula, Sujan Khatiwada',
         '/Subject': 'Main text and Online Supplement',
-        '/Keywords': 'algorithmic trading, feedback trading, market supervision, identification, uniform cut',  # R7-035: JEL codes are not keywords
+        '/Keywords': 'algorithmic trading; feedback trading; aggregate response; observational equivalence; market supervision; disclosure',  # R7-035: JEL codes are not keywords
     }
     join_review_pdfs(MAIN + '.pdf', SUPP + '.pdf', combined, meta)
     # the working-paper file is self-contained: the Technical Appendix follows the supplement (master_1204, Fix 2)

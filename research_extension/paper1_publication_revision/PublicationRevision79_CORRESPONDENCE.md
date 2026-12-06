@@ -10,4 +10,4 @@ reviewer. Every declaration below compiles with `-DwarningAsError=true` and depe
 | Main Theorem 7.4(iii), price record (exponent `h(D_θ)`) | `Paper1Revision79.price_record_exact_rate_equilibrium_variance` | yes, for finite populations, for the grid-search estimator of the cited declaration | composes `Paper1Revision50.price_record_exact_rate_harmonic` with the same band lemma |
 | (helper) the band `[(c/2)² σ_ξ², (c/t)² σ_ξ²]` is nonempty | `Paper1Revision79.equilibrium_band_ordered` | n/a | `t < 1` follows from `a + t < f < 1` |
 
-The earlier declarations stay cited; the paper's Table T6 and Table S9 rows for Theorem 7.4 name these two.
+The earlier declarations stay cited; the paper's Table T5 and Table S10 rows for Theorem 7.4 name these two.

@@ -2225,3 +2225,35 @@ claims; Theorem T9.1(i) quantifier; Table T3 p-value, amendments, caption and Ko
 notation notes; reference order and format; figures (Figure 1 5% line and range, Figure S2 legend, Figure S3
 annotation); merged-PDF page labels and metadata; notation table moved to the supplement; the reference list set
 smaller to keep the main text at 40 pages.
+
+## 6 December 2026: blind panel, round 6 (panel7_1206.py)
+
+Seven AI review passes (not independent review) read the round-5 build (commit 52e4d945); the reports are in the
+git-ignored BLIND_PANEL_REVIEW_ROUND6.md. Verdicts: R1 PASS; R2-R7 FAIL with 10 majors in all (several the same
+register rows), about 120 minors. The first author asked that every reviewer pass. Every major was fixed; minors were
+fixed where they change a statement, a number, a register or a cross-reference.
+
+**Registers (R2-001, R3-001, R4-001 to R4-003, R7-001).** Theorem 7.4 rows of Tables S10, T4 and T5 now say the Lean
+statements start from the stationary Gaussian law of the record and list the step from the recursion to that law on
+paper, with the target at theta = 0, total variation to M0, the weight band of the alternatives, the two-stage estimator
+and populations that are not finitely supported; (ii) needs memories not all 0. Theorem 7.3(iv) lists the same step on
+paper. Theorem S9.1(ii) under the loss hypothesis is on paper (Lean: strictly convex cost). Lemma T1.5(iii) is credited
+as the counting step given parts (i)-(ii) and finite level sets. Table T6: row 1 is a reparametrization (same), row 13
+is implied by r_i in (0,1) (same), row 3 is narrower (Lean starts from the law), duplicated labels removed, row 6
+cited; rows 16 and 18 record atoms at memory 0 and the band in the coefficient table. Counts now 11 same, 5 wider,
+5 differ (main-text note, T12, plan test T3.2). "Six supporting ones" replaced by four theorems and two estimators.
+
+**Numbers (R5-001, R7-002, R6-001).** Table 2: the pricing-error cell said "below 0.001 from 125,000 on"; the saved run
+gives 0.0010 [0.0008, 0.0012] at 125,000 (now printed from the file; the run stops at 500,000). Section 8.1: the
+sentence that the variance cost grows with the feedback share is withdrawn (budget and share rise together along the
+table); Taiwan's stakes are attributed to its 0.2% feedback share. S18 standard-error ratio corrected to about twelve
+(0.011 against 0.0009, from power/sizing_results.json). Window count about 4,300 (30,219 changes over 21 days).
+
+**Other.** Theorem 7.3(iii) smallness condition stated as the one its proof uses; "causal" in Section 3; nu among the
+inputs of 7.4(iii); Conjecture T7.1 states the conjecture as part (iii) and what Lean checks; S9.1 for an
+extended-valued loss (on paper); S15.1 impact response stated as an assumption; Table 2 caption: fallback includes an
+undefined plug-in, oracle depth L' (rho = 0.791, computed); p <= 10^-4; executor rule p = 1 when the statistic is not
+positive (p1t_executor.decide); Prony benchmark given the true center and spacing; Robinson (1978) added (verified in
+the LSE repository record: Scandinavian Journal of Statistics 5, 163-168); Hale-Townsend issue 35(2) (Crossref); PDF
+keywords match the printed ones; archive notes (526 names, Table S10). Main text kept at 40 pages by shortening
+sentences whose last line held one word.

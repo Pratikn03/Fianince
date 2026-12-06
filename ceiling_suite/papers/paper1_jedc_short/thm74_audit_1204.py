@@ -47,14 +47,15 @@ VERDICTS = {'same': 'Same', 'wider': 'Lean wider', 'narrower': 'Lean narrower', 
             'other': 'Other estimator'}
 
 ROWS = (
-    ('S', 1, 'wider',
+    ('S', 1, 'same',
      r'Dealer primitives $(\bar a, A, \sigma_F^2, \sigma_\xi^2)$ with $\Lambda_0 > 0$, and the impact branch '
      r'$\kappa_-(D) = D\{(D - \bar a) - [(D - \bar a)^2 - 4A^2\sigma_F^2\sigma_\xi^2]^{1/2}\}/(2A\sigma_\xi^2)$.',
      r'Reals $a \ge 0$, $t > 0$, $c > 0$ (`ha`, `ht`, `hc`) and `dealerImpact`, the function '
      r'$\kappa_-(z) = z\,c/\{(z - a) + [(z - a)^2 - t^2]^{1/2}\}$; $a + t < f < 1$ (`hf`, `hf1`).',
      r'The same function, with $a = \bar a$, $t = 2A\sigma_F\sigma_\xi$ and $c = 2A\sigma_F^2$ (multiply and divide '
      r'by the conjugate; `dealer_impact_rationalization`). $\Lambda_0 > 0$ is $a + t < 1$. In Lean $t$ and $c$ are '
-     r'any positive numbers.'),
+     r'any positive numbers; every such pair arises from some primitives ($\sigma_F = 1$, $A = c/2$, '
+     r'$\sigma_\xi = t/c$), so the two classes are the same.'),
     ('S', 2, 'narrower',
      r'A positive population ($w_i > 0$) with memory rates at most $\bar r \in (0, 1)$.',
      r'A finite family: an index set `s`, weights `w` and memories `r` with $w_i \ge 0$ and $r_i \in [0, b]$ for '
@@ -63,15 +64,16 @@ ROWS = (
      r'If the printed statement is read for a merged measure $M$ that is not finitely supported, '
      r'that case rests on the proof in [[SEC]] alone. Lean is wider in one respect: (i) and (iii) allow zero '
      r'weights and zero memories.'),
-    ('S', 3, 'wider',
+    ('S', 3, 'narrower',
      r'One stationary record of the pricing error of the pre-cut principal equilibrium, with Gaussian news.',
      r'The record $y \in \mathbb{R}^n$ has the centered Gaussian law whose covariance is the $n \times n$ section of '
      r'`innovationCovariance`: innovation variance $\sigma$ and moving-average coefficients $\psi_0 = 1$, '
      r'$\psi_{j+1} = \sum_{k \le j} \phi_k \psi_{j-k}$. Here $\phi$ (`populationTap`) are the autoregressive '
      r'coefficients of the reduced form at the pre-cut root $D$, and $D - 1 + \kappa_-(D) S_M(D) = 0$ with '
      r'$S_M(z) = \sum_{i \in s} w_i/(z - r_i)$ (`finiteStieltjes`).',
-     r'The same law, given the reduced form of the equilibrium ([[T54]](i)); the Lean statements start from the law '
-     r'of the record. In (i) and (iii) Lean does not ask that $D$ be the largest pre-cut root.'),
+     r'The same law, given the reduced form of the equilibrium ([[T54]](i)). Lean is narrower: its statements start '
+     r'from the law of the record, and the step from the recursion to that law is argued on paper. Lean is wider in '
+     r'one respect: in (i) and (iii) it does not ask that $D$ be the largest pre-cut root.'),
     ('S', 4, 'same',
      r'Effective budget at most $1 - \mathfrak{m}$.',
      r'$a/D + \{\kappa_-(D)/D\}\sum_{i \in s} \tilde w_i/(1 - r_i) \le 1 - m$ with $m > 0$ (`hm`) and '
@@ -102,7 +104,7 @@ ROWS = (
     ('I', 9, 'same',
      r'The supervisor sees only the prices $p_0, \dots, p_T$; the fundamental is unobserved.',
      r'The record is the vector of $n$ returns. Its law is centered Gaussian with covariance the section of '
-     r'`observedReturnCovariance`: the variance $\sigma_F > 0$ of fundamental news at lag $0$, plus the second '
+     r'`observedReturnCovariance`: the variance $\sigma_F^2 > 0$ of fundamental news (written $\sigma_F$ in Lean) at lag $0$, plus the second '
      r'difference of the autocovariance of the pricing error. The innovation variance lies in a band, '
      r'$\sigma \in [\sigma_{Lo}, \sigma_{Hi}]$ with $0 < \sigma_{Lo} \le \sigma_{Hi}$.',
      r'The same law of the record. The declaration cited in Table T5 takes a band for $\sigma$ as a hypothesis; '
@@ -139,16 +141,15 @@ ROWS = (
      r'`main_theorem_7_4_ii_harmonic`: $0 < \theta < 1$; $w_i > 0$ on the support (`hw0`); and `InCutClass` '
      r'(`hcls`) with margins $\delta_1, \nu, \kappa_p, m > 0$. The class holds rows 2, 4, 6 and 7 for $M_0$ '
      r'and adds $F(x; \theta) > 0$ for $x \in (z_0, 1]$, where $z_0 = D_\theta(M_0)$.',
-     r'Lean wider: `InCutClass` has no weight band (row 5). Its margins are the printed ones, with $\mu$ entering '
-     r'through the floor $f$ (row 4); '
+     r'`InCutClass` has no weight band (row 5). Its margins are the printed ones, with $\mu$ entering '
+     r'through the floor $f$ (row 6); '
      r'$F > 0$ on $(z_0, 1]$ follows from the slope bound of row 7. The weight band of row 5 is not part of '
      r'`InCutClass`.'),
-    ('II', 13, 'narrower',
+    ('II', 13, 'same',
      r'Its memory rates are not all equal to $\bar r$.',
      r'Some group has $r_j < b$ (`hrj`), and some group has $r_i > 0$ (`hri`).',
-     r'`hrj` is the printed hypothesis. `hri` is an added Lean hypothesis; it excludes only the population '
-     r'concentrated at memory $0$ and holds whenever some group has positive memory, as in every example of the '
-     r'paper.'),
+     r'`hrj` is the printed hypothesis. `hri` is implied by the model, in which every memory rate '
+     r'$r_i = 1 - \eta_i$ lies in $(0, 1)$; it would exclude only the limit population concentrated at memory $0$.'),
     ('II', 14, 'same',
      r'For some $\kappa_p > 0$, $F(x; 1) \ge \kappa_p (x - D)$ on $[D, 1]$ (the pre-cut principal root is simple).',
      r'$\kappa_p (x - D) \le x - 1 + \kappa_-(x) S_M(x)$ for $x \in [D, 1]$, with $\kappa_p > 0$ (part of '
@@ -162,8 +163,10 @@ ROWS = (
      r'For all large $T$ there are two finite populations, each within total variation $C(\log T)^{-4}$ of $M_0$.',
      r'For every $T \ge T_0$ there are weights $w_+$ and $w_-$ on one finite set of atoms, with $\sum_k \lvert w_\pm(k) - w_0(k)\rvert \le C_{tv}/(\log T)^4$. Both are in `InCutClass` with the '
      r'margins halved and the same pre-cut root $D$.',
-     r'Lean narrower: the set need not contain the support of $M_0$, so the bound is not total variation to $M_0$; '
-     r'that the alternatives are built on a support containing it is argued on paper.'),
+     r'The set need not contain the support of $M_0$, so the bound is not total variation to $M_0$; '
+     r'that the alternatives are built on a support containing it is argued on paper. The Lean alternatives may '
+     r'also put atoms at memory $0$ (the limit $\eta_i = 1$) and carry zero weights; that they can be taken in '
+     r'$(0, \bar r]$ with positive weights is argued on paper.'),
     ('II', 17, 'wider',
      r'Every estimator computed from the pricing-error record $x_0, \dots, x_T$ or the price record '
      r'$p_0, \dots, p_T$ errs by at least $c\,T^{-h(D_\theta)/2}(\log T)^{-5}$ with probability at least $1/12$ '
@@ -177,7 +180,7 @@ ROWS = (
      r'$\sigma > 0$; the model gives the two populations a common one because they share the pre-cut root.'),
     ('III', 18, 'other',
      r'An estimator computed from either record, using $\theta$, $\beta$, the dealer primitives and the class bounds '
-     r'$\mu$, $\delta_1$, $W_{\min}$, $\bar W$, $\mathfrak{m}$ and $\bar r$, has '
+     r'$\mu$, $\nu$, $\delta_1$, $W_{\min}$, $\bar W$, $\mathfrak{m}$ and $\bar r$, has '
      r'$\lvert\hat S^*_\theta - S^*_\theta\rvert \le C(\log T)^5 T^{-h(D_\theta)/2}$ with probability at least '
      r'$1 - \beta$.',
      r'`error_record_exact_rate_harmonic` (pricing-error record, any $\sigma > 0$) and '
@@ -188,7 +191,8 @@ ROWS = (
      r'The printed claim is that some estimator attains the bound, and Lean proves it with a different estimator: '
      r'one search on a grid of $n$ cells (`adaptiveCutFromErrors`, `adaptivePriceCutFromReturns`), not the '
      r"two-stage estimator constructed in [[SEC]]. The paper's construction is not formalized, and the Lean table of "
-     r'coefficients is chosen non-constructively (an existence statement of Lemma~B). For the price record '
+     r'coefficients is chosen non-constructively (an existence statement of Lemma~B). For the price record the Lean '
+     r'statement lets the table depend also on the band for $\sigma$, which the printed list of inputs excludes. For the price record '
      r'`price_record_exact_rate_equilibrium_variance` derives the band of row 9.'),
     ('III', 19, 'same',
      r'$\gamma(z) < h(z)$ for every $z \in (\bar r, 1)$.',
@@ -295,8 +299,9 @@ def tex_section():
         r'that row and prints the axioms each one depends on, through everything it uses. Each depends only on '
         r'\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and none uses \texttt{sorry}. The file '
         r'does not compile if a name is missing or if any declaration depends on another axiom. It is compiled with '
-        r'the other revision files. Table~\ref{tab:thm74audit} also cites six supporting theorems and estimators that are not '
-        r'in that row (the other names it cites are the definitions these statements use): ' + _tt('dealer_impact_rationalization') + r', ' + _tt('full_cut_budget') + r', ' + _tt('population_innovation_variance_band') + r' and '
+        r'the other revision files. Table~\ref{tab:thm74audit} also cites four supporting theorems and two estimators '
+        r'that are not in that row (the other names it cites are definitions that the statements of the row use, and '
+        r'their axioms are printed with those statements): ' + _tt('dealer_impact_rationalization') + r', ' + _tt('full_cut_budget') + r', ' + _tt('population_innovation_variance_band') + r' and '
         r'' + _tt('search_floor_exponent_mono') + r' (theorems), and the estimators ' + _tt('adaptiveCutFromErrors') + r' and '
         r'' + _tt('adaptivePriceCutFromReturns') + r' (definitions). A separate run of \texttt{\#print axioms} on 5~December 2026 '
         r'found that each depends only on the same three axioms; its output is archived beside the audit file.',

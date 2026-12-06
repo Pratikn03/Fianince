@@ -195,8 +195,8 @@ def t3_2():
     i = main.index(r'\label{n:exactrate}')
     after = main[main.index(r'\end{theorem}', i):][:60]
     follows = after.replace('\n', '').startswith(r'\end{theorem}\textbf{Verification note.}')
-    printed = '9 agree as stated, in 7 the Lean statement is wider, and 5 differ' in main
-    counts_ok = (len(audit.ROWS), c['same'], c['wider'], c['narrower'] + c['reading'] + c['other']) == (21, 9, 7, 5)
+    printed = '11 agree as stated, in 5 the Lean statement is wider, and 5 differ' in main
+    counts_ok = (len(audit.ROWS), c['same'], c['wider'], c['narrower'] + c['reading'] + c['other']) == (21, 11, 5, 5)
     note = audit.NOTE.read_text() if audit.NOTE.exists() else ''
     note_ok = audit.markdown_table() in note and all(n in note for n in audit.audited_names())
     text = ' '.join(pages(SSRN))

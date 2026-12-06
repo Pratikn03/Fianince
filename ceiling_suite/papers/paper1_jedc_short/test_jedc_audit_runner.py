@@ -342,7 +342,7 @@ def run_audit_checks():
 
     # Check 50: TRS caveat kept, dated CAT litigation removed
     check(50, "TRS and intra-LEI pod-netting caveats; no dated litigation",
-          "American Securities Association" not in main_text + supp_text and r"c_{\mathrm{TRS}}" in supp_text,
+          "American Securities Association" not in main_text + supp_text and "total-return swaps" in supp_text,  # round 6 (R6-016): the undefined symbol dropped, the caveat kept
           "Synthetic swap caveat kept; dated CAT litigation news removed (29 Nov)")
 
     # Check 51: TWSE institutional regime, DealerOwn, P1M-A1 lag profile, and P1T Rule 4 holdout table
