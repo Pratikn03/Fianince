@@ -117,7 +117,7 @@ def intro_sentence():
     from the saved table, as in Section 7.5 and Table 5 (it was rounded to 3,000 to 20,000 here)."""
     s = strings()
     # blind panel round 4 (R7-022): the range at the post-cut root, where the estimator needs the information
-    return (rf"In our calibration, returns carry ${s['fisher_lo']}$ to ${s['fisher_hi']}$ times less Fisher information "
+    return (rf"In our numerical example, returns carry ${s['fisher_lo']}$ to ${s['fisher_hi']}$ times less Fisher information "
             rf"than pricing errors about the truncated $S_M$ at lags $8$ to $20$ ($5{{,}}500$ to ${s['fisher_hi']}$ at the "
             r"post-cut root, where the estimator needs it), and the gap "
             rf"widens at longer lags. In simulation, ${s['x_record']}$ pricing errors give the post-cut budget with median "
@@ -175,16 +175,16 @@ def new_d():
             r"and the same seed (20 records each; a fit with no admissible post-cut root "
             r"counts as an infinite error): " + '; '.join(parts) + r". The first run of the same seeded simulation, "
             r"saved in the replication archive, gave moment-estimator medians of " + first_run + r"; at "
-            r"$8$ and $32$ million the two runs give the same medians. At the shorter lengths the cells are numerically unstable: "
-            r"whether a record has an admissible root sits on a knife edge, so they are not reproducible to the "
-            r"digit. These $20$-record cells use the moment estimator without its search interval and are superseded by "
+            r"$8$ and $32$ million the two runs give the same medians. At the shorter lengths they differ although seed and "
+            r"code are the same; we have not identified the cause (library versions are the likeliest). These $20$-record cells use the moment estimator without its search interval and are superseded by "
             r"the third run below, which Main Table~\ref{M-tab:returnsvserrors} reports. The moment estimator is the "
             r"common-denominator "
             r"FFT variant of the estimator of part~(i) and uses no numerical optimizer. The Whittle fits use "
             rf"L-BFGS-B (SciPy {d['scipy']}) and move in the third digit, and at the two shortest lengths by more, "
             r"with the optimizer's version. "
-            rf"On short records (200 each), the pricing-error estimator has median error ${short[0]['median_error']:.3f}$ "
-            rf"at $T = {short[0]['T']}$ and ${first['median_error']:.3f}$ at $T = {s['x_record']}$.")
+            rf"On short records (200 each), the pricing-error estimator without the search interval has median error "
+            rf"${short[0]['median_error']:.3f}$ at $T = {short[0]['T']}$ and ${first['median_error']:.3f}$ at "
+            rf"$T = {s['x_record']}$; the estimator as defined has the values of Main Table~\ref{{M-tab:returnsvserrors}}.")
 
 
 if __name__ == '__main__':
@@ -220,7 +220,9 @@ def as_defined_strings():
     g_floor = log(floor_ / rbar) / log(1 / rbar)
     e_theory, e_floor = t['theory_exponent'], g_floor / 2
     m32 = r32m['median_with_fallback']
-    need = [32e6 * exp(log(m32 / 0.01) / e) for e in (e_theory, e_floor)]
+    m32_root = r32m['median_no_fallback']  # round 5 (R5-005): the extrapolation starts from the records with a root
+    need = [32e6 * exp(log(m32_root / 0.01) / e) for e in (e_theory, e_floor)]
+    x500c = c[500]
     return {
         'deta': '0.05', 'gamma_floor_half': f'{e_floor:.2f}', 'h_half': f'{e_theory:.2f}',
         'gamma_Dt': f"{t['gamma_at_D_theta']:.2f}", 'h': f"{t['h_at_D_theta']:.2f}",
@@ -234,6 +236,9 @@ def as_defined_strings():
         'r32m_fb': f"{100 * r32m['fallback_share']:.0f}", 'r32m': f"{m32:.3f}",
         'r32m_ci': _ci(r32m['ci95_with_fallback'], 3),
         'x1k': f"{x1k['median_with_fallback']:.4f}", 'x1k_ci': _ci(x1k['ci95_with_fallback'], 4),
+        'x500c': f"{x500c['median_with_fallback']:.3f}",
+        'r8m_root': f"{r8m['median_no_fallback']:.3f}", 'r8m_root_ci': _ci(r8m['ci95_no_fallback'], 3),
+        'r32m_root': f"{m32_root:.3f}", 'r32m_root_ci': _ci(r32m['ci95_no_fallback'], 3),
         'x_record': sig(t['x_record_for_target']), 'x_days': f"{t['x_days_one_minute']:.1f}",
         'x_years_daily': f"{t['x_years_daily']:.1f}", 'years_32m': sig(t['returns_years_one_minute_at_32e6']),
         'need_lo': sci(need[0]), 'need_hi': sci(need[1]),
@@ -251,15 +256,15 @@ def table_as_defined():
 \footnotesize
 \begin{{tabularx}}{{\linewidth}}{{@{{}}>{{\raggedright\arraybackslash}}p{{0.17\linewidth}}>{{\raggedright\arraybackslash}}X>{{\raggedright\arraybackslash}}X@{{}}}}
 \toprule
- & Pricing errors $x_t$ & Returns $\Delta p_t$\\
+ & Pricing errors $x_t$ (as defined) & Returns $\Delta p_t$ (as defined)\\
 \midrule
-Rate, up to logarithms & $T^{{-{s['gamma_floor_half']}}}$ guaranteed by truncation ($\gamma(\bar r + \mu)/2$, Theorem~\ref{{n:eqcut}}(iv)); $T^{{-{s['h_half']}}}$ at best ($h(D_\theta)/2$) & the same\\
+Rate, up to logarithms & $T^{{-{s['gamma_floor_half']}}}$ guaranteed by truncation ($\gamma(\bar r + \mu)/2$, Theorem~\ref{{n:eqcut}}(iv)); $T^{{-{s['h_half']}}}$ minimax over growing populations (Theorem~\ref{{n:exactrate}}(ii)), not a bound for this fixed population & the same\\
 Fisher information, lags 8 to 20 & $1$ & $1/{s['fisher_hi']}$ to $1/{s['fisher_lo']}$\\
-Median error, $T = 500{{,}}000$ & ${s['x500']}$ {s['x500_ci']} & no root in ${s['r500_fb']}\%$ of records; ${s['r500_root']}$ {s['r500_root_ci']} in the ${s['r500_n']}$ with a root\\
-Median error, longer records & & ${s['r8m']}$ {s['r8m_ci']} at $8$ million (no root in ${s['r8m_fb']}\%$); ${s['r32m']}$ {s['r32m_ci']} at $32$ million (${s['r32m_fb']}\%$)\\
-Record for a median error of $0.01$ & ${s['x_record']}$ observations (${s['x1k']}$ {s['x1k_ci']}): ${s['x_days']}$ days of one-minute prices, or ${s['x_years_daily']}$ years of daily prices & not reached at $32$ million (${s['years_32m']}$ years of one-minute prices); extrapolated, as an order of magnitude, ${s['need_lo']}$ to ${s['need_hi']}$ (${s['years_lo']}$ to ${s['years_hi']}$ years)\\
+Median error, $T = 500{{,}}000$ & ${s['x500']}$ {s['x500_ci']} (no fallback) & no root in ${s['r500_fb']}\%$ of records; ${s['r500_root']}$ {s['r500_root_ci']} in the ${s['r500_n']}$ with a root\\
+Median error, longer records & --- (below $0.001$ from $125{{,}}000$ on) & $8$ million: no root in ${s['r8m_fb']}\%$, ${s['r8m_root']}$ {s['r8m_root_ci']} in the rest, ${s['r8m']}$ {s['r8m_ci']} over all records; $32$ million: ${s['r32m_fb']}\%$, ${s['r32m_root']}$ {s['r32m_root_ci']}, ${s['r32m']}$ {s['r32m_ci']} over all\\
+Record for a median error of $0.01$ & between $500$ and ${s['x_record']}$ observations (${s['x500c']}$ at $500$; ${s['x1k']}$ {s['x1k_ci']} at ${s['x_record']}$): at most ${s['x_days']}$ days of one-minute prices, or ${s['x_years_daily']}$ years of daily prices & not reached at $32$ million (${s['years_32m']}$ years of one-minute prices); extrapolated from the median of the records with a root, as an order of magnitude, ${s['need_lo']}$ to ${s['need_hi']}$ (${s['years_lo']}$ to ${s['years_hi']}$ years), with ${s['r32m_fb']}\%$ of records still without a root at $32$ million\\
 \bottomrule
 \end{{tabularx}}
 
-\vspace{{2pt}}\parbox{{\linewidth}}{{\footnotesize Rates: Theorems~\ref{{n:eqcut}}(iv) and~\ref{{n:exactrate}}. Errors are median absolute errors of the post-cut budget over ${s['reps']}$ simulated records per length, with distribution-free 95\% intervals for the median. Both estimators are those of Theorems~\ref{{n:eqcut}}(iv) and~\ref{{n:exactrate}}(i) as defined: search interval with $\mu = {s['mu']}$, the pre-cut root projected onto it, and the fixed output ${s['fallback']}$ when no root is found (error ${s['fb_err']}$; a median equal to it means that more than half of the records fell back). The pricing-error estimator falls back in no record from $1{{,}}000$ observations on. The Fisher row spans $z = D_\theta$ ($1/20{{,}}400$ to $1/5{{,}}500$) and $z = 0.75$. Realization: $\bar a = 0.4$, $A = 0.18824$, $\sigma_F^2 = 1$, $\sigma_\xi^2 = 0.25$, two groups at $r_c = 0.6 \pm 0.05/\sqrt3$, cut $\theta = 0.5$. Calendar conversions read one model period as a minute (390 a day, 252 days a year) or a day; the primitives are not recalibrated for either. The last row extrapolates the median at $32$ million returns at the two exponents of the first row. An earlier run of the returns estimator without its search interval (20 records per length) is reported, with its instability, in Section~\ref{{S-sec:exactrate}}.}}
+\vspace{{2pt}}\parbox{{\linewidth}}{{\footnotesize Rates: Theorems~\ref{{n:eqcut}}(iv) and~\ref{{n:exactrate}}. Errors are median absolute errors of the post-cut budget over ${s['reps']}$ simulated records per length, with distribution-free 95\% intervals for the median. Both estimators are those of Theorems~\ref{{n:eqcut}}(iv) and~\ref{{n:exactrate}}(i) as defined: search interval with $\mu = {s['mu']}$, the pre-cut root projected onto it, and the fixed output ${s['fallback']}$ when no root is found (error ${s['fb_err']}$; the median over all records equals it whenever the fallbacks straddle the median). The pricing-error estimator falls back in no record from $1{{,}}000$ observations on. The Fisher row spans $z = D_\theta$ ($1/20{{,}}400$ to $1/5{{,}}500$) and $z = 0.75$. Realization: $\bar a = 0.4$, $A = 0.18824$, $\sigma_F^2 = 1$, $\sigma_\xi^2 = 0.25$, two groups at $r_c = 0.6 \pm 0.05/\sqrt3$ with primitive weights $0.0572$ and $0.0428$ (pre-cut principal root $D = 0.8562$), cut $\theta = 0.5$. Calendar conversions read one model period as a minute (390 a day, 252 days a year) or a day; the primitives are not recalibrated for either. The last row extrapolates the median at $32$ million returns among the records with a root at the guaranteed exponent and at $h(D_\theta)/2$. The realization is a numerical example (Section~\ref{{S-sec:eqcut}}); the size of the penalty scales with $\sigma_F/\sigma_e = 4.6$, a free choice of its primitives. An earlier run of the returns estimator without its search interval (20 records per length) is reported, with its instability, in Section~\ref{{S-sec:exactrate}}.}}
 \end{{table}}"""

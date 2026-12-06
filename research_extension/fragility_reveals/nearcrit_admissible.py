@@ -198,9 +198,10 @@ ax2.invert_xaxis()
 ax2.set_xlabel(r"margin to instability $1-S$")
 ax2.set_ylabel("information per observation")  # R7-019: panel B labeled
 ax2.set_title(r"B. At $\Delta\eta=0.1$", fontsize=8.5, color=INK, loc="left")
-hs = [Line2D([], [], color=MUTED, lw=2, label="same $a$, same budget"),
-      Line2D([], [], color=MUTED, lw=1.5, ls="--", label="same $a$, budgets differ")]
-ax2.legend(handles=hs, frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1, handlelength=2.2)
+hs = [Line2D([], [], color=MUTED, lw=2, marker="o", label="same $a$, same budget (filled)"),
+      Line2D([], [], color=MUTED, lw=1.5, ls="--", marker="o", mfc="white", label="same $a$, budgets differ (open)"),
+      Line2D([], [], color=BLUE, lw=2, label="$K=2$"), Line2D([], [], color=ORANGE, lw=2, label="$K=3$")]  # R7-041
+ax2.legend(handles=hs, frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, handlelength=2.2)
 ax2.set_xticks([1e-1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6])
 ax2.grid(True, which="major", color="#e6e6e3", lw=0.6)
 fig.tight_layout()

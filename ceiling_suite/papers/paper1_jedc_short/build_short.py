@@ -488,9 +488,20 @@ def join_review_pdfs(main_name, supplement_name, output, metadata, extra=(), len
                 ])
             if dead:
                 page[NameObject('/Annots')] = ArrayObject([r for r in page['/Annots'] if r not in dead])
-    if not lenient:  # R7-006: the date of this version in the named file (the blind copy carries no long digit runs)
-        stamp = 'D:20261205000000Z'
-        metadata = {'/CreationDate': stamp, '/ModDate': stamp, **metadata}
+    if not lenient:  # R7-006, R7-035: the date of this version in the named file (the blind copy has no long digit runs)
+        stamp = 'D:20261205180000Z'
+        metadata = {'/CreationDate': stamp, '/ModDate': stamp, '/Creator': 'pdfLaTeX with hyperref; parts joined with pypdf',
+                    **metadata}
+    # R7-036: page labels that match the printed folios (title page, main pages, S-, T-)
+    starts = sorted(offset for _, offset, _ in sources.values())
+    ends = starts[1:] + [len(writer.pages)]
+    for k, (a0, a1) in enumerate(zip(starts, ends)):
+        if k == 0:
+            writer.set_page_label(0, 0, prefix='Title')
+            if a1 - 1 >= 1:
+                writer.set_page_label(1, a1 - 1, style='/D', start=1)
+        else:
+            writer.set_page_label(a0, a1 - 1, style='/D', prefix='S-' if k == 1 else 'T-', start=1)
     writer.add_metadata(metadata)
     with output.open('wb') as handle:
         writer.write(handle)
@@ -598,7 +609,7 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
         '/Title': 'Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision',
         '/Author': 'Pratik Niroula, Prashant Niroula, Sujan Khatiwada',
         '/Subject': 'Main text and Online Supplement',
-        '/Keywords': 'algorithmic trading; feedback trading; aggregate response; observational equivalence; market supervision; disclosure; JEL C32, D83, G14, G18',
+        '/Keywords': 'algorithmic trading, feedback trading, market supervision, identification, uniform cut',  # R7-035: JEL codes are not keywords
     }
     join_review_pdfs(MAIN + '.pdf', SUPP + '.pdf', combined, meta)
     # the working-paper file is self-contained: the Technical Appendix follows the supplement (master_1204, Fix 2)

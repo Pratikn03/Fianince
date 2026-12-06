@@ -195,8 +195,8 @@ def t3_2():
     i = main.index(r'\label{n:exactrate}')
     after = main[main.index(r'\end{theorem}', i):][:60]
     follows = after.replace('\n', '').startswith(r'\end{theorem}\textbf{Verification note.}')
-    printed = '11 agree as stated, in 7 the Lean statement is wider, and 3 differ' in main
-    counts_ok = (len(audit.ROWS), c['same'], c['wider'], c['narrower'] + c['reading'] + c['other']) == (21, 11, 7, 3)
+    printed = '9 agree as stated, in 7 the Lean statement is wider, and 5 differ' in main
+    counts_ok = (len(audit.ROWS), c['same'], c['wider'], c['narrower'] + c['reading'] + c['other']) == (21, 9, 7, 5)
     note = audit.NOTE.read_text() if audit.NOTE.exists() else ''
     note_ok = audit.markdown_table() in note and all(n in note for n in audit.audited_names())
     text = ' '.join(pages(SSRN))
@@ -257,6 +257,12 @@ def t4_1():
              'Ahigh-frequencyon-chainillustrationthatwasnotrun')      # the heading, the table, the note after it
     allowed = sorted({max(i for i, s in enumerate(flats) if mark in s) + 1 for mark in marks
                       if any(mark in s for s in flats)})
+    # the note after the table can run on until the next section begins (5 December 2026, round 5): every page from
+    # the section's heading to the page where the next section starts belongs to the section of Table T3
+    nxt = 'Continuousdoubleauctions,latencypreemption'
+    if allowed and any(nxt in s for s in flats):
+        end = min(i for i, s in enumerate(flats) if nxt in s) + 1
+        allowed = list(range(allowed[0], max(end, allowed[-1]) + 1))
     hit_pages = sorted({q for pp in hits['appendix'].values() for q in pp})
     inside = len(allowed) >= 2 and all(q in allowed for q in hit_pages)
     ok = labelled and printed and clean and inside

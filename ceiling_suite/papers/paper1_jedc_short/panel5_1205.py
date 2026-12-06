@@ -1019,9 +1019,9 @@ def _class_subscript(t):
     s = t[i:j]
     s = _r(s, r"In this section the subscript $c$ indexes the three tagged classes, so $r_c$ and $w_c$ are class "
               r"persistences and responses, not the center of Section~\ref{sec:cost},",
-           r"In this section the subscript $j$ indexes the three tagged classes,", 'main R7-010 sentence')
-    s, n = re.subn(r'(?<=[A-Za-z}])_c(?![A-Za-z0-9])', '_j', s)
-    s, k = re.subn(r'_\{c,', '_{j,', s)
+           r"In this section the subscript $i$ indexes the three tagged classes,", 'main R7-010 sentence')
+    s, n = re.subn(r'(?<=[A-Za-z}])_c(?![A-Za-z0-9])', '_i', s)
+    s, k = re.subn(r'_\{c,', '_{i,', s)
     n += k
     STATS['main R7-010 renamed'] = n
     return t[:i] + s + t[j:]

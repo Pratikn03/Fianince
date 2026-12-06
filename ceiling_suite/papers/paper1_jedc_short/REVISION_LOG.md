@@ -2181,3 +2181,47 @@ pages.
 **Checks updated with the text.** T6.1 reads the rebuilt Table 3 from the as-defined run; audit check 61 accepts the
 "Main" prefix; lean_statements.py reads axiom lists that Lean wraps over several lines; Taiwan claims for the new
 sentences (all 1,193 numbers in scope checked); certify_numerics_1202 prints the two weights to five digits.
+
+## 5 December 2026: blind panel, round 5 (panel6_1205.py)
+
+Seven AI review passes (not independent review) read the round-4 build (commit 17d003d5); the reports are in the
+git-ignored BLIND_PANEL_REVIEW_ROUND5.md. Verdicts: R1 PASS, R2 PASS, R3-R7 FAIL (6 majors in all, about 150 minors).
+Every finding was worked on; where a number was changed or added it was recomputed or read from a saved result.
+
+**Economics (R6).** The conclusion no longer says the uniform cut is the only certifiable instrument: before any
+instrument is applied and without class records, prices certify a ceiling only for an instrument whose incidence is
+known (this cut, or a small charge on desks with common known preferences), not for a halt. The sorting of real
+instruments is stated under its condition (common, known preferences; otherwise Proposition T15.1). Which decision the
+(Delta-eta)^-(4K-2) rate prices is stated (the latent most active group; for an account-defined class prices carry no
+information). The abstract says the cut lowers the effective budget, that a ceiling is certified at fixed impact, and
+that a pilot reveals its effect after the fact. Kinked instruments carry O(Delta-eta) stakes; a tax can raise the budget;
+the crowding game is about detectability; Proposition 7.6's retention differs from the ceiling cut; Maschler in Table
+S2; Brunnermeier-Pedersen as an analogy; the episodes lie outside the model's horizon; Chiarella, He and Hommes (2006)
+and Hardt et al. (2016) added (Crossref); Robinson (1978) could not be verified and is not cited.
+
+**Lean registers (R3).** Table T6 rows 2, 8, 12 and 16 reclassified (now 9 same, 7 wider, 5 differ); the
+not-covered list names the target at theta = 0, total variation to M0, the weight band of the alternatives and the
+recursion-to-law step. Theorem S9.1 and Lemma S9.2 are no longer listed as checked in full. The 7.4 register rows list
+what is on paper. Axiom outputs archived in research_extension/paper1_publication_revision/receipts/. Every "and four
+others" / "twelve others" / wildcard replaced by names; stale notes and README corrected.
+
+**Proofs (R1, R2).** Equilibria between two memory rates (a stable one when the admissible interval is empty, computed);
+a realization whose shared root is principal (computed, S16(f)); 5.4(iii) on the low-impact root with phi_0 defined;
+sigma_F > kappa* sigma_xi in the proof of 5.4(iv); controllability argument; "to first order" in 5.1(iv); epsilon_S in
+S16; unused hypothesis dropped from S16.1; the undefined S8 bound replaced by Lambda_0 > 0 (A < 0.4); fold ratios named
+by their lambda; Delta-eta small in 7.3(iii); the wrong explanation of the -0.42 slope withdrawn; hypotheses of 7.5 and
+7.7(iii); 6.1(iii) rate in equilibrium with the 1/gamma inflation.
+
+**Empirics (R5, R7).** "Calibration" of the Section S16 example relabeled a numerical example. Table 3: medians among
+records with a root, the 1,000-observation record as an upper bound (0.011 at 500), extrapolation from the with-root
+median (2.2e8 to 6.7e8), weights and pre-cut root of the realization. Section 7.4 slopes with both interval types and the
+oracle memory bound. The superseded bootstrap interval removed from the takeaway. Holm family, block-length rows,
+dealer-own sample, tagged rows, timing (d = 0 vs d = 1), first-differenced uniform range, equal-size uniform cut in
+Table 4 (0.2% and 1.2%), T18 coefficient 0.98 explained, Nickell sentence, noise days, S17 labels. The two holdout
+p-value questions (2023 p = 1.000; block-length B) are disclosed, not re-derived: the holdout files were not reopened.
+
+**Presentation (R4, R7).** Conjecture T7.1 states the pro-rata rule Lean computes; sniping share; register completeness
+claims; Theorem T9.1(i) quantifier; Table T3 p-value, amendments, caption and Korea row; numbering and cross-references;
+notation notes; reference order and format; figures (Figure 1 5% line and range, Figure S2 legend, Figure S3
+annotation); merged-PDF page labels and metadata; notation table moved to the supplement; the reference list set
+smaller to keep the main text at 40 pages.

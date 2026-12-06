@@ -13,4 +13,4 @@ mathematics reviewer. Every declaration below compiles with `-DwarningAsError=tr
 | Main Theorem 7.3(iv): the hypotheses can all hold | `Paper1Revision78.thm73iv_nonvacuous` (with `convSeq`, `convSeq_succ`) | yes | a one-group population (the example of Revision 38g) meets every hypothesis of `uniform_finite_population_error_rate`, including an innovation sequence defined by recursion |
 
 Not covered here: a population meeting the hypotheses of the declarations cited for Main Theorem 7.3(iii)
-(`p1_eqcut_iii`) and 7.5(iv) (`thm_7_5_iv_power_rate`) with a nonempty removed class; the paper says so.
+(`p1_eqcut_iii`) and 7.5(iv) (`thm_7_5_iv_power_rate`) with a nonempty removed class; the supplement's claims register (Table S9) states that no non-vacuity witness is given for these two rows.

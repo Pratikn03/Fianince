@@ -43,9 +43,9 @@ STATUS = {
 OLD_COLS = (r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}"
             r">{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}@{}}\toprule" "\n"
             r"Test & Data & Registered & Outcome\\\midrule" "\n")
-NEW_COLS = (r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}"
-            r">{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}"
-            r">{\raggedright\arraybackslash}p{0.34\textwidth}@{}}\toprule" "\n"
+NEW_COLS = (r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}"
+            r">{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}"
+            r">{\raggedright\arraybackslash}p{0.43\textwidth}@{}}\toprule" "\n"
             r"Test & Data & Registered & Status & Outcome\\\midrule" "\n")
 
 OLD_CAPTION_END = (r"``registered'' means a specification committed to the public repository before the test data "

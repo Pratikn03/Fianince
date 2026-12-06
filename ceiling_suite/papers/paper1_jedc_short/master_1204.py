@@ -94,6 +94,7 @@ import panel2_1205
 import panel3_1205
 import panel4_1205
 import panel5_1205
+import panel6_1205
 import signoff_1204
 import status_1204
 import hetimpact_1204
@@ -174,8 +175,8 @@ NEW_NOTE_74 = (r"\textbf{Verification note.} Theorem~\ref{n:exactrate} is proved
                r"its proof were first drafted with an AI tool. Lean~4 proves 29 declarations for it, each from the "
                r"axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} alone, with no "
                r"\texttt{sorry} (Table~\ref{S-tab:claims}). Section~\ref{T-app:thm74audit} matches each of the 21 "
-               r"hypotheses and conclusions of the printed statement to its Lean counterpart: 11 agree as stated, in "
-               r"7 the Lean statement is wider, and 3 differ. The Lean statements are for finite populations with "
+               r"hypotheses and conclusions of the printed statement to its Lean counterpart: 9 agree as stated, in "
+               r"7 the Lean statement is wider, and 5 differ. The Lean statements are for finite populations with "
                r"$\bar r>0$; from prices the declarations cited take the innovation variance in a band, which two "
                r"further declarations derive from its equilibrium value; in~(iii) they use a one-stage grid estimator; and they define "
                r"$h$ by its boundary-value problem, whose unique solution Lean shows to equal the elliptic formula of "
@@ -191,8 +192,8 @@ def fix3_audit(main, supp, tech):
     the section with the hypothesis table."""
     who = 'fix3'
     c = thm74_audit_1204.counts()
-    assert (len(thm74_audit_1204.ROWS), c['same'], c['wider']) == (21, 11, 7), c
-    assert c['narrower'] + c['reading'] + c['other'] == 3, c
+    assert (len(thm74_audit_1204.ROWS), c['same'], c['wider']) == (21, 9, 7), c
+    assert c['narrower'] + c['reading'] + c['other'] == 5, c
     assert len(thm74_audit_1204.audited_names()) == 32
     main = _sub(main, "\n\n" + OLD_NOTE_74, "", 1, who)
     anchor = (r"The constants in~(i) and~(iii) depend on $\theta$ and the bounds and primitives listed in "
@@ -393,5 +394,6 @@ def apply(main, supp, tech):
     main, supp, tech = panel3_1205.apply(main, supp, tech)  # blind panel, round 2 minors (5 December 2026)
     main, supp, tech = panel4_1205.apply(main, supp, tech)  # blind panel, round 3 (5 December 2026)
     main, supp, tech = panel5_1205.apply(main, supp, tech)  # blind panel, round 4 (5 December 2026)
+    main, supp, tech = panel6_1205.apply(main, supp, tech)  # blind panel, round 5 (5 December 2026)
     main, supp, tech = signoff_1204.apply(main, supp, tech)
     return main, supp, tech

@@ -56,11 +56,11 @@ ROWS = (
      r'by the conjugate; `dealer_impact_rationalization`). $\Lambda_0 > 0$ is $a + t < 1$. In Lean $t$ and $c$ are '
      r'any positive numbers.'),
     ('S', 2, 'narrower',
-     r'A positive population ($w_i > 0$) with memory rates at most $\bar r < 1$.',
+     r'A positive population ($w_i > 0$) with memory rates at most $\bar r \in (0, 1)$.',
      r'A finite family: an index set `s`, weights `w` and memories `r` with $w_i \ge 0$ and $r_i \in [0, b]$ for '
      r'$i \in s$, and $b > 0$ (`hb`); $b < 1$ follows from $b + \mu \le f < 1$.',
-     r'$b = \bar r$. Lean is narrower in two respects: the population has finitely many groups (any number), and '
-     r'$\bar r > 0$. If the printed statement is read for a merged measure $M$ that is not finitely supported, '
+     r'$b = \bar r$. Lean is narrower in one respect: the population has finitely many groups (any number). '
+     r'If the printed statement is read for a merged measure $M$ that is not finitely supported, '
      r'that case rests on the proof in [[SEC]] alone. Lean is wider in one respect: (i) and (iii) allow zero '
      r'weights and zero memories.'),
     ('S', 3, 'wider',
@@ -93,14 +93,12 @@ ROWS = (
      r'$(R - \delta_1, 1)$; $\delta_1 > 0$ and $\nu > 0$.',
      r'The same, with $R = D_\theta$. The slope bound makes $R$ the largest root, which is the principal one. Lean '
      r'asks for the bound on the open interval only.'),
-    ('S', 8, 'wider',
+    ('S', 8, 'narrower',
      r'$0 < \beta < 1$ and $\theta \in [0, 1)$; at $\theta = 0$ the known budget is $\bar a$.',
      r'$0 < \beta < 1$. In (i) and (iii), $\theta > 0$. In (ii), $0 < \theta < 1$.',
-     r'Taken alone, the declarations of (i) and (iii) are narrower at $\theta = 0$, which they exclude, and wider '
-     r'for $\theta \ge 1$, which they allow. At $\theta = 0$ the Lean estimator of (i) returns $a$ '
-     r'(`full_cut_budget`, true by construction: the estimator returns $a$ when $\theta = 0$), and the budget is $\bar a$ '
-     r'by the formula of [[T73]](i) at $D_\theta = 1$; with that declaration every printed $\theta \in [0, 1)$ is '
-     r'covered.'),
+     r'The declarations of (i) and (iii) exclude $\theta = 0$ (and allow $\theta \ge 1$). At $\theta = 0$ the Lean '
+     r'estimator of (i) returns $a$ (`full_cut_budget`, true by construction); that the target there is $\bar a$, '
+     r'the budget of [[T73]](i) at $D_\theta = 1$, is argued on paper.'),
     ('I', 9, 'same',
      r'The supervisor sees only the prices $p_0, \dots, p_T$; the fundamental is unobserved.',
      r'The record is the vector of $n$ returns. Its law is centered Gaussian with covariance the section of '
@@ -135,13 +133,14 @@ ROWS = (
      r'The Lean exponent is taken at the floor $f \ge \bar r + \mu$, so it is at least the printed '
      r'$\gamma(\bar r + \mu)$ (`search_floor_exponent_mono`) and the bound is no weaker. The target is the formula '
      r'of [[T73]](i).'),
-    ('II', 12, 'same',
+    ('II', 12, 'wider',
      r'$0 < \theta < 1$, and the population $M_0$ meets the hypotheses of [[T73]](iv) with positive margins '
      r'$\mu, \nu, \delta_1, \mathfrak{m} > 0$.',
      r'`main_theorem_7_4_ii_harmonic`: $0 < \theta < 1$; $w_i > 0$ on the support (`hw0`); and `InCutClass` '
      r'(`hcls`) with margins $\delta_1, \nu, \kappa_p, m > 0$. The class holds rows 2, 4, 6 and 7 for $M_0$ '
      r'and adds $F(x; \theta) > 0$ for $x \in (z_0, 1]$, where $z_0 = D_\theta(M_0)$.',
-     r'The printed margins are those of `InCutClass`, with $\mu$ entering through the floor $f$ (row 4); '
+     r'Lean wider: `InCutClass` has no weight band (row 5). Its margins are the printed ones, with $\mu$ entering '
+     r'through the floor $f$ (row 4); '
      r'$F > 0$ on $(z_0, 1]$ follows from the slope bound of row 7. The weight band of row 5 is not part of '
      r'`InCutClass`.'),
     ('II', 13, 'narrower',
@@ -159,12 +158,12 @@ ROWS = (
      r"$Q'(D_\theta) \ne 0$, where $Q(D) = (1 - \bar a/D)\kappa_-(D)/(1 - D)$.",
      r'`hQ`: the derivative of `cutQ` at $z_0$ is not zero, where `cutQ` is $(1 - a/D)\,\kappa_-(D)/(1 - D)$.',
      r''),
-    ('II', 16, 'same',
+    ('II', 16, 'narrower',
      r'For all large $T$ there are two finite populations, each within total variation $C(\log T)^{-4}$ of $M_0$.',
-     r'For every $T \ge T_0$ there are weights $w_+$ and $w_-$ on one finite support that contains the support of '
-     r'$M_0$, with $\sum_k \lvert w_\pm(k) - w_0(k)\rvert \le C_{tv}/(\log T)^4$. Both are in `InCutClass` with the '
+     r'For every $T \ge T_0$ there are weights $w_+$ and $w_-$ on one finite set of atoms, with $\sum_k \lvert w_\pm(k) - w_0(k)\rvert \le C_{tv}/(\log T)^4$. Both are in `InCutClass` with the '
      r'margins halved and the same pre-cut root $D$.',
-     r'Total variation is the sum of the absolute weight differences on the common support.'),
+     r'Lean narrower: the set need not contain the support of $M_0$, so the bound is not total variation to $M_0$; '
+     r'that the alternatives are built on a support containing it is argued on paper.'),
     ('II', 17, 'wider',
      r'Every estimator computed from the pricing-error record $x_0, \dots, x_T$ or the price record '
      r'$p_0, \dots, p_T$ errs by at least $c\,T^{-h(D_\theta)/2}(\log T)^{-5}$ with probability at least $1/12$ '
@@ -217,8 +216,10 @@ NOT_COVERED = (
     r'Two steps of the proof in [[SEC]] that the Lean proof does not use: the duality equality [[EQ]] and Lemma~B '
     r'at non-real points.',
     r"Kakutani's theorem (row 20).",
-    r'The step from the model to the law of the record (row 3), which is [[T54]](i) and has its own row in '
-    r'[[REG]].',
+    r'The step from the model to the law of the record (row 3): Lean proves the pathwise reduced form of [[T54]](i); '
+    r'the step from the recursion to the stationary Gaussian law of the record is argued on paper.',
+    r'The target at $\theta = 0$ (row 8), total variation to $M_0$ (row 16), and that the alternatives of (ii) meet '
+    r'the weight band under which (iii) holds, which the claim that (ii) and (iii) together pin the exponent down needs.',
     r'The match itself. It was made by reading the printed statement and the Lean statements side by side. Lean '
     r'checks each Lean statement, not this table.',
 )
@@ -261,10 +262,12 @@ def _md(text):
 
 def summary_tex():
     c = counts()
-    return (r'Each of the %d printed items has a Lean counterpart. %d agree as stated. In %d the Lean statement is '
-            r'wider: it assumes less or proves more. In %d it is narrower: it assumes more or covers less. In %d Lean '
+    w = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten',
+         11: 'eleven', 12: 'twelve', 21: 'twenty-one'}
+    return (r'Each of the %s printed items has a Lean counterpart. %s agree as stated. In %s the Lean statement is '
+            r'wider: it assumes less or proves more. In %s it is narrower: it assumes more or covers less. In %s Lean '
             r'proves the printed claim with a different estimator.'
-            % (len(ROWS), c['same'], c['wider'], c['narrower'], c['other']))
+            % (w[len(ROWS)], w[c['same']].capitalize(), w[c['wider']], w[c['narrower']], w[c['other']]))
 
 
 def tex_section():
@@ -285,18 +288,18 @@ def tex_section():
         r'\section{Audit of the Lean statements of Main Theorem~\ref{M-n:exactrate}}\label{app:thm74audit}',
         '',
         r'\noindent Main Theorem~\ref{M-n:exactrate} and its proof were first drafted with an AI tool. This section '
-        r'records an audit, made on 4~December 2026, of the Lean~4 declarations that Table~\ref{tab:claims_full} cites '
+        r'records an audit, made on 4~December 2026 and extended on 5~December 2026, of the Lean~4 declarations that Table~\ref{tab:claims_full} cites '
         r'for that theorem. The audit was run with an AI tool; it is not independent review. It has two parts.',
         '',
         r'\paragraph{Axioms.} The file \nolinkurl{PublicationRevisionTheorem74Audit.lean} names the ' + str(len(names)) + r' declarations of '
         r'that row and prints the axioms each one depends on, through everything it uses. Each depends only on '
         r'\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and none uses \texttt{sorry}. The file '
         r'does not compile if a name is missing or if any declaration depends on another axiom. It is compiled with '
-        r'the other revision files. Table~\ref{tab:thm74audit} also cites six supporting declarations that are not in '
-        r'that row: ' + _tt('dealer_impact_rationalization') + r', ' + _tt('full_cut_budget') + r', ' + _tt('population_innovation_variance_band') + r' and '
+        r'the other revision files. Table~\ref{tab:thm74audit} also cites six supporting theorems and estimators that are not '
+        r'in that row (the other names it cites are the definitions these statements use): ' + _tt('dealer_impact_rationalization') + r', ' + _tt('full_cut_budget') + r', ' + _tt('population_innovation_variance_band') + r' and '
         r'' + _tt('search_floor_exponent_mono') + r' (theorems), and the estimators ' + _tt('adaptiveCutFromErrors') + r' and '
         r'' + _tt('adaptivePriceCutFromReturns') + r' (definitions). A separate run of \texttt{\#print axioms} on 5~December 2026 '
-        r'found that each depends only on the same three axioms.',
+        r'found that each depends only on the same three axioms; its output is archived beside the audit file.',
         '',
         r'\paragraph{Hypotheses.} Table~\ref{tab:thm74audit} matches each hypothesis and each conclusion of the printed '
         r'statement to the Lean hypothesis or conclusion that stands for it. The Lean statements are: ' + stmts + '. '

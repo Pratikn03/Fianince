@@ -38,10 +38,12 @@ def main():
         ax[0].plot(ds,common[i],color=colors[i],ls='--',alpha=.8,marker=mk[i],ms=3.2,mfc='white',markevery=me,label=f'Uniform cut, economy {i}')
     ax[0].axhline(.375,color='#444444',ls=':',label='Prudential ceiling')
     ax[0].set(xlabel='Half-width Δη',ylabel='Budget after action')
+    ax[0].set_xlim(ds[0],ds[-1])  # round 5 (R7-040): the construction needs a positive half-width
     ax[0].legend(fontsize=8.4,loc='upper center',bbox_to_anchor=(.5,-.2),ncol=2,frameon=False)
     ax[1].semilogx(ns,norm.cdf(-np.sqrt(ns)*distance/2),color=colors[0],label='Noisy public response')
     ax[1].semilogx(ns,norm.cdf(-np.sqrt(ns)*tag_distance/2),color=colors[1],label='One verified class report')
     ax[1].set(xlabel='Independent repetitions N',ylabel='Error probability',ylim=(-.01,.51))
+    ax[1].axhline(.05,color='#444444',ls=':',lw=.8)  # round 5 (R7-040): the 5% level the text reads off
     ax[1].legend(fontsize=8.4,loc='upper center',bbox_to_anchor=(.5,-.2),frameon=False,handlelength=1.6)
     ax[0].set_title('A. Same halt, different effects',loc='left',fontsize=8.5)
     ax[1].set_title('B. Responses or a report',loc='left',fontsize=8.5)

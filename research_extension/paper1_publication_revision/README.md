@@ -65,7 +65,7 @@ lake env lean AxiomAudit.lean
 lake env lean PublicationRevision.lean
 ```
 
-The first command downloads the pinned Mathlib dependency cache. The audit checks 1,235 named declarations and scans 3,011 project constants. The new revision file checks ten deterministic lemmas separately. Statistical likelihood arguments, Pinsker's theorem, Gaussian concentration, the conditional projection identity, full inverse-map argument, uniform Gaussian log-loss theorem, and the AR risk expansion remain paper-level or cited ingredients as stated in the supplement.
+The first command downloads the pinned Mathlib dependency cache. The audit checks the project's named declarations (1,454 on 5 December 2026; 1,235 when this paragraph was first written) and scans the project constants. The section numbers in `formal_verification_receipt.json` (`coverage_boundary`) refer to the manuscript of October 2026, not to the current supplement. The new revision file checks ten deterministic lemmas separately. Statistical likelihood arguments, Pinsker's theorem, Gaussian concentration, the conditional projection identity, full inverse-map argument, uniform Gaussian log-loss theorem, and the AR risk expansion remain paper-level or cited ingredients as stated in the supplement.
 
 In `formal_core/`:
 

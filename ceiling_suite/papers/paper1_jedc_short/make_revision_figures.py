@@ -180,14 +180,14 @@ def make_fragility_figure():
     vmin = min(min(V_stab), min(V_unst)); vmax = max(max(V_stab), max(V_unst))
     pad = 0.15 * (vmax - vmin)
     ax2.set_ylim(vmin - pad, vmax + pad)
-    ax2.text(0.02, 0.96, rf"ceiling $2\sigma_F^2 = {2*sF**2:.3f}$ lies above this range", transform=ax2.transAxes,
-             fontsize=8, va="top", color="#444444")
+    ax2.text(0.03, 0.06, rf"ceiling $2\sigma_F^2 = {2*sF**2:.3f}$" + "\n" + "lies above this range", transform=ax2.transAxes,
+             fontsize=8, va="bottom", color="#444444")  # round 5 (R7-039): clear of the threshold line
     ax2.axvline(lam_crit, color="#444444", linestyle=":", linewidth=1.1)
     ax2.scatter([lam_crit], [V_stab[0]], color="#c0392b", zorder=5, s=30)
     ax2.set_xlim(0, lam_crit * 1.08)
     ax2.set_xlabel(r"Feedback intensity scale $\lambda$")
     ax2.set_ylabel(r"Conditional variance $V(\lambda)$")
-    ax2.set_title(r"B. Finite threshold variance $V(\lambda_{\mathrm{crit}}) < 2\sigma_F^2$")
+    ax2.set_title(r"B. $V(\lambda_{\mathrm{crit}}) < 2\sigma_F^2$", loc="left")  # R7-039: shorter, not clipped
     ax2.legend(frameon=False, fontsize=8, loc="center left", bbox_to_anchor=(0.0, 0.62))
     ax2.grid(True, linestyle=":", alpha=0.4)
 

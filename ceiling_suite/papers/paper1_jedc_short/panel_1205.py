@@ -1267,8 +1267,8 @@ def _anon_refs_top_supp(t):
 def anon_main(t):
     """Blind main text, after blind_1204.main_text."""
     t = _anon_refs_top_main(t)
-    t = _sub(t, r"which is supplied with it as a separate supplementary file",
-             r"which follows the Online Supplement in this file", 'anon R5-001 note')
+    t = _sub(t, r"which is supplied as a separate file and is also bound after the supplement in the working-paper PDF",
+             r"which follows the Online Supplement in this file", 'anon R5-001 note')  # wording of round 5 (R7-034)
     t = _sub(t, r"is available from the authors on request.", r"is available to the editor and referees on request.",
              'anon R5-006 data')
     t = _sub(t, r"Replication files are available from the authors on request.",
