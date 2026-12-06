@@ -24,8 +24,11 @@ def _apply(t, edits, doc):
 LAW = r"the step from the recursion to the stationary Gaussian law of the record"
 CAP_OLD = r"what is proved on paper only. Declaration names refer to the archive's"
 CAP_NEW = (r"what is proved on paper only. Every Lean statement about a passive record starts from the stationary "
-           r"Gaussian law of that record; the step from recursion~\eqref{M-eq:baseline} to that law is proved on paper "
-           r"for every row. Declaration names refer to the archive's")
+           r"Gaussian law of that record. Lean checks that the stationary pricing error of a stable economy with finitely "
+           r"many groups at fixed impact has that law (\texttt{cohort\_\allowbreak{}stationary\_\allowbreak{}record\_\allowbreak{}law}), "
+           r"as does any stationary moving average of Gaussian news (\texttt{actual\_\allowbreak{}error\_\allowbreak{}record\_\allowbreak{}law}); "
+           r"the rest of the step from recursion~\eqref{M-eq:baseline}, in equilibrium and for populations that are not "
+           r"finite, is proved on paper. Declaration names refer to the archive's")
 
 # R3-001 (round 8): the law of a passive record is an on-paper step for every passive-record result
 COMMON_R3 = [
@@ -77,8 +80,9 @@ TECH_R6 = [
     # R4-001, R4-002 (round 8): Table T4 states the passive-record step for every row, and for 7.5(iv)
     (r"\caption{Machine-checked steps of the results listed.}",
      r"\caption{Machine-checked steps of the results listed. Every Lean statement about a passive record starts from "
-     r"the stationary Gaussian law of that record; the step from recursion~\eqref{M-eq:baseline} to that law is "
-     r"proved on paper for every row.}", 'R4-001 caption'),
+     r"the stationary Gaussian law of that record; Lean derives that law at fixed impact for finitely many groups, and "
+     r"the rest of the step from recursion~\eqref{M-eq:baseline} is proved on paper (Table~\ref{tab:claims_full}).}",
+     'R4-001 caption'),
     (r"\texttt{p1\_pilot\_equilibrium\_correction}) & none; the rate is checked (Table~\ref{tab:claims_full})\\",
      r"\texttt{p1\_pilot\_equilibrium\_correction}) & " + LAW + r"; the rate is checked from that law "
      r"(Table~\ref{tab:claims_full})\\", 'R4-001 7.5(iv)'),

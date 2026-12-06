@@ -2297,3 +2297,23 @@ by four reviewers and one sign error:
   treated-minus-untreated contrast (it does not bias it toward zero).
 Minors: Table 2 depth constant printed as rho = 0.79072 (0.791 gives 31 at T = 125,000; the run used 30); the
 "5 differ" split (4 narrower, 1 different estimator); kappa > 0 in Section 5; minimax_uniform located in Revision 10.
+
+## 6 December 2026: blind panel, round 9 (panel10_1206.py)
+
+Seven AI review passes (not independent review) read the round-8 build (commit 2233b2f0; CI #660 green); reports in
+the git-ignored BLIND_PANEL_REVIEW_ROUND9.md. Verdicts: R2, R5, R6 PASS; R1, R3, R4, R7 FAIL. Majors, all fixed:
+- R3-001: Theorem 4.1 moved out of "checked in full": in Lean the public signal is a function of the price path; signals
+  that also depend on the fundamental path and exogenous public variables, and the claims about laws for a random
+  fundamental, are listed on paper (S10, T5).
+- R1-001: Theorem S8.1(i): that F_- has at most two roots, that rho has a single local maximum and that the root is the
+  largest one continued from lambda = 0 are on paper; Lean proves a root in (D_c, 1] below lambda_crit, none above, and
+  local branches (S10, T4, T5).
+- R1-002: Theorem 5.1(i), converse: nondegeneracy of the stationary state law and the computation of E_t x_{t+1} are
+  on paper (S10, T5; T4 group row points to T5).
+- R7-001: Theorem 7.3(i): Lean proves the budget formula; the two-population example is numerical (ball arithmetic).
+- R4-001: Theorem T9.1(i) now assumes the shock bound almost surely (a counterexample showed the a.e.-path wording was
+  too weak); a mathematical correction of the statement.
+Also: register captions say what Lean proves of the record-law step (cohort_stationary_record_law at fixed impact,
+actual_error_record_law); Section 8.1 "1.1%" (recomputed with p1_theory/stakes_table.py: 1.4096 against 1.4260); U != 0
+in Section 7.7; "end to end" removed for 7.3(iv). Not changed: the memory-0 groups of the 7.3(i) example (already
+labelled the limit eta = 1; replacing them would change certified numbers).
