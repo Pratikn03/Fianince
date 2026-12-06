@@ -401,9 +401,9 @@ MAIN = [
      r"\texttt{Quot.sound} alone, with no \texttt{sorry} (Table~\ref{S-tab:claims}).",
      r"Lean~4 proves 29 declarations for it from Lean's three standard axioms (Table~\ref{S-tab:claims}).",
      'R5-032 verification note'),
-    (r"The Lean statements are for finite populations with $\bar r>0$; in~(ii) they read `strict' and `simple' as "
-     r"positive margins; from prices they take the innovation variance in a known band; in~(iii) they use a one-stage "
-     r"grid estimator; and they define $h$ by its boundary-value problem, whose unique solution Lean shows to equal the "
+    (r"The Lean statements are for finite populations with $\bar r>0$; from prices the declarations cited take the "
+     r"innovation variance in a band, which two further declarations derive from its equilibrium value; in~(iii) they "
+     r"use a one-stage grid estimator; and they define $h$ by its boundary-value problem, whose unique solution Lean shows to equal the "
      r"elliptic formula of Section~\ref{S-sec:exactrate} on $(\bar r,1)$. Kakutani's theorem is quoted and no proof "
      r"uses it. The Lean proof does not use two steps proved on paper only, the duality equality and Lemma~B at "
      r"non-real points.",

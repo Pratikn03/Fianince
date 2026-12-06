@@ -169,7 +169,7 @@ SUPP_NEW = (SUPP_OLD + r" Section~\ref{T-app:lucas} lets the moments move with t
 # of part (iii) of Theorem 7.8 gives one back.
 MAIN_OLD_HOLD = (r"Hold $(V, D, a, \kappa)$ at their pre-policy values, under the conditions of "
                  r"Proposition~\ref{S-thm:instruments}.")
-MAIN_NEW_HOLD = (r"Hold $(V, D, a, \kappa)$ at their pre-policy values and let $(\beta_{\mathrm{d}}, b)$ be common and known, "
+MAIN_NEW_HOLD = (r"Hold $(\Sigma_y, \Sigma_\Delta, a, \kappa)$ at their pre-policy values and let $(\beta_{\mathrm{d}}, b)$ be common and known, "
                  r"under the conditions of Proposition~\ref{S-thm:instruments}.")
 MAIN_OLD_CAP = r"and the bound of~(ii) holds for estimating the reduction and for deciding whether the cap binds."
 MAIN_NEW_CAP = r"and the bound of~(ii) holds for the reduction and for deciding whether it binds."

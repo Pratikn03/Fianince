@@ -143,7 +143,7 @@ def t3_1():
     """Axioms of Theorem 7.4. (a) The audit file names exactly the declarations cited in the Theorem 7.4 row of the
     claims register. (b) The record of the last Lean run (lean_statements.json) gives only the three standard axioms
     for each. (c) No revision file contains a forbidden token. (d) If LEAN_OLEAN points to the compiled revision
-    files, the audit file is compiled now with warnings as errors: exit code 0 and 29 receipts with the standard
+    files, the audit file is compiled now with warnings as errors: exit code 0 and 32 receipts with the standard
     axioms only. Without LEAN_OLEAN, (d) is reported as not run and the test fails."""
     import json
     import os
@@ -154,7 +154,7 @@ def t3_1():
     row = tech[start:tech.index('\\\\\n', start)].replace(r'\allowbreak{}', '').replace(r'\_', '_')
     cited = re.findall(r'\\(?:texttt|nolinkurl)\{([^}]*)\}', row)
     audited = audit.audited_names()
-    same = sorted(n.split('.', 1)[1] for n in audited) == sorted(cited) and len(audited) == 29
+    same = sorted(n.split('.', 1)[1] for n in audited) == sorted(cited) and len(audited) == 32
     record = json.loads((HERE / 'lean_statements.json').read_text())['statements']
     wrong = {n: record[n].get('axioms') for n in cited
              if n not in record or not set(record[n].get('axioms') or ['?']) <= STANDARD}
@@ -195,8 +195,8 @@ def t3_2():
     i = main.index(r'\label{n:exactrate}')
     after = main[main.index(r'\end{theorem}', i):][:60]
     follows = after.replace('\n', '').startswith(r'\end{theorem}\textbf{Verification note.}')
-    printed = '10 agree as stated, in 5 the Lean statement is wider, and 6 differ' in main
-    counts_ok = (len(audit.ROWS), c['same'], c['wider'], c['narrower'] + c['reading'] + c['other']) == (21, 10, 5, 6)
+    printed = '11 agree as stated, in 7 the Lean statement is wider, and 3 differ' in main
+    counts_ok = (len(audit.ROWS), c['same'], c['wider'], c['narrower'] + c['reading'] + c['other']) == (21, 11, 7, 3)
     note = audit.NOTE.read_text() if audit.NOTE.exists() else ''
     note_ok = audit.markdown_table() in note and all(n in note for n in audit.audited_names())
     text = ' '.join(pages(SSRN))
@@ -208,7 +208,7 @@ def t3_2():
     return ok, (f'rows {len(audit.ROWS)}: same {c["same"]}, Lean wider {c["wider"]}, Lean narrower {c["narrower"]}, '
                 f'reading {c["reading"]}, other estimator {c["other"]}; counts match the printed note: '
                 f'{printed and counts_ok}; note follows the theorem: {follows}; correspondence note holds the table '
-                f'and the 29 names: {note_ok}; section and note in Paper1_SSRN.pdf: {in_pdf}; AI declaration states '
+                f'and the 32 names: {note_ok}; section and note in Paper1_SSRN.pdf: {in_pdf}; AI declaration states '
                 f'the scope: {declared}')
 
 
@@ -494,11 +494,12 @@ def t6_1():
         stdout = dict(line.split()[1:3] for line in run.stdout.splitlines() if line.startswith('TABLE '))
     worst = max(abs(float(stdout[k]) - v) / abs(v) for k, v in saved['table'].items())
     same_strings = _same_strings(r.strings(fresh['table']), r.strings(saved['table']))
-    norm = lambda t: re.sub(r'\s+', ' ', t.replace('\u2212', '-'))
+    norm = lambda t: re.sub(r'(\d) \.(\d)', r'\1.\2', re.sub(r'\s+', ' ', t.replace('\u2212', '-')))  # '0 .082'
     main = norm(' '.join(pages(DELIVERED / 'Paper1_JEDC_main.pdf')))
     s = r.strings()
-    plain = lambda v: v.replace('{,}', ',').replace(' \\times 10^{8}', ' x 108')
-    want = [plain(s[k]) for k in ('fisher_lo', 'fisher_hi', 'x_err_500k', 'mo_err_500k', 'mo_err_8m', 'mo_err_32m',
+    s.update(r.as_defined_strings())  # blind panel round 4: Table 3 from the 200-record as-defined run
+    plain = lambda v: re.sub(r' \\times 10\^\{(\d+)\}', r' x 10\1', v.replace('{,}', ','))
+    want = [plain(s[k]) for k in ('fisher_lo', 'fisher_hi', 'x500', 'r500_root', 'r8m', 'r32m', 'x1k',
                                   'years_32m', 'years_lo', 'years_hi', 'x_days', 'x_years_daily')]
     title = 'Observable returns and unobservable pricing errors'
     i = main.find('Learning the uniform cut from pricing errors and from returns')

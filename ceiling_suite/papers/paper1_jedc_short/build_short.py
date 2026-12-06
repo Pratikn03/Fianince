@@ -431,8 +431,21 @@ def join_review_pdfs(main_name, supplement_name, output, metadata, extra=(), len
     sources = {}
     for name, label in ((main_name, 'Main text'), (supplement_name, 'Online Supplement'), *extra):
         reader = PdfReader(HERE / name)
-        sources[name.replace('_anon.pdf', '.pdf')] = reader, len(writer.pages), reader.named_destinations
-        writer.append(reader, outline_item=label)
+        offset = len(writer.pages)
+        sources[name.replace('_anon.pdf', '.pdf')] = reader, offset, reader.named_destinations
+        # blind panel round 4 (R7-005): the outline is rebuilt with every bookmark moved by the part's page offset
+        writer.append(reader, import_outline=False)
+        top = writer.add_outline_item(label, offset)
+
+        def copy(items, parent, reader=reader, offset=offset):
+            last = parent
+            for item in items:
+                if isinstance(item, list):
+                    copy(item, last)
+                    continue
+                page = reader.get_destination_page_number(item)
+                last = writer.add_outline_item(str(item.title), offset + max(page, 0), parent=parent)
+        copy(reader.outline, top)
 
     for source in sources.values():
         reader, offset, _ = source
@@ -475,6 +488,9 @@ def join_review_pdfs(main_name, supplement_name, output, metadata, extra=(), len
                 ])
             if dead:
                 page[NameObject('/Annots')] = ArrayObject([r for r in page['/Annots'] if r not in dead])
+    if not lenient:  # R7-006: the date of this version in the named file (the blind copy carries no long digit runs)
+        stamp = 'D:20261205000000Z'
+        metadata = {'/CreationDate': stamp, '/ModDate': stamp, **metadata}
     writer.add_metadata(metadata)
     with output.open('wb') as handle:
         writer.write(handle)

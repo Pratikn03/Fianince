@@ -407,7 +407,8 @@ def run_audit_checks():
           "No equilibrium claim; one- and two-sided bounds")
     check(61, "Uniform cut in the dealer equilibrium (Theorem n:eqcut) with proofs and checks",
           "\\label{n:eqcut}" in main_text and ("Proof of Theorem~\\ref{n:eqcut}(i)--(ii)" in main_text
-          or "Proof of Theorem~\\ref{M-n:eqcut}(i)--(ii)" in supp_text) and "\\label{sec:eqcut}" in supp_text
+          or "Proof of Theorem~\\ref{M-n:eqcut}(i)--(ii)" in supp_text
+          or "Proof of Main Theorem~\\ref{M-n:eqcut}(i)--(ii)" in supp_text) and "\\label{sec:eqcut}" in supp_text
           and (REPO_ROOT / "ceiling_suite/p1_theory/equilibrium_uniform_cut_check_results.json").exists()
           and "a market-wide cut is the safe default" not in main_text,
           "Equilibrium version proved; 'safe default' withdrawn")

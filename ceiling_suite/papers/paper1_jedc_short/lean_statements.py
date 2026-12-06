@@ -129,7 +129,9 @@ lean "$source_file"''', 'lean-statements', tmp, str(path), str(PUB), *dependenci
     for n in names:
         full = (ns + '.' if ns else '') + n
         m = re.search(r'^@?' + re.escape(full) + r'(?:\.\{[^}]*\})? : (.*?)\n(?=\S)', out, re.M | re.S)
-        a = re.search(r"^'" + re.escape(full) + r"' (?:depends on axioms: \[(.*?)\]|does not depend on any axioms)", out, re.M)
+        # Lean wraps the axiom list over several lines when the name is long
+        a = re.search(r"^'" + re.escape(full) + r"' (?:depends on axioms:\s*\[(.*?)\]|does not depend on any axioms)", out,
+                      re.M | re.S)
         res[n] = {'name': full, 'type': m.group(1).rstrip() if m else None,
                   'axioms': ([x.strip() for x in a.group(1).split(',')] if a and a.group(1) else []) if a else None,
                   'source': str(f.relative_to(ROOT)), 'kind': 'standalone file compiled by CI'}
@@ -155,7 +157,8 @@ def _source_statement(text, name):
 
 
 def _receipt_axioms(full):
-    pat = re.compile(r"^'" + re.escape(full) + r"' (?:depends on axioms: \[(.*?)\]|does not depend on any axioms)", re.M)
+    pat = re.compile(r"^'" + re.escape(full) + r"' (?:depends on axioms:\s*\[(.*?)\]|does not depend on any axioms)",
+                     re.M | re.S)
     for d in RECEIPTS:
         if not d.is_dir():
             continue
@@ -207,6 +210,7 @@ def main():
         # closure hash existed carry only the file hash; they were re-elaborated independently on 3 December 2026 and
         # matched, so they are accepted once and stamped with the closure hash below.
         cached = {n: old[n] for n in ns_names if n in old and old[n].get('source_sha256') == sha and old[n].get('type')
+                  and old[n].get('axioms') is not None  # an entry whose axioms were not read is elaborated again
                   and old[n].get('closure_sha256', csha) == csha and not old[n].get('source_only')}
         for n in cached:
             cached[n] = dict(cached[n], closure_sha256=csha)

@@ -1,5 +1,8 @@
 # Revision 50 correspondence note: the Theorem 7.4 results stated with the harmonic measure
 
+> **Status note (5 December 2026).** This note records Revision 50 as it was made, with the paper's wording of that time. The current Main Theorem 7.4 defines $h$ by its boundary-value problem (Brownian motion is mentioned only as Kakutani's classical description), states in part (ii) the margins $\mu, \nu, \delta_1, \mathfrak m$ and $\kappa_p$ instead of "strict inequalities" and "simple root", and lists in part (iii) the inputs of the estimator. The current match of printed and Lean statements is Table T6 of the Technical Appendix and `PublicationRevisionTheorem74Audit_CORRESPONDENCE.md`. The files compile in the CI chain of the repository.
+
+
 Files (namespace `Paper1Revision50`):
 
 | File | Content |
@@ -7,8 +10,8 @@ Files (namespace `Paper1Revision50`):
 | `PublicationRevision50.lean` | the 7.4 results and the four properties of `h`, restated with `Paper1Revision46.slitHarmonicMeasure` in place of `Paper1Revision35.hSlit`; helper `postcut_root_mem_Ioo` |
 | `PublicationRevision50Axioms.lean` | `#print axioms` for all 9 theorems of the file |
 
-Imports: `PublicationRevision37k`, `PublicationRevision38i`, `PublicationRevision46`, all present in
-`/home/claude/leanbuild/olean`. No existing file was edited.
+Imports: `PublicationRevision37k`, `PublicationRevision38i`, `PublicationRevision46`, all compiled in the CI chain of
+the repository. No existing file was edited.
 
 | new theorem | original (statement copied, only `hSlit` changed) |
 | --- | --- |
@@ -25,7 +28,7 @@ Imports: `PublicationRevision37k`, `PublicationRevision38i`, `PublicationRevisio
 Axiom audit: all 9 theorems print `[propext, Classical.choice, Quot.sound]`. A word grep finds no `sorry`, `admit`,
 `axiom`, `native_decide`, `implemented_by`, `unsafe`, `opaque`, `set_option` or `decide` in either file.
 
-## 1. Paper statements (quoted)
+## 1. Paper statements as quoted at Revision 50 (superseded wording; the current statements are in Table T6)
 
 Main text (`Paper1_JEDC_main.tex`), paragraph before Theorem `n:exactrate`:
 
@@ -328,7 +331,7 @@ theorem slitHarmonicMeasure_eq_hSlit {b : ‚Ñù} (hb : 0 < b) (hb1 : b < 1) {z : ‚
 * S18, elliptic-formula paragraph: Lean now proves continuity, strict monotonicity, values in $(0,1)$ and $h>\gamma$
   for $h$ itself on $(\bar r, 1)$, as well as for the formula.
 
-## 5. Compilation (all via `/home/claude/leanbuild/check.sh`)
+## 5. Compilation log at Revision 50 (build machine of that time; its paths are not part of the archive, and the CI chain of the repository compiles the files now)
 
 ```
 /home/claude/leanbuild/check.sh /home/claude/fianince/research_extension/paper1_publication_revision/PublicationRevision50.lean -o /home/claude/leanbuild/olean/PublicationRevision50.olean

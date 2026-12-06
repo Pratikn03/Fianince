@@ -266,7 +266,7 @@ def theorem_7_3_checks():
         Dp = ball(a2.mid(), b2.mid())
         posts.append(budget(Dp, arb('0.5'), w_, r_, prim2))
     res['c'] = {
-        'D': (D, '0.9533'), 'w_at_0': (w2[0], '0.0621'), 'w_at_0.93': (w2[1], '0.000323'),
+        'D': (D, '0.9533'), 'w_at_0': (w2[0], '0.062054'), 'w_at_0.93': (w2[1], '0.00032288'),
         'S_star_one_group': (S1, '0.6871'), 'S_star_two_groups': (S2, '0.6871'),
         'post_budget_one_group': (posts[0], '0.6379'), 'post_budget_two_groups': (posts[1], '0.6286'),
     }

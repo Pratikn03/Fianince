@@ -1,4 +1,4 @@
--- Audit of Revisions 35-78: every theorem in these modules depends only on propext, Classical.choice and Quot.sound.
+-- Audit of Revisions 35-79: every theorem in these modules depends only on propext, Classical.choice and Quot.sound.
 import PublicationRevision35
 import PublicationRevision36a
 import PublicationRevision36b

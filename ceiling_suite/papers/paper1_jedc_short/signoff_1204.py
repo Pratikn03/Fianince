@@ -23,6 +23,8 @@ AUTHORS_CHECKED_1204 = True  # the first author's approval in the session of 5 D
 # given after the blind panel's first round and its fixes; recorded in REVISION_LOG.md and the handoff. Later in the same
 # session the first author asked for the sign-off to cover all work, the round-2 minors included ("make auto singoff on
 # all owrk i want o verifed all wuthor work after you work with sll minor and things"); the flag stays True for them.
+# The first author then asked for the round-3 and round-4 fixes, and for those of round 5, each with an auto sign-off
+# ("do auto singoff after working"); the flag stays True for the work of panel4_1205 and panel5_1205.
 
 APPROVAL_OLD = r"All authors approved the final manuscript."
 APPROVAL_NEW = (r"All authors approved the manuscript of 3~December 2026; approval of the material of 4~December "

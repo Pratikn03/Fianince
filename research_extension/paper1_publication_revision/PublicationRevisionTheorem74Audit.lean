@@ -10,11 +10,12 @@ import PublicationRevision46a
 import PublicationRevision46b
 import PublicationRevision46
 import PublicationRevision50
+import PublicationRevision79
 
 /-!
 # Paper 1: audit of the Lean declarations cited for main Theorem 7.4 (`n:exactrate`)
 
-The claims register of the paper (Technical Appendix, Table `tab:claims_full`, row of Theorem 7.4) cites 29 Lean
+The claims register of the paper (Technical Appendix, Table `tab:claims_full`, row of Theorem 7.4) cites 32 Lean
 declarations. This file prints the foundations each one depends on and fails to compile if any of them depends on
 anything other than `propext`, `Classical.choice` and `Quot.sound`. A name in the list that does not resolve to a
 declaration is a compile error, so the list cannot drift from the files.
@@ -54,6 +55,9 @@ No theorem is stated or proved here. The correspondence between these statements
 #print axioms Paper1RawPrice.joukowski_slit_distance
 #print axioms Paper1RawPrice.bretagnolle_huber_one_twelfth
 #print axioms Paper1RawPrice.post_cut_root_error
+#print axioms Paper1Revision79.price_rate_equilibrium_variance
+#print axioms Paper1Revision79.price_record_exact_rate_equilibrium_variance
+#print axioms Paper1Revision36.slitAnnulusCert_exists
 
 open Lean Elab Command in
 #eval show CommandElabM Unit from do
@@ -86,13 +90,16 @@ open Lean Elab Command in
     ``Paper1RawPrice.modulus_tradeoff,
     ``Paper1RawPrice.joukowski_slit_distance,
     ``Paper1RawPrice.bretagnolle_huber_one_twelfth,
-    ``Paper1RawPrice.post_cut_root_error]
+    ``Paper1RawPrice.post_cut_root_error,
+    ``Paper1Revision79.price_rate_equilibrium_variance,
+    ``Paper1Revision79.price_record_exact_rate_equilibrium_variance,
+    ``Paper1Revision36.slitAnnulusCert_exists]
   let mut bad : Array String := #[]
   for c in targets do
     let axs ← liftCoreM (Lean.collectAxioms c)
     for a in axs do
       if !([`propext, `Classical.choice, `Quot.sound].contains a) then
         bad := bad.push s!"{c}: {a}"
-  if !bad.isEmpty || targets.length != 29 then
+  if !bad.isEmpty || targets.length != 32 then
     throwError s!"Theorem 7.4 audit failed: {targets.length} declarations, nonstandard {bad}"
   logInfo s!"Theorem 7.4 declarations audited: {targets.length}; nonstandard axioms: {bad}"

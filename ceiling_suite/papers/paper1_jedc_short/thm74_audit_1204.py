@@ -98,16 +98,17 @@ ROWS = (
      r'$0 < \beta < 1$. In (i) and (iii), $\theta > 0$. In (ii), $0 < \theta < 1$.',
      r'Taken alone, the declarations of (i) and (iii) are narrower at $\theta = 0$, which they exclude, and wider '
      r'for $\theta \ge 1$, which they allow. At $\theta = 0$ the Lean estimator of (i) returns $a$ '
-     r'(`full_cut_budget`), and the budget is $\bar a$ by the formula of [[T73]](i) at $D_\theta = 1$; with that '
-     r'declaration every printed $\theta \in [0, 1)$ is covered.'),
-    ('I', 9, 'narrower',
+     r'(`full_cut_budget`, true by construction: the estimator returns $a$ when $\theta = 0$), and the budget is $\bar a$ '
+     r'by the formula of [[T73]](i) at $D_\theta = 1$; with that declaration every printed $\theta \in [0, 1)$ is '
+     r'covered.'),
+    ('I', 9, 'same',
      r'The supervisor sees only the prices $p_0, \dots, p_T$; the fundamental is unobserved.',
      r'The record is the vector of $n$ returns. Its law is centered Gaussian with covariance the section of '
      r'`observedReturnCovariance`: the variance $\sigma_F > 0$ of fundamental news at lag $0$, plus the second '
      r'difference of the autocovariance of the pricing error. The innovation variance lies in a band, '
      r'$\sigma \in [\sigma_{Lo}, \sigma_{Hi}]$ with $0 < \sigma_{Lo} \le \sigma_{Hi}$.',
-     r'The same law of the record. The band for $\sigma$ is an added Lean hypothesis. It enters the constants '
-     r'only: the estimator does not take the band as an input. For an innovation variance of the form '
+     r'The same law of the record. The declaration cited in Table T5 takes a band for $\sigma$ as a hypothesis; '
+     r'it enters the constants only, and the estimator does not take the band as an input. For an innovation variance of the form '
      r'$\{\kappa_-(D)/D\}^2\xi$, `population_innovation_variance_band` proves the band '
      r'$[(c/2)^2\xi, (c/t)^2\xi]$ for every $D \in [f, 1]$, and `price_rate_equilibrium_variance` composes the two: '
      r'with $\sigma$ the equilibrium value, the band is derived, not assumed (for part~(iii), '
@@ -119,11 +120,12 @@ ROWS = (
      r'`priceCutFromReturns`, with $L = \lceil \log n/(2\log(1/b)) \rceil$ (`fitOrder`), '
      r"$L' = \max(L + 1, \lceil \log n/(2\log(1/\rho)) \rceil)$ (`inversionDepth`), $\hat c$ = `recordCovariance`, "
      r'$\hat\phi$ = `recordYuleWalker`, and the largest root on $[f, 1]$ (`selectPrincipalRoot`).',
-     r"The construction is the paper's, in exact real arithmetic. Where the plug-in is undefined or no root is found, the "
+     r"Both clip $\hat D$ to the search interval (`fittedDealerRoot`). The construction is the paper's, in exact real "
+     r"arithmetic. Where the plug-in is undefined or no root is found, the "
      r'paper uses a fixed fallback; Lean returns no value and counts that event as an error, so the Lean bound '
      r'implies the printed one. The numerical implementation (fast Fourier transform, linear solve, root search) '
      r'is tested, not formalized.'),
-    ('I', 11, 'same',
+    ('I', 11, 'wider',
      r'With probability at least $1 - \beta$ and for $T \ge T_0$, '
      r'$\lvert\hat S^*_\theta - S^*_\theta\rvert \le C(\log T)^4 T^{-\gamma(\bar r + \mu)/2}$.',
      r'`uniform_finite_population_price_rate`: there are $\rho \in (b, 1)$ and $J > 0$ such that, for all large $n$ '
@@ -133,24 +135,26 @@ ROWS = (
      r'The Lean exponent is taken at the floor $f \ge \bar r + \mu$, so it is at least the printed '
      r'$\gamma(\bar r + \mu)$ (`search_floor_exponent_mono`) and the bound is no weaker. The target is the formula '
      r'of [[T73]](i).'),
-    ('II', 12, 'reading',
-     r'$0 < \theta < 1$, and the population $M_0$ meets the hypotheses with strict inequalities.',
+    ('II', 12, 'same',
+     r'$0 < \theta < 1$, and the population $M_0$ meets the hypotheses of [[T73]](iv) with positive margins '
+     r'$\mu, \nu, \delta_1, \mathfrak{m} > 0$.',
      r'`main_theorem_7_4_ii_harmonic`: $0 < \theta < 1$; $w_i > 0$ on the support (`hw0`); and `InCutClass` '
      r'(`hcls`) with margins $\delta_1, \nu, \kappa_p, m > 0$. The class holds rows 2, 4, 6 and 7 for $M_0$ '
      r'and adds $F(x; \theta) > 0$ for $x \in (z_0, 1]$, where $z_0 = D_\theta(M_0)$.',
-     r'The printed words are read as these positive margins. The reading is argued on paper, and Lean does not '
-     r'check it. The weight band of row 5 is not part of `InCutClass`.'),
+     r'The printed margins are those of `InCutClass`, with $\mu$ entering through the floor $f$ (row 4); '
+     r'$F > 0$ on $(z_0, 1]$ follows from the slope bound of row 7. The weight band of row 5 is not part of '
+     r'`InCutClass`.'),
     ('II', 13, 'narrower',
      r'Its memory rates are not all equal to $\bar r$.',
      r'Some group has $r_j < b$ (`hrj`), and some group has $r_i > 0$ (`hri`).',
-     r'`hrj` is the printed hypothesis. `hri` is an added Lean hypothesis. It holds for every population of the '
-     r'paper, whose memory rates lie in $(0, 1)$.'),
-    ('II', 14, 'reading',
-     r'Its pre-cut principal root is simple.',
+     r'`hrj` is the printed hypothesis. `hri` is an added Lean hypothesis; it excludes only the population '
+     r'concentrated at memory $0$ and holds whenever some group has positive memory, as in every example of the '
+     r'paper.'),
+    ('II', 14, 'same',
+     r'For some $\kappa_p > 0$, $F(x; 1) \ge \kappa_p (x - D)$ on $[D, 1]$ (the pre-cut principal root is simple).',
      r'$\kappa_p (x - D) \le x - 1 + \kappa_-(x) S_M(x)$ for $x \in [D, 1]$, with $\kappa_p > 0$ (part of '
      r'`InCutClass`).',
-     r'Read as: $D$ is the largest pre-cut root and $\partial_D F(D; 1) > 0$. The two are equivalent by '
-     r'compactness; the equivalence is argued on paper.'),
+     r'The printed margin is the Lean one.'),
     ('II', 15, 'same',
      r"$Q'(D_\theta) \ne 0$, where $Q(D) = (1 - \bar a/D)\kappa_-(D)/(1 - D)$.",
      r'`hQ`: the derivative of `cutQ` at $z_0$ is not zero, where `cutQ` is $(1 - a/D)\,\kappa_-(D)/(1 - D)$.',
@@ -161,7 +165,7 @@ ROWS = (
      r'$M_0$, with $\sum_k \lvert w_\pm(k) - w_0(k)\rvert \le C_{tv}/(\log T)^4$. Both are in `InCutClass` with the '
      r'margins halved and the same pre-cut root $D$.',
      r'Total variation is the sum of the absolute weight differences on the common support.'),
-    ('II', 17, 'same',
+    ('II', 17, 'wider',
      r'Every estimator computed from the pricing-error record $x_0, \dots, x_T$ or the price record '
      r'$p_0, \dots, p_T$ errs by at least $c\,T^{-h(D_\theta)/2}(\log T)^{-5}$ with probability at least $1/12$ '
      r'under one of them.',
@@ -170,11 +174,11 @@ ROWS = (
      r'measurable function of any measurable observation of the pair formed by the pricing-error record and an '
      r'independent variable with any law.',
      r'The price record $p_t = F_t + x_t$ is one such observation. Estimators are measurable in Lean; '
-     r'the printed statement leaves that implicit. The two populations carry one innovation variance '
-     r'$\sigma > 0$ as a parameter. That the model gives them the same variance, because they share the pre-cut '
-     r'root, is not derived in Lean.'),
+     r'the printed statement leaves that implicit. Lean quantifies over every common innovation variance '
+     r'$\sigma > 0$; the model gives the two populations a common one because they share the pre-cut root.'),
     ('III', 18, 'other',
-     r'An estimator computed from either record has '
+     r'An estimator computed from either record, using $\theta$, $\beta$, the dealer primitives and the class bounds '
+     r'$\mu$, $\delta_1$, $W_{\min}$, $\bar W$, $\mathfrak{m}$ and $\bar r$, has '
      r'$\lvert\hat S^*_\theta - S^*_\theta\rvert \le C(\log T)^5 T^{-h(D_\theta)/2}$ with probability at least '
      r'$1 - \beta$.',
      r'`error_record_exact_rate_harmonic` (pricing-error record, any $\sigma > 0$) and '
@@ -184,8 +188,9 @@ ROWS = (
      r'$J(\log n)^5 n^{-h(R)/2}$ is at most $\beta$.',
      r'The printed claim is that some estimator attains the bound, and Lean proves it with a different estimator: '
      r'one search on a grid of $n$ cells (`adaptiveCutFromErrors`, `adaptivePriceCutFromReturns`), not the '
-     r"two-stage estimator constructed in [[SEC]]. The paper's construction is not formalized. For the price "
-     r'record the band of row 9 is again an added hypothesis.'),
+     r"two-stage estimator constructed in [[SEC]]. The paper's construction is not formalized, and the Lean table of "
+     r'coefficients is chosen non-constructively (an existence statement of Lemma~B). For the price record '
+     r'`price_record_exact_rate_equilibrium_variance` derives the band of row 9.'),
     ('III', 19, 'same',
      r'$\gamma(z) < h(z)$ for every $z \in (\bar r, 1)$.',
      r'`slitHarmonicMeasure_gt_gamma`: $\log(z/b)/\log(1/b) < h(z)$ for $z \in (b, 1)$ and $0 < b < 1$.',
@@ -208,7 +213,6 @@ ROWS = (
 
 NOT_COVERED = (
     r'Populations that are not finitely supported (row 2).',
-    r'The reading of the words \emph{strict inequalities} and \emph{simple root} as positive margins (rows 12 and 14).',
     r'The two-stage estimator of [[SEC]] (row 18).',
     r'Two steps of the proof in [[SEC]] that the Lean proof does not use: the duality equality [[EQ]] and Lemma~B '
     r'at non-real points.',
@@ -226,7 +230,7 @@ def audited_names():
 
 
 def counts():
-    out = {}
+    out = {k: 0 for k in VERDICTS}
     for _group, _number, code, *_ in ROWS:
         out[code] = out.get(code, 0) + 1
     return out
@@ -258,16 +262,15 @@ def _md(text):
 def summary_tex():
     c = counts()
     return (r'Each of the %d printed items has a Lean counterpart. %d agree as stated. In %d the Lean statement is '
-            r'wider: it assumes less or proves more. In %d it is narrower: it assumes more or covers less. %d are '
-            r'printed words read as a quantitative Lean hypothesis, with the reading argued on paper. In %d Lean '
+            r'wider: it assumes less or proves more. In %d it is narrower: it assumes more or covers less. In %d Lean '
             r'proves the printed claim with a different estimator.'
-            % (len(ROWS), c['same'], c['wider'], c['narrower'], c['reading'], c['other']))
+            % (len(ROWS), c['same'], c['wider'], c['narrower'], c['other']))
 
 
 def tex_section():
     """The section of the Technical Appendix (placed before its reference list)."""
     names = audited_names()
-    assert len(names) == 29, len(names)
+    assert len(names) == 32, len(names)
     rows = []
     for prefix, title in GROUPS:
         rows.append(r'\multicolumn{4}{l}{\emph{' + _tex(title) + r'}}\\')
@@ -285,11 +288,15 @@ def tex_section():
         r'records an audit, made on 4~December 2026, of the Lean~4 declarations that Table~\ref{tab:claims_full} cites '
         r'for that theorem. The audit was run with an AI tool; it is not independent review. It has two parts.',
         '',
-        r'\paragraph{Axioms.} The file \nolinkurl{PublicationRevisionTheorem74Audit.lean} names the %d declarations of '
+        r'\paragraph{Axioms.} The file \nolinkurl{PublicationRevisionTheorem74Audit.lean} names the ' + str(len(names)) + r' declarations of '
         r'that row and prints the axioms each one depends on, through everything it uses. Each depends only on '
         r'\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and none uses \texttt{sorry}. The file '
         r'does not compile if a name is missing or if any declaration depends on another axiom. It is compiled with '
-        r'the other revision files.' % len(names),
+        r'the other revision files. Table~\ref{tab:thm74audit} also cites six supporting declarations that are not in '
+        r'that row: ' + _tt('dealer_impact_rationalization') + r', ' + _tt('full_cut_budget') + r', ' + _tt('population_innovation_variance_band') + r' and '
+        r'' + _tt('search_floor_exponent_mono') + r' (theorems), and the estimators ' + _tt('adaptiveCutFromErrors') + r' and '
+        r'' + _tt('adaptivePriceCutFromReturns') + r' (definitions). A separate run of \texttt{\#print axioms} on 5~December 2026 '
+        r'found that each depends only on the same three axioms.',
         '',
         r'\paragraph{Hypotheses.} Table~\ref{tab:thm74audit} matches each hypothesis and each conclusion of the printed '
         r'statement to the Lean hypothesis or conclusion that stands for it. The Lean statements are: ' + stmts + '. '
@@ -334,7 +341,7 @@ def note_text(receipt):
     return '\n'.join([
         '# Theorem 7.4 audit: correspondence note',
         '',
-        'File: `PublicationRevisionTheorem74Audit.lean`. It states and proves no theorem. It names the 29 Lean',
+        'File: `PublicationRevisionTheorem74Audit.lean`. It states and proves no theorem. It names the 32 Lean',
         'declarations that the claims register (Technical Appendix, %s, row of Theorem 7.4) cites, prints the' % _number('REG'),
         'axioms each one depends on, and fails to compile if a name is missing or if any of them depends on an axiom',
         'other than `propext`, `Classical.choice` and `Quot.sound`. The audit was made on 4 December 2026 with an AI',
@@ -359,8 +366,9 @@ def note_text(receipt):
         '| --- | --- | --- |',
         stmts,
         '',
-        'The verbatim statements are in `PublicationRevision50_CORRESPONDENCE.md` (parts (ii) and (iii)) and in',
-        '`PublicationRevision34.lean` (part (i)). The printed statement is Theorem 7.4 of the main text, which keeps the',
+        'The Lean statements are in `PublicationRevision50.lean` (parts (ii) and (iii)) and `PublicationRevision34.lean`',
+        '(part (i)); `PublicationRevision50_CORRESPONDENCE.md` quotes the wording of the paper at Revision 50, which is',
+        'superseded. The printed statement is Theorem 7.4 of the main text, which keeps the',
         'setting of Theorem 7.3(iv).',
         '',
         '## 3. Hypothesis table',

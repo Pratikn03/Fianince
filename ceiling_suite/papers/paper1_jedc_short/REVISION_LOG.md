@@ -2115,3 +2115,69 @@ is set at footnote size, and the added sentences were shortened; the main text h
 **Checks updated with the text.** Taiwan claims (Table S6 stacked ranges, plain seeds, noise-injection wording, the
 new holdout, ratio and protocol numbers); audit check 63 (the "most parts" wording); the class-report paragraph keeps
 the phrases audit check 73 recomputes.
+
+## 5 December 2026: blind panel, round 4 (panel5_1205.py)
+
+Seven AI review passes (not independent review) read Paper1_SSRN.pdf, the Technical Appendix and the Lean files of commit
+99cae983; the reports are in the git-ignored BLIND_PANEL_REVIEW_ROUND4.md. Every finding was worked on; the pass applies
+after panel4_1205 and before the sign-off. Simulations and bootstraps added for this round were run on 5 December 2026,
+post hoc and not registered, on synthetic data or the 2013-2016 development data only.
+
+**Theorem 7.4 and its audit (R3, R4).** Part (ii) states the Lean margin kappa_p; part (iii) lists every input of the
+estimator, including the margin and r-bar; the printed estimator projects the root estimate onto the search interval, as
+the code and Lean do. Table T6 rows reclassified (11 same, 7 wider, 3 narrower or other); the "reading" rows are gone.
+The register row now cites the two Revision 79 declarations that derive the variance band and the Lemma A certificate,
+so PublicationRevisionTheorem74Audit.lean audits 32 declarations (compiled: standard axioms only). The six supporting
+declarations Table T6 also cites were checked separately with #print axioms. Registers S9/T5 made consistent; names that
+are not unique are tied to their file; the Revision 50 note no longer claims a build path and marks its quotations as
+superseded.
+
+**Proofs (R1, R2).** Stability margin uniform in the spacing in Theorem 7.1 and Proposition 7.2(ii); the largest group
+defined by activity; epsilon range in Section 6.3; hypotheses governing Theorem 7.5(iv); the two-sided crowding bound
+cites its envelope; the mixed-equilibrium step of Proposition S11.2 now defines its rate bound and proves that it vanishes
+(first-order condition at every minimizer); (2K-1)! in the proof of 7.3(iii); Delta (not Delta-eta) throughout S13-S14;
+Phi lies inside the impossibility region of Theorem S10.1(iii); the two weights of check S16(c) re-certified in ball
+arithmetic to five digits. Theorem 5.4: what prices identify (D = 1 + a-bar - phi_0), the effective weight and the
+quantifier order, sigma_F > kappa* sigma_xi for the low-impact root, and when the common root is principal (strict
+convexity; a realization with D = 0.75 principal in both economies was computed). Response gaps given with their
+normalization (unit innovation and unit flow, recomputed). Solver checks: undefined symbols removed, the second
+equilibrium D = 0.818 listed, the Gauss/Radau rates stated, A = 0.26 gives no equilibrium (all recomputed).
+
+**Simulations and Table 3 (R2, R5, R7).** Table 3 is printed from the 200-record run of the estimators as defined
+(estimator_as_defined_1205b.py): intervals, fallback shares and the guaranteed exponent gamma(r-bar + mu)/2 = 0.30; the
+20-record cells are labelled superseded in Section S17. Section 7.4 slopes now carry bootstrap intervals over records and
+are compared with gamma(D_theta)/2 and with the guaranteed exponent; S16(e) points to that run. Realizations named by
+their spacing. Section 8.1 attribution recomputed: holding feedback's share fixed gives a factor of 10.3 of the 23.
+
+**Economics (R6).** The lower-root reversal is not local (0.755 to 0.913); equilibrium selection is assumed, not tested
+(conclusion and abstract). The uniform cut is described as the only instrument whose ceiling compliance prices certify,
+not as a welfare-ranked default; Theorems 7.3-7.4 learn an effective-persistence statistic, not the fold distance.
+Exposure versus flow: a quadratic charge on flow is an exact uniform cut. Three tiers of incidence (square-summable,
+analytic but not square-summable such as the uniform cut, kinked). French tax exempted intraday round trips. Transient
+impact no-manipulation condition attributed to Gatheral (2010) and Alfonsi, Schied and Slynko (2012); added references
+verified on Crossref. Maschler, kill switches and market-access rules, dealer knowledge of S_M, detection-only payoff,
+report noise in Figure 1B, Theorem S8.4 relabelled with a fixed dealer pricing rule.
+
+**Empirics (R5).** The parameter bootstrap of the information ratio rerun with 999 resamples (p1_ratio_interval_999_1205.py):
+[1.8e5, 3.3e7]; S15 describes its design. Assumptions behind the Pinsker panel bound stated; "at least" for the record
+length; the power simulation saturates and lacks a same-day channel; amendments A3 and A4 described; protocol date and
+the two panels stated; class-ordering tests reported as mixed with one k/n convention; per-stock S2 results described as
+uninformative (fit-period median 1.32); excess kurtosis 16.4 and the noise windows.
+
+**Appendix and presentation (R4, R7).** Quasi-orthogonal exactness and level-set finiteness are proved in Lean in
+general; Proposition 7.2 rows corrected; exact counts in T19 (202 in exact arithmetic, the one remaining combination);
+Table T3 noise-injection row, scorecard moved to the caption, k/n convention, the holdout's registered verdict beside its
+label; Section T8 title; Theorem T9.1 constants defined and the crossing claim moved to the remark; Conjecture T7.1
+restated around its proved parts; tie-breaking presented as a variant; Section 31 fees and an operating periodic auction;
+Corollary T1.3(i); robustness calibration primitives; "Main" prefix on running references; subsection numbers S7(a) style;
+notation (Gamma for the loop transfer, C_1, C_2, Sigma_y and Sigma_Delta, class index j in Section 8.2, k^(j));
+revision-history wording removed; link colours; merged-PDF outline rebuilt with page offsets and dated metadata;
+Figure S2 labels; Figure 1 caption states theta = 1/3.
+
+**Page budget.** Main references in two columns with slightly tighter line spacing, smaller captions, one uncited
+reference (Huberman and Stanzl, cited in the supplement) dropped from the main list, and shorter wording; main text 40
+pages.
+
+**Checks updated with the text.** T6.1 reads the rebuilt Table 3 from the as-defined run; audit check 61 accepts the
+"Main" prefix; lean_statements.py reads axiom lists that Lean wraps over several lines; Taiwan claims for the new
+sentences (all 1,193 numbers in scope checked); certify_numerics_1202 prints the two weights to five digits.

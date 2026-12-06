@@ -184,7 +184,7 @@ for K, c, mk in ((2, BLUE, "o"), (3, ORANGE, "s")):
     ax1.annotate(f"slope {4 * K - 2}", (spacings[2], ref[2]), textcoords="offset points", xytext=(6, -10),
                  color=MUTED, fontsize=8)
 ax1.set_xlabel(r"spacing of memories $\Delta\eta$")
-ax1.set_ylabel("passive information per observation")
+ax1.set_ylabel("information per observation")  # R7-019: shorter, so it is not clipped
 ax1.set_title(r"A. At $1-S=10^{-6}$", fontsize=8.5, color=INK, loc="left")
 ax1.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1)
 ax1.grid(True, which="major", color="#e6e6e3", lw=0.6)
@@ -196,6 +196,7 @@ for K, c, mk in (("2", BLUE, "o"), ("3", ORANGE, "s")):
     ax2.loglog(pb["margins"], pb["common_a_unrescaled"], color=c, lw=1.5, ls="--", marker=mk, ms=4, mfc="white")
 ax2.invert_xaxis()
 ax2.set_xlabel(r"margin to instability $1-S$")
+ax2.set_ylabel("information per observation")  # R7-019: panel B labeled
 ax2.set_title(r"B. At $\Delta\eta=0.1$", fontsize=8.5, color=INK, loc="left")
 hs = [Line2D([], [], color=MUTED, lw=2, label="same $a$, same budget"),
       Line2D([], [], color=MUTED, lw=1.5, ls="--", label="same $a$, budgets differ")]

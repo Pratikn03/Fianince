@@ -11,9 +11,10 @@
   "A1B": "results/p1m_a1_partB_results.json",
   "RG": "results/p1_dev_ranges_results.json",
   "SPEC": "P1T_taiwan_spec.json",
-  "RI": "results/p1_ratio_interval_1205.json",
+  "RI": "results/p1_ratio_interval_999_1205.json",
   "ST": "results/p1_stationarity_local.json",
-  "STR": "results/p1_stationarity_results.json"
+  "STR": "results/p1_stationarity_results.json",
+  "RI1": "results/p1_ratio_interval_1205.json"
  },
  "texts": {
   "P1M": "P1M_measurement_protocol.md",
@@ -136,7 +137,7 @@
   },
   {
    "doc": "main",
-   "text": "Budget contribution $S_c = \\kappa w_c / (1 - r_c)$",
+   "text": "Budget contribution $S_j = \\kappa w_j / (1 - r_j)$",
    "values": [
     "#constant in the formula"
    ]
@@ -275,7 +276,7 @@
   },
   {
    "doc": "main",
-   "text": "The whole tagged panel carries $0.22$~nats.",
+   "text": "The whole tagged panel carries $0.22$~nats",
    "values": [
     "=v('M:runs/primary/Q1/tag_rate_per_stock_day') * v('M:runs/primary/records/pooled_stock_days')"
    ]
@@ -301,7 +302,7 @@
   },
   {
    "doc": "main",
-   "text": "At $245.5$ trading days a year, that takes at least $2.7 \\times 10^9$ years of prices for one stock ($9.1 \\times 10^6$ years for 300 independent stocks; with the bootstrap interval of the price rate, $4 \\times 10^8$ to $6 \\times 10^{11}$ years for one stock), against $5{,}700$ years of tags ($19$ years for 300 stocks).",
+   "text": "At $245.5$ trading days a year, that takes at least $2.7 \\times 10^9$ years of prices for one stock ($9.1 \\times 10^6$ years for 300 independent stocks; with the bootstrap interval of the price rate, $5 \\times 10^8$ to $6 \\times 10^{11}$ years for one stock), against $5{,}700$ years of tags ($19$ years for 300 stocks).",
    "values": [
     "M:runs/primary/records/days_per_year",
     "=2 * (0.80 - 0.05) ** 2 / v('M:runs/primary/Q1/price_rate_per_stock_day') / v('M:runs/primary/records/days_per_year')",
@@ -1053,7 +1054,7 @@
   },
   {
    "doc": "main",
-   "text": "A post hoc bootstrap over the estimated parameters on the development data ($199$ date-block resamples; the record's moments are held fixed, so the interval is conditional on the realized record) puts it between $1.7 \\times 10^{5}$ and $4.1 \\times 10^{7}$ ($95\\%$; $4.8 \\times 10^{5}$ at the point estimates of the archived code",
+   "text": "A post hoc bootstrap over the estimated parameters on the development data ($999$ date-block resamples; the record's moments are held fixed, so the interval is conditional on the realized record) puts it between $1.8 \\times 10^{5}$ and $3.3 \\times 10^{7}$ ($95\\%$; $4.8 \\times 10^{5}$ at the point estimates of the archived code",
    "values": [
     "RI:B_used",
     "RI:ci95/ratio[0]",
@@ -1129,11 +1130,16 @@
   },
   {
    "doc": "main",
-   "text": "In the same simulation ($4$ panels per value) feedback $2.9$ times the estimate reproduces the observed gain, and the check does not exclude feedback up to $8.4$ times it.",
+   "text": "In the same simulation ($4$ panels per value) feedback $2.9$ times the estimate reproduces the observed gain. The check's expected value levels off near $0.017$, just above the upper end of its $95\\%$ interval ($0.0165$) and below its $80\\%$-power level ($0.031$) up to $10$ times the estimate",
    "values": [
     "PW:reps",
     "PW:power_at_estimate/lambda_matching_observed_D",
-    "PW:lambda_at_upper95"
+    "=max(g['E_D_rc'] for g in raw('PW:grid'))",
+    "#confidence level of the interval (95%)",
+    "PW:observed/D_rc_ci95[1]",
+    "#power level (80%)",
+    "PW:observed/D_rc_mde80",
+    "=max(g['lambda'] for g in raw('PW:grid'))"
    ]
   },
   {
@@ -1143,6 +1149,24 @@
     "#date the protocol was written (P1M_measurement_protocol.md header: Written 21 November 2026)",
     "#year",
     "#date of the holdout readout (Section S18 timeline)"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "The calibration protocol was written on 21~November 2026, after the holdout readout of 8~November; the equal-impact Wald test and the decoupled-memory check are not registered. Table~\\ref{tab:taiwan} and the plug-in ratio use that run's panel ($270{,}060$ stock-days), the bootstrap and Table~\\ref{S-tab:p1m_sensitivity} the panel re-extracted with the later code ($269{,}967$).",
+   "values": [
+    "#date the protocol was written (21 November 2026)",
+    "#year",
+    "#date of the holdout readout (8 November 2026)",
+    "M:runs/primary/records/pooled_stock_days",
+    "DEV:specs/baseline/records/pooled_stock_days"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "as they do in the fit period (median $1.32$)",
+   "values": [
+    "HO:diagnostics/S2/Foreign/fit/r_median"
    ]
   }
  ]

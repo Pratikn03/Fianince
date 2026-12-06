@@ -129,8 +129,9 @@ def supplement(t):
     # post hoc runs of 5 December 2026 (seeds printed plain in the named copy)
     t = _sub(t, r"seed $20261205$", r"seed $20{,}261{,}205$", 1, who)
     t = _sub(t, r"seed $20261206$", r"seed $20{,}261{,}206$", 1, who)
-    t = _sub(t, r"$0.0068764$ at $w=10$, against $\Phi^*=0.0068764$",
-             r"$6.8764\times10^{-3}$ at $w=10$, against $\Phi^*=6.8764\times10^{-3}$", 1, who)
+    t = _sub(t, r"$0.0068764$ at $w=10$:", r"$6.8764\times10^{-3}$ at $w=10$:", 1, who)
+    t = _sub(t, r"seed $20261207$", r"seed $20{,}261{,}207$", 1, who)  # round 4: the 999-resample bootstrap
+    t = _sub(t, r"$0.00032288$", r"$3.2288\times10^{-4}$", 1, who)  # round 4: eight digits read as a hash
     n = t.count(WITHHELD)
     if n != 4:
         raise SystemExit(f'blind_1204 [{who}]: {n} withheld commit identifiers, 4 expected')
