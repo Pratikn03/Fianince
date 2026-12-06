@@ -1227,19 +1227,23 @@ def _deterrence(t):
 
 def _anon_refs_top_main(t):
     """R5-002 and R5-072: the blind reference list printed the "Anonymous" entries where the hidden surname sorts.
-    Only 2026c is cited in the blind main text; it is printed first, as "Anonymous, 2026a", and the others go."""
+    Only the companion note is cited in the blind main text; it is printed first and the others go.
+    Round 12 (panel14_1206) dropped the two earlier versions from the named list, so two entries arrive here:
+    2026a (a different paper, cited only in the withheld paragraph) and 2026b (the companion note)."""
     import re
     entries = re.findall(r"\\item Anonymous, 2026[a-d]\. Working paper; details withheld for review\.\n*", t)
-    if len(entries) != 4:
+    if len(entries) != 2:
         raise SystemExit(f'panel_1205 [anon refs main]: {len(entries)} Anonymous entries')
     for e in entries:
         t = t.replace(e, '', 1)
-    for x in ('2026a', '2026b', '2026d'):
+    for x in ('2026a', '2026c', '2026d'):
         if 'Anonymous, ' + x in t or 'Anonymous (' + x in t:
             raise SystemExit(f'panel_1205 [anon refs main]: {x} is cited')
-    # the companion note is 2026c in the named copies; the blind main text and supplement both call it 2026a
+    # the companion note is 2026b in the named copies
     # blind panel round 3 (R5-004, R2-016): one anonymous entry, so no letter suffix
-    t = t.replace('Anonymous, 2026c', 'Anonymous, 2026').replace('Anonymous (2026c)', 'Anonymous (2026)')
+    if 'Anonymous, 2026b' not in t:
+        raise SystemExit('panel_1205 [anon refs main]: the companion note is not cited')
+    t = t.replace('Anonymous, 2026b', 'Anonymous, 2026').replace('Anonymous (2026b)', 'Anonymous (2026)')
     head = t.index('\\item ', t.index('\\section*{References}'))
     t = t[:head] + '\\item Anonymous, 2026. Working paper; details withheld for review.\n\n' + t[head:]
     STATS['anon refs main'] = 1
@@ -1254,10 +1258,12 @@ def _anon_refs_top_supp(t):
         raise SystemExit('panel_1205 [anon refs supp]: no Anonymous entry')
     for e in items:
         t = t.replace(e, '', 1)
-    # same letters as the blind main text: the companion note (2026c in the named copies) is 2026a
-    items = [e.replace('[Anonymous(2026c)]', '[Anonymous(2026)]').replace('} Anonymous (2026c). ', '} Anonymous, 2026. ')
+    # same as the blind main text: the companion note (2026b in the named copies) carries no letter
+    if len(items) != 1 or '(2026b)' not in items[0]:
+        raise SystemExit(f'panel_1205 [anon refs supp]: expected the companion note alone, found {len(items)}')
+    items = [e.replace('[Anonymous(2026b)]', '[Anonymous(2026)]').replace('} Anonymous (2026b). ', '} Anonymous, 2026. ')
              for e in items]
-    t = t.replace('Anonymous(2026c)', 'Anonymous(2026)').replace('Anonymous (2026c)', 'Anonymous (2026)')
+    t = t.replace('Anonymous(2026b)', 'Anonymous(2026)').replace('Anonymous (2026b)', 'Anonymous (2026)')
     i = t.index('\n', t.index('\\begin{thebibliography}')) + 1
     t = t[:i] + ''.join(sorted(items)) + t[i:]
     STATS['anon refs supp'] = len(items)

@@ -2402,3 +2402,62 @@ stopped were not rerun, so this pass has not itself been reviewed.
 - R7-025: no XMP metadata stream is added. R7-019: Figure S6 keeps its place. R7-023: the supplement's list keeps its
   duplicates; the rule is stated under the list. Notation clashes (R4-022, R6-011, R7-014) are declared in the
   notation table and at the head of Section T19, not renamed.
+
+## 6 December 2026: blind panel, round 12 (panel14_1206.py)
+
+Six AI reviewers read the SSRN PDF and its appendix only. Verdicts on that PDF: R1, R2, R3 and R5 FAIL with one major
+each, R4 and R6 PASS; 4 majors and 146 minors in all. AI reviews are not independent review. The reports
+are kept out of the public repository (BLIND_PANEL_REVIEW_ROUND12.md).
+
+**Majors, all fixed.**
+- R1, R2, R5: fixed in panel14_1206 (lists MAIN_R1/SUPP_R1/TECH_R1, MAIN_R25/SUPP_R25/TECH_R25).
+- R3-001: Table T4 credited Lean with a fixed-batch result while the text called the batch result a conjecture. The
+  cell now reads "none for the fixed batch; stochastic batch clocks and continuous-time book dynamics are not proved".
+  Proposition T7.1 is restated to match the Lean definition batchSideFill, with a printed proof.
+
+**Own papers.** The reference list keeps two own working papers (the companion note and the transient-amplification
+paper). The two earlier versions of this article are named in one Declarations sentence and are no longer listed. The
+blind copies follow (panel_1205._anon_refs_top_main and _anon_refs_top_supp accept the shorter list).
+
+**New post hoc results (not registered; development data or simulation only; no holdout file opened).**
+- p1_empirics/p1_rule_residual_autocorr_1206.py: the residuals of the three rule equations of Table 4 are serially
+  correlated (Breusch-Godfrey, centred date-block bootstrap p = 0.001 for each class), so least squares is
+  inconsistent for r_i and w_i. With AR(2) errors each class has two local fits; at the better foreign fit
+  (r, w) = (0.70, 0.094) and the foreign contribution is 0.0012 in place of 0.0014. Main Section 8.2 states this as a
+  fourth qualification; the supplement gives both fits for every class.
+- p1_empirics/power/p1t_detectable_feedback_more_panels_1206.py: 200 panels per lambda in place of 4 (closes R5-011
+  of round 11 and R4-014). The observed statistic is 11.2 [11.1, 11.4] times its expected value at the estimate.
+- p1_theory/first_run_cause_1206.py: the two 20-record runs of Table 2 differ because the root search was rewritten
+  between them, not because of library versions; the first run's code reproduces its medians from the same seed.
+- research_extension/fragility_reveals/finite_sample_check_1206.py: the finite-sample band, same direction
+  throughout (99.4% to 99.98%).
+
+**Mathematics.** Lemma S7.2 now carries the divergence bound for records from a common initial state (R2-010; on
+paper). Theorem 7.7(iii) puts the Gaussian setting before both of its statements (R2-004). The Yule-Walker fallback
+when the matrix is not positive definite is stated in the estimator, the proof and the note of Table 2 (R4-001).
+
+**Main text at 40 pages.** Round 12 added sentences; the list MAIN_TRIM removes statements printed elsewhere (each
+entry names the place) and sets the Declarations one size smaller. No result was removed.
+
+**Open, with the reason.**
+- R4-010: the day-weighted mean of the 23 March 2020 split (0.0397) matches neither registered number; unexplained,
+  and the holdout output was not opened. R4-012: resample counts of the sensitivity rows are not printed.
+- R4-020: the AR(2)-error fits are weakly identified (two near-equal minima per class); stated in the text.
+- R3-020 (locator and hypotheses of the Ing-Wei citation), R3-028 and R5-024 (identifiers and dates for regulator web
+  pages, the Japanese and Indian rules, the TWSE announcements), R5-026 (page of the Joint Staff Report): not
+  verified against the sources in this round.
+- R2-014, R3-030, R6-012: symbols reused inside proofs and the T-numbering of tables and sections are not renamed.
+- R2-015: which parts of Theorem S9.5 are formal for real n >= 2 and which for integer n >= 3 is not reconciled.
+- R5-025 (public deposit with a DOI) and R5-028 (positioning table in the main text): not done; the first needs the
+  authors' decision, the second does not fit the 40-page main text.
+- R6-020: Figure 1's legend spacing and typeface are unchanged.
+- R5-022: the reference list keeps its mixed journal-name and issue formatting.
+
+## 6 December 2026: author list (authors_1206.py)
+
+The first author asked for the author list to carry two names, Pratik Niroula and Prashant Niroula. authors_1206.py is
+the last pass on the named copies: title block, running headers, PDF author metadata, the CRediT statement (the third
+author's line is removed; no acknowledgment is added) and the cover of the Lean statements. The double-blind copies
+print no names and are made from the text before this pass. Reference entries of other working papers keep the author
+lists those papers carry. README.md, CITATION.cff and the review records are not changed by this pass.
+

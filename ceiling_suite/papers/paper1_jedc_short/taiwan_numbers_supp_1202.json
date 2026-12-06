@@ -893,14 +893,13 @@
   },
   {
    "doc": "supp",
-   "text": "is $225$ ($p = 2 \\times 10^{-49}$ against $\\chi^2_2$; centered bootstrap $p = 0.001$); with mean block 60 it is $211$ ($p = 1 \\times 10^{-46}$)",
+   "text": "is $224.5$ (centered bootstrap $p = 0.001$, the operative value; the asymptotic $\\chi^2_2$ tail is far smaller than a covariance from $999$ resamples can support and is not reported); with mean block 60 it is $211.1$",
    "values": [
     "DEV:equal_impact/block20/wald_equal_impacts",
-    "DEV:equal_impact/block20/p_chi2",
     "DEV:equal_impact/block20/p_bootstrap",
+    "DEV:equal_impact/block20/B_used",
     "DEV:equal_impact/block60/mean_block",
-    "DEV:equal_impact/block60/wald_equal_impacts",
-    "DEV:equal_impact/block60/p_chi2"
+    "DEV:equal_impact/block60/wald_equal_impacts"
    ]
   },
   {
@@ -974,9 +973,10 @@
   },
   {
    "doc": "supp",
-   "text": "to within $5\\%$ at every nonzero endpoint",
+   "text": "to within $1\\%$ at every nonzero panel endpoint and within $6\\%$ at the one-stock endpoints",
    "values": [
-    "=5 if 100 * max(abs(v('RG:configs/baseline__P_panel/H_Foreign/max') / v('A1A:configs/P_g0.00_primary_panel/H_Foreign/max') - 1), abs(v('RG:configs/baseline__P_panel/U/min') / v('A1A:configs/P_g0.00_primary_panel/U/min') - 1), abs(v('RG:configs/baseline__P_panel/U/max') / v('A1A:configs/P_g0.00_primary_panel/U/max') - 1), abs(v('RG:configs/baseline__T_panel/H_Foreign/max') / v('A1A:configs/T_g0.00_primary_panel/H_Foreign/max') - 1)) <= 5 else -1"
+    "=1 if 100 * max(abs(v('RG:configs/baseline__P_panel/H_Foreign/max') / v('A1A:configs/P_g0.00_primary_panel/H_Foreign/max') - 1), abs(v('RG:configs/baseline__P_panel/U/min') / v('A1A:configs/P_g0.00_primary_panel/U/min') - 1), abs(v('RG:configs/baseline__P_panel/U/max') / v('A1A:configs/P_g0.00_primary_panel/U/max') - 1), abs(v('RG:configs/baseline__T_panel/H_Foreign/max') / v('A1A:configs/T_g0.00_primary_panel/H_Foreign/max') - 1)) <= 1 else -1",
+    "=6 if 100 * max(abs(v('RG:configs/baseline__P_stock/H_Foreign/max') / v('A1A:configs/P_g0.00_primary_stock/H_Foreign/max') - 1), abs(v('RG:configs/baseline__P_stock/U/min') / v('A1A:configs/P_g0.00_primary_stock/U/min') - 1), abs(v('RG:configs/baseline__P_stock/U/max') / v('A1A:configs/P_g0.00_primary_stock/U/max') - 1)) <= 6 else -1"
    ]
   },
   {
@@ -1325,7 +1325,7 @@
   },
   {
    "doc": "supp",
-   "text": "the check levels off near $0.017$ beyond $\\lambda = 8$ (Monte Carlo standard errors below $0.0004$; for the statistic at $\\lambda = 5$ it is $0.0013$; they rest on $4$ panels for each $\\lambda$). The expected statistic turns down above $\\lambda = 7$ ($0.108$ at $7$, $0.093$ at $10$); on the grid the match at $\\lambda = 2.9$ is the only one.",
+   "text": "the check levels off near $0.017$ beyond $\\lambda = 8$ (Monte Carlo standard errors below $0.0004$; for the statistic at $\\lambda = 5$ it is $0.0013$; they rest on $4$ panels for each $\\lambda$). A second run with $200$ panels for each $\\lambda$ (6~December 2026, seed $20261206$, post hoc; it reads no market data and no holdout file) gives, at $\\lambda = 1$, an expected statistic of $0.00380$ $[0.00375, 0.00384]$ and an expected check of $-0.00112$ $[-0.00115, -0.00110]$ ($95\\%$ Monte Carlo intervals), so the observed statistic is $11.2$ $[11.1, 11.4]$ times the expected one; the observed statistic is matched at $\\lambda = 2.96$ $[2.96, 2.97]$ and the check's observed upper bound at $\\lambda = 8.39$ $[8.33, 8.46]$, against $2.9$ and $8.4$ from $4$ panels. The expected statistic turns down above $\\lambda = 7$ ($0.108$ at $7$, $0.093$ at $10$; $0.106$ and $0.094$ with $200$ panels, Monte Carlo standard errors below $0.0002$, so the turn-down is not simulation noise; we have not derived its cause); on the grid the match at $\\lambda = 2.9$ is the only one.",
    "values": [
     "=min(g['E_D_rc'] for g in raw('PW:grid') if g['lambda'] > 8) && =max(g['E_D_rc'] for g in raw('PW:grid') if g['lambda'] > 8)",
     "PW:grid[9]/lambda",
@@ -1333,11 +1333,39 @@
     "PW:grid[6]/lambda",
     "=v('PW:grid[6]/sd_D_across_reps') / sqrt(v('PW:reps'))",
     "PW:reps",
+    "PW2:panels_per_lambda",
+    "#calendar day",
+    "#calendar year",
+    "PW2:seed",
+    "PW2:grid[1]/lambda",
+    "PW2:at_estimate/E_D",
+    "PW2:at_estimate/E_D_ci95[0]",
+    "PW2:at_estimate/E_D_ci95[1]",
+    "PW2:at_estimate/E_D_rc",
+    "PW2:at_estimate/E_D_rc_ci95[0]",
+    "PW2:at_estimate/E_D_rc_ci95[1]",
+    "#confidence level of the Monte Carlo intervals (95%)",
+    "PW2:at_estimate/observed_over_expected",
+    "PW2:at_estimate/observed_over_expected_ci95[0]",
+    "PW2:at_estimate/observed_over_expected_ci95[1]",
+    "PW2:lambda_matching_observed_D",
+    "PW2:lambda_matching_observed_D_mc/ci95[0]",
+    "PW2:lambda_matching_observed_D_mc/ci95[1]",
+    "PW2:lambda_at_upper95_of_check",
+    "PW2:lambda_at_upper95_of_check_mc/ci95[0]",
+    "PW2:lambda_at_upper95_of_check_mc/ci95[1]",
+    "PW2:first_run/lambda_matching_observed_D",
+    "PW2:first_run/lambda_at_upper95",
+    "PW2:first_run/panels",
     "PW:grid[8]/lambda",
     "PW:grid[8]/E_D",
     "PW:grid[8]/lambda",
     "PW:grid[13]/E_D",
     "PW:grid[13]/lambda",
+    "=[g['E_D'] for g in raw('PW2:grid') if g['lambda'] == 7.0][0]",
+    "=[g['E_D'] for g in raw('PW2:grid') if g['lambda'] == 10.0][0]",
+    "PW2:panels_per_lambda",
+    "=0.0002 if max(g['mc_se_D'] for g in raw('PW2:grid') if g['lambda'] in (7.0, 10.0)) < 0.0002 else -1",
     "#the interpolated match, claimed where it is first stated"
    ]
   },
@@ -1376,10 +1404,14 @@
   },
   {
    "doc": "supp",
-   "text": "the sizing study implied for $20$ effectively independent stocks (about $0.0009$), so the registered minimum effect $\\bar R^{2*}_{\\mathrm{OOS}} = 0.0035$ was detectable with power of about $9\\%$ rather than the anticipated $98\\%$",
+   "text": "the sizing study implied for $20$ effectively independent stocks ($0.00088$ in its design with $1{,}000$ fit and $1{,}000$ evaluation days, where the studentized mean of $20$ draws is compared with $1.645$), so the registered minimum effect $\\bar R^{2*}_{\\mathrm{OOS}} = 0.0035$ was detectable with power of about $9\\%$ rather than the anticipated $98\\%$",
    "values": [
     "@PA:even at N_eff = 20",
     "=v('SZ:[15]/sd_gain') / sqrt(20)",
+    "SZ:[15]/T_fit",
+    "SZ:[15]/T_eval",
+    "@PA:even at N_eff = 20",
+    "#one-sided 5% normal critical value (1.645)",
     "SPEC:primary/D_star",
     "=100 * 0.5 * math.erfc((1.644854 - v('SPEC:primary/D_star') / v('PW:power_at_estimate/D_se_from_ci')) / sqrt(2))",
     "=100 * v('SZ:[15]/power_Neff20')"
@@ -1561,7 +1593,7 @@
   },
   {
    "doc": "supp",
-   "text": "the block-length and aggregated-period rows are separate sensitivity runs whose resample counts and stock universes ($285$ stocks) differ. The executor sets $p = 1$ whenever $\\bar R^2_{\\mathrm{OOS}} \\le 0$, as for 2023.",
+   "text": "the block-length and aggregated-period rows are separate sensitivity runs whose resample counts and stock universes ($285$ stocks) differ; their resample counts are not printed here, so the bound that a zero $p$ carries is stated in the notes for the primary row and the diagnostics only. The executor sets $p = 1$ whenever $\\bar R^2_{\\mathrm{OOS}} \\le 0$, as for 2023.",
    "values": [
     "#stock count printed in the table rows",
     "#p-value the executor assigns (p1t_executor.decide)",
@@ -1574,6 +1606,86 @@
    "text": "the check is inconclusive by the registered rule and had about $4\\%$ power at the calibrated feedback",
    "values": [
     "=100 * v('PW:power_at_estimate/check_power_one_sided_5pct')"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "the post hoc analyses of 27~November (below) used the holdout period again after it had been opened",
+   "values": [
+    "#calendar date of the post hoc analyses (27 November 2026 UTC), reported with them below"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "The day-weighted mean of the two parts is $0.0397$, which is neither the registered $0.0426$ nor the masked $0.0410$",
+   "values": [
+    "=(v('R3:p1t_regime_split_20200323/pre_20200323_call_auction_5s/n_days') * v('R3:p1t_regime_split_20200323/pre_20200323_call_auction_5s/Foreign_block20/D') + v('R3:p1t_regime_split_20200323/post_20200323_continuous_matching/n_days') * v('R3:p1t_regime_split_20200323/post_20200323_continuous_matching/Foreign_block20/D')) / (v('R3:p1t_regime_split_20200323/pre_20200323_call_auction_5s/n_days') + v('R3:p1t_regime_split_20200323/post_20200323_continuous_matching/n_days'))",
+    "HR:primary_block20/D",
+    "R3:p1t_updated_holdout/primary_block20/D"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "both fail (flows pin persistence in 3 of 8 markets; a second memory root in 2 of 8)",
+   "values": [
+    "=int([r for r in ledger_rows() if r[0].split()[0] == 'E4'][0][4].split()[1].split('/')[0]) if [r for r in ledger_rows() if r[0].split()[0] == 'E4'][0][4].startswith('Fail ') else -1",
+    "=int([r for r in ledger_rows() if r[0].split()[0] == 'E4'][0][4].split()[1].split('/')[1]) if [r for r in ledger_rows() if r[0].split()[0] == 'E4'][0][4].startswith('Fail ') else -1",
+    "=int([r for r in ledger_rows() if r[0].split()[0] == 'E5'][0][4].split()[1].split('/')[0]) if [r for r in ledger_rows() if r[0].split()[0] == 'E5'][0][4].startswith('Fail ') else -1",
+    "=int([r for r in ledger_rows() if r[0].split()[0] == 'E5'][0][4].split()[1].split('/')[1]) if [r for r in ledger_rows() if r[0].split()[0] == 'E5'][0][4].startswith('Fail ') else -1"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "A post hoc check, not registered (6~December 2026, development data only), tests it in the rule equations: a Breusch--Godfrey regression of each rule's residual on the two regressors and two lags of the residual rejects no autocorrelation for all three classes (centered date-block bootstrap $p = 0.001$, the floor with $999$ resamples; residual autocorrelations at lags one and two of $-0.06$ and $0.11$ for foreign flow, $-0.04$ and $0.06$ for trusts, $-0.10$ and $0.24$ for dealers). With a lagged dependent variable, least squares is then inconsistent for both coefficients of a rule, $r_i$ and $w_i$, and the intervals of Main Table~\\ref{M-tab:taiwan} cover the limits of the least-squares coefficients, not the rule. The same rule with AR(2) errors, fitted by nonlinear least squares with stock fixed effects, has two local minima for each class, one for each assignment of the roots to the rule's memory and to the errors. For foreign flow they are $(\\hat r, \\hat w) = (0.70, 0.094)$, with intervals $[0.68, 0.72]$ and $[0.079, 0.109]$ and error coefficients $(-0.43, -0.17)$, and $(-0.17, 0.144)$ with error coefficients $(0.45, 0.11)$; the first has the lower sum of squares, by $1.3\\%$. For trusts they are $(0.63, 0.031)$ and $(-0.12, 0.145)$, whose sums of squares differ by $0.04\\%$; for dealers $(-0.25, -0.160)$ and $(0.74, -0.017)$, by $0.13\\%$. At the first foreign minimum the long-run response $\\hat w/(1 - \\hat r)$ is $0.316$, against $0.365$ by least squares, so at the impact of Main Table~\\ref{M-tab:taiwan} (not re-estimated) the foreign contribution is $0.0012$ in place of $0.0014$.",
+   "values": [
+    "#calendar day",
+    "#calendar year",
+    "RA:classes/Foreign/breusch_godfrey/centred_bootstrap_p && RA:classes/Trust/breusch_godfrey/centred_bootstrap_p && RA:classes/Dealers/breusch_godfrey/centred_bootstrap_p",
+    "RA:B",
+    "RA:classes/Foreign/residual_autocorrelation/lag1",
+    "RA:classes/Foreign/residual_autocorrelation/lag2",
+    "RA:classes/Trust/residual_autocorrelation/lag1",
+    "RA:classes/Trust/residual_autocorrelation/lag2",
+    "RA:classes/Dealers/residual_autocorrelation/lag1",
+    "RA:classes/Dealers/residual_autocorrelation/lag2",
+    "#order of the error autoregression",
+    "RA:classes/Foreign/ar2_errors/minima[0]/theta[0]",
+    "RA:classes/Foreign/ar2_errors/minima[0]/theta[1]",
+    "RA:classes/Foreign/ar2_errors/reported/lowest_ssr/ci95/r[0]",
+    "RA:classes/Foreign/ar2_errors/reported/lowest_ssr/ci95/r[1]",
+    "RA:classes/Foreign/ar2_errors/reported/lowest_ssr/ci95/w[0]",
+    "RA:classes/Foreign/ar2_errors/reported/lowest_ssr/ci95/w[1]",
+    "RA:classes/Foreign/ar2_errors/minima[0]/theta[2]",
+    "RA:classes/Foreign/ar2_errors/minima[0]/theta[3]",
+    "RA:classes/Foreign/ar2_errors/minima[1]/theta[0]",
+    "RA:classes/Foreign/ar2_errors/minima[1]/theta[1]",
+    "RA:classes/Foreign/ar2_errors/minima[1]/theta[2]",
+    "RA:classes/Foreign/ar2_errors/minima[1]/theta[3]",
+    "=100 * (v('RA:classes/Foreign/ar2_errors/minima[1]/ssr_per_row') / v('RA:classes/Foreign/ar2_errors/minima[0]/ssr_per_row') - 1)",
+    "RA:classes/Trust/ar2_errors/minima[0]/theta[0]",
+    "RA:classes/Trust/ar2_errors/minima[0]/theta[1]",
+    "RA:classes/Trust/ar2_errors/minima[1]/theta[0]",
+    "RA:classes/Trust/ar2_errors/minima[1]/theta[1]",
+    "=100 * (v('RA:classes/Trust/ar2_errors/minima[1]/ssr_per_row') / v('RA:classes/Trust/ar2_errors/minima[0]/ssr_per_row') - 1)",
+    "RA:classes/Dealers/ar2_errors/minima[0]/theta[0]",
+    "RA:classes/Dealers/ar2_errors/minima[0]/theta[1]",
+    "RA:classes/Dealers/ar2_errors/minima[1]/theta[0]",
+    "RA:classes/Dealers/ar2_errors/minima[1]/theta[1]",
+    "=100 * (v('RA:classes/Dealers/ar2_errors/minima[1]/ssr_per_row') / v('RA:classes/Dealers/ar2_errors/minima[0]/ssr_per_row') - 1)",
+    "#the constant one in the long-run response w/(1 - r)",
+    "=v('RA:classes/Foreign/ar2_errors/minima[0]/theta[1]') / (1 - v('RA:classes/Foreign/ar2_errors/minima[0]/theta[0]'))",
+    "=v('RA:classes/Foreign/least_squares_rule/w') / (1 - v('RA:classes/Foreign/least_squares_rule/r'))",
+    "=v('M:runs/primary/theta/kappa') * v('RA:classes/Foreign/ar2_errors/minima[0]/theta[1]') / (1 - v('RA:classes/Foreign/ar2_errors/minima[0]/theta[0]'))",
+    "=v('M:runs/primary/theta/kappa') * v('RA:classes/Foreign/least_squares_rule/w') / (1 - v('RA:classes/Foreign/least_squares_rule/r'))"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "\\renewcommand{\\shortstack}[1]{\\begin{tabular}[t]{@{}c@{}}#1\\end{tabular}}\\renewcommand{\\arraystretch}{1.15}",
+   "values": [
+    "#TeX layout code (argument count), not a reported number",
+    "#TeX layout code (argument), not a reported number",
+    "#TeX layout code (row stretch), not a reported number"
    ]
   }
  ]

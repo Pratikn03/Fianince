@@ -493,6 +493,7 @@ def join_review_pdfs(main_name, supplement_name, output, metadata, extra=(), len
         stamp = datetime.now(timezone.utc).strftime('D:%Y%m%d%H%M%SZ')
         metadata = {'/CreationDate': stamp, '/ModDate': stamp, '/Creator': 'pdfLaTeX with hyperref; parts joined with pypdf',
                     **metadata}
+    writer.page_mode = '/UseOutlines'  # round 12 (R6-028): the bookmarks open with the file
     # R7-036: page labels that match the printed folios (title page, main pages, S-, T-)
     starts = sorted(offset for _, offset, _ in sources.values())
     ends = starts[1:] + [len(writer.pages)]
@@ -560,9 +561,10 @@ def main():
     doc = make_short.flagship_1129.retitle(doc)
     tech_doc = make_short.flagship_1129.retitle(tech_doc)
     import blind_1204  # Fix 14, second instruction: the named sources carry their identifiers inside \\ifanonymous ... \\fi
-    (HERE / (MAIN + '.tex')).write_text(blind_1204.switch_named(main_tex, 'main'))
-    (HERE / (TECH + '.tex')).write_text(blind_1204.switch_named(tech_doc, 'appendix'))
-    (HERE / (SUPP + '.tex')).write_text(blind_1204.switch_named(doc, 'supplement'))
+    import authors_1206  # author list of 6 December 2026 (two authors): the last pass on the named copies only
+    (HERE / (MAIN + '.tex')).write_text(authors_1206.named(blind_1204.switch_named(main_tex, 'main'), 'main'))
+    (HERE / (TECH + '.tex')).write_text(authors_1206.named(blind_1204.switch_named(tech_doc, 'appendix'), 'appendix'))
+    (HERE / (SUPP + '.tex')).write_text(authors_1206.named(blind_1204.switch_named(doc, 'supplement'), 'supplement'))
     print(f'supplement: {n} references to the main text rewritten; {len(dropped)} uncited references dropped')
     companion_aux()
     for _ in range(3):
@@ -590,7 +592,7 @@ def main():
 {\Large\bfseries Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision}\\[6pt]
 Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{center}
 ''' + lean_body.replace('__CLAIMSNO__', claims_no) + '\n\\end{document}\n')
-    (HERE / (LEAN + '.tex')).write_text(master_1204.lean_companion(lean_doc))
+    (HERE / (LEAN + '.tex')).write_text(authors_1206.named(master_1204.lean_companion(lean_doc), 'lean'))
     pdflatex(LEAN)
     pdflatex(LEAN)
     bad = {s: check(s) for s in (MAIN, SUPP, TECH, LEAN)}
@@ -608,7 +610,7 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
     ssrn = HERE / 'Paper1_SSRN.pdf'
     meta = {
         '/Title': 'Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision',
-        '/Author': 'Pratik Niroula, Prashant Niroula, Sujan Khatiwada',
+        '/Author': authors_1206.PDF_AUTHOR,
         '/Subject': 'Main text and Online Supplement',
         '/Keywords': 'algorithmic trading; feedback trading; aggregate response; observational equivalence; market supervision; disclosure',  # R7-035: JEL codes are not keywords
     }

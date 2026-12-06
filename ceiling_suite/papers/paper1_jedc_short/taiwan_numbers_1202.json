@@ -14,7 +14,9 @@
   "RI": "results/p1_ratio_interval_999_1205.json",
   "ST": "results/p1_stationarity_local.json",
   "STR": "results/p1_stationarity_results.json",
-  "RI1": "results/p1_ratio_interval_1205.json"
+  "RI1": "results/p1_ratio_interval_1205.json",
+  "PW2": "power/p1t_detectable_feedback_more_panels_1206_results.json",
+  "RA": "results/p1_rule_residual_autocorr_1206.json"
  },
  "texts": {
   "P1M": "P1M_measurement_protocol.md",
@@ -108,10 +110,13 @@
   },
   {
    "doc": "main",
-   "text": "Aggregate dealers ($w_D = -0.022$) mix warrant hedging with proprietary accounts (the dealers' proprietary-account series, $\\hat w = +0.00295$).",
+   "text": "Aggregate dealers ($w_D = -0.022$) mix warrant hedging with proprietary accounts (the dealers' proprietary-account series, $\\hat w = +0.00295$, $95\\%$ interval $[-0.00031, 0.00677]$, which contains zero).",
    "values": [
     "M:runs/primary/theta/w[2]",
-    "M:runs/dealer_own_account/theta/w[2]"
+    "M:runs/dealer_own_account/theta/w[2]",
+    "#confidence level of the bootstrap interval (95%)",
+    "M:runs/dealer_own_account/bootstrap/ci/w_Dealers/ci95[0]",
+    "M:runs/dealer_own_account/bootstrap/ci/w_Dealers/ci95[1]"
    ]
   },
   {
@@ -643,7 +648,7 @@
   },
   {
    "doc": "supp",
-   "text": "Every registered outcome of the Taiwan holdout (2019--2023), from the single run",
+   "text": "Every registered outcome of the Taiwan holdout (2019--2023). Rows are from the registered run's output",
    "values": [
     "=int(raw('HO:primary_file/holdout_window[0]')[:4])",
     "=int(raw('HO:primary_file/holdout_window[1]')[:4])"
@@ -1025,8 +1030,9 @@
   },
   {
    "doc": "main",
-   "text": "with the tighter cap of twice the largest tagged contribution in Table~\\ref{tab:taiwan} the range is $[0, 0.0027]$.",
+   "text": "with the tighter cap of twice the largest tagged contribution in Table~\\ref{tab:taiwan} ($0.00137$ unrounded) the range is $[0, 0.0027]$.",
    "values": [
+    "PW:H_F_dev",
     "A1A:configs/T_g0.00_tight_panel/H_Foreign/min",
     "A1A:configs/T_g0.00_tight_panel/H_Foreign/max"
    ]
@@ -1055,7 +1061,7 @@
   },
   {
    "doc": "main",
-   "text": "A post hoc bootstrap over the estimated parameters on the development data ($999$ date-block resamples; the record's moments are held fixed, so the interval is conditional on the realized record) puts it between $1.8 \\times 10^{5}$ and $3.3 \\times 10^{7}$ ($95\\%$; $4.8 \\times 10^{5}$ at the point estimates of the archived code",
+   "text": "A post hoc bootstrap over the estimated parameters on the development data ($999$ date-block resamples; the record's moments are held fixed, so the interval is conditional on the realized record) puts it between $1.79 \\times 10^{5}$ and $3.34 \\times 10^{7}$ ($95\\%$; $4.8 \\times 10^{5}$ at the point estimates of the archived code",
    "values": [
     "RI:B_used",
     "RI:ci95/ratio[0]",
@@ -1132,9 +1138,11 @@
   },
   {
    "doc": "main",
-   "text": "In the same simulation ($4$ panels per value) feedback $2.9$ times the estimate reproduces the observed gain. The check's expected value levels off near $0.017$, just above the upper end of its $95\\%$ interval ($0.0165$) and below its $80\\%$-power level ($0.031$) up to $10$ times the estimate, so it has less than $80\\%$ power against feedback up to $10$ times the estimate, though its observed upper bound lies below the expected value for feedback above about $8.4$ times it",
+   "text": "In the same simulation ($4$ panels per value; $3.0$ with $200$ panels) feedback $2.9$ times the estimate reproduces the observed gain. The check's expected value levels off near $0.017$, just above the upper end of its $95\\%$ interval ($0.0165$) and below its $80\\%$-power level ($0.031$) up to $10$ times the estimate, so it has less than $80\\%$ power against feedback up to $10$ times the estimate and does not separate reverse causality from feedback on the level of $x$, though its observed upper bound lies below the expected value for feedback above about $8.4$ times it",
    "values": [
     "PW:reps",
+    "PW2:lambda_matching_observed_D",
+    "PW2:panels_per_lambda",
     "PW:power_at_estimate/lambda_matching_observed_D",
     "=max(g['E_D_rc'] for g in raw('PW:grid'))",
     "#confidence level of the interval (95%)",
@@ -1187,6 +1195,24 @@
    "text": "the reported class flows of days $t$ and $t - 1$ (as amended by A3)",
    "values": [
     "#lag index"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "its mean is negative while $67.6\\%$ of stocks have a positive value (median $0.0118$)",
+   "values": [
+    "=100 * v('HR:reverse_causality/share_stocks_positive')",
+    "HR:reverse_causality/median_d_descriptive"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "with AR(2) errors the foreign rule is $(0.70, 0.094)$ at the better of two local fits, and the foreign contribution $0.0012$ at the impact of Table~\\ref{tab:taiwan}.",
+   "values": [
+    "#order of the error autoregression",
+    "RA:classes/Foreign/ar2_errors/minima[0]/theta[0]",
+    "RA:classes/Foreign/ar2_errors/minima[0]/theta[1]",
+    "=v('M:runs/primary/theta/kappa') * v('RA:classes/Foreign/ar2_errors/minima[0]/theta[1]') / (1 - v('RA:classes/Foreign/ar2_errors/minima[0]/theta[0]'))"
    ]
   }
  ]

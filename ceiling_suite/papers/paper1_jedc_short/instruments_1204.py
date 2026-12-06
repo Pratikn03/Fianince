@@ -121,15 +121,15 @@ def tex_section():
          r"no instrument in force scales every feedback group's flow alike; the initial margin that Regulation~T "
          r"(12~CFR~220) requires on securities bought on credit binds only on accounts at their limit, so it is a "
          r"cap (row ``Turnover cap''), not a uniform cut",
-         r"one price record (Theorems~\ref{M-n:separation}(i), \ref{M-n:eqcut}, \ref{M-n:exactrate})"),
+         r"one price record (Main Theorems~\ref{M-n:separation}(i), \ref{M-n:eqcut}, \ref{M-n:exactrate})"),
         (POLICIES[1], r"charge $\nu$ on squared changes of position; no tax, no cap",
          r"no instrument in force has exactly this form; it is the smooth form of a levy with no threshold and no "
          r"exemption (next row)",
-         r"one passive record, error $O_P(n^{-1/2})$ (Theorem~\ref{M-n:instruments}(i))"),
+         r"one passive record, error $O_P(n^{-1/2})$ (Main Theorem~\ref{M-n:instruments}(i))"),
         (POLICIES[2], r"proportional tax $\tau$ under which every desk still trades",
          r"the fee on all sales of securities under Section~31 of the U.S.\ Exchange Act (15~U.S.C.~78ee; "
          r"17~CFR~240.31), paid by the exchanges and passed on to their members",
-         r"the pre-policy budget, which prices give (Theorem~\ref{M-n:passiveupper}(i)); shown for white-noise "
+         r"the pre-policy budget, which prices give (Main Theorem~\ref{M-n:passiveupper}(i)); shown for white-noise "
          r"reference prices (Section~\ref{S-app:instruments})"),
         (POLICIES[3], r"$\beta V - \tau T$ changes sign at an interior memory",
          r"transaction taxes under which some traders withdraw: France, 2012, after which holdings shifted from "
@@ -137,11 +137,11 @@ def tex_section():
          r"agents (Colliard and Hoffmann, 2017); Italy, 2013, with a levy on orders changed or canceled within "
          r"half a second",
          r"composition near the threshold: $N \ge c_*\sigma^2(\Delta\eta)^{-(4K-2)}$ "
-         r"(Theorem~\ref{M-n:instruments}(ii))"),
+         r"(Main Theorem~\ref{M-n:instruments}(ii))"),
         (POLICIES[4], r"per-desk cap $c$ on expected turnover",
          r"a daily cap per account: in August and September 2015 the China Financial Futures Exchange capped the "
          r"new index-futures positions of a non-hedging account at ten a day and treated more as abnormal trading",
-         r"whether the cap binds, and for whom: the same bound (Theorem~\ref{M-n:instruments}(iii))"),
+         r"whether the cap binds, and for whom: the same bound (Main Theorem~\ref{M-n:instruments}(iii))"),
         (POLICIES[5], r"positions revised every $h$ periods",
          r"nearest in force, periodic call auctions in place of continuous trading \citep{budish2015}",
          r"as for the quadratic charge, plus the pre-policy budget unless $\rho = 1$ "
@@ -150,32 +150,32 @@ def tex_section():
          r"restrictions with exemptions by class of account: federal speculative position limits, which exempt "
          r"bona fide hedging (17~CFR~150); restrictions on short sales that exempt market making (Regulation~(EU) "
          r"No~236/2012, Arts.~17 and~20). Fair-access rules bar arbitrary halts of single participants "
-         r"(main-text Section~\ref{M-sec:instruments}), so the full halt is a benchmark",
-         r"verified class records before the halt, or a pilot after it (Theorems~\ref{M-n:separation}(ii) and~(iv), "
-         r"\ref{M-n:pilot}; Proposition~\ref{M-n:target})"),
+         r"(Main Section~\ref{M-sec:instruments}), so the full halt is a benchmark",
+         r"verified class records before the halt, or a pilot after it (Main Theorems~\ref{M-n:separation}(ii) and~(iv), "
+         r"\ref{M-n:pilot}; Main Proposition~\ref{M-n:target})"),
         (POLICIES[7], r"the restriction is in force on part of the market, or for a time",
          r"the SEC's Tick Size Pilot of 2016--2018, which varied a rule across stocks and not across trader "
-         r"classes: a loose analogy (main-text Section~\ref{M-sec:pilots})",
-         r"price records before and during the pilot (Theorem~\ref{M-n:pilot})"),
+         r"classes: a loose analogy (Main Section~\ref{M-sec:pilots})",
+         r"price records before and during the pilot (Main Theorem~\ref{M-n:pilot})"),
         (POLICIES[8], r"flows attributed to classes",
-         r"the Taiwan Stock Exchange's daily flows by class of institution (main-text Section~\ref{M-sec:taiwan}); "
+         r"the Taiwan Stock Exchange's daily flows by class of institution (Main Section~\ref{M-sec:taiwan}); "
          r"the Consolidated Audit Trail (SEC Rule~613); flags on algorithmic orders (Directive 2014/65/EU, "
          r"Art.~48(10); Germany's High-Frequency Trading Act); order records that name the algorithm responsible for "
          r"the investment decision (Commission Delegated Regulation (EU) 2017/580); large-trader identifiers that "
          r"brokers record (SEC Rule~13h-1)",
-         r"their value: Theorem~\ref{S-thm:discvalue}; their limits: Proposition~\ref{M-n:relabelmain}, "
-         r"Theorem~\ref{M-n:crowding}"),
+         r"their value: Theorem~\ref{S-thm:discvalue}; their limits: Main Proposition~\ref{M-n:relabelmain}, "
+         r"Main Theorem~\ref{M-n:crowding}"),
     ]
     body = "\n".join(rf"{a} & {b} & {c} & {d}\\" + ("\n" + r"\addlinespace[2pt]" if i < len(rows) - 1 else "")
                      for i, (a, b, c, d) in enumerate(rows))
     col = r">{\raggedright\arraybackslash}p"
     return rf"""\section{{Institutional mapping of the stylized policies}}\label{{app:instrumentmap}}
 
-Main-text Section~\ref{{M-sec:supervision}} studies stylized policies. Table~\ref{{tab:instrumentmap}} sets each beside the nearest instrument in force and the record a supervisor needs to evaluate it. The table is a reading guide, not a result. Where the match is loose the table says so, and one stylized policy, the quadratic charge, has no exact counterpart. The table omits rules that act on resting orders, such as limits on the ratio of unexecuted orders to transactions (Directive 2014/65/EU, Art.~48(6); Commission Delegated Regulation (EU) 2017/566): they need a model of limit-order execution, which this paper does not have (Section~\ref{{S-app:instruments}}).
+Main Section~\ref{{M-sec:supervision}} studies stylized policies. Table~\ref{{tab:instrumentmap}} sets each beside the nearest instrument in force and the record a supervisor needs to evaluate it. The table is a reading guide, not a result. Where the match is loose the table says so, and one stylized policy, the quadratic charge, has no exact counterpart. The table omits rules that act on resting orders, such as limits on the ratio of unexecuted orders to transactions (Directive 2014/65/EU, Art.~48(6); Commission Delegated Regulation (EU) 2017/566): they need a model of limit-order execution, which this paper does not have (Section~\ref{{S-app:instruments}}).
 
 {{\footnotesize\setlength{{\tabcolsep}}{{4pt}}
 \begin{{longtable}}{{@{{}}{col}{{0.13\textwidth}}{col}{{0.19\textwidth}}{col}{{0.37\textwidth}}{col}{{0.25\textwidth}}@{{}}}}
-\caption{{The stylized policies of main-text Section~\ref{{M-sec:supervision}}, the nearest instruments in force, and what a supervisor needs to evaluate each}}\label{{tab:instrumentmap}}\\
+\caption{{The stylized policies of Main Section~\ref{{M-sec:supervision}}, the nearest instruments in force, and what a supervisor needs to evaluate each}}\label{{tab:instrumentmap}}\\
 \toprule
 Stylized policy & In the model & Instrument in force & What the supervisor needs\\
 \midrule
@@ -193,14 +193,14 @@ Stylized policy & In the model & Instrument in force & What the supervisor needs
 
 \paragraph{{Where the price-only benchmark is a supervisor's position.}} The benchmark of a supervisor who sees prices but not who trades is not only a device for valuing tags. It describes four settings.
 
-\emph{{Decentralized exchanges.}} Every trade is public and carries an address. An address is not an owner: one owner can hold any number of addresses and open another at no cost. Flow by address is a class tag with a routing cost near zero, and by Proposition~\ref{{M-n:relabelmain}}(ii) the value of such a tag goes to zero with that cost.
+\emph{{Decentralized exchanges.}} Every trade is public and carries an address. An address is not an owner: one owner can hold any number of addresses and open another at no cost. Flow by address is a class tag with a routing cost near zero, and by Main Proposition~\ref{{M-n:relabelmain}}(ii) the value of such a tag goes to zero with that cost.
 
 \emph{{Fragmented off-exchange pools.}} A trader who splits orders across venues appears in no one venue's records as one trader. Attributing the flow takes records consolidated across venues, which is what the Consolidated Audit Trail was adopted to supply.
 
 \emph{{Cross-border omnibus accounts.}} An intermediary that trades for many clients through one account shows the host market's supervisor one account. The Northbound investor identification model of Stock Connect, introduced in 2018, answers this: each broker assigns every client a number that travels with the client's orders, and the clients' identities go to the mainland exchanges (Hong Kong Exchanges and Clearing, `Northbound Investor ID Model').
 
-\emph{{Relabeled sub-accounts.}} Where tags exist, an owner can split flow across sub-accounts or legal entities so that each falls in another class or under a threshold. Proposition~\ref{{M-n:relabelmain}} prices this response, and an owner-linked audit trail removes it.
+\emph{{Relabeled sub-accounts.}} Where tags exist, an owner can split flow across sub-accounts or legal entities so that each falls in another class or under a threshold. Main Proposition~\ref{{M-n:relabelmain}} prices this response, and an owner-linked audit trail removes it.
 
-In the first three settings class composition has to be inferred from prices, at the cost given in main-text Section~\ref{{M-sec:cost}}. In the fourth it is read from tags whose value depends on what relabeling costs.
+In the first three settings class composition has to be inferred from prices, at the cost given in Main Section~\ref{{M-sec:cost}}. In the fourth it is read from tags whose value depends on what relabeling costs.
 
 """

@@ -235,6 +235,7 @@ def make_surveillance_and_adaptive_figure():
     from matplotlib.ticker import LogLocator, FuncFormatter
     ax2.yaxis.set_minor_locator(LogLocator(base=10, subs=(2.0, 5.0)))
     ax2.yaxis.set_minor_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+    ax2.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))  # round 12 (R6-019): one tick format
     ax2.tick_params(axis="y", which="minor", labelsize=7)
     ax2.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.2))
     ax2.grid(True, which="both", linestyle=":", alpha=0.4)

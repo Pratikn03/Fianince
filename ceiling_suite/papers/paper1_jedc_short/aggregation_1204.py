@@ -167,7 +167,7 @@ def tex_section():
                    for x in s['brackets'])
     return rf"""\section{{Daily estimates and feedback inside the day}}\label{{app:aggregation}}
 
-\noindent Supplement Theorem~\ref{{S-thm:fragility}} describes a market whose liquidity collapses as the feedback load rises. The Taiwan estimates of main-text Section~\ref{{M-sec:taiwan}} put daily feedback at ${s['taiwan']}$ of a budget of $0.97$. The two statements are about different loops. The daily estimator measures a loop that closes across days: flows that respond to the previous day's close, and a close that responds to the previous day's flows. This section asks what that estimator returns when the loop closes within the day. It returns little, and how little depends on the traders' memory and not on the budget alone, so that no fixed factor links the two scales. A daily estimate therefore does not bound feedback inside the day. Nothing in this section says that feedback inside the day is large in Taiwan.
+\noindent Supplement Theorem~\ref{{S-thm:fragility}} describes a market whose liquidity collapses as the feedback load rises. The Taiwan estimates of Main Section~\ref{{M-sec:taiwan}} put daily feedback at ${s['taiwan']}$ of a budget of $0.97$. The two statements are about different loops. The daily estimator measures a loop that closes across days: flows that respond to the previous day's close, and a close that responds to the previous day's flows. This section asks what that estimator returns when the loop closes within the day. It returns little, and how little depends on the traders' memory and not on the budget alone, so that no fixed factor links the two scales. A daily estimate therefore does not bound feedback inside the day. Nothing in this section says that feedback inside the day is large in Taiwan.
 
 \paragraph{{Setting.}} The minute economy is main-text~\eqref{{M-eq:baseline}} with a period of one minute and no probe,
 \[
@@ -280,7 +280,7 @@ MAPPING_ROW_76 = (
     r"""for the persistence in part (i), the bound on the impulse response in part (ii), and the tail bound and """
     r"""Cauchy--Schwarz step of part (iii) (\nolinkurl{PublicationRevision76.lean}, with a correspondence note) """
     r"""& existence and uniqueness of the root; the renewal limit; the split of the close; the equality case; """
-    r"""every number of the section\\""")
+    r"""the numbers of the section, which are computed, not proved\\""")
 
 
 def mapping_table():

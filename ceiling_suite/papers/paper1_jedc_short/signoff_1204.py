@@ -33,6 +33,10 @@ AUTHORS_CHECKED_1204 = True  # the first author's approval in the session of 5 D
 # Round 11 (panel12_1206, 6 Dec 2026, partial): the same auto sign-off applies.
 # Minors of rounds 10-11 (panel13_1206, 6 Dec 2026): the first author asked for every minor to be closed and the
 # auto-signed PDFs rebuilt ("close all minor and mjor and compile lattests autosingoff pdf"); the same sign-off applies.
+# Round 12 (panel14_1206, 6 Dec 2026): the first author asked for a round on the SSRN PDF and its appendix and for a
+# PDF "with all minor and mjor fixed"; the same auto sign-off applies. The new post hoc results of this round (rule
+# residual autocorrelation, the 200-panel power run, the cause of the two 20-record runs) are labelled post hoc in the
+# text.
 
 APPROVAL_OLD = r"All authors approved the final manuscript."
 APPROVAL_NEW = (r"All authors approved the manuscript of 3~December 2026; approval of the material of 4~December "

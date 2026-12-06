@@ -39,7 +39,7 @@ EXCLUDE_STEMS = ("review_package", "REVIEW_CHECKLIST", "attack", "hostile", "pro
 EXCLUDE_NAMES = ("_anon", "anonymous")
 
 README = """Replication archive: Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision
-(Niroula, Niroula and Khatiwada, November 2026)
+(Niroula and Niroula, November 2026)
 
 pdf_delivered/                 main text, Online Supplement, Technical Appendix, Lean statements
 ceiling_suite/papers/          LaTeX sources; `python paper1_jedc_short/build_short.py` rebuilds every PDF
