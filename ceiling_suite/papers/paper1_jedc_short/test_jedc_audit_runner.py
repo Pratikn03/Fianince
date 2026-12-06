@@ -417,7 +417,7 @@ def run_audit_checks():
           "S1, S2, S3, sensitivity and stability reported; all pre-specified tests listed")
     check(63, "Claims register and consistent machine-check scope",
           "\\label{tab:claims}" in supp_text and "deterministic algebraic steps (with probabilistic" not in main_text
-          and "check formal versions of the main theorems for finite populations, probability bounds included" in main_text,
+          and "check formal versions of most parts of the main theorems for finite populations, probability bounds included" in main_text,
           "Title page, declaration and supplement agree (title-page scope updated 2 Dec after the Lean closure)")
 
     # Check 64: the Lean modules of 28 November 2026 are built, audited and cited

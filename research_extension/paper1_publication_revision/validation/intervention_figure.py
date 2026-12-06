@@ -31,9 +31,11 @@ def main():
     plt.rcParams.update({'font.family':'serif','font.size':8.4,'axes.spines.top':False,'axes.spines.right':False,'pdf.fonttype':42})
     fig,ax=plt.subplots(1,2,figsize=(5.65,2.55),layout='constrained')
     colors=['#176b87','#b35d25']
+    mk=['o','s']   # blind panel round 3 (R5-026): markers tell the economies apart without colour
     for i in range(2):
-        ax[0].plot(ds,halt[i],color=colors[i],label=f'Halt largest, economy {i}')
-        ax[0].plot(ds,common[i],color=colors[i],ls='--',alpha=.8,label=f'Uniform cut, economy {i}')
+        me=max(1,len(ds)//8)
+        ax[0].plot(ds,halt[i],color=colors[i],marker=mk[i],ms=3.2,markevery=me,label=f'Halt largest, economy {i}')
+        ax[0].plot(ds,common[i],color=colors[i],ls='--',alpha=.8,marker=mk[i],ms=3.2,mfc='white',markevery=me,label=f'Uniform cut, economy {i}')
     ax[0].axhline(.375,color='#444444',ls=':',label='Prudential ceiling')
     ax[0].set(xlabel='Half-width Δη',ylabel='Budget after action')
     ax[0].legend(fontsize=8.4,loc='upper center',bbox_to_anchor=(.5,-.2),ncol=2,frameon=False)

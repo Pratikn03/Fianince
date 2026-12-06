@@ -50,7 +50,7 @@ NEW_COLS = (r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}
 
 OLD_CAPTION_END = (r"``registered'' means a specification committed to the public repository before the test data "
                    r"were read.}\label{tab:prespec}")
-NEW_CAPTION_END = (r"``registered'' means a specification committed to the public repository before the test data "
+NEW_CAPTION_END = (r"``registered'' means a specification committed to the authors' time-stamped repository (history available on request) before the test data "
                    r"were read. The Status column was added on 4~December 2026, after the outcomes shown were known, "
                    r"and has three labels. \emph{Completed}: run on its data and reported. "
                    r"\emph{Inconclusive / Underpowered}: run without deciding its question, or built on a design "

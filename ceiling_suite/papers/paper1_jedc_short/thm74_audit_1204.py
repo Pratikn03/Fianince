@@ -96,8 +96,10 @@ ROWS = (
     ('S', 8, 'wider',
      r'$0 < \beta < 1$ and $\theta \in [0, 1)$; at $\theta = 0$ the known budget is $\bar a$.',
      r'$0 < \beta < 1$. In (i) and (iii), $\theta > 0$. In (ii), $0 < \theta < 1$.',
-     r'In (i) and (iii) Lean does not use $\theta < 1$. At $\theta = 0$ the Lean estimator of (i) returns $a$ '
-     r'(`full_cut_budget`), and the budget is $\bar a$ by the formula of [[T73]](i) at $D_\theta = 1$.'),
+     r'Taken alone, the declarations of (i) and (iii) are narrower at $\theta = 0$, which they exclude, and wider '
+     r'for $\theta \ge 1$, which they allow. At $\theta = 0$ the Lean estimator of (i) returns $a$ '
+     r'(`full_cut_budget`), and the budget is $\bar a$ by the formula of [[T73]](i) at $D_\theta = 1$; with that '
+     r'declaration every printed $\theta \in [0, 1)$ is covered.'),
     ('I', 9, 'narrower',
      r'The supervisor sees only the prices $p_0, \dots, p_T$; the fundamental is unobserved.',
      r'The record is the vector of $n$ returns. Its law is centered Gaussian with covariance the section of '

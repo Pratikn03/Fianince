@@ -2029,3 +2029,89 @@ already printed in the shared form.
 **Left as it is, with the reason.** R2-017 (the title: the authors' choice; the scope sentence is added). R3-004 asks
 for a corollary that tests the root from prices; none is proved, and the text says so. The date of 2026b is not
 recorded anywhere in the repository.
+
+## Blind panel, round 3, and the fourth revision pass `panel4_1205.py` (5 December 2026)
+
+Five new AI review passes read the PDFs of commit `23060d57` cold (no earlier reports, log or history; not independent
+review; reports in the git-ignored `BLIND_PANEL_REVIEW_ROUND3.md`). Verdicts: R1 mathematics PASS 8/10 (0 major, 12
+minor); R2 literature PASS 8/10 (0, 17); R3 finance theory PASS 7.5/10 (0, 15); R4 empirics FAIL 6.5/10 (2 major,
+11 minor); R5 writing and blind copy FAIL 7/10 (1 major, 33 minor). The first author asked for every finding to be
+fixed and for the sign-off to cover the work; `signoff_1204.AUTHORS_CHECKED_1204` stays True. `panel4_1205.py` is
+applied after `panel3_1205`; module text pinned by plan tests was edited in the modules.
+
+**Majors.**
+- R4-001, R4-002: new post hoc run `ceiling_suite/p1_theory/estimator_as_defined_1205.py` (seeds 20261205 and
+  20261206, written and run on 5 December) with the estimators exactly as the theorems define them: search interval
+  `[max(D_min, rbar) + mu, 1]`, `mu = 0.2`, clipped root, fixed fallback `abar` (the budget after a full cut); 200
+  records per length; both readings saved (fallback as `abar`, fallback as infinite error). Section 7.3 (six lengths
+  from 2,000 to 64,000): no fallback; slopes -0.46 [-0.62, -0.30], -0.37 [-0.52, -0.23], -0.39 [-0.43, -0.36], between
+  the guaranteed gamma/2 at the floor (0.32, 0.30, 0.29) and h/2 = 0.47. Table 4 returns: fallback in 88%, 73%, 62%,
+  40%, 23% of records from 125,000 to 32 million; median 0.033 [0.028, 0.048] at 32 million (lower end of the
+  extrapolation 4.1e8); pricing errors never fall back (0.0007 [0.0006, 0.0008] at 500,000). Table 4's note says which
+  estimator each cell uses; Section S17 reports every run. The 20-record cells stay printed (plan test T6.1).
+- R5-001: "registered" is defined as a commit to "the authors' time-stamped repository (history available on
+  request)" in the named copies (`status_1204` caption, Section S18.1) and "a time-stamped repository (location
+  withheld for review)" in the blind copies (`panel_1205` anon functions).
+
+**Mathematics (R1).** Theorem S8.1: `F_-` is strictly convex on the branch (proof added: `kappa_-` and `S_M` positive,
+decreasing, strictly convex; Lean `p1_fragility_FDD_pos_all_K`), so it has at most two roots, `rho` has one local
+maximum and the principal branch reaches `lambda_crit`; the hedges and the assumed `F_DD > 0` are gone (R1-001,
+R3-003). Proof domain of Theorem 7.3(ii) (R1-002); whose root `D_theta` is in 7.3(iii) (R1-003); Proposition S16.1
+cited in the introduction, listed as paper-only in Table S8, uniform constants as the spacing shrinks (R1-004); "most
+parts" everywhere (R1-005); Theorem 5.1(iv) threshold depends on the rates for mixed signs (R1-006); transfer to tap
+records in the proof of Theorem 7.5(i) (R1-007); "at most an extra logarithm" (R1-008); Table T6 row 8 states that the
+cited declarations exclude `theta = 0`, covered by `full_cut_budget` (R1-009; the classification is kept, plan test
+T3.2 pins the counts); margins stated in Theorem 7.4(ii) (R1-010); inputs of the attaining estimator in 7.4(iii)
+(R1-011); realization cited and `A = 0.18824` (R1-012).
+
+**Literature (R2).** Maschler (1966) cited and Theorem 7.7(iii) presented as an inspection-game property, crowding in
+memory as the new part (R2-001); Cont and Wagalath (2016), Lee, Liu, Roll and Subrahmanyam (2004), Kalman (1963) and
+the SEC's Tick Size Pilot order (Release 34-74892, 2015) in the main list; Hardt et al. (2016), Kacperczyk and Pagnotta
+(2024), Huddart, Hughes and Levine (2001), Westerhoff and Dieci (2006), Grinblatt and Keloharju (2000), Koijen,
+Richmond and Yogo (2024), Gabaix and Koijen (2024), Tsiamis and Pappas (2021), Miller (1970), Micchelli and Rivlin
+(1977), Donoho (1992), Heinrich and Kahn (2018), Wu and Yang (2020) in a new paragraph of Section S6 and at the point
+of use of the moment-matching construction (R2-002 to R2-007, R2-011, R2-012); every new reference checked on Crossref
+or the SEC record. Ho--Kalman wording (R2-008), Obizhaeva and Wang (R2-009), Noh (R2-010), Katz et al. format
+(R2-013), "pp." and issue numbers in all three lists, the appendix list sorted, its one DOI dropped (R2-014, R5-027);
+CFFEX source pointer (R2-015); companion note described, blind self-citation without a letter (R2-016, R5-004);
+Theorem T8.1 called a standard identity (R2-017).
+
+**Finance theory (R3).** Which root a market is on can be read from the record, at a rate not stated; the reversal is
+local (one-group example: a 50% cut removes the lower root, recomputed) (R3-001); what dealers know (R3-002); ceiling
+and fold margin in Section 9 (R3-004); charges as a reduced-form map with dealers spared (R3-005); instruments sorted
+by smoothness of incidence (R3-006); Regulation T margin classed as a cap in Table T8 (R3-007); "idealized" and "under
+a common price impact" in the abstract (R3-008, R3-012); price-only results as a robustness bound (R3-009); conditions
+in the conclusion (R3-010); positivity (R3-011); Table 5's ceiling placed by construction (R3-013); calendar
+conversions labelled (R3-014); dealer entry labelled a conjecture (R3-015).
+
+**Empirics (R4, minors).** Table 4 pricing-error cell at 500,000 from 200 records, "median error below 0.01" (R4-003);
+slope intervals and the "flat" wording (R4-004); Fisher row evaluation points and spacing (R4-005); the holdout is
+reproduced by feedback 2.9 times the estimate and cannot exclude 8.4 times it, 4 panels per value (R4-006); P1M
+protocol written 21 November, after the 8 November readout (R4-007); the ratio's two sources and the year interval
+4e8 to 6e11, the Pinsker bound 0.31 on the 242,234 tagged rows beside 0.33 (R4-008); criteria of the divergence
+conversions (R4-011); within-economy variance cost 1.5% and 11.5% (R4-012). R4-009 (look-ahead in the index beta and
+the bootstrap holding the filter fixed) and R4-013 (third-party verification of the registration) are stated, not
+re-estimated: re-filtering inside the bootstrap needs a new run on the development data, and the history is available
+on request.
+
+**Writing and blind copy (R5).** Blind timeline sentences grammatical (R5-002); seeds plain in the named copies,
+grouped only in the blind copy (the plan's leak scanner counts any run of seven or more hexadecimal digits) (R5-003);
+fraktur margin in Theorem 6.2 (R5-005); calligraphic pricing map (R5-006); local symbols noted in Table 3 (R5-007);
+`F` and `lambda_crit` defined where used (R5-008, R5-009); `U_{t-1}` (R5-010); activity `w/(1-r)` (R5-011); the reset
+rate with its factors (R5-012); Figure 1 ceiling (R5-013); "the persistence a" (R5-014); the Technical Appendix as a
+separate supplementary file (R5-015); scope sentence on the companion note (R5-016); noise-injection counts in one
+vocabulary (R5-017); class-report paragraph rewritten (R5-018); holdout paragraph in three parts (R5-019); "(written
+Delta-eta below)" deleted (R5-020); Figure S1 labels on their arrows (R5-021); legends moved off the data in the
+barrier, surveillance and holdout figures, two-sided test named as in Theorem 7.7 (R5-022, R5-023, R5-025); fragility
+panel B zoomed (R5-024); Table S6 ranges stacked (R5-025); Figure 1 markers (R5-026); "gray", "canceled", closed
+prefixes (R5-028); powers of a bare Delta written with Delta-eta (R5-029); "revision plan" replaced by the dated
+specification (R5-030); plain-language abstract (R5-031); AI use in the research described apart from the writing
+declaration (R5-032); link colour black in the main text, whose supplement references cannot be clicked (R5-033); PDF
+titles of the named supplement and appendix (R5-034).
+
+**Page budget.** Table 2 (closest known results) moved to the Online Supplement after Table S1, the main reference list
+is set at footnote size, and the added sentences were shortened; the main text has 40 pages.
+
+**Checks updated with the text.** Taiwan claims (Table S6 stacked ranges, plain seeds, noise-injection wording, the
+new holdout, ratio and protocol numbers); audit check 63 (the "most parts" wording); the class-report paragraph keeps
+the phrases audit check 73 recomputes.

@@ -118,9 +118,9 @@ UNTAGGED = ('decentralized exchanges', 'off-exchange pools', 'omnibus accounts',
 def tex_section():
     rows = [
         (POLICIES[0], r"every group's weight is scaled by $\theta$",
-         r"a requirement that scales every account alike; nearest in force, the initial margin that Regulation~T "
-         r"(12~CFR~220) requires on securities bought on credit from a broker, which binds only on accounts at "
-         r"their limit",
+         r"no instrument in force scales every feedback group's flow alike; the initial margin that Regulation~T "
+         r"(12~CFR~220) requires on securities bought on credit binds only on accounts at their limit, so it is a "
+         r"cap (row ``Turnover cap''), not a uniform cut",
          r"one price record (Theorems~\ref{M-n:separation}(i), \ref{M-n:eqcut}, \ref{M-n:exactrate})"),
         (POLICIES[1], r"charge $\nu$ on squared changes of position; no tax, no cap",
          r"no instrument in force has exactly this form; it is the smooth form of a levy with no threshold and no "
@@ -134,7 +134,7 @@ def tex_section():
         (POLICIES[3], r"$\beta V - \tau T$ changes sign at an interior memory",
          r"transaction taxes under which some traders withdraw: France, 2012, after which holdings shifted from "
          r"short-term to long-term investors and moderate aggregate effects masked large adjustments by individual "
-         r"agents (Colliard and Hoffmann, 2017); Italy, 2013, with a levy on orders changed or cancelled within "
+         r"agents (Colliard and Hoffmann, 2017); Italy, 2013, with a levy on orders changed or canceled within "
          r"half a second",
          r"composition near the threshold: $N \ge c_*\sigma^2(\Delta\eta)^{-(4K-2)}$ "
          r"(Theorem~\ref{M-n:instruments}(ii))"),

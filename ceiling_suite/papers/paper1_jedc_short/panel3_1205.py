@@ -541,7 +541,7 @@ SUPP = [
     (r"\node[band] at (-1.15, -9.85)", r"\node[band] at (-1.15, -11.6)", 'R5-020 band 2'),
     # R4-004: the 200-record run
     (r"At these record lengths fundamental news dominates sampling error",
-     r"A second, post hoc run (5~December 2026, seed $20{,}261{,}205$, moment estimator only) with 200 records per "
+     r"A second, post hoc run (5~December 2026, seed $20261205$, moment estimator only) with 200 records per "
      r"length, 100 at $32$ million, gives RETURN200; the intervals are distribution-free $95\%$ order-statistic "
      r"intervals for the median, and a record without an admissible root counts as an infinite error. "
      r"At these record lengths fundamental news dominates sampling error", 'R4-004 S17'),
@@ -598,10 +598,7 @@ def supplement(t):
     t = t.replace('RETURN200', return200())
     t = _supp_headline_upsilon(t)
     t = _supp_drop_2026b(t)
-    # R5-033: the named copy prints seeds and the one long decimal as the blind copy does, so the two builds differ only
-    # in the redactions
-    for old, new in SEEDS:
-        t = _r(t, old, new, 'supp R5-033')
+    # round 3 (R5-003): seeds are printed as plain integers in the named copies; only the blind copy groups them
     return us_spelling(t)
 
 

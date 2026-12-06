@@ -118,8 +118,8 @@ def intro_sentence():
     s = strings()
     return (rf"In our calibration, returns carry ${s['fisher_lo']}$ to ${s['fisher_hi']}$ times less Fisher information "
             r"than pricing errors about the quantity the estimator needs at truncation lags $8$ to $20$, and the gap "
-            rf"widens at longer lags. In simulation, ${s['x_record']}$ pricing errors give the post-cut budget to within "
-            r"$0.01$, while $32$ million returns do not (Table~\ref{tab:returnsvserrors}).")
+            rf"widens at longer lags. In simulation, ${s['x_record']}$ pricing errors give the post-cut budget with median "
+            r"error below $0.01$, while $32$ million returns do not (Table~\ref{tab:returnsvserrors}).")
 
 
 def _old_d():

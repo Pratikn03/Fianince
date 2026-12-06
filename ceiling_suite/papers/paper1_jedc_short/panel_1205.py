@@ -1238,9 +1238,10 @@ def _anon_refs_top_main(t):
         if 'Anonymous, ' + x in t or 'Anonymous (' + x in t:
             raise SystemExit(f'panel_1205 [anon refs main]: {x} is cited')
     # the companion note is 2026c in the named copies; the blind main text and supplement both call it 2026a
-    t = t.replace('Anonymous, 2026c', 'Anonymous, 2026a').replace('Anonymous (2026c)', 'Anonymous (2026a)')
+    # blind panel round 3 (R5-004, R2-016): one anonymous entry, so no letter suffix
+    t = t.replace('Anonymous, 2026c', 'Anonymous, 2026').replace('Anonymous (2026c)', 'Anonymous (2026)')
     head = t.index('\\item ', t.index('\\section*{References}'))
-    t = t[:head] + '\\item Anonymous, 2026a. Working paper; details withheld for review.\n\n' + t[head:]
+    t = t[:head] + '\\item Anonymous, 2026. Working paper; details withheld for review.\n\n' + t[head:]
     STATS['anon refs main'] = 1
     return t
 
@@ -1254,8 +1255,9 @@ def _anon_refs_top_supp(t):
     for e in items:
         t = t.replace(e, '', 1)
     # same letters as the blind main text: the companion note (2026c in the named copies) is 2026a
-    items = [e.replace('(2026c)', '(2026a)') for e in items]
-    t = t.replace('Anonymous(2026c)', 'Anonymous(2026a)').replace('Anonymous (2026c)', 'Anonymous (2026a)')
+    items = [e.replace('[Anonymous(2026c)]', '[Anonymous(2026)]').replace('} Anonymous (2026c). ', '} Anonymous, 2026. ')
+             for e in items]
+    t = t.replace('Anonymous(2026c)', 'Anonymous(2026)').replace('Anonymous (2026c)', 'Anonymous (2026)')
     i = t.index('\n', t.index('\\begin{thebibliography}')) + 1
     t = t[:i] + ''.join(sorted(items)) + t[i:]
     STATS['anon refs supp'] = len(items)
@@ -1265,7 +1267,7 @@ def _anon_refs_top_supp(t):
 def anon_main(t):
     """Blind main text, after blind_1204.main_text."""
     t = _anon_refs_top_main(t)
-    t = _sub(t, r"which follows the Online Supplement in the working-paper file and is part of the replication archive",
+    t = _sub(t, r"which is supplied with it as a separate supplementary file",
              r"which follows the Online Supplement in this file", 'anon R5-001 note')
     t = _sub(t, r"is available from the authors on request.", r"is available to the editor and referees on request.",
              'anon R5-006 data')
@@ -1284,6 +1286,9 @@ def anon_supplement(t):
                 r"request, not a deposit",
              r"The registration is a time-stamped commit to a repository (location withheld for review), not a deposit",
              'anon R5-003')
+    # blind panel round 3 (R5-001): the definition of "registered" in the blind copy
+    t = _sub(t, r"the authors' time-stamped repository (history available on request)",
+             r"a time-stamped repository (location withheld for review)", 'anon round 3 R5-001')
     # the clock times are removed by blind_1204.supplement, the last pass on the blind copy (R5-003)
     t = _sub(t, r"The results also appear in the first author's thesis (in preparation); the proofs below are complete.",
              r"The proofs below are complete.", 'anon R5-004')
@@ -1296,6 +1301,8 @@ def anon_technical(t):
     import anonymize_1129
     import blind_1204
     t = re.sub(r"pdfauthor=\{[^}]*\}", "pdfauthor={}", t)
+    t = _sub(t, r"the authors' time-stamped repository (history available on request)",
+             r"a time-stamped repository (location withheld for review)", 'anon round 3 R5-001 tech')
     t, n = re.subn(r"\\author\{.*?\}\}\s*\n", lambda m: "\\author{Anonymous}\n", t, count=1, flags=re.S)
     if n != 1:
         raise SystemExit('panel_1205 [anon tech]: author block not found')

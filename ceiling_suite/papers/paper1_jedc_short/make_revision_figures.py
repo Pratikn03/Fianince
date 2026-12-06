@@ -102,17 +102,17 @@ def make_twse_sensitivity_figure():
     r_dx_ci = [p1m_dx["bootstrap_ci"][f"r_{c}_dx"]["ci95"] for c in classes]
 
     ax2.bar(
-        x - w, r_base, width=w, color="#1f4e78", label=r"Baseline ($\sum \hat{a}_j=0.972$)",
+        x - w, r_base, width=w, color="#1f4e78", label="Baseline",
         yerr=[[r_base[i] - r_base_ci[i][0] for i in range(3)], [r_base_ci[i][1] - r_base[i] for i in range(3)]],
         capsize=2.8, error_kw={"elinewidth": 1.1},
     )
     ax2.bar(
-        x, r_lim, width=w, color="#5b9bd5", label=r"Limit days excluded ($\hat\kappa=0.00409$)",
+        x, r_lim, width=w, color="#5b9bd5", label="Limit days excluded",
         yerr=[[r_lim[i] - r_lim_ci[i][0] for i in range(3)], [r_lim_ci[i][1] - r_lim[i] for i in range(3)]],
         capsize=2.8, error_kw={"elinewidth": 1.1},
     )
     ax2.bar(
-        x + w, r_dx, width=w, color="#ed7d31", label=r"First differences $\Delta x$ ($\sum \hat{a}_j=-0.109$)",
+        x + w, r_dx, width=w, color="#ed7d31", label=r"First differences $\Delta x$",
         yerr=[[r_dx[i] - r_dx_ci[i][0] for i in range(3)], [r_dx_ci[i][1] - r_dx[i] for i in range(3)]],
         capsize=2.8, error_kw={"elinewidth": 1.1},
     )
@@ -176,15 +176,19 @@ def make_fragility_figure():
 
     ax2.plot(lam_stab, V_stab, color="#1f4e78", linewidth=1.9, label=r"Principal branch $V(\lambda)$")
     ax2.plot(lam_unst, V_unst, color="#c0392b", linestyle="--", linewidth=1.3, alpha=0.75, label=r"Lower branch ($\partial_D F<0$)")
-    ax2.axhline(2 * (sF ** 2), color="#444444", linestyle="-.", linewidth=1.2,
-                label=rf"Vieta ceiling $2\sigma_F^2 = {2*sF**2:.3f}$")
+    # blind panel round 3 (R5-024): the axis is zoomed to the curves; the ceiling 2 sigma_F^2 is stated, not drawn
+    vmin = min(min(V_stab), min(V_unst)); vmax = max(max(V_stab), max(V_unst))
+    pad = 0.15 * (vmax - vmin)
+    ax2.set_ylim(vmin - pad, vmax + pad)
+    ax2.text(0.02, 0.96, rf"ceiling $2\sigma_F^2 = {2*sF**2:.3f}$ lies above this range", transform=ax2.transAxes,
+             fontsize=8, va="top", color="#444444")
     ax2.axvline(lam_crit, color="#444444", linestyle=":", linewidth=1.1)
     ax2.scatter([lam_crit], [V_stab[0]], color="#c0392b", zorder=5, s=30)
     ax2.set_xlim(0, lam_crit * 1.08)
     ax2.set_xlabel(r"Feedback intensity scale $\lambda$")
     ax2.set_ylabel(r"Conditional variance $V(\lambda)$")
     ax2.set_title(r"B. Finite threshold variance $V(\lambda_{\mathrm{crit}}) < 2\sigma_F^2$")
-    ax2.legend(frameon=False, fontsize=8, loc="center left")
+    ax2.legend(frameon=False, fontsize=8, loc="center left", bbox_to_anchor=(0.0, 0.62))
     ax2.grid(True, linestyle=":", alpha=0.4)
 
     out_path = OUT_DIR / "fig_supp_fragility_equilibrium.pdf"
@@ -206,12 +210,12 @@ def make_surveillance_and_adaptive_figure():
     J_1side = (N / 100.0) ** (-1.0)
 
     ax1.loglog(N, delta_1side, color="#1f4e78", linewidth=1.8, label=r"One-sided test: $\delta_N^* \asymp N^{-1/2}$")
-    ax1.loglog(N, delta_glrt, color="#ed7d31", linewidth=1.6, linestyle="--", label=r"Composite GLRT: $\delta_N^* \asymp N^{-1/3}$")
+    ax1.loglog(N, delta_glrt, color="#ed7d31", linewidth=1.6, linestyle="--", label=r"Two-sided (GLRT) test: $\delta_N^* \asymp N^{-1/3}$")
     ax1.loglog(N, J_1side, color="#c0392b", linewidth=1.5, linestyle=":", label=r"KL divergence $J_N^* \asymp N^{-1} \to 0$")
     ax1.set_xlabel(r"Sample size $N$")
     ax1.set_ylabel("Equilibrium spacing / divergence")
     ax1.set_title("A. Crowding rates under surveillance")
-    ax1.legend(frameon=False, fontsize=8, loc="lower left")
+    ax1.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.2))
     ax1.grid(True, which="both", linestyle=":", alpha=0.4)
 
     # Panel B: Section S23 Adaptive Passive Incidence RMSE (from passive_diagnostics.json)
@@ -229,7 +233,7 @@ def make_surveillance_and_adaptive_figure():
     ax2.set_xlabel(r"Passive sample size $n$")
     ax2.set_ylabel("Quadratic-cost incidence RMSE")
     ax2.set_title("B. Adaptive passive truncation")
-    ax2.legend(frameon=False, fontsize=8, loc="lower left")
+    ax2.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.2))
     ax2.grid(True, which="both", linestyle=":", alpha=0.4)
 
     out_path = OUT_DIR / "fig_supp_surveillance_mpv.pdf"

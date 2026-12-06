@@ -282,9 +282,11 @@
   },
   {
    "doc": "main",
-   "text": "power minus size at most $0.33$; for prices the bound is $4.8 \\times 10^{-4}$.",
+   "text": "power minus size at most $0.33$ ($0.31$ when the rate is applied to the $242{,}234$ tagged rows rather than to all stock-days); for prices the bound is $4.8 \\times 10^{-4}$.",
    "values": [
     "=sqrt(v('M:runs/primary/Q1/tag_rate_per_stock_day') * v('M:runs/primary/records/pooled_stock_days') / 2)",
+    "=sqrt(v('M:runs/primary/Q1/tag_rate_per_stock_day') * v('M:runs/primary/Q1/closest_single_memory_tags/rows') / 2)",
+    "M:runs/primary/Q1/closest_single_memory_tags/rows",
     "=sqrt(v('M:runs/primary/Q1/price_rate_per_stock_day') * v('M:runs/primary/records/pooled_stock_days') / 2)"
    ]
   },
@@ -299,12 +301,14 @@
   },
   {
    "doc": "main",
-   "text": "At $245.5$ trading days a year, that takes at least $2.7 \\times 10^9$ years of prices for one stock ($9.1 \\times 10^6$ years for 300 independent stocks), against $5{,}700$ years of tags ($19$ years for 300 stocks).",
+   "text": "At $245.5$ trading days a year, that takes at least $2.7 \\times 10^9$ years of prices for one stock ($9.1 \\times 10^6$ years for 300 independent stocks; with the bootstrap interval of the price rate, $4 \\times 10^8$ to $6 \\times 10^{11}$ years for one stock), against $5{,}700$ years of tags ($19$ years for 300 stocks).",
    "values": [
     "M:runs/primary/records/days_per_year",
     "=2 * (0.80 - 0.05) ** 2 / v('M:runs/primary/Q1/price_rate_per_stock_day') / v('M:runs/primary/records/days_per_year')",
     "=2 * (0.80 - 0.05) ** 2 / v('M:runs/primary/Q1/price_rate_per_stock_day') / v('M:runs/primary/records/days_per_year') / v('M:runs/primary/records/n_stocks')",
     "M:runs/primary/records/n_stocks",
+    "=2 * (0.80 - 0.05) ** 2 / v('RI:ci95/price_rate[1]') / v('M:runs/primary/records/days_per_year')",
+    "=2 * (0.80 - 0.05) ** 2 / v('RI:ci95/price_rate[0]') / v('M:runs/primary/records/days_per_year')",
     "=2 * (0.80 - 0.05) ** 2 / v('M:runs/primary/Q1/tag_rate_per_stock_day') / v('M:runs/primary/records/days_per_year')~2",
     "=2 * (0.80 - 0.05) ** 2 / v('M:runs/primary/Q1/tag_rate_per_stock_day') / v('M:runs/primary/records/days_per_year') / v('M:runs/primary/records/n_stocks')",
     "M:runs/primary/records/n_stocks"
@@ -565,7 +569,7 @@
   },
   {
    "doc": "supp",
-   "text": "Baseline & $1.7 \\times 10^{-12}$ & $7.9 \\times 10^{-7}$ & $4.8 \\times 10^{5}$ & $0.33$ & $[0, 0.0017]$ / $[0.0016, 0.0018]$ & $[0, 0.0035]$ / $[0.00012, 0.0046]$ & $[0, 0.028]$ / $[0.0014, 0.0019]$",
+   "text": "Baseline & $1.7 \\times 10^{-12}$ & $7.9 \\times 10^{-7}$ & $4.8 \\times 10^{5}$ & $0.33$ & \\shortstack{$[0, 0.0017]$\\\\ $[0.0016, 0.0018]$} & \\shortstack{$[0, 0.0035]$\\\\ $[0.00012, 0.0046]$} & \\shortstack{$[0, 0.028]$\\\\ $[0.0014, 0.0019]$}",
    "values": [
     "DEV:specs/baseline/Q1/price_rate_per_stock_day",
     "DEV:specs/baseline/Q1/tag_rate_per_stock_day",
@@ -587,7 +591,7 @@
   },
   {
    "doc": "supp",
-   "text": "Limit days excluded & $5.8 \\times 10^{-13}$ & $3.7 \\times 10^{-7}$ & $6.4 \\times 10^{5}$ & $0.22$ & $[0, 0.0020]$ / $[0.0018, 0.0021]$ & $[0, 0.0037]$ / $[0.00014, 0.0053]$ & $[0, 0.033]$ / $[0.0016, 0.0021]$",
+   "text": "Limit days excluded & $5.8 \\times 10^{-13}$ & $3.7 \\times 10^{-7}$ & $6.4 \\times 10^{5}$ & $0.22$ & \\shortstack{$[0, 0.0020]$\\\\ $[0.0018, 0.0021]$} & \\shortstack{$[0, 0.0037]$\\\\ $[0.00014, 0.0053]$} & \\shortstack{$[0, 0.033]$\\\\ $[0.0016, 0.0021]$}",
    "values": [
     "DEV:specs/limit_excluded/Q1/price_rate_per_stock_day",
     "DEV:specs/limit_excluded/Q1/tag_rate_per_stock_day",
@@ -609,7 +613,7 @@
   },
   {
    "doc": "supp",
-   "text": "First-differenced $\\Delta x_t$ & $9.4 \\times 10^{-13}$ & $4.1 \\times 10^{-6}$ & $4.4 \\times 10^{6}$ & $0.73$ & empty & $[0, 0.066]$ / $[0, 0.066]$ & $[-1.1, 0]$ / $[-0.016, 0.0019]$",
+   "text": "First-differenced $\\Delta x_t$ & $9.4 \\times 10^{-13}$ & $4.1 \\times 10^{-6}$ & $4.4 \\times 10^{6}$ & $0.73$ & empty & \\shortstack{$[0, 0.066]$\\\\ $[0, 0.066]$} & \\shortstack{$[-1.1, 0]$\\\\ $[-0.016, 0.0019]$}",
    "values": [
     "DEV:specs/first_differenced/Q1/price_rate_per_stock_day",
     "DEV:specs/first_differenced/Q1/tag_rate_per_stock_day",
@@ -1114,6 +1118,31 @@
    "text": "and the reverse-causality check of the masked sample ($-0.0083$)",
    "values": [
     "R3:p1t_updated_holdout/diagnostics/reverse_causality/D"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "(Lee et al., 2004)",
+   "values": [
+    "#publication year of a cited paper"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "In the same simulation ($4$ panels per value) feedback $2.9$ times the estimate reproduces the observed gain, and the check does not exclude feedback up to $8.4$ times it.",
+   "values": [
+    "PW:reps",
+    "PW:power_at_estimate/lambda_matching_observed_D",
+    "PW:lambda_at_upper95"
+   ]
+  },
+  {
+   "doc": "supp",
+   "text": "the protocol was written on 21~November 2026, after the holdout result of 8~November was known",
+   "values": [
+    "#date the protocol was written (P1M_measurement_protocol.md header: Written 21 November 2026)",
+    "#year",
+    "#date of the holdout readout (Section S18 timeline)"
    ]
   }
  ]

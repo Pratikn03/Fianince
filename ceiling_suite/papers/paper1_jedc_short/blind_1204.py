@@ -124,16 +124,21 @@ def supplement(t):
     t = _sub(t, r"15:58 UTC, commit \texttt{67fedbe})", r"15:58 UTC; " + WITHHELD + ")", 1, who)
     t = _sub(t, r"(Lean 4.34.1 commit \texttt{5045d00}, Mathlib commit \texttt{d13f23b})",
              r"(Lean 4.34.1 and a pinned Mathlib; the two commit identifiers are in the replication archive)", 1, who)
-    # since 5 December 2026 (blind panel round 2, R5-033) the named supplement prints the seeds and the decimal in this
-    # form already (panel3_1205), so the two copies differ only in the redactions; the step checks that
-    for old in (r"seed $20261128$", r"seed $20261107$", r"$0.0068764$"):
-        if old in t:
-            raise SystemExit(f'blind_1204 [{who}]: {old} still printed')
+    t = _sub(t, r"seed $20261128$", r"seed $20{,}261{,}128$", 1, who)
+    t = _sub(t, r"seed $20261107$", r"seed $20{,}261{,}107$", 1, who)
+    # post hoc runs of 5 December 2026 (seeds printed plain in the named copy)
+    t = _sub(t, r"seed $20261205$", r"seed $20{,}261{,}205$", 1, who)
+    t = _sub(t, r"seed $20261206$", r"seed $20{,}261{,}206$", 1, who)
+    t = _sub(t, r"$0.0068764$ at $w=10$, against $\Phi^*=0.0068764$",
+             r"$6.8764\times10^{-3}$ at $w=10$, against $\Phi^*=6.8764\times10^{-3}$", 1, who)
     n = t.count(WITHHELD)
     if n != 4:
         raise SystemExit(f'blind_1204 [{who}]: {n} withheld commit identifiers, 4 expected')
     t = t.replace(WITHHELD, 'commit ' + r'\ifanonymous' + REDACTED + r'\else\fi')
     # blind panel of 5 December 2026 (R5-003): no clock time of a commit or a data request in the blind copy
+    # blind panel round 3 (R5-002): the timeline stays grammatical without the clock times
+    t = t.replace(r"and validation data (2017--2018) at 16:38 UTC.", r"and validation data (2017--2018) the same day.")
+    t = t.replace(r"and last at 15:38 UTC.", r"and last requested later that day.")
     t = re.sub(r",? at \d{2}:\d{2} UTC", "", t)
     t = re.sub(r" \(\d{2}:\d{2} UTC\)", "", t)
     t = re.sub(r", \d{2}:\d{2} UTC", "", t)
