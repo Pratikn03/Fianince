@@ -23,8 +23,10 @@ def _apply(t, edits, doc):
 
 PHI0 = (r"(iii): the step from the law of the record to its autoregressive coefficients, by which prices identify "
         r"$D = 1 + \bar a - \phi_0$ (Lean proves the identity, \texttt{p1\_\allowbreak{}eqcut\_\allowbreak{}phi0}); "
-        r"(iv): Schur stability of the common root (Lean checks a budget inequality, "
-        r"\texttt{p1\_\allowbreak{}eq\_\allowbreak{}stability\_\allowbreak{}K})")
+        r"(iv): that the realized economies sit on the low-impact root, $\kappa = \kappa_-(D)$, under "
+        r"$\sigma_F > \kappa^*\sigma_\xi$ (Lean shows that $\kappa = \kappa^* D$ solves the dealers' quadratic, which "
+        r"holds at either root), and Schur stability of the common root (Lean checks a budget inequality, "
+        r"\texttt{p1\_\allowbreak{}eq\_\allowbreak{}stability\_\allowbreak{}K})")  # round 11 (R3-001)
 
 KATZ = (r"""Katz, R., Diab, N., Batenkov, D., 2023. On the accuracy of Prony's method for recovery of exponential sums with closely spaced exponents. Working paper, arXiv:2302.05883 (version 2, 2024).""", r"""Katz, R., Diab, N., Batenkov, D., 2024. On the accuracy of Prony's method for recovery of exponential sums with closely spaced exponents. \emph{Applied and Computational Harmonic Analysis} 73, 101687.""", 'R6-009 (Crossref)')
 

@@ -2334,3 +2334,14 @@ Minors: Table T6 row 9 sign (minus the second difference); Katz, Diab and Batenk
 (Crossref: Applied and Computational Harmonic Analysis 73, 101687); the 2010 and 2014 episodes are events of
 minutes; the pre-set check of the two-horizon reading fails (p1_stationarity_horizon.json) and the text says so;
 "near-parametric" for Theorem 7.5(ii).
+
+## 6 December 2026: blind panel, round 11 (panel12_1206.py), partial
+
+Seven AI review passes (not independent review) were started on the round-10 build (commit 5c872353; CI #662 green).
+Only R3 (Lean) finished before the weekly usage limit stopped the other six (reset 11 December); its report is in the
+git-ignored BLIND_PANEL_REVIEW_ROUND11.md. R3: FAIL with one major, fixed:
+- Theorem 5.4(iv) (R3-001): Lean shows that kappa = kappa* D solves the dealers' quadratic, which holds at either
+  root; that the realized economies sit on the low-impact root kappa = kappa_-(D) under sigma_F > kappa* sigma_xi is
+  now listed on paper in Tables S10 and T5.
+Minor: "Katz et al. (2024)" in the main text, matching the reference list. R1, R2, R4, R5, R6 and R7 of round 11 are
+to be resumed after the reset.
