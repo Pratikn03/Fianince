@@ -96,6 +96,7 @@ import panel4_1205
 import panel5_1205
 import panel6_1205
 import panel7_1206
+import panel8_1206
 import signoff_1204
 import status_1204
 import hetimpact_1204
@@ -397,5 +398,6 @@ def apply(main, supp, tech):
     main, supp, tech = panel5_1205.apply(main, supp, tech)  # blind panel, round 4 (5 December 2026)
     main, supp, tech = panel6_1205.apply(main, supp, tech)  # blind panel, round 5 (5 December 2026)
     main, supp, tech = panel7_1206.apply(main, supp, tech)  # blind panel, round 6 (6 December 2026)
+    main, supp, tech = panel8_1206.apply(main, supp, tech)  # blind panel, round 7 (6 December 2026)
     main, supp, tech = signoff_1204.apply(main, supp, tech)
     return main, supp, tech

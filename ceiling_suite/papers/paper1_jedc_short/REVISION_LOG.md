@@ -2257,3 +2257,24 @@ positive (p1t_executor.decide); Prony benchmark given the true center and spacin
 the LSE repository record: Scandinavian Journal of Statistics 5, 163-168); Hale-Townsend issue 35(2) (Crossref); PDF
 keywords match the printed ones; archive notes (526 names, Table S10). Main text kept at 40 pages by shortening
 sentences whose last line held one word.
+
+## 6 December 2026: blind panel, round 7 (panel8_1206.py)
+
+Seven AI review passes (not independent review) read the round-6 build (commit fb67bbda); reports in the git-ignored
+BLIND_PANEL_REVIEW_ROUND7.md. Verdicts: R1, R2, R4, R7 PASS; R3, R5, R6 FAIL with 4 distinct majors, all fixed:
+- R3-001: the registers (S10, T4, T5, T12(f)) now list on paper that the alternatives of 7.4(ii) can be taken with
+  positive weights and memories in (0, r-bar]; the target at theta = 0 is filed under (i).
+- R5-001: only the foreign response changes sign under first differencing; the dealers' stays negative (-0.0225 at
+  baseline, -0.553 first-differenced; p1_dev_checks_results.json).
+- R5-002 / R6-002: Proposition S15.1 separates securities only with common kappa_0, d_kappa and K_rem; otherwise the
+  normalized change does; proof restated across two securities.
+- R6-001: Section 9 no longer says prices certify only instruments with smooth incidence; it says the cut and a small
+  charge are certified at a cost free of the spacing, halts are not, and exit taxes and caps not to accuracy of order
+  Delta-eta (Theorem 7.8).
+Minors fixed: registers (thm73iv_nonvacuous in T5, a < S for 7.2(i), the 6.2 law step, S9.1 extended losses and
+price-contingent rules, cost invariance on R^K, the post-cut root and (2K-2)! constant of p1_eqcut_iii, the conformal
+certificate proved, turnover orthogonality on paper); T6 rows 10 and 12; audit dates; |D-hat - D| <= ...; continuation
+of the lower root; Section 2.5 inspection games; S9(b) tagging formula; Theorem 4.1 cited for labels; S20 and Section
+7.8 cross-references; Table 2 depth rule with its +5 offset. Not changed: the Grabovsky-Hovsepyan page range (Crossref
+gives 140-171, as printed); Table 2's 2,300 years (2.22e8 / 98,280 = 2,259, rounded as printed); Theorem 7.3(iv)'s
+1 - 3 beta (weaker than proved, true).
