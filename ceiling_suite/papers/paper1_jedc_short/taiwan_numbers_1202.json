@@ -110,7 +110,7 @@
   },
   {
    "doc": "main",
-   "text": "Aggregate dealers ($w_D = -0.022$) mix warrant hedging with proprietary accounts (the dealers' proprietary-account series, $\\hat w = +0.00295$, $95\\%$ interval $[-0.00031, 0.00677]$, which contains zero).",
+   "text": "Aggregate dealers ($w_D = -0.022$) mix warrant hedging with proprietary accounts (for the dealers' proprietary-account series alone, $\\hat w = +0.00295$, with a $95\\%$ interval $[-0.00031, 0.00677]$ that contains zero)",
    "values": [
     "M:runs/primary/theta/w[2]",
     "M:runs/dealer_own_account/theta/w[2]",
@@ -288,11 +288,9 @@
   },
   {
    "doc": "main",
-   "text": "power minus size at most $0.33$ ($0.31$ when the rate is applied to the $242{,}234$ tagged rows, those with a complete filtered history for all three classes, rather than to all stock-days); for prices the bound is $4.8 \\times 10^{-4}$.",
+   "text": "power minus size at most $0.33$; for prices the bound is $4.8 \\times 10^{-4}$.",
    "values": [
     "=sqrt(v('M:runs/primary/Q1/tag_rate_per_stock_day') * v('M:runs/primary/records/pooled_stock_days') / 2)",
-    "=sqrt(v('M:runs/primary/Q1/tag_rate_per_stock_day') * v('M:runs/primary/Q1/closest_single_memory_tags/rows') / 2)",
-    "M:runs/primary/Q1/closest_single_memory_tags/rows",
     "=sqrt(v('M:runs/primary/Q1/price_rate_per_stock_day') * v('M:runs/primary/records/pooled_stock_days') / 2)"
    ]
   },
@@ -307,17 +305,11 @@
   },
   {
    "doc": "main",
-   "text": "At $245.5$ trading days a year, that takes at least $2.7 \\times 10^9$ years of prices for one stock ($9.1 \\times 10^6$ years for 300 independent stocks; with the bootstrap interval of the price rate, $5 \\times 10^8$ to $6 \\times 10^{11}$ years for one stock), against $5{,}700$ years of tags ($19$ years for 300 stocks).",
+   "text": "At $245.5$ trading days a year, that takes at least $2.7 \\times 10^9$ years of prices for one stock, against $5{,}700$ years of tags.",
    "values": [
     "M:runs/primary/records/days_per_year",
     "=2 * (0.80 - 0.05) ** 2 / v('M:runs/primary/Q1/price_rate_per_stock_day') / v('M:runs/primary/records/days_per_year')",
-    "=2 * (0.80 - 0.05) ** 2 / v('M:runs/primary/Q1/price_rate_per_stock_day') / v('M:runs/primary/records/days_per_year') / v('M:runs/primary/records/n_stocks')",
-    "M:runs/primary/records/n_stocks",
-    "=2 * (0.80 - 0.05) ** 2 / v('RI:ci95/price_rate[1]') / v('M:runs/primary/records/days_per_year')",
-    "=2 * (0.80 - 0.05) ** 2 / v('RI:ci95/price_rate[0]') / v('M:runs/primary/records/days_per_year')",
-    "=2 * (0.80 - 0.05) ** 2 / v('M:runs/primary/Q1/tag_rate_per_stock_day') / v('M:runs/primary/records/days_per_year')~2",
-    "=2 * (0.80 - 0.05) ** 2 / v('M:runs/primary/Q1/tag_rate_per_stock_day') / v('M:runs/primary/records/days_per_year') / v('M:runs/primary/records/n_stocks')",
-    "M:runs/primary/records/n_stocks"
+    "=2 * (0.80 - 0.05) ** 2 / v('M:runs/primary/Q1/tag_rate_per_stock_day') / v('M:runs/primary/records/days_per_year')~2"
    ]
   },
   {
@@ -332,7 +324,7 @@
   },
   {
    "doc": "main",
-   "text": "(nonnegative weights, memories in $[0, 0.99]$), the compositions the panel cannot tell apart (whole-panel divergence at most $0.02$ nats; Section~\\ref{S-app:barrier}) imply foreign contributions from $0$ to $0.0018$ (on the panel of Table~\\ref{tab:taiwan}; Table~\\ref{S-tab:p1m_sensitivity} reports the re-extracted panel), while a uniform cut removes $0.0016$ to $0.0018$.",
+   "text": "(nonnegative weights, memories in $[0, 0.99]$), the compositions the panel cannot tell apart (whole-panel divergence at most $0.02$ nats; Section~\\ref{S-app:barrier}) imply foreign contributions from $0$ to $0.0018$, while removing all feedback takes off $0.0016$ to $0.0018$.",
    "values": [
     "@P1MA1:r′_c ∈ [0, 0.99]",
     "@P1MA1:r′_c ∈ [0, 0.99]",
@@ -345,10 +337,11 @@
   },
   {
    "doc": "main",
-   "text": "the range widens to $[0, 0.028]$, the cap on each class's contribution.",
+   "text": "the range widens to $[0, 0.028]$, the cap the search puts on each class's contribution ($1 - \\sum_j \\hat a_j$",
    "values": [
     "A1A:configs/T_g0.00_primary_panel/H_Foreign/min",
-    "A1A:configs/T_g0.00_primary_panel/H_Foreign/max"
+    "A1A:configs/T_g0.00_primary_panel/H_Foreign/max",
+    "=v('A1A:configs/T_g0.00_primary_panel/hbar') + v('M:runs/primary/bootstrap/ci/sum_a/est')"
    ]
   },
   {
@@ -384,11 +377,10 @@
   },
   {
    "doc": "main",
-   "text": "Per stock-day, tags carry $6.4 \\times 10^{5}$ times the information of prices with price-limit days excluded and $4.4 \\times 10^{6}$ times under first differencing ($4.8 \\times 10^{5}$ in that table's re-extracted baseline).",
+   "text": "Per stock-day, tags carry $6.4 \\times 10^{5}$ times the information of prices with price-limit days excluded and $4.4 \\times 10^{6}$ times under first differencing.",
    "values": [
     "DEV:specs/limit_excluded/Q1/information_ratio_tags_to_prices",
-    "DEV:specs/first_differenced/Q1/information_ratio_tags_to_prices",
-    "DEV:specs/baseline/Q1/information_ratio_tags_to_prices"
+    "DEV:specs/first_differenced/Q1/information_ratio_tags_to_prices"
    ]
   },
   {
@@ -447,28 +439,33 @@
   },
   {
    "doc": "main",
-   "text": "the price deviation worsens out-of-sample forecasts of investment-trust flow ($\\bar R^2_{\\mathrm{OOS}} = -0.0493$, $[-0.0950, -0.0114]$) and does not improve those of dealers' own flow ($\\bar R^2_{\\mathrm{OOS}} = -0.0025$).",
+   "text": "the price deviation worsens out-of-sample forecasts of investment-trust flow ($\\bar R^2_{\\mathrm{OOS}} = -0.0493$, $[-0.0950, -0.0114]$) and does not improve those of dealers' own flow ($\\bar R^2_{\\mathrm{OOS}} = -0.0025$, $[-0.0055, 0.0008]$).",
    "values": [
     "HO:diagnostics/S1/by_class/Trust/D",
     "HO:diagnostics/S1/by_class/Trust/ci95[0]",
     "HO:diagnostics/S1/by_class/Trust/ci95[1]",
-    "HO:diagnostics/S1/by_class/DealerOwn/D"
+    "HO:diagnostics/S1/by_class/DealerOwn/D",
+    "HO:diagnostics/S1/by_class/DealerOwn/ci95[0]",
+    "HO:diagnostics/S1/by_class/DealerOwn/ci95[1]"
    ]
   },
   {
    "doc": "main",
-   "text": "their expected values are $0.0038$ and $-0.0011$.",
+   "text": "their expected values are $0.0038$ and $-0.0011$ (the same with $4$ and with $200$ simulated panels)",
    "values": [
     "PW:power_at_estimate/E_D",
-    "PW:power_at_estimate/E_D_rc"
+    "PW:power_at_estimate/E_D_rc",
+    "PW:reps",
+    "PW2:panels_per_lambda"
    ]
   },
   {
    "doc": "main",
-   "text": "At the realized standard errors ($0.011$ and $0.012$), their power was therefore about $10\\%$ and $4\\%$.",
+   "text": "At the realized standard errors ($0.011$ and $0.012$), their one-sided $5\\%$ power was therefore about $10\\%$ and $4\\%$.",
    "values": [
     "PW:power_at_estimate/D_se_from_ci",
     "PW:observed/D_rc_se_from_ci",
+    "=100 * v('SPEC:primary/alpha_one_sided')",
     "=100 * v('PW:power_at_estimate/primary_power_one_sided_5pct')",
     "=100 * v('PW:power_at_estimate/check_power_one_sided_5pct')"
    ]
@@ -1072,19 +1069,6 @@
   },
   {
    "doc": "main",
-   "text": "the per-stock foreign persistence estimates lie outside $(-1, 1)$ for $286$ of $293$ stocks (median $2.54$, interquartile range $[-5.54, 6.69]$)",
-   "values": [
-    "#the stationary range (-1, 1) of a persistence",
-    "#the stationary range (-1, 1) of a persistence",
-    "HO:diagnostics/S3/n_excluded_abs_r_ge_1",
-    "HO:diagnostics/S2/Foreign/eval/n_stocks",
-    "HO:diagnostics/S2/Foreign/eval/r_median",
-    "HO:diagnostics/S2/Foreign/eval/r_iqr[0]",
-    "HO:diagnostics/S2/Foreign/eval/r_iqr[1]"
-   ]
-  },
-  {
-   "doc": "main",
    "text": "By calendar year the gain meets the registered criterion in 2019, 2020 and 2021, and not in 2022 ($0.0141$) or 2023 ($-0.0158$).",
    "values": [
     "#calendar year (result key 2019, verdict supportive)",
@@ -1113,7 +1097,7 @@
   },
   {
    "doc": "main",
-   "text": "The registered premise has same-day flows ($d = 0$), the calibration $d = 1$, and the forecast design fits either. With same-day timing, which also picks up the day's own price impact, feedback contributes $0.0032$ (foreign $0.0023$, information ratio $3.5 \\times 10^{5}$",
+   "text": "The registered premise has same-day flows (a lag $d = 0$ of the flow response), the calibration $d = 1$, and the forecast design fits either. With same-day timing, which also picks up the day's own price impact, feedback contributes $0.0032$ (foreign $0.0023$, information ratio $3.5 \\times 10^{5}$",
    "values": [
     "M:runs/same_day_timing/delay",
     "#timing of the calibration d = 1",
@@ -1138,21 +1122,14 @@
   },
   {
    "doc": "main",
-   "text": "In the same simulation ($4$ panels per value; $3.0$ with $200$ panels) feedback $2.9$ times the estimate reproduces the observed gain. The check's expected value levels off near $0.017$, just above the upper end of its $95\\%$ interval ($0.0165$) and below its $80\\%$-power level ($0.031$) up to $10$ times the estimate, so it has less than $80\\%$ power against feedback up to $10$ times the estimate and does not separate reverse causality from feedback on the level of $x$, though its observed upper bound lies below the expected value for feedback above about $8.4$ times it",
+   "text": "In the same simulation feedback $2.9$ times the estimate ($3.0$ with $200$ panels per value instead of $4$) reproduces the observed gain. The check has less than $80\\%$ power against feedback up to $10$ times the estimate",
    "values": [
-    "PW:reps",
+    "PW:power_at_estimate/lambda_matching_observed_D",
     "PW2:lambda_matching_observed_D",
     "PW2:panels_per_lambda",
-    "PW:power_at_estimate/lambda_matching_observed_D",
-    "=max(g['E_D_rc'] for g in raw('PW:grid'))",
-    "#confidence level of the interval (95%)",
-    "PW:observed/D_rc_ci95[1]",
+    "PW:reps",
     "#power level (80%)",
-    "PW:observed/D_rc_mde80",
-    "=max(g['lambda'] for g in raw('PW:grid'))",
-    "#power level (80%)",
-    "=max(g['lambda'] for g in raw('PW:grid'))",
-    "PW:lambda_at_upper95"
+    "=max(g['lambda'] for g in raw('PW:grid'))"
    ]
   },
   {
@@ -1166,20 +1143,15 @@
   },
   {
    "doc": "main",
-   "text": "The calibration protocol was written on 21~November 2026, after the holdout readout of 8~November; the equal-impact Wald test and the decoupled-memory check are not registered. Table~\\ref{tab:taiwan} and the plug-in ratio use that run's panel ($270{,}060$ stock-days), the parameter bootstrap of the information ratio and Table~\\ref{S-tab:p1m_sensitivity} the panel re-extracted with the later code ($269{,}967$).",
+   "text": "follow a protocol fixed before their run but written on 21~November 2026, after the holdout readout of 8~November and after the 2013--2016 files were first downloaded; it is not a registration, and the equal-impact Wald test and the decoupled-memory check are outside it. Table~\\ref{tab:taiwan} and the plug-in ratio use the panel of the protocol's run ($270{,}060$ stock-days), the parameter bootstrap of the information ratio and Table~\\ref{S-tab:p1m_sensitivity} the panel re-extracted with the later code ($269{,}967$).",
    "values": [
     "#date the protocol was written (21 November 2026)",
     "#year",
     "#date of the holdout readout (8 November 2026)",
+    "=int(raw('M:period[0]')[:4])",
+    "=int(raw('M:period[1]')[:4])",
     "M:runs/primary/records/pooled_stock_days",
     "DEV:specs/baseline/records/pooled_stock_days"
-   ]
-  },
-  {
-   "doc": "main",
-   "text": "as they do in the fit period (median $1.32$)",
-   "values": [
-    "HO:diagnostics/S2/Foreign/fit/r_median"
    ]
   },
   {
@@ -1199,20 +1171,43 @@
   },
   {
    "doc": "main",
-   "text": "its mean is negative while $67.6\\%$ of stocks have a positive value (median $0.0118$)",
-   "values": [
-    "=100 * v('HR:reverse_causality/share_stocks_positive')",
-    "HR:reverse_causality/median_d_descriptive"
-   ]
-  },
-  {
-   "doc": "main",
-   "text": "with AR(2) errors the foreign rule is $(0.70, 0.094)$ at the better of two local fits, and the foreign contribution $0.0012$ at the impact of Table~\\ref{tab:taiwan}.",
+   "text": "with AR(2) errors the foreign rule is $(0.70, 0.094)$ at the better of two local fits, and the foreign contribution $0.0012$ at the impact of Table~\\ref{tab:taiwan};",
    "values": [
     "#order of the error autoregression",
     "RA:classes/Foreign/ar2_errors/minima[0]/theta[0]",
     "RA:classes/Foreign/ar2_errors/minima[0]/theta[1]",
     "=v('M:runs/primary/theta/kappa') * v('RA:classes/Foreign/ar2_errors/minima[0]/theta[1]') / (1 - v('RA:classes/Foreign/ar2_errors/minima[0]/theta[0]'))"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "(they are roughly $6$ to $27$ times as wide as independent sampling of an autoregressive coefficient would give)",
+   "values": [
+    "=min((v('M:runs/primary/bootstrap/ci/%s/ci95[1]' % k) - v('M:runs/primary/bootstrap/ci/%s/ci95[0]' % k)) / (2 * 1.959964) / sqrt((1 - v('M:runs/primary/bootstrap/ci/%s/est' % k) ** 2) / v('M:runs/primary/equations/Foreign/rows')) for k in ('r_Foreign', 'r_Trust', 'r_Dealers'))",
+    "=max((v('M:runs/primary/bootstrap/ci/%s/ci95[1]' % k) - v('M:runs/primary/bootstrap/ci/%s/ci95[0]' % k)) / (2 * 1.959964) / sqrt((1 - v('M:runs/primary/bootstrap/ci/%s/est' % k) ** 2) / v('M:runs/primary/equations/Foreign/rows')) for k in ('r_Foreign', 'r_Trust', 'r_Dealers'))"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "the primary class is Foreign (foreign investors and foreign dealers; $284$ stocks qualify).",
+   "values": [
+    "HR:primary_block20/n_stocks"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "Coefficients are fitted per stock on the $1{,}000$ trading days before the holdout and held fixed",
+   "values": [
+    "HO:n_days/fit_origins"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "The verdict is supportive if the one-sided bootstrap $p$ is below $0.05$ and the $95\\%$ interval lies above zero; the smallest effect of interest is $0.0035$.",
+   "values": [
+    "SPEC:primary/alpha_one_sided",
+    "#confidence level of the interval (95%)",
+    "SPEC:primary/D_star"
    ]
   }
  ]

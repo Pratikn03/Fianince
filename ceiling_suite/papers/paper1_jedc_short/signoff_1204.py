@@ -37,6 +37,10 @@ AUTHORS_CHECKED_1204 = True  # the first author's approval in the session of 5 D
 # PDF "with all minor and mjor fixed"; the same auto sign-off applies. The new post hoc results of this round (rule
 # residual autocorrelation, the 200-panel power run, the cause of the two 20-record runs) are labelled post hoc in the
 # text.
+# Round 13 (panel15_1206, 6 Dec 2026): the first author asked for another blind round on the paper, with one reviewer on
+# length ("make one reviewr dedicate on page amoubnt how can we reduce"); the same auto sign-off applies. This round
+# adds no result. One printed figure is new arithmetic from development results (bootstrap intervals 6 to 27 times as
+# wide as independent sampling would give), checked by verify_taiwan_numbers.py against p1m_results.json.
 
 APPROVAL_OLD = r"All authors approved the final manuscript."
 APPROVAL_NEW = (r"All authors approved the manuscript of 3~December 2026; approval of the material of 4~December "

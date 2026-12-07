@@ -2461,3 +2461,58 @@ author's line is removed; no acknowledgment is added) and the cover of the Lean 
 print no names and are made from the text before this pass. Reference entries of other working papers keep the author
 lists those papers carry. README.md, CITATION.cff and the review records are not changed by this pass.
 
+
+## 6 December 2026: blind panel, round 13 (panel15_1206.py)
+
+Seven AI reviewers. Six read only the 40-page main text of commit 1814da8b; the seventh read the whole 227-page file
+for length only. Verdicts: R1, R2, R3, R4 and R6 PASS, R5 FAIL with one major; 1 major and 117 minors in all, several
+raised by more than one reviewer. AI reviews are not independent review. The reports are kept out of the public
+repository (BLIND_PANEL_REVIEW_ROUND13.md).
+
+**Major, fixed.** R5-001: the introduction said that two cited papers measure algorithmic activity "from public
+message data". One uses NYSE system order data and the other Nasdaq's public ITCH feed; the sentence now says so.
+
+**Minors fixed in panel15_1206 (main text only; no theorem changes its content).**
+- Definitions and qualifiers: the date of the feedback flow and its link to the inventory economy (R1-001); zero
+  memory as the limit eta = 1 (R1-002); positive populations (R1-004, R3-001); the public history and F_t against
+  v-bar (R1-005); reused symbols Y_t, H_t, F(D) (R1-006); "minimal identifying functional" defined once (R1-008); the
+  exact low-impact root in Theorem 5.1(ii) with its approximation (R1-009); the effective budget (R1-010);
+  transmission zeros (R1-012); the autoregressive form in Theorem 5.4(iii) (R1-013); quantifiers of Theorem 5.4(iv)
+  (R1-014); the two uses of sigma^2 and the margin symbol of Section 6.3 (R2-011); one error threshold, "at most 1/4"
+  (R2-012); what Theorem 6.2 needs kappa for (R2-013); tap records against impulse responses in Theorem 7.5 (R2-001,
+  R3-002); the monitoring level, the value V* and the exact order in Theorem 7.7 (R3-004 to R3-006); welfare in
+  Proposition 7.6 (R3-003).
+- Pointers made to agree: the parametric rate is Proposition S10.2 and the extra logarithm Theorem S10.1(i) (R6-001,
+  R6-002); the class-report tests are in Section S18(a) and Table T3 (R4-016); the sources of Theorem 7.1 (R6-009,
+  R6-010); the Fisher range of Section 7.5 with its lag depths (R2-009, R3-017).
+- Section 8: budget contributions compared in place of shares, and the path-dependent "three quarters" attribution
+  removed (R4-002, R4-005); what the tag rate measures (R4-003); conversions that assume independent stocks removed
+  from the item and the dependence stated in the third qualification, where the bootstrap intervals of Table 4 are 6
+  to 27 times as wide as independent sampling of an autoregressive coefficient would give (R4-004; arithmetic from
+  p1m_results.json, checked by verify_taiwan_numbers.py); the cap of the search and "removing all feedback" (R4-006);
+  the halt conditional on the rules of Table 4 (R4-007); the serial-correlation caveat in the caption of Table 4 and
+  the information ratio not recomputed under AR(2) errors (R4-008); the status of the calibration protocol (R4-009);
+  the terms of the registered test, its primary class, fit period, criterion and smallest effect (R4-010, R4-011);
+  the level of the power figures (R4-012); which reading of the holdout stands (R4-013); a class-report tally that
+  can be rebuilt from the text (R4-015); the range of the information ratio with its sources (R4-001).
+- Wording (R5-002, R5-006, R5-007, R6-004 to R6-035 as listed in the pass).
+
+**Moved.** The simulation after Theorem 6.2 illustrates the estimator and tests no rate (R2-006). It is now in
+Supplement Section S7; the main text keeps one sentence.
+
+**Main text at 40 pages.** The additions are paid for by cuts of sentences printed elsewhere (R6 Part B: C-01, C-04
+to C-07, C-09, C-11, C-14, C-16 to C-19, C-22 to C-26, C-28, C-30 to C-38, C-40 to C-44, in whole or in part). Each
+entry of the pass names the place where the statement stays. Removed with them: the row count 242,234 and its bound
+0.31, the per-stock persistence detail of the holdout (in Table S9), and the 300-stock year conversions.
+
+**Length (R7).** The file is 227 pages: 40 main, 99 supplement, 88 appendix. R7's plans: A, about 182 pages, moves
+Section T5 and Tables T4 and T5 to the replication archive and removes restated statements and second proofs; B,
+about 155, also moves extensions no main result uses to a companion file; C, about 127. None is applied: the choice
+is the authors'.
+
+**Open, with the reason.**
+- R6-021: Figure 1's legend is unchanged (it needs the figure regenerated). R6-022: Table 2 keeps its rows and float.
+- R6-036: the abstract is 258 words; the journal's limit was not checked.
+- R6-037: no corresponding author is marked. R6-038: the reference list keeps its mixed formatting.
+- R3-007: "common reference law" is replaced in Theorem 7.8; Proposition S20.1(iii) keeps the phrase.
+- The open items of round 12 stay open.
