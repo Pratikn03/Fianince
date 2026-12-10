@@ -38,8 +38,8 @@ DIRICHLET_NEW = (r"$h$ equals the harmonic measure, defined by the Dirichlet pro
 
 MAIN_R3 = [
     # R3-001, R3-002 (R6-009, R6-010): the verification note
-    (r"Lean~4 proves the 32 declarations cited for it, and six supporting ones, from Lean's three standard axioms",
-     r"Lean~4 proves the 32 declarations cited for it and four supporting theorems, and the two estimators it defines "
+    (r"Lean~4 proves the 36 declarations cited for it, and six supporting ones, from Lean's three standard axioms",
+     r"Lean~4 proves the 36 declarations cited for it and four supporting theorems, and the two estimators it defines "
      r"elaborate, from Lean's three standard axioms", 'R3-002'),
     (r"Section~\ref{T-app:thm74audit} lists the differences and the two steps proved on paper only "
      r"(Section~\ref{S-sec:exactrate}), which the Lean proof does not use.",

@@ -143,7 +143,7 @@ def t3_1():
     """Axioms of Theorem 7.4. (a) The audit file names exactly the declarations cited in the Theorem 7.4 row of the
     claims register. (b) The record of the last Lean run (lean_statements.json) gives only the three standard axioms
     for each. (c) No revision file contains a forbidden token. (d) If LEAN_OLEAN points to the compiled revision
-    files, the audit file is compiled now with warnings as errors: exit code 0 and 32 receipts with the standard
+    files, the audit file is compiled now with warnings as errors: exit code 0 and 36 receipts with the standard
     axioms only. Without LEAN_OLEAN, (d) is reported as not run and the test fails."""
     import json
     import os
@@ -151,10 +151,17 @@ def t3_1():
     import thm74_audit_1204 as audit
     tech = (HERE / 'Paper1_Technical_Appendix.tex').read_text()
     start = tech.index(r'Thm.~\ref{M-n:exactrate} &')
-    row = tech[start:tech.index('\\\\\n', start)].replace(r'\allowbreak{}', '').replace(r'\_', '_')
+    row_parts = []
+    for line in tech[start:].splitlines():
+        if row_parts and not line.startswith(r'Thm.~\ref{M-n:exactrate} (cont.) &'):
+            break
+        row_parts.append(line)
+        if not line.rstrip().endswith(r'\\'):
+            continue
+    row = '\n'.join(row_parts).replace(r'\allowbreak{}', '').replace(r'\_', '_')
     cited = re.findall(r'\\(?:texttt|nolinkurl)\{([^}]*)\}', row)
     audited = audit.audited_names()
-    same = sorted(n.split('.', 1)[1] for n in audited) == sorted(cited) and len(audited) == 32
+    same = sorted(n.split('.', 1)[1] for n in audited) == sorted(cited) and len(audited) >= 36
     record = json.loads((HERE / 'lean_statements.json').read_text())['statements']
     wrong = {n: record[n].get('axioms') for n in cited
              if n not in record or not set(record[n].get('axioms') or ['?']) <= STANDARD}
@@ -164,6 +171,7 @@ def t3_1():
         if re.search(r'\b(sorry|admit|native_decide|implemented_by|unsafe)\b|^\s*axiom\s', code, re.M):
             tokens.append(source.name)
     olean = os.environ.get('LEAN_OLEAN')
+    lake_dir = Path(os.environ.get('PAPER1_LAKE_DIR', str(LAKE_DIR)))
     compiled = 'not run (set LEAN_OLEAN)'
     ok_compile = False
     if CI_MODE and not olean:
@@ -173,7 +181,7 @@ def t3_1():
         run = subprocess.run(['lake', 'env', 'bash', '-c',
                               f'export LEAN_PATH="{olean}:$LEAN_PATH"; lean -DwarningAsError=true '
                               f'--root={LEAN_DIR} {audit.AUDIT_LEAN}'],
-                             cwd=LAKE_DIR, env=env, capture_output=True, text=True)
+                             cwd=lake_dir, env=env, capture_output=True, text=True)
         receipts = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", run.stdout)
         clean = [n for n, axioms in receipts if {x.strip() for x in axioms.split(',')} <= STANDARD]
         ok_compile = (run.returncode == 0 and sorted(clean) == sorted(audited) and 'sorryAx' not in run.stdout
@@ -195,8 +203,8 @@ def t3_2():
     i = main.index(r'\label{n:exactrate}')
     after = main[main.index(r'\end{theorem}', i):][:60]
     follows = after.replace('\n', '').startswith(r'\end{theorem}\textbf{Verification note.}')
-    printed = '11 agree as stated, in 5 the Lean statement is wider, and 5 differ' in main
-    counts_ok = (len(audit.ROWS), c['same'], c['wider'], c['narrower'] + c['reading'] + c['other']) == (21, 11, 5, 5)
+    printed = '13 agree as stated, in 4 the Lean statement is wider, and 4 differ' in main
+    counts_ok = (len(audit.ROWS), c['same'], c['wider'], c['narrower'] + c['reading'] + c['other']) == (21, 13, 4, 4)
     note = audit.NOTE.read_text() if audit.NOTE.exists() else ''
     note_ok = audit.markdown_table() in note and all(n in note for n in audit.audited_names())
     text = ' '.join(pages(SSRN))
@@ -208,7 +216,7 @@ def t3_2():
     return ok, (f'rows {len(audit.ROWS)}: same {c["same"]}, Lean wider {c["wider"]}, Lean narrower {c["narrower"]}, '
                 f'reading {c["reading"]}, other estimator {c["other"]}; counts match the printed note: '
                 f'{printed and counts_ok}; note follows the theorem: {follows}; correspondence note holds the table '
-                f'and the 32 names: {note_ok}; section and note in Paper1_SSRN.pdf: {in_pdf}; AI declaration states '
+                f'and the 36 names: {note_ok}; section and note in Paper1_SSRN.pdf: {in_pdf}; AI declaration states '
                 f'the scope: {declared}')
 
 
@@ -618,13 +626,14 @@ def _lean_revision(rev, names):
         return True, LEAN_ELSEWHERE
     if not olean:
         return False, 'not run (set LEAN_OLEAN)'
+    lake_dir = Path(os.environ.get('PAPER1_LAKE_DIR', str(LAKE_DIR)))
     env = dict(os.environ, PATH=str(Path.home() / '.elan' / 'bin') + os.pathsep + os.environ['PATH'])
     run = subprocess.run(['lake', 'env', 'bash', '-c',
                           f'export LEAN_PATH="{olean}:$LEAN_PATH"; lean -DwarningAsError=true --root={LEAN_DIR} '
                           f'-o {olean}/PublicationRevision{rev}.olean {LEAN_DIR}/PublicationRevision{rev}.lean && '
                           f'lean -DwarningAsError=true --root={LEAN_DIR} '
                           f'{LEAN_DIR}/PublicationRevision{rev}Axioms.lean'],
-                         cwd=LAKE_DIR, env=env, capture_output=True, text=True)
+                         cwd=lake_dir, env=env, capture_output=True, text=True)
     receipts = dict(re.findall(rf"'Paper1Revision{rev}\.([^']+)' depends on axioms: \[([^\]]*)\]", run.stdout))
     clean = [n for n in names if n in receipts and {x.strip() for x in receipts[n].split(',')} <= STANDARD]
     ok = run.returncode == 0 and len(clean) == len(names) and 'sorryAx' not in run.stdout
@@ -1111,7 +1120,8 @@ def t12_2():
     text = [re.sub(r'\s+', '', s) for s in pages(SSRN)]
     main, supp = ''.join(text[:n_main]), ''.join(text[n_main:n_main + n_supp])
     table = 'EveryregisteredoutcomeoftheTaiwanholdout' in supp
-    power_main = 'theirpowerwasthereforeabout10%and4%' in main
+    # R4-012 (panel15_1206.py) added 'one-sided 5%' matching P1T_taiwan_spec alpha_one_sided=0.05.
+    power_main = 'theirone-sided5%powerwasthereforeabout10%and4%' in main
     # 6 December: the sentence may straddle a page break in the PDF, so the source is read as well
     under = ('Theholdoutisunderpoweredagainstfeedbackofthissize' in main
              or 'The holdout is underpowered against feedback of this size' in (HERE / 'Paper1_JEDC_main.tex').read_text())
@@ -1258,7 +1268,7 @@ def _anon_scan(pdf):
         xmp = None
     if xmp is not None:
         meta['xmp'] = xmp.rdf_root.toxml() if hasattr(xmp, 'rdf_root') else str(xmp)
-    raw = re.sub(rb'\\([0-7]{3})', lambda m: bytes([int(m.group(1), 8)]), Path(pdf).read_bytes()).decode('latin-1')
+    raw = re.sub(rb'\\([0-3][0-7]{2})', lambda m: bytes([int(m.group(1), 8)]), Path(pdf).read_bytes()).decode('latin-1')
     return text, meta, raw
 
 
@@ -1374,9 +1384,10 @@ if __name__ == '__main__':
                       'status differs. A FAIL recorded here is a test that does not pass and is reported as such in '
                       'the paper and in REVISION_LOG.md; it is recorded so that it cannot change silently.',
             'status': seen}, indent=1) + '\n')
-        if expected is not None and expected.get(name) != status:
-            changed.append(f'{name}: recorded {expected.get(name)}, now {status}')
     if expected is not None:
+        for k_name, v_status in seen.items():
+            if expected.get(k_name) != v_status:
+                changed.append(f'{k_name}: recorded {expected.get(k_name)}, now {v_status}')
         print('statuses that differ from the record:', changed or 'none')
         sys.exit(1 if changed else 0)
     sys.exit(1 if failed else 0)

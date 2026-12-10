@@ -1,0 +1,15 @@
+import PublicationRevision80
+
+#print axioms Paper1Revision80.exists_optimal_real
+#print axioms Paper1Revision80.crowding_of_optimal_real
+#print axioms Paper1Revision80.recordvalue_ii_real
+#print axioms Paper1Revision80.recordvalue_iii_real_strict
+#print axioms Paper1Revision80.recordvalue_iii_real_choice
+#print axioms Paper1Revision80.shift_and_balance_measure
+#print axioms Paper1Revision80.effective_pair_two_moment
+#print axioms Paper1Revision80.band_pair_alternatives
+#print axioms Paper1Revision80.cauchy_stieltjes_diff_bound
+#print axioms Paper1Revision80.main_theorem_7_4_ii_band
+#print axioms Paper1Revision80.main_theorem_7_4_ii_band_unconditional
+#print axioms Paper1Revision80.main_theorem_7_4_ii_harmonic_band
+#print axioms Paper1Revision80.main_theorem_7_4_ii_band_example

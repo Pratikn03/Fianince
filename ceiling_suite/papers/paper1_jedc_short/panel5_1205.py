@@ -110,9 +110,9 @@ TECH = [
 
 # ------------------------------------------------------------------- round 4, batch B: R1, R2 and register items -----
 MAIN_B = [
-    # 29 -> 32 declarations (R3-003: the register row now cites the Revision 79 declarations and the Lemma A certificate)
-    (r"Lean~4 proves 29 declarations for it", r"Lean~4 proves 32 declarations for it", 'R3-003 count'),
-    (r"compiled the 29 Lean declarations cited for it", r"compiled the 32 Lean declarations cited for it", 'R3-003 count AI'),
+    # 29 -> 36 declarations (R3-003: the register row cites Revision 79, Revision 80 and the Lemma A certificate)
+    (r"Lean~4 proves 29 declarations for it", r"Lean~4 proves 36 declarations for it", 'R3-003 count'),
+    (r"compiled the 29 Lean declarations cited for it", r"compiled the 36 Lean declarations cited for it", 'R3-003 count AI'),
     # R2-002: a stability margin uniform in the spacing
     (r"a ceiling $\bar s \in (a, 1)$ in a positive, stable market.",
      r"a ceiling $\bar s \in (a, 1)$ in a positive market whose feedback budget is at most $1 - \mathfrak{m}$ for a "
@@ -305,8 +305,8 @@ SUPP_B = [
 
 TECH_B = [
     # R4-005: Table T6 also cites supporting declarations; their axioms
-    (r"names the 32 declarations of that row and prints the axioms each",
-     r"names the 32 declarations of that row and prints the axioms each", 'R4-005 anchor'),
+    (r"names the 36 declarations of that row and prints the axioms each",
+     r"names the 36 declarations of that row and prints the axioms each", 'R4-005 anchor'),
 ]
 
 

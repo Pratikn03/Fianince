@@ -63,7 +63,8 @@ def pub_declarations():
     return out
 
 
-FRESH_OLEANS = ROOT.parent / 'leanbuild/fresh/olean'
+FRESH_OLEANS = Path(os.environ['LEAN_OLEAN']) if os.environ.get('LEAN_OLEAN') else ROOT.parent / 'leanbuild/fresh/olean'
+LAKE_DIR = Path(os.environ['PAPER1_LAKE_DIR']) if os.environ.get('PAPER1_LAKE_DIR') else LEAN
 
 
 def pub_closure(f):
@@ -104,7 +105,7 @@ def elaborate(f, ns, names):
             path.write_text(f'import {f.stem}' + checks)
             r = subprocess.run(
                 ['lake', 'env', 'bash', '-e', '-c', 'export LEAN_PATH="$1:$LEAN_PATH"; lean "$2"', 'lean-statements',
-                 str(FRESH_OLEANS), str(path)], cwd=LEAN, capture_output=True, text=True, timeout=1800, env=env)
+                 str(FRESH_OLEANS), str(path)], cwd=LAKE_DIR, capture_output=True, text=True, timeout=1800, env=env)
     else:
         src = f.read_text() + checks
         dependencies = pub_closure(f)  # transitive, in build order
@@ -114,16 +115,20 @@ def elaborate(f, ns, names):
             r = subprocess.run(
                 ['lake', 'env', 'bash', '-e', '-c', r'''proof_dir=$1
 shift
+fresh_dir=$1
+shift
 source_file=$1
 shift
 pub=$1
 shift
-export LEAN_PATH="$proof_dir:$LEAN_PATH"
+export LEAN_PATH="$proof_dir:$fresh_dir:$LEAN_PATH"
 for dep in "$@"; do
-    lean --root="$pub" -o "$proof_dir/$dep.olean" "$pub/$dep.lean"
+    if [ ! -f "$fresh_dir/$dep.olean" ]; then
+        lean --root="$pub" -o "$proof_dir/$dep.olean" "$pub/$dep.lean"
+    fi
 done
-lean "$source_file"''', 'lean-statements', tmp, str(path), str(PUB), *dependencies],
-                cwd=LEAN, capture_output=True, text=True, timeout=1800, env=env)
+lean "$source_file"''', 'lean-statements', tmp, str(FRESH_OLEANS), str(path), str(PUB), *dependencies],
+                cwd=LAKE_DIR, capture_output=True, text=True, timeout=1800, env=env)
     out = r.stdout
     res = {}
     for n in names:

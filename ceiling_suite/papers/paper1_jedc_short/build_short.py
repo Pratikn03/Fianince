@@ -12,6 +12,7 @@
 Run: python ceiling_suite/papers/paper1_jedc_short/build_short.py
 (The supplement reads ../paper1_note/paper1b_companion.aux; if a fresh clone lacks it, it is built first.)
 """
+import json
 import re
 import shutil
 import subprocess
@@ -560,6 +561,8 @@ def main():
     print('stage3 split:', stage3_1129.STATS)
     doc = make_short.flagship_1129.retitle(doc)
     tech_doc = make_short.flagship_1129.retitle(tech_doc)
+    import jedc_revision_v2
+    main_tex, doc, tech_doc = jedc_revision_v2.apply(main_tex, doc, tech_doc)
     import blind_1204  # Fix 14, second instruction: the named sources carry their identifiers inside \\ifanonymous ... \\fi
     import authors_1206  # author list of 6 December 2026 (two authors): the last pass on the named copies only
     (HERE / (MAIN + '.tex')).write_text(authors_1206.named(blind_1204.switch_named(main_tex, 'main'), 'main'))
@@ -577,7 +580,16 @@ def main():
     claims_no = re.search(r'\\newlabel\{tab:claims\}\{\{([^}]*)\}', aux).group(1)
     claims_start = tech_doc.index(r'\label{tab:claims_full}')
     claims_end = tech_doc.index(r'\end{longtable}', claims_start)
-    lean_names = make_short.revision_1128b.lean_names_of_claims(tech_doc[claims_start:claims_end])
+    claims_tex = tech_doc[claims_start:claims_end]
+    raw_claim_names = [
+        raw.replace('\\_', '_')
+        for raw in re.findall(r'\\(?:texttt|nolinkurl)\{([^}]*)\}', claims_tex.replace('\\allowbreak{}', ''))
+        if '_' in raw.replace('\\_', '_') and re.fullmatch(r"[A-Za-z0-9_']+", raw.replace('\\_', '_'))
+    ]
+    if make_short.revision_1128b.LST is None or any(nm not in make_short.revision_1128b.LST['statements'] for nm in raw_claim_names):
+        subprocess.run([sys.executable, str(HERE / 'lean_statements.py')], check=True)
+        make_short.revision_1128b.LST = json.loads((HERE / 'lean_statements.json').read_text())
+    lean_names = make_short.revision_1128b.lean_names_of_claims(claims_tex)
     lean_body = make_short.revision_1128b.lean_statement_section(lean_names)
     lean_doc = (r'''\documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}

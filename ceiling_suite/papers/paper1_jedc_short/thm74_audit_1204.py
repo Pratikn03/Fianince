@@ -20,7 +20,7 @@ NOTE = LEAN_DIR / 'PublicationRevisionTheorem74Audit_CORRESPONDENCE.md'
 
 # The four statements the table is read against, by part of the theorem.
 STATEMENTS = (('(i)', 'Paper1Revision34.uniform_finite_population_price_rate', 'PublicationRevision34.lean'),
-              ('(ii)', 'Paper1Revision50.main_theorem_7_4_ii_harmonic', 'PublicationRevision50.lean'),
+              ('(ii)', 'Paper1Revision80.main_theorem_7_4_ii_harmonic_band', 'PublicationRevision80.lean'),
               ('(iii), price record', 'Paper1Revision50.price_record_exact_rate_harmonic', 'PublicationRevision50.lean'),
               ('(iii), pricing-error record', 'Paper1Revision50.error_record_exact_rate_harmonic',
                'PublicationRevision50.lean'))
@@ -135,21 +135,20 @@ ROWS = (
      r'The Lean exponent is taken at the floor $f \ge \bar r + \mu$, so it is at least the printed '
      r'$\gamma(\bar r + \mu)$ (`search_floor_exponent_mono`) and the bound is no weaker. The target is the formula '
      r'of [[T73]](i).'),
-    ('II', 12, 'wider',
+    ('II', 12, 'same',
      r'$0 < \theta < 1$, and the population $M_0$ meets the hypotheses of [[T73]](iv) with positive margins '
      r'$\mu, \nu, \delta_1, \mathfrak{m} > 0$.',
-     r'`main_theorem_7_4_ii_harmonic`: $0 < \theta < 1$; $w_i > 0$ on the support (`hw0`); and `InCutClass` '
-     r'(`hcls`) with margins $\delta_1, \nu, \kappa_p, m > 0$. The class holds rows 2, 4, 6 and 7 for $M_0$ '
-     r'and adds $F(x; \theta) > 0$ for $x \in (z_0, 1]$, where $z_0 = D_\theta(M_0)$.',
-     r'`InCutClass` has no weight band (row 5). Its margins are the printed ones, with $\mu$ entering '
-     r'through the floor $f$ (row 6), and it also holds the margin $\kappa_p$ (row 14); '
-     r'$F > 0$ on $(z_0, 1]$ follows from the slope bound of row 7. The weight band of row 5 is not part of '
-     r'`InCutClass`.'),
+     r'`main_theorem_7_4_ii_harmonic_band`: $0 < \theta < 1$; and `InCutClassBand` '
+     r'(`hcls`) with weight band $[W_{\min}, W_{\max}]$, strictly positive weights on $(0, b]$, and margins '
+     r'$\delta_1, \nu, \kappa_p, m > 0$. `InCutClassBand` holds rows 2, 4, 5, 6 and 7 for $M_0$ and adds '
+     r'$F(x; \theta) > 0$ for $x \in (z_0, 1]$, where $z_0 = D_\theta(M_0)$.',
+     r'`InCutClassBand` includes the printed weight band of row 5 together with strictly positive weights on '
+     r'$(0, b]$. Its margins are the printed ones, with $\mu$ entering through the floor $f$ (row 6), and it also '
+     r'holds the margin $\kappa_p$ (row 14); $F > 0$ on $(z_0, 1]$ follows from the slope bound of row 7.'),
     ('II', 13, 'same',
      r'Its memory rates are not all equal to $\bar r$.',
-     r'Some group has $r_j < b$ (`hrj`), and some group has $r_i > 0$ (`hri`).',
-     r'`hrj` is the printed hypothesis. `hri` is implied by the model, in which every memory rate '
-     r'$r_i = 1 - \eta_i$ lies in $(0, 1)$; it would exclude only the limit population concentrated at memory $0$.'),
+     r'Some group has $r_{j_1} < b$ (`hrj`), and every group has $r_i \in (0, b]$ (part of `InCutClassBand`).',
+     r'`hrj` is the printed hypothesis; `InCutClassBand` places every memory rate $r_i = 1 - \eta_i$ in $(0, b]$.'),
     ('II', 14, 'same',
      r'For some $\kappa_p > 0$, $F(x; 1) \ge \kappa_p (x - D)$ on $[D, 1]$ (the pre-cut principal root is simple).',
      r'$\kappa_p (x - D) \le x - 1 + \kappa_-(x) S_M(x)$ for $x \in [D, 1]$, with $\kappa_p > 0$ (part of '
@@ -159,14 +158,17 @@ ROWS = (
      r"$Q'(D_\theta) \ne 0$, where $Q(D) = (1 - \bar a/D)\kappa_-(D)/(1 - D)$.",
      r'`hQ`: the derivative of `cutQ` at $z_0$ is not zero, where `cutQ` is $(1 - a/D)\,\kappa_-(D)/(1 - D)$.',
      r''),
-    ('II', 16, 'narrower',
-     r'For all large $T$ there are two finite populations, each within total variation $C(\log T)^{-4}$ of $M_0$.',
-     r'For every $T \ge T_0$ there are weights $w_+$ and $w_-$ on one finite set of atoms, with $\sum_k \lvert w_\pm(k) - w_0(k)\rvert \le C_{tv}/(\log T)^4$. Both are in `InCutClass` with the '
-     r'margins halved and the same pre-cut root $D$.',
-     r'The set need not contain the support of $M_0$, so the bound is not total variation to $M_0$; '
-     r'that the alternatives are built on a support containing it is argued on paper. The Lean alternatives may '
-     r'also put atoms at memory $0$ (the limit $\eta_i = 1$) and carry zero weights; that they can be taken in '
-     r'$(0, \bar r]$ with positive weights is argued on paper.'),
+    ('II', 16, 'same',
+     r'When $M_0$ is finitely supported on $(0, \bar r]$, for all large $T$ there are two finite admissible '
+     r'populations within total variation $C(\log T)^{-4}$ of $M_0$ (general Borel $M_0$ with a nonatomic part '
+     r'requires Borel alternatives in total variation; [[SEC]]).',
+     r'For every $T \ge T_0$ there is a finite support `Uset` containing `s0.image r0` with subsets `TP`, `TM` and '
+     r'weights $w_P, w_M$ on `(0, b]` (zero outside `TP`, `TM`) matching `refPush s0 w0 r0` in total variation up to '
+     r'$C_{tv}/(\log T)^4$ (`main_theorem_7_4_ii_harmonic_band` via `band_pair_alternatives`). Both `(TP, wP)` and '
+     r'`(TM, wM)` satisfy `InCutClassBand` with the weight band $[W_{\min}, W_{\max}]$, margins halved, and the same pre-cut root $D$.',
+     r'The alternatives are built by `shift_and_balance_measure` and `effective_pair_two_moment` on `(0, b]` with '
+     r'strictly positive weights on their supports `TP` and `TM`, genuine total variation to `refPush s0 w0 r0` '
+     r'on `Uset` containing `s0.image r0`, and total weight equal to $M_0$ inside $[W_{\min}, W_{\max}]$.'),
     ('II', 17, 'wider',
      r'Every estimator computed from the pricing-error record $x_0, \dots, x_T$ or the price record '
      r'$p_0, \dots, p_T$ errs by at least $c\,T^{-h(D_\theta)/2}(\log T)^{-5}$ with probability at least $1/12$ '
@@ -223,9 +225,7 @@ NOT_COVERED = (
     r"Kakutani's theorem (row 20).",
     r'The step from the model to the law of the record (row 3): Lean proves the pathwise reduced form of [[T54]](i); '
     r'the step from the recursion to the stationary Gaussian law of the record is argued on paper.',
-    r'The target at $\theta = 0$ (row 8), total variation to $M_0$ (row 16), that the alternatives of (ii) can be taken '
-    r'with positive weights and memories in $(0, \bar r]$ (row 16), and that they meet the weight band under which '
-    r'(iii) holds, which the claim that (ii) and (iii) together pin the exponent down needs.',
+    r'The target at $\theta = 0$ (row 8).',
     r'The match itself. It was made by reading the printed statement and the Lean statements side by side. Lean '
     r'checks each Lean statement, not this table.',
 )
@@ -269,7 +269,7 @@ def _md(text):
 def summary_tex():
     c = counts()
     w = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten',
-         11: 'eleven', 12: 'twelve', 21: 'twenty-one'}
+         11: 'eleven', 12: 'twelve', 13: 'thirteen', 21: 'twenty-one'}
     return (r'Each of the %s printed items has a Lean counterpart. %s agree as stated. In %s the Lean statement is '
             r'wider: it assumes less or proves more. In %s it is narrower: it assumes more or covers less. In %s Lean '
             r'proves the printed claim with a different estimator. A row counts as agreeing when the Lean statement adds '
@@ -280,7 +280,7 @@ def summary_tex():
 def tex_section():
     """The section of the Technical Appendix (placed before its reference list)."""
     names = audited_names()
-    assert len(names) == 32, len(names)
+    assert len(names) == 36, len(names)
     rows = []
     for prefix, title in GROUPS:
         rows.append(r'\multicolumn{4}{l}{\emph{' + _tex(title) + r'}}\\')
@@ -355,7 +355,7 @@ def note_text(receipt):
     return '\n'.join([
         '# Theorem 7.4 audit: correspondence note',
         '',
-        'File: `PublicationRevisionTheorem74Audit.lean`. It states and proves no theorem. It names the 32 Lean',
+        'File: `PublicationRevisionTheorem74Audit.lean`. It states and proves no theorem. It names the 36 Lean',
         'declarations that the claims register (Technical Appendix, %s, row of Theorem 7.4) cites, prints the' % _number('REG'),
         'axioms each one depends on, and fails to compile if a name is missing or if any of them depends on an axiom',
         'other than `propext`, `Classical.choice` and `Quot.sound`. The audit was made on 4 December 2026 with an AI',
@@ -380,7 +380,7 @@ def note_text(receipt):
         '| --- | --- | --- |',
         stmts,
         '',
-        'The Lean statements are in `PublicationRevision50.lean` (parts (ii) and (iii)) and `PublicationRevision34.lean`',
+        'The Lean statements are in `PublicationRevision80.lean` (part (ii)), `PublicationRevision50.lean` (part (iii)) and `PublicationRevision34.lean`',
         '(part (i)); `PublicationRevision50_CORRESPONDENCE.md` quotes the wording of the paper at Revision 50, which is',
         'superseded. The printed statement is Theorem 7.4 of the main text, which keeps the',
         'setting of Theorem 7.3(iv).',

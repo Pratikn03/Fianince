@@ -166,8 +166,8 @@ LEMMA_A_NEW = (r"Lemma~A: a conformal-map certificate, supplied by \texttt{slitA
                r"moment bound with a factor $2$ absorbed in $c$")
 
 MAIN_R3 = [
-    (r"Lean~4 proves 32 declarations for it from Lean's three standard axioms (Table~\ref{S-tab:claims}).",
-     r"Lean~4 proves the 32 declarations cited for it, and six supporting ones, from Lean's three standard axioms "
+    (r"Lean~4 proves 36 declarations for it from Lean's three standard axioms (Table~\ref{S-tab:claims}).",
+     r"Lean~4 proves the 36 declarations cited for it, and six supporting ones, from Lean's three standard axioms "
      r"(Table~\ref{T-tab:claims_full} and Section~\ref{T-app:thm74audit}).", 'R3-018'),
     (r"Parts~(ii) and~(iii) pin the exponent down.",
      r"Parts~(ii) and~(iii) pin the exponent down (that the alternatives of~(ii) meet the weight band of~(iii) is "

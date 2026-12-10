@@ -4,21 +4,22 @@
 [![Lean 4.34.1](https://img.shields.io/badge/Lean_4.34.1-1%2C454_theorems_(0_sorry)-blue.svg)](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
 
-Public replication archive, LaTeX manuscript sources, pre-registered empirical pipelines, and Lean 4 formalizations for the **Machine Markets** research program by **Pratik Niroula**, **Prashant Niroula**, **Sujan Khatiwada**, and coauthors.
+Public replication archive, LaTeX manuscript sources, pre-registered empirical pipelines, and Lean 4 formalizations for the **Machine Markets** research program by **Pratik Niroula**, **Prashant Niroula**, and coauthors.
 
 ---
 
 ## Primary Manuscripts (`pdf_delivered/`)
 
 ### 1. Paper 1 (*JEDC* Submission) — *Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision*
-**Authors:** Pratik Niroula, Prashant Niroula, and Sujan Khatiwada (November 2026)
+**Authors:** Pratik Niroula and Prashant Niroula (December 2026)
 
-- **Main Manuscript (39 pp.):** [`pdf_delivered/Paper1_JEDC_main.pdf`](pdf_delivered/Paper1_JEDC_main.pdf)
-- **Online Supplement (81 pp.):** [`pdf_delivered/Paper1_JEDC_online_supplement.pdf`](pdf_delivered/Paper1_JEDC_online_supplement.pdf)
-- **Combined Manuscript + Supplement (120 pp.):** [`pdf_delivered/Paper1_SSRN.pdf`](pdf_delivered/Paper1_SSRN.pdf) (the same file is also saved as `Paper1_JEDC_main_and_supplement.pdf`)
-- **Anonymous submission copy (119 pp.):** [`pdf_delivered/Paper1_JEDC_anonymous_submission.pdf`](pdf_delivered/Paper1_JEDC_anonymous_submission.pdf)
-- **Technical Appendix (45 pp.):** [`pdf_delivered/Paper1_Technical_Appendix.pdf`](pdf_delivered/Paper1_Technical_Appendix.pdf)
-- **Lean Statements Companion (127 pp.):** [`pdf_delivered/Paper1_Lean_Statements.pdf`](pdf_delivered/Paper1_Lean_Statements.pdf)
+- **Main Manuscript (33 pp. / 32 numbered):** [`pdf_delivered/Paper1_JEDC_main.pdf`](pdf_delivered/Paper1_JEDC_main.pdf)
+- **Online Supplement (100 pp.):** [`pdf_delivered/Paper1_JEDC_online_supplement.pdf`](pdf_delivered/Paper1_JEDC_online_supplement.pdf)
+- **Combined Main + Supplement (133 pp.):** [`pdf_delivered/Paper1_JEDC_main_and_supplement.pdf`](pdf_delivered/Paper1_JEDC_main_and_supplement.pdf)
+- **Full Working Paper / Main + Supplement + Appendix (221 pp.):** [`pdf_delivered/Paper1_SSRN.pdf`](pdf_delivered/Paper1_SSRN.pdf)
+- **Anonymous submission copy (221 pp.):** [`pdf_delivered/Paper1_JEDC_anonymous_submission.pdf`](pdf_delivered/Paper1_JEDC_anonymous_submission.pdf)
+- **Technical Appendix (88 pp.):** [`pdf_delivered/Paper1_Technical_Appendix.pdf`](pdf_delivered/Paper1_Technical_Appendix.pdf)
+- **Lean Statements Companion (154 pp.):** [`pdf_delivered/Paper1_Lean_Statements.pdf`](pdf_delivered/Paper1_Lean_Statements.pdf)
 - **Companion Working Papers:**
   - Earlier journal version, superseded (kept as a CI rebuild baseline): [`research_extension/paper1_publication_revision/pdfs/`](research_extension/paper1_publication_revision/pdfs/)
   - Companion Note (Breach Cascades & Nonlinear Rules): [`pdf_delivered/paper1b_companion.pdf`](pdf_delivered/paper1b_companion.pdf)
@@ -56,10 +57,12 @@ Deterministic algebraic, combinatorial, game-theoretic, and spectral-approximati
 ```text
 .
 ├── pdf_delivered/                                  # Canonical compiled PDFs & Colab replication notebook
-│   ├── Paper1_JEDC_main.pdf                        # Paper 1 JEDC main manuscript (39 pp.)
-│   ├── Paper1_JEDC_online_supplement.pdf           # Paper 1 JEDC Online Supplement (81 pp.)
-│   ├── Paper1_JEDC_main_and_supplement.pdf         # Combined main + supplement (120 pp.)
-│   ├── Paper1_Lean_Statements.pdf                  # Elaborated Lean statements companion (127 pp.)
+│   ├── Paper1_JEDC_main.pdf                        # Paper 1 JEDC main manuscript (33 pp. / 32 numbered)
+│   ├── Paper1_JEDC_online_supplement.pdf           # Paper 1 JEDC Online Supplement (100 pp.)
+│   ├── Paper1_JEDC_main_and_supplement.pdf         # Combined main + supplement (133 pp.)
+│   ├── Paper1_SSRN.pdf                             # Combined main + supplement + technical appendix (221 pp.)
+│   ├── Paper1_Technical_Appendix.pdf               # Paper 1 Technical Appendix (88 pp.)
+│   ├── Paper1_Lean_Statements.pdf                  # Elaborated Lean statements companion (154 pp.)
 │   └── P1_Round3_Referee_Sensitivity_Colab.ipynb   # Self-contained TWSE sensitivity & regime-split notebook
 ├── ceiling_suite/
 │   ├── papers/paper1_jedc_short/                   # Paper 1 JEDC builders (make_short.py, build_short.py) & 76-check audit
@@ -80,7 +83,7 @@ Deterministic algebraic, combinatorial, game-theoretic, and spectral-approximati
 ## Quick-Start Reproduction Commands
 
 ```bash
-# 1. Build Paper 1 JEDC Main (39 pp.) + Online Supplement (81 pp.) and run all 76 audit checks:
+# 1. Build Paper 1 JEDC Main (33 pp.) + Online Supplement (100 pp.) + Tech Appendix (88 pp.) and run all 83 audit checks:
 .venv/bin/python ceiling_suite/papers/paper1_jedc_short/build_short.py
 .venv/bin/python ceiling_suite/papers/paper1_jedc_short/test_jedc_audit_runner.py
 

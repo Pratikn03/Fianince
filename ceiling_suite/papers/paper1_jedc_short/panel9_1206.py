@@ -109,7 +109,7 @@ MAIN_R = [
      r"(iii) takes a bound on the $(2K-1)$th derivative of $g(r)/(z - r)$, $\Delta\eta$ small and the existence of the "
      r"largest post-cut root of $M_B$ and the bound $S_{M_A}(1) \ge s_0$ (both proved on paper) as hypotheses.", 'R1-007 R2-001'),
     # R2-005 (round 8)
-    (r"and 5 differ.", r"and 5 differ (4 narrower, 1 with a different estimator).", 'R2-005'),
+    (r"and 4 differ.", r"and 4 differ (3 narrower, 1 with a different estimator).", 'R2-005'),
     # R1-003 (round 8)
     (r"needs $D \ge D_{\min}$ (for positive weights).", r"needs $D \ge D_{\min}$ (for positive weights and $\kappa > 0$).",
      'R1-003'),

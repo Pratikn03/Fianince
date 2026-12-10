@@ -11,11 +11,12 @@ import PublicationRevision46b
 import PublicationRevision46
 import PublicationRevision50
 import PublicationRevision79
+import PublicationRevision80
 
 /-!
 # Paper 1: audit of the Lean declarations cited for main Theorem 7.4 (`n:exactrate`)
 
-The claims register of the paper (Technical Appendix, Table `tab:claims_full`, row of Theorem 7.4) cites 32 Lean
+The claims register of the paper (Technical Appendix, Table `tab:claims_full`, row of Theorem 7.4) cites 36 Lean
 declarations. This file prints the foundations each one depends on and fails to compile if any of them depends on
 anything other than `propext`, `Classical.choice` and `Quot.sound`. A name in the list that does not resolve to a
 declaration is a compile error, so the list cannot drift from the files.
@@ -58,6 +59,10 @@ No theorem is stated or proved here. The correspondence between these statements
 #print axioms Paper1Revision79.price_rate_equilibrium_variance
 #print axioms Paper1Revision79.price_record_exact_rate_equilibrium_variance
 #print axioms Paper1Revision36.slitAnnulusCert_exists
+#print axioms Paper1Revision80.main_theorem_7_4_ii_band
+#print axioms Paper1Revision80.main_theorem_7_4_ii_band_unconditional
+#print axioms Paper1Revision80.main_theorem_7_4_ii_harmonic_band
+#print axioms Paper1Revision80.main_theorem_7_4_ii_band_example
 
 open Lean Elab Command in
 #eval show CommandElabM Unit from do
@@ -93,13 +98,17 @@ open Lean Elab Command in
     ``Paper1RawPrice.post_cut_root_error,
     ``Paper1Revision79.price_rate_equilibrium_variance,
     ``Paper1Revision79.price_record_exact_rate_equilibrium_variance,
-    ``Paper1Revision36.slitAnnulusCert_exists]
+    ``Paper1Revision36.slitAnnulusCert_exists,
+    ``Paper1Revision80.main_theorem_7_4_ii_band,
+    ``Paper1Revision80.main_theorem_7_4_ii_band_unconditional,
+    ``Paper1Revision80.main_theorem_7_4_ii_harmonic_band,
+    ``Paper1Revision80.main_theorem_7_4_ii_band_example]
   let mut bad : Array String := #[]
   for c in targets do
     let axs ← liftCoreM (Lean.collectAxioms c)
     for a in axs do
       if !([`propext, `Classical.choice, `Quot.sound].contains a) then
         bad := bad.push s!"{c}: {a}"
-  if !bad.isEmpty || targets.length != 32 then
+  if !bad.isEmpty || targets.length != 36 then
     throwError s!"Theorem 7.4 audit failed: {targets.length} declarations, nonstandard {bad}"
   logInfo s!"Theorem 7.4 declarations audited: {targets.length}; nonstandard axioms: {bad}"

@@ -1,37 +1,34 @@
 # Author Contributions Statement (CRediT Taxonomy)
 
 **Research Program:** Machine Markets  
-**Manuscripts:**
-1. *Auditable Memory and Financial Identification Limits in Electronic Limit Order Books* (Paper 1)
-2. *From Human Markets to Machine Markets: Transient Amplification, an Exact Depth Condition, and a Maximal Pre-Trade Guard* (Paper 2)
+**Primary Paper 1 Submission (*JEDC*):** *Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision*  
+**Companion Paper 2:** *From Human Markets to Machine Markets: Transient Amplification, an Exact Depth Condition, and a Maximal Pre-Trade Guard*
 
-**Authors:**
-- **Pratik Niroula** (Corresponding Author, Independent Researcher, Cambridge, MA)
-- **Prashant Niroula** (Co-Author, Independent Researcher)
-
-*Both authors contributed equally to all phases of this research program.*
+**Paper 1 Authors:**
+- **Pratik Niroula** (Corresponding Author — Department of Computer Information Science, Minnesota State University, Mankato, MN 56001, USA; `pratik.niroula@mnsu.edu`)
+- **Prashant Niroula** (Co-Author — Faculty of Management, Tribhuvan University, Kirtipur, Nepal; `prashantniroula20@gmail.com`)
 
 ---
 
-## CRediT Classification Matrix
+## Paper 1 CRediT Classification Matrix
 
 | Role | Pratik Niroula | Prashant Niroula | Description of Contributions |
 | :--- | :---: | :---: | :--- |
-| **Conceptualization** | Lead | Equal | Formulated the central research question: the separation between strategy identification and safe financial certification; conceptualized non-normal transient amplification in electronic limit order books. |
-| **Methodology** | Lead | Equal | Developed the Kreiss resolvent guard framework, the Le Cam two-point moment-matching construction, the finite-horizon Rayleigh–Hölder duality, and the continuous interval certification technique. |
-| **Formal Analysis** | Equal | Lead | Derived the $\Theta(\delta^{-4})$ capital scaling, the $\Omega((\Delta\eta)^{-6})$ sample complexity bounds, and mechanized the 445 Lean 4 / Mathlib theorems with zero sorry and zero unapproved axioms. |
-| **Software** | Lead | Equal | Implemented the high-precision Python verification suite, 80-digit arbitrary-precision independent math audit, Lean 4 bridge, and multi-policy guard benchmark engines. |
-| **Validation** | Equal | Equal | Designed and executed the 74 pre-registered empirical checks, multi-seed Monte Carlo coverage studies, and historical crash replays across Binance, Bybit, and US equity panels. |
-| **Investigation** | Lead | Equal | Curated and parsed the 1-second price and aggressor-signed order flow archives across historical stress dates; calibrated the Binance Tier-2 maintenance margin schedules. |
-| **Data Curation** | Equal | Equal | Maintained SHA-256 verified archives of raw public market tick data, Internet Archive Wayback Machine venue rule snapshots, and standardized result ledgers. |
-| **Writing – Original Draft** | Lead | Equal | Drafted the core theoretical and econometric sections, empirical table documentation, Internet Appendices, and manuscript proofs. |
-| **Writing – Review & Editing** | Equal | Lead | Conducted rigorous internal consistency reviews, reconciled abstract claims with proved bounds, and formatted final journal versions for *Journal of Finance* and *Quantitative Economics*. |
-| **Visualization** | Equal | Equal | Created vector graphics, phase-space trajectories, empirical crisis response figures, Pareto frontiers, and LaTeX diagram environments. |
-| **Supervision** | N/A | N/A | Independent collaborative research. |
-| **Project Administration** | Lead | Equal | Maintained version control, CI/CD pipeline automation, artifact checksum registries, and submission package assets. |
-| **Funding Acquisition** | N/A | N/A | This research was conducted independently without external financial sponsorship or grants. |
+| **Conceptualization** | Lead | Equal | Formulated the closed-loop algorithmic feedback identification and supervisory separation problem. |
+| **Methodology** | Lead | Equal | Developed the kernel-sufficiency, CARA inventory-equilibrium, two-moment slit-disk lower-bound, and minimax Stage 2 framework. |
+| **Formal Analysis** | Lead | Supporting | Derived the separation bounds, two-moment Theorem 7.4(ii) repair, Stage 2 bounds, and authored/audited the Lean 4 formalizations with AI assistance. |
+| **Software** | Lead | Supporting | Implemented Python simulation, numerical Arb certification, empirical TWSE/CFTC/Binance executors, and Lean 4 formal verification scripts. |
+| **Validation** | Supporting | Lead | Reviewed proofs, Lean 4 formalizations, empirical calculations, and December 2026 revision-v2 closure updates (`AUTHORS_CHECKED_1204 = True` and Dec 2026 closure sign-off confirmed by the authors). |
+| **Investigation** | Lead | Equal | Collected and audited public TWSE, Binance, and CFTC datasets and executed registered and post hoc robustness checks. |
+| **Data Curation** | Lead | Supporting | Maintained SHA-256 verified archives of registered specs, execution logs, strict RFC-8259 JSON exports, and result ledgers. |
+| **Writing – Original Draft** | Lead | Supporting | Drafted main manuscript sections, proofs in the Online Supplement, Technical Appendix, and AI-use / transparency declarations. |
+| **Writing – Review & Editing** | Equal | Lead | Reviewed internal mathematical and empirical consistency and approved the final December 2026 *JEDC* submission manuscript. |
+| **Visualization** | Lead | Supporting | Produced Figure 1, Online Supplement / Appendix figures, and table formatting. |
+| **Supervision** | N/A | N/A | Independent academic collaboration (independent external specialist review tracked separately as `BLOCKED_EXTERNAL`). |
+| **Project Administration** | Lead | Supporting | Maintained repository structure, CI verification suites, and submission package assets. |
+| **Funding Acquisition** | N/A | N/A | No external funding received. |
 
 ---
 
 ## Conflict of Interest and Disclosure Statement
-The authors declare that they have no competing financial interests, corporate consulting relationships, or proprietary trading stakes in the instruments, venues, or algorithms analyzed in this study.
+The authors declare that they have no competing financial interests, corporate consulting relationships, or proprietary trading stakes in the instruments, venues, or algorithms analyzed in this study. AI tools (Claude, ChatGPT, and Gemini) were used during drafting, coding, theorem proving, and internal auditing as detailed in the manuscript Declarations; internal verification does not constitute unaffiliated external human peer review.
