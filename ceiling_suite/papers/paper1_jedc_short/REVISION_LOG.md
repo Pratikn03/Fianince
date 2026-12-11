@@ -2516,3 +2516,23 @@ is the authors'.
 - R6-037: no corresponding author is marked. R6-038: the reference list keeps its mixed formatting.
 - R3-007: "common reference law" is replaced in Theorem 7.8; Proposition S20.1(iii) keeps the phrase.
 - The open items of round 12 stay open.
+
+## 11 December 2026: wording of the GMX v2 study (gmx_wording_1211.py) and a Lean-name filter
+
+Section 8.4 calls the GMX v2 study unregistered and exploratory. The pass makes the claims match that status; it runs
+in build_short.py after jedc_revision_v2.apply and changes the main text only.
+
+- Abstract and conclusion: the study no longer "confirms"; both say "is consistent with". The abstract keeps one
+  descriptive comparison (out-of-sample AUROC 0.893 against 0.551) in place of the p-value and the new-address share.
+- New addresses (Section 8.4, item 2, and Table 6): the 40.6% share of volume above 55x from 407 addresses first seen
+  after the change is an upper bound on relabeling, not a measure of it, since a new address may be a new trader.
+- Triple difference (item 2): the cohorts are defined by pre-shock leverage, so a contrast of this sign is partly
+  expected by construction. The text says so.
+- Horse race (item 4): the wallet record is the wallet's own pre-shock leverage, which is close to the outcome it
+  predicts. The text says so.
+- Table 6, last row: printed an MSE reduction of 39.6% beside the Diebold-Mariano statistic t = 9.99. In
+  gmx_v2_full_17market_results.json that statistic belongs to the adoption outcome, whose reduction is 39.43%; 39.62%
+  belongs to another outcome (t = 7.80). The row now prints 39.4%, as the text does.
+- lean_statements.py: Section 9 prints the Lean keywords native_decide and implemented_by in code font when it says
+  the audited files contain none of them. The script took them for cited declarations and reported them missing
+  (audit check 67 failed on any rerun). They are now skipped by name (NOT_DECLARATIONS).

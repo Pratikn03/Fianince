@@ -36,6 +36,11 @@ RECEIPTS = [Path(p) for p in os.environ.get('PAPER1_LEAN_RECEIPTS', '').split(':
     ROOT.parent / 'leanbuild/fresh', ROOT.parent / 'leanbuild/olean', *sorted((ROOT.parent / 'leanbuild').glob('scratch_*'))]
 
 
+# Lean keywords and attributes that Section 9 names when it says the audited files contain none of them: they are
+# typeset like declaration names but are not declarations, so they are not looked up (11 December 2026).
+NOT_DECLARATIONS = {'native_decide', 'implemented_by'}
+
+
 def cited_names():
     names = set()
     technical = (HERE / 'Paper1_Technical_Appendix.tex').read_text()
@@ -48,7 +53,7 @@ def cited_names():
     for t in [*documents, *regions]:
         for raw in re.findall(r'\\(?:texttt|nolinkurl)\{([^}]*)\}', t.replace('\\allowbreak{}', '')):
             n = raw.replace('\\_', '_')
-            if re.fullmatch(r"[A-Za-z][\w']*", n) and '_' in n:
+            if re.fullmatch(r"[A-Za-z][\w']*", n) and '_' in n and n not in NOT_DECLARATIONS:
                 names.add(n)
     return sorted(names)
 
