@@ -566,10 +566,10 @@ def main():
     import gmx_wording_1211  # 11 December 2026: claims about the exploratory GMX v2 study match its status
     main_tex = gmx_wording_1211.main_text(main_tex)
     import blind_1204  # Fix 14, second instruction: the named sources carry their identifiers inside \\ifanonymous ... \\fi
-    import authors_1206  # author list of 6 December 2026 (two authors): the last pass on the named copies only
-    (HERE / (MAIN + '.tex')).write_text(authors_1206.named(blind_1204.switch_named(main_tex, 'main'), 'main'))
-    (HERE / (TECH + '.tex')).write_text(authors_1206.named(blind_1204.switch_named(tech_doc, 'appendix'), 'appendix'))
-    (HERE / (SUPP + '.tex')).write_text(authors_1206.named(blind_1204.switch_named(doc, 'supplement'), 'supplement'))
+    import authors_1211  # author list of 11 December 2026 (three authors): the last pass on the named copies only
+    (HERE / (MAIN + '.tex')).write_text(authors_1211.named(blind_1204.switch_named(main_tex, 'main'), 'main'))
+    (HERE / (TECH + '.tex')).write_text(authors_1211.named(blind_1204.switch_named(tech_doc, 'appendix'), 'appendix'))
+    (HERE / (SUPP + '.tex')).write_text(authors_1211.named(blind_1204.switch_named(doc, 'supplement'), 'supplement'))
     print(f'supplement: {n} references to the main text rewritten; {len(dropped)} uncited references dropped')
     companion_aux()
     for _ in range(3):
@@ -606,7 +606,7 @@ def main():
 {\Large\bfseries Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision}\\[6pt]
 Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{center}
 ''' + lean_body.replace('__CLAIMSNO__', claims_no) + '\n\\end{document}\n')
-    (HERE / (LEAN + '.tex')).write_text(authors_1206.named(master_1204.lean_companion(lean_doc), 'lean'))
+    (HERE / (LEAN + '.tex')).write_text(authors_1211.named(master_1204.lean_companion(lean_doc), 'lean'))
     pdflatex(LEAN)
     pdflatex(LEAN)
     bad = {s: check(s) for s in (MAIN, SUPP, TECH, LEAN)}
@@ -624,7 +624,7 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
     ssrn = HERE / 'Paper1_SSRN.pdf'
     meta = {
         '/Title': 'Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision',
-        '/Author': authors_1206.PDF_AUTHOR,
+        '/Author': authors_1211.PDF_AUTHOR,
         '/Subject': 'Main text and Online Supplement',
         '/Keywords': 'algorithmic trading; feedback trading; aggregate response; observational equivalence; market supervision; disclosure',  # R7-035: JEL codes are not keywords
     }

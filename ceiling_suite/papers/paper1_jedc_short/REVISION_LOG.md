@@ -2536,3 +2536,13 @@ in build_short.py after jedc_revision_v2.apply and changes the main text only.
 - lean_statements.py: Section 9 prints the Lean keywords native_decide and implemented_by in code font when it says
   the audited files contain none of them. The script took them for cited declarations and reported them missing
   (audit check 67 failed on any rerun). They are now skipped by name (NOT_DECLARATIONS).
+
+## 11 December 2026: author list, three authors (authors_1211.py)
+
+The first author asked for Sujan Khatiwada to be an author again. authors_1211.py replaces authors_1206.py as the last
+pass on the named copies in build_short.py: the title block, running heads, CRediT line and PDF author field carry
+three names, the approval sentence of 10 December says "All authors" instead of "Both authors", and the acknowledgment
+that thanked Sujan Khatiwada for an internal review is no longer added. README.md, CITATION.cff and
+docs/submission_package/author_contributions_credit.md name three authors. The double-blind copies are unchanged in
+content. Not changed: the dated records in final_scientific_closure/ (they describe the two-author decision of
+10 December), apart from the PDF entries of FINAL_BUILD_RECEIPT.json.

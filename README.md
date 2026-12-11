@@ -11,7 +11,7 @@ Public replication archive, LaTeX manuscript sources, pre-registered empirical p
 ## Primary Manuscripts (`pdf_delivered/`)
 
 ### 1. Paper 1 (*JEDC* Submission) — *Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision*
-**Authors:** Pratik Niroula and Prashant Niroula (December 2026)
+**Authors:** Pratik Niroula, Prashant Niroula and Sujan Khatiwada (December 2026)
 
 - **Main Manuscript (33 pp. / 32 numbered):** [`pdf_delivered/Paper1_JEDC_main.pdf`](pdf_delivered/Paper1_JEDC_main.pdf)
 - **Online Supplement (100 pp.):** [`pdf_delivered/Paper1_JEDC_online_supplement.pdf`](pdf_delivered/Paper1_JEDC_online_supplement.pdf)
