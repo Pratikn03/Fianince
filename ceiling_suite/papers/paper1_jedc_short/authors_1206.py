@@ -18,12 +18,22 @@ _SUJAN_SUPP = ("\n\\and Sujan Khatiwada\\thanks{Department of Electrical, Comput
 _CREDIT = (" Sujan Khatiwada: validation (proofs, Lean~4 formalizations, and empirical calculations), writing (review "
            "and editing).")
 
+_ACK_SUJAN = (
+    "\\textbf{Funding and competing interests.} This research received no external funding. "
+    "The authors declare no competing interests.\n\n"
+    "\\textbf{Acknowledgments.} We thank Sujan Khatiwada for a detailed page-by-page internal "
+    "manuscript review of the December~2026 draft, including mathematical and expositional checks "
+    "of the pilot variance bound, raw-returns reporting, and empirical presentation. All remaining "
+    "errors are solely the authors' responsibility."
+)
+
 EDITS = {
     'main': [
         ("pdfauthor={Pratik Niroula, Prashant Niroula, Sujan Khatiwada}", "pdfauthor={" + PDF_AUTHOR + "}", 1),
         ("Niroula, Niroula and Khatiwada", "Niroula and Niroula", 1),
         (_SUJAN_MAIN, "\\fi}", 1),
         (_CREDIT, "", 1),
+        ("\\textbf{Funding and competing interests.} This research received no external funding. The authors declare no competing interests.", _ACK_SUJAN, 1),
     ],
     'supplement': [
         ("Niroula, Niroula and Khatiwada", "Niroula and Niroula", 2),
@@ -39,8 +49,11 @@ EDITS = {
     ],
 }
 
-# what may still name the third author after the pass: reference entries of other working papers
-_ALLOWED = ("Niroula, P., Niroula, P., Khatiwada, S., 2026",)
+# what may still name the third author after the pass: reference entries of other working papers and Acknowledgments
+_ALLOWED = (
+    "Niroula, P., Niroula, P., Khatiwada, S., 2026",
+    "We thank Sujan Khatiwada for a detailed page-by-page internal manuscript review",
+)
 
 
 def named(text, doc):

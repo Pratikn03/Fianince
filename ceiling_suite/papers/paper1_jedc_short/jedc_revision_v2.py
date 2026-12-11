@@ -616,9 +616,13 @@ def transform_tech(tech_doc, closure_count):
 
 
 def apply(main_tex, doc, tech_doc):
+    import sujan_review_and_gmx_v2
     closure_count = _closure_theorem_count()
+    main_tex = transform_main(main_tex, closure_count)
+    doc = transform_supp(doc)
+    tech_doc = transform_tech(tech_doc, closure_count)
     return (
-        transform_main(main_tex, closure_count),
-        transform_supp(doc),
-        transform_tech(tech_doc, closure_count),
+        sujan_review_and_gmx_v2.transform_main(main_tex),
+        sujan_review_and_gmx_v2.transform_supp(doc),
+        sujan_review_and_gmx_v2.transform_tech(tech_doc),
     )

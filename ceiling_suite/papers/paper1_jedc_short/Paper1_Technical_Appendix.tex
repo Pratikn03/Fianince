@@ -1382,6 +1382,47 @@ Part~(ii) gives $(\delta^*)^{n-2} \le B/N$ with $B$ not depending on $N$. Let $\
 
 The proposition is machine-checked in Lean~4 (\texttt{deterrence\_\allowbreak{}pays}, \nolinkurl{PublicationRevision78.lean}, from the crowding bound of part~(ii)). The value $v_c$ per unit of deterred distortion is a parameter of the supervisor's criterion, as the welfare weights of Lemma~\ref{S-lem:payoffs} are.
 
+
+\section{On-chain natural experiment: GMX v2 staggered leverage-cap rollout}\label{app:gmx_natural_exp}
+
+This appendix documents the exploratory on-chain natural experiment summarized in Main Section~\ref{M-sec:gmx_natural_exp}. The study is \emph{unregistered and exploratory}; it leaves all registered tests in Table~\ref{tab:prespec}---including the unrun DEX illustration (\texttt{T12.1}) and the sealed prospective windows (\texttt{H1}, \texttt{P1H})---completely untouched.
+
+\paragraph{Data provenance and complete 17-market universe.} All executed \texttt{positionChanges} and \texttt{tradeActions} (\texttt{eventName = OrderExecuted}) were downloaded via the public unauthenticated GMX~v2 Arbitrum Subsquid GraphQL endpoint (\nolinkurl{https://gmx.squids.live/gmx-synthetics-arbitrum:prod/api/graphql}) for 10~May~2024 through 25~June~2024 ($46$ days), joined deterministically on \texttt{orderKey} ($99.997\%$ match to Chainlink oracle index prices \texttt{indexTokenPriceMin/Max}) and hashed in \nolinkurl{exploratory_dex_shock/data/DOWNLOAD_MANIFEST.json}. Scanning the venue identified $18$ active markets; \texttt{GMX/USD} launched after 29~May with zero pre-shock observations and is excluded, leaving the complete balanced universe of $17$ pre-existing markets ($130{,}072$ trades, $12{,}369$ unique wallets; Table~\ref{tab:gmx_17mkts}). Donut windows exclude the two rollout dates (29~May and 7~June): $W_0$ (10--28~May, all $50\times$), $W_1$ (30~May--6~June, Wave~1 at $100\times$), and $W_2$ (8--24~June, Wave~1 and Wave~2 active, never-treated controls at $50\times$).
+
+\begin{table}[!htbp]
+\centering\scriptsize\setlength{\tabcolsep}{3.2pt}
+\caption{Complete 17-market pre-existing GMX~v2 Arbitrum universe (10~May--25~June~2024): rollout wave, post-shock cap, trade and wallet counts, ex ante Cohort~$H$ ($\ge 35\times$) trade share in $W_0$, post-shock $>55\times$ trade share, and pre-to-post leverage changes.}\label{tab:gmx_17mkts}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lccccrrrr@{}}
+\toprule
+Market & Wave & Post cap & Trades & Wallets & $W_0$ $H$-share & Post $>55\times$ & $\Delta$Mean lev & $\Delta p_{95}$ lev\\
+\midrule
+\texttt{BTC} (\texttt{WBTC-USDC}) & 1 (29~May) & $100\times$ & $33{,}746$ & $3{,}823$ & $0.463$ & $0.199$ & $+11.41\times$ & $+49.6\times$\\
+\texttt{ETH} (\texttt{ETH-USDC}) & 1 (29~May) & $100\times$ & $41{,}268$ & $6{,}564$ & $0.324$ & $0.217$ & $+14.22\times$ & $+49.8\times$\\
+\texttt{BTC\_PLUS} (\texttt{WBTC-WBTC}) & 1 (29~May) & $100\times$ & $2{,}159$ & $396$ & $0.457$ & $0.122$ & $+7.30\times$ & $+49.5\times$\\
+\texttt{ETH\_PLUS} (\texttt{ETH-ETH}) & 1 (29~May) & $100\times$ & $2{,}052$ & $400$ & $0.484$ & $0.238$ & $+8.77\times$ & $+49.8\times$\\
+\midrule
+\texttt{SOL} (\texttt{SOL-USDC}) & 2 (7~Jun) & $100\times$ & $15{,}251$ & $1{,}404$ & $0.553$ & $0.341$ & $+17.51\times$ & $+49.8\times$\\
+\texttt{LINK} (\texttt{LINK-USDC}) & 2 (7~Jun) & $100\times$ & $6{,}280$ & $654$ & $0.528$ & $0.253$ & $+10.97\times$ & $+49.8\times$\\
+\texttt{DOGE} (\texttt{ETH-USDC}) & 2 (7~Jun) & $100\times$ & $5{,}409$ & $697$ & $0.657$ & $0.246$ & $+5.56\times$ & $+49.8\times$\\
+\texttt{BNB} (\texttt{BNB-USDC}) & 2 (7~Jun) & $100\times$ & $1{,}237$ & $280$ & $0.424$ & $0.226$ & $+10.88\times$ & $+49.8\times$\\
+\texttt{XRP} (\texttt{ETH-USDC}) & 2 (7~Jun) & $100\times$ & $1{,}096$ & $220$ & $0.438$ & $0.167$ & $+5.36\times$ & $+49.5\times$\\
+\texttt{LTC} (\texttt{ETH-USDC}) & 2 (7~Jun) & $100\times$ & $705$ & $184$ & $0.396$ & $0.106$ & $+1.65\times$ & $+37.7\times$\\
+\texttt{ARB} (\texttt{ARB-USDC}) & 2 (7~Jun) & $75\times$ & $8{,}628$ & $2{,}499$ & $0.490$ & $0.163$ & $+4.40\times$ & $+25.0\times$\\
+\texttt{AVAX} (\texttt{AVAX-USDC}) & 2 (7~Jun) & $60\times$ & $2{,}494$ & $304$ & $0.647$ & $0.164$ & $-1.67\times$ & $+10.0\times$\\
+\texttt{ATOM} (\texttt{ETH-USDC}) & 2 (7~Jun) & $60\times$ & $765$ & $162$ & $0.390$ & $0.195$ & $+5.70\times$ & $+10.0\times$\\
+\texttt{UNI} (\texttt{UNI-USDC}) & 2 (7~Jun) & $60\times$ & $2{,}588$ & $338$ & $0.663$ & $0.109$ & $-9.55\times$ & $+9.9\times$\\
+\midrule
+\texttt{AAVE} (\texttt{AAVE-USDC}) & Control & $50\times$ & $1{,}839$ & $261$ & $0.604$ & $0.000$ & $-4.71\times$ & $+0.0\times$\\
+\texttt{NEAR} (\texttt{ETH-USDC}) & Control & $50\times$ & $2{,}804$ & $345$ & $0.507$ & $0.000$ & $-2.36\times$ & $-0.0\times$\\
+\texttt{OP} (\texttt{OP-USDC}) & Control & $50\times$ & $1{,}751$ & $287$ & $0.434$ & $0.000$ & $-4.75\times$ & $-0.0\times$\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Volatility-controlled staggered DiD, pre-trends, and honest diagnostics.} On the hourly market panel, two-way fixed-effects dosage regressions ($d_{m,t} = (L^{\text{post}}_{\max,m} - 50)/50 \in \{0, 0.2, 0.5, 1.0\}$) controlling for concurrent oracle index return magnitude $|\Delta\log F_{m,h}|$, rolling $24$-hour index volatility, and hourly high-low range yield day-cluster bootstrap ($B = 999$) estimates per $50\times\to 100\times$ dosage of $+19.63\text{ pp}$ ($\mathrm{SE}=0.87\text{ pp}$, $p<0.001$) for $>55\times$ share, $+16.77\text{ pp}$ ($p<0.001$) for $>75\times$ share, $+28.38\times$ ($p<0.001$) for $p_{95}$ leverage, $+13.58\times$ ($p<0.001$) for mean leverage, $+0.521$ ($p<0.001$) for hourly log volume, $+0.420$ ($p=0.002$) for hourly log $|\text{net signed flow}|$, and $+1.95\text{ pp}$ ($p<0.001$) for liquidation share. Pre-shock $W_0$ split checks (10--19~May vs.\ 20--28~May) are flat for all leverage outcomes ($p \in [0.517, 0.879]$) and marginally active for volume ($p=0.084$) and liquidations ($p=0.050$). In the daily dynamic event study ($\tau \in [-12, +12]$, $\tau = -1$ reference, wild day-cluster bootstrap), joint pre-trend Wald tests over $\tau \in [-10, -2]$ pass cleanly for $>55\times$ share ($\chi^2_9 = 12.88$, $p = 0.168$), while rejecting flatness for continuous level outcomes ($p_{95}$, mean leverage, volume, liquidations, and $|\text{basis}|$, all $p < 0.001$) due to late-May ETH ETF approval volatility. Controlling for volatility eliminates the raw basis DiD ($-0.84\text{ bps}$, $p = 0.394$, split check $p = 0.212$), underscoring that causal identification is sharpest on the leverage-cap uptake and within-wallet incidence margins rather than market-wide basis spreads.
+
+\paragraph{Within-wallet Triple-Difference, fresh-wallet churn, and high-frequency closed-loop fits.} Across $1{,}861$ returning $H\text{ vs.\ }L$ wallet-market observations ($1{,}315$ wallet clusters), binary DDD estimates (treated minus never-treated $50\times$ controls) are $+19.96\times$ ($\mathrm{SE}=3.74\times$, $t=5.33$, $p=1.13\times 10^{-7}$) on $\Delta\text{mean}$ leverage, $+29.91\times$ ($t=7.45$, $p=1.69\times 10^{-13}$) on $\Delta\text{max}$ leverage, $+43.3\text{ pp}$ ($t=15.95$, $p=1.70\times 10^{-52}$) on $>55\times$ trade share, and $+2.7\text{ pp}$ ($p=0.597$, null) on liquidation rate; dosage-weighted DDD gives $+19.01\times$ ($p=1.14\times 10^{-9}$), $+29.63\times$ ($p=7.47\times 10^{-16}$), $+32.6\text{ pp}$ ($p=4.65\times 10^{-11}$), and $+2.5\text{ pp}$ ($p=0.536$). Fresh post-shock addresses supply $25.8\%$ of total post-shock volume in treated markets vs.\ $22.6\%$ in controls, and $40.6\%$ of all $>55\times$ volume ($407$ addresses). On $5$-minute and $15$-minute bars for \texttt{BTC} and \texttt{ETH} ($1{,}824$--$5{,}470$ bars per window), the closed-loop basis equation $x_t = c + a x_{t-1} + \kappa U_{t-1}$ gives $a = 0.882$ ($\kappa = +0.0071$, $t = +4.55$, $R^2 = 0.786$) on $5$-minute \texttt{BTC} $W_0$ and $a = 0.898$ ($\kappa = +0.0113$, $t = +4.39$) on $15$-minute \texttt{ETH} $W_0$; realized impact per dollar differs by $-0.22\text{ bps}$ ($p=0.087$) between $H$ and $L$ on \texttt{BTC} and $-0.30\text{ bps}$ ($p=0.011$) on \texttt{ETH}. Cohort persistence gaps remain small ($\Delta\eta(H,L) = 0.035$ on $5$-min \texttt{BTC}, $0.040$/$0.020$ on $15$-min \texttt{BTC}, $0.103$/$0.086$ on $15$-min \texttt{ETH}; frequent vs.\ retail $\Delta\eta \in [0.011, 0.106]$), while GMX's price-impact rebate produces negative (stabilizing) basis-response coefficients $w_{\text{basis}} < 0$ ($t \in [-6.0, -2.5]$) alongside positive post-shock return momentum on \texttt{ETH} ($w_{\text{ret}} = +0.597$, $t = +2.6$). All raw data manifests, analysis scripts (\nolinkurl{exploratory_dex_shock/run_full_gmx_study.py}), and strict RFC-8259 JSON exports (\nolinkurl{gmx_v2_full_17market_results.json}) are archived in the replication repository.
+
 \pdfbookmark[1]{References}{techrefs}\begin{thebibliography}{99}\setlength{\itemsep}{2pt}\small
 \bibitem[Abramowitz and Stegun(1964)]{abramowitz1964} Abramowitz, M., Stegun, I.A., 1964. \emph{Handbook of Mathematical Functions}. National Bureau of Standards, Washington, DC.
 \bibitem[Becker(1968)]{becker1968} Becker, G.S., 1968. Crime and punishment: An economic approach. \emph{Journal of Political Economy} 76(2), 169--217.
