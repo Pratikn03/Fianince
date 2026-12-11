@@ -565,6 +565,8 @@ def main():
     main_tex, doc, tech_doc = jedc_revision_v2.apply(main_tex, doc, tech_doc)
     import gmx_wording_1211  # 11 December 2026: claims about the exploratory GMX v2 study match its status
     main_tex = gmx_wording_1211.main_text(main_tex)
+    import panel16_1211  # publication pass and blind panel, round 14 (11 December 2026)
+    main_tex, doc, tech_doc = panel16_1211.apply(main_tex, doc, tech_doc)
     import blind_1204  # Fix 14, second instruction: the named sources carry their identifiers inside \\ifanonymous ... \\fi
     import authors_1211  # author list of 11 December 2026 (three authors): the last pass on the named copies only
     (HERE / (MAIN + '.tex')).write_text(authors_1211.named(blind_1204.switch_named(main_tex, 'main'), 'main'))

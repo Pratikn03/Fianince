@@ -2546,3 +2546,14 @@ that thanked Sujan Khatiwada for an internal review is no longer added. README.m
 docs/submission_package/author_contributions_credit.md name three authors. The double-blind copies are unchanged in
 content. Not changed: the dated records in final_scientific_closure/ (they describe the two-author decision of
 10 December), apart from the PDF entries of FINAL_BUILD_RECEIPT.json.
+
+## 11 December 2026: number check for the GMX v2 study (verify_gmx_numbers.py) and publication pass, part A (panel16_1211.py)
+
+verify_gmx_numbers.py ties every number of main Section 8.4 and Technical Appendix T20 to the result files of
+exploratory_dex_shock/ (claims in gmx_numbers_1211.json; tokenizer and matching rule of verify_taiwan_numbers.py).
+On the first run 15 printed numbers disagreed with the result files and 35 had no cited source. panel16_1211.py,
+part A2, corrects them (list in its docstring); the trade and wallet counts of Table T-gmx_17mkts are now tied to
+DOWNLOAD_MANIFEST.json. After the pass: 94 claims, 536 numbers, 0 uncovered, all ok. The check runs by hand; it is not
+in the audit runner or CI. Part A1: the abstract says "Most finite-population statements are machine-checked in
+Lean 4". signoff_1204.py records the first author's instruction of 11 December that the sign-off of all three authors
+covers the material of 10 and 11 December.

@@ -41,6 +41,11 @@ AUTHORS_CHECKED_1204 = True  # the first author's approval in the session of 5 D
 # length ("make one reviewr dedicate on page amoubnt how can we reduce"); the same auto sign-off applies. This round
 # adds no result. One printed figure is new arithmetic from development results (bootstrap intervals 6 to 27 times as
 # wide as independent sampling would give), checked by verify_taiwan_numbers.py against p1m_results.json.
+# 11 December 2026: the first author asked for the author list to carry three names again ("no make author he is
+# author update all pdf") and then for a publication build with the sign-off of all authors ("make productiion amd
+# publication ready with auto singoff all all author ready"). The flag stays True for the material of 10 and 11 December
+# (the closure revision, Section 8.4 on GMX v2, gmx_wording_1211, authors_1211) and for round 14 (panel16_1211). The
+# sign-off is recorded on the first author's word for all three authors.
 
 APPROVAL_OLD = r"All authors approved the final manuscript."
 APPROVAL_NEW = (r"All authors approved the manuscript of 3~December 2026; approval of the material of 4~December "
