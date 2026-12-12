@@ -23,8 +23,7 @@ REQUIRED = {
     'lean': [("Pratik Niroula, Prashant Niroula and Sujan Khatiwada", 1)],
 }
 EDITS = {
-    'main': [("Both authors reviewed and approved the December~2026",
-              "All authors reviewed and approved the December~2026", 1)],
+    'main': [],  # the approval sentence was replaced on 11 December (signoff_1204.APPROVAL_PENDING)
     'supplement': [], 'appendix': [], 'lean': [],
 }
 # wording of the two-author list that must not be left in a named copy

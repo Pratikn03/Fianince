@@ -62,7 +62,7 @@ ROWS = (
      r'$i \in s$, and $b > 0$ (`hb`); $b < 1$ follows from $b + \mu \le f < 1$.',
      r'$b = \bar r$. Lean is narrower in one respect: the population has finitely many groups (any number). '
      r'If the printed statement is read for a merged measure $M$ that is not finitely supported, '
-     r'that case rests on the proof in [[SEC]] alone. Lean is wider in one respect: (i) and (iii) allow zero '
+     r'Lean does not cover that case, and the paper does not claim part~(ii) for it ([[SEC]]). Lean is wider in one respect: (i) and (iii) allow zero '
      r'weights and zero memories.'),
     ('S', 3, 'narrower',
      r'One stationary record of the pricing error of the pre-cut principal equilibrium, with Gaussian news.',
@@ -107,7 +107,7 @@ ROWS = (
      r'`observedReturnCovariance`: the variance $\sigma_F^2 > 0$ of fundamental news (written $\sigma_F$ in Lean) at lag $0$, minus the second '
      r'difference of the autocovariance of the pricing error. The innovation variance lies in a band, '
      r'$\sigma \in [\sigma_{Lo}, \sigma_{Hi}]$ with $0 < \sigma_{Lo} \le \sigma_{Hi}$.',
-     r'The same law of the record. The declaration cited in Table T5 takes a band for $\sigma$ as a hypothesis; '
+     r'The same law of the record. The declaration cited in [[REG]] takes a band for $\sigma$ as a hypothesis; '
      r'it enters the constants only, and the estimator does not take the band as an input. For an innovation variance of the form '
      r'$\{\kappa_-(D)/D\}^2\xi$, `population_innovation_variance_band` proves the band '
      r'$[(c/2)^2\xi, (c/t)^2\xi]$ for every $D \in [f, 1]$, and `price_rate_equilibrium_variance` composes the two: '
@@ -159,9 +159,10 @@ ROWS = (
      r'`hQ`: the derivative of `cutQ` at $z_0$ is not zero, where `cutQ` is $(1 - a/D)\,\kappa_-(D)/(1 - D)$.',
      r''),
     ('II', 16, 'same',
-     r'When $M_0$ is finitely supported on $(0, \bar r]$, for all large $T$ there are two finite admissible '
-     r'populations within total variation $C(\log T)^{-4}$ of $M_0$ (general Borel $M_0$ with a nonatomic part '
-     r'requires Borel alternatives in total variation; [[SEC]]).',
+     r'For every $T \ge T_0$ there are two populations $M_\pm$ with positive weights on $(0, \bar r]$ and the '
+     r'pre-cut principal root $D$ of $M_0$, meeting the hypotheses of [[T73]](iv) and the '
+     r'bound on $F(\cdot\,; 1)$ with $(\nu, \delta_1, \mathfrak{m}, \kappa_p)$ halved, within total variation $C(\log T)^{-4}$ of $M_0$; their number of '
+     r'groups is not restricted.',
      r'For every $T \ge T_0$ there is a finite support `Uset` containing `s0.image r0` with subsets `TP`, `TM` and '
      r'weights $w_P, w_M$ on `(0, b]` (zero outside `TP`, `TM`) matching `refPush s0 w0 r0` in total variation up to '
      r'$C_{tv}/(\log T)^4$ (`main_theorem_7_4_ii_harmonic_band` via `band_pair_alternatives`). Both `(TP, wP)` and '
@@ -170,21 +171,21 @@ ROWS = (
      r'strictly positive weights on their supports `TP` and `TM`, genuine total variation to `refPush s0 w0 r0` '
      r'on `Uset` containing `s0.image r0`, and total weight equal to $M_0$ inside $[W_{\min}, W_{\max}]$.'),
     ('II', 17, 'wider',
-     r'Every estimator computed from the pricing-error record $x_0, \dots, x_T$ or the price record '
-     r'$p_0, \dots, p_T$ errs by at least $c\,T^{-h(D_\theta)/2}(\log T)^{-5}$ with probability at least $1/12$ '
-     r'under one of them.',
+     r'Every measurable estimator $\hat S$ computed from the pricing-error record $x_0, \dots, x_T$ or the price '
+     r'record $p_0, \dots, p_T$ has $\max_\pm P_{M_\pm}(\lvert\hat S - S^*_\theta(M_\pm)\rvert \ge '
+     r'c\,T^{-h(D_\theta)/2}(\log T)^{-5}) \ge 1/12$, where $D_\theta = D_\theta(M_0)$.',
      r'For every measurable function of the record in $\mathbb{R}^{T+1}$, the larger of the two probabilities of an '
      r"error of at least $c' T^{-h(z_0)/2}/(\log T)^5$ is at least $1/12$, with $c' > 0$. The same holds for every "
      r'measurable function of any measurable observation of the pair formed by the pricing-error record and an '
      r'independent variable with any law.',
-     r'The price record $p_t = F_t + x_t$ is one such observation. Estimators are measurable in Lean; '
-     r'the printed statement leaves that implicit. Lean quantifies over every common innovation variance '
+     r'The price record $p_t = F_t + x_t$ is one such observation. Estimators are measurable in both statements. '
+     r'Lean quantifies over every common innovation variance '
      r'$\sigma > 0$; the model gives the two populations a common one because they share the pre-cut root.'),
     ('III', 18, 'other',
      r'An estimator computed from either record, using $\theta$, $\beta$, the dealer primitives and the class bounds '
      r'$\mu$, $\nu$, $\delta_1$, $W_{\min}$, $\bar W$, $\mathfrak{m}$ and $\bar r$, has '
      r'$\lvert\hat S^*_\theta - S^*_\theta\rvert \le C(\log T)^5 T^{-h(D_\theta)/2}$ with probability at least '
-     r'$1 - \beta$.',
+     r'$1 - \beta$ for $T \ge T_0$.',
      r'`error_record_exact_rate_harmonic` (pricing-error record, any $\sigma > 0$) and '
      r'`price_record_exact_rate_harmonic` (price record, $\sigma$ in a band as in row 9, $\sigma_F > 0$): there '
      r'are coefficients and $J > 0$, fixed before $n$ and the population, such that for all large $n$ and every '
@@ -210,24 +211,28 @@ ROWS = (
      r'The description by Brownian motion (Kakutani, 1944) is quoted, not formalized, and no proof '
      r'uses it.'),
     ('C', 21, 'same',
-     r'The constants in (i) and (iii) depend on $\theta$ and the bounds and primitives of [[T73]](iv); those in '
-     r'(ii) may also depend on $M_0$.',
+     r'The constants $C$ and $T_0$ in (i) and (iii) depend only on $\theta$ and the bounds and primitives of '
+     r'[[T73]](iv), not otherwise on the population; those in (ii) may also depend on $M_0$.',
      r'In (i) and (iii), $\rho$, $J$, the coefficients and the threshold for $n$ are fixed before the population. '
      r"In (ii), $C_{tv}$, $c'$ and $T_0$ are fixed after $M_0$.",
      r''),
 )
 
 NOT_COVERED = (
-    r'Populations that are not finitely supported (row 2).',
+    r'Populations that are not finitely supported (row 2); the paper does not claim part~(ii) for them.',
     r'The two-stage estimator of [[SEC]] (row 18).',
     r'Two steps of the proof in [[SEC]] that the Lean proof does not use: the duality equality [[EQ]] and Lemma~B '
     r'at non-real points.',
     r"Kakutani's theorem (row 20).",
     r'The step from the model to the law of the record (row 3): Lean proves the pathwise reduced form of [[T54]](i); '
-    r'the step from the recursion to the stationary Gaussian law of the record is argued on paper.',
+    r'the step from the recursion to the stationary Gaussian law of the record is argued on paper; so is the fact, '
+    r'used for the price record in part~(ii), that the fundamental path is independent of the pricing-error record '
+    r'and has the same law under both alternatives (row 17; Lean proves the bound for any independent variable '
+    r'whose law is the same under both).',
     r'The target at $\theta = 0$ (row 8).',
     r'The match itself. It was made by reading the printed statement and the Lean statements side by side. Lean '
-    r'checks each Lean statement, not this table.',
+    r'checks each Lean statement, not this table. The correspondence note archived with the Lean files is generated '
+    r'from this table; it is a copy, not a second check.',
 )
 
 
@@ -296,18 +301,26 @@ def tex_section():
         '',
         r'\noindent Main Theorem~\ref{M-n:exactrate} and its proof were first drafted with an AI tool. This section '
         r'records an audit, made on 4~December 2026 and extended on 5 and 6~December 2026, of the Lean~4 declarations that Table~\ref{tab:claims_full} cites '
-        r'for that theorem. The audit was run with an AI tool; it is not independent review. It has two parts.',
+        r'for that theorem. Rows 12--17 of Table~\ref{tab:thm74audit} were matched again after those dates, against '
+        r'the present Lean statement of part~(ii) (' + _tt('main_theorem_7_4_ii_harmonic_band') + r'), which was '
+        r'added later. The audit was run with an AI tool; it is not independent review. It has two parts.',
         '',
         r'\paragraph{Axioms.} The file \nolinkurl{PublicationRevisionTheorem74Audit.lean} names the ' + str(len(names)) + r' declarations of '
         r'that row and prints the axioms each one depends on, through everything it uses. Each depends only on '
         r'\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and none uses \texttt{sorry}. The file '
         r'does not compile if a name is missing or if any declaration depends on another axiom. It is compiled with '
-        r'the other revision files. Table~\ref{tab:thm74audit} also cites four supporting theorems and two estimators '
+        r'the other revision files. Table~\ref{tab:thm74audit} also cites seven supporting theorems and two estimators '
         r'that are not in that row (the other names it cites are definitions that the statements of the row use, and '
         r'their axioms are printed with those statements): ' + _tt('dealer_impact_rationalization') + r', ' + _tt('full_cut_budget') + r', ' + _tt('population_innovation_variance_band') + r' and '
-        r'' + _tt('search_floor_exponent_mono') + r' (theorems), and the estimators ' + _tt('adaptiveCutFromErrors') + r' and '
+        r'' + _tt('search_floor_exponent_mono') + r' (theorems); ' + _tt('shift_and_balance_measure') + r', '
+        + _tt('effective_pair_two_moment') + r' and ' + _tt('band_pair_alternatives') + r' (theorems, cited in row 16); '
+        r'and the estimators ' + _tt('adaptiveCutFromErrors') + r' and '
         r'' + _tt('adaptivePriceCutFromReturns') + r' (definitions). A separate run of \texttt{\#print axioms} on 5~December 2026 '
-        r'found that each depends only on the same three axioms; its output is archived beside the audit file.',
+        r'found that each of the first four theorems and each estimator depends only on the same three axioms; its '
+        r'output is archived beside the audit file. The three theorems of row 16 are used in the proof of '
+        + _tt('main_theorem_7_4_ii_band') + r', from which ' + _tt('main_theorem_7_4_ii_harmonic_band') + r' follows, '
+        r'so the axiom lists of those two declarations cover them; \nolinkurl{PublicationRevision80Axioms.lean} also '
+        r'prints their axioms one by one.',
         '',
         r'\paragraph{Hypotheses.} Table~\ref{tab:thm74audit} matches each hypothesis and each conclusion of the printed '
         r'statement to the Lean hypothesis or conclusion that stands for it. The Lean statements are: ' + stmts + '. '
@@ -359,7 +372,9 @@ def note_text(receipt):
         'declarations that the claims register (Technical Appendix, %s, row of Theorem 7.4) cites, prints the' % _number('REG'),
         'axioms each one depends on, and fails to compile if a name is missing or if any of them depends on an axiom',
         'other than `propext`, `Classical.choice` and `Quot.sound`. The audit was made on 4 December 2026 with an AI',
-        'tool and extended on 5 and 6 December 2026. It is not independent review.',
+        'tool and extended on 5 and 6 December 2026. Rows 12–17 were matched again after those dates, against the',
+        'present Lean statement of part (ii), `main_theorem_7_4_ii_harmonic_band`, which was added later. It is not',
+        'independent review.',
         '',
         'This note is generated by `ceiling_suite/papers/paper1_jedc_short/thm74_audit_1204.py`; the same table is',
         'printed in the Technical Appendix (section "Audit of the Lean statements of Main Theorem 7.4").',

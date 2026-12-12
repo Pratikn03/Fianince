@@ -1280,7 +1280,7 @@ def anon_main(t):
     t = _sub(t, r"Replication files are available from the authors on request.",
              r"Replication files are available to the editor and referees on request.", 'anon R5-030 title page')
     t = _sub(t, r"the authors' repository, whose history is available on request,",
-             r"a repository whose location is withheld for review,", 'anon R5-031', 2)
+             r"a repository whose location is withheld for review,", 'anon R5-031', 1)  # round 14: one sentence left
     return t
 
 

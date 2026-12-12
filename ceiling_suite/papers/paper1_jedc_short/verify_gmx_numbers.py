@@ -1,8 +1,8 @@
 """Check every number in the GMX v2 evidence of Paper 1 against the saved result files.
 
-Scope: main Section 8.4 (from \\label{sec:gmx_natural_exp} to the start of Section 9, with its table and figure
-caption) and Technical Appendix Section T20 (from \\label{app:gmx_natural_exp} to the reference list). The GMX
-sentences of the abstract and the conclusion are claims outside the scope.
+Scope: the GMX paragraph of main Section 8.3 (from \\label{sec:gmx_natural_exp} to the start of Section 9) and
+Technical Appendix Section T20 (from \\label{app:gmx_natural_exp} to the reference list), which since blind panel
+round 14 holds the figure caption, the four exercises and the summary table.
 
 gmx_numbers_1211.json lists the claims in the format of taiwan_numbers_1202.json (see verify_taiwan_numbers.py, whose
 tokenizer and matching rule are used here): each claim names a document ("main" or "tech"), an exact text snippet and
@@ -14,7 +14,7 @@ Several values joined by " && " must all agree with the one printed number; "~N"
 number is rounded to N significant figures. The script also requires that every number in the scope lies inside some
 claim. It writes gmx_numbers_verified.json and exits non-zero on any failure.
 
-The study is unregistered and exploratory (Section 8.4); this check ties the printed numbers to the result files and
+The study is unregistered and exploratory; this check ties the printed numbers to the result files and
 says nothing about the design.
 
 Usage: python verify_gmx_numbers.py

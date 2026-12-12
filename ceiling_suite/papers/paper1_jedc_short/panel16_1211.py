@@ -24,7 +24,33 @@ A2. Section 8.4 and Technical Appendix T20 (GMX v2), after verify_gmx_numbers.py
     - the H-against-L impact difference is significant on ETH (-0.30 bps, p = 0.011); the main text gave BTC only;
     - the net-flow estimate does not replicate against never-treated controls (+0.278, p = 0.102): added to T20;
     - T20 now names the second result file, which holds the high-frequency fits (five-market first stage).
+
+Part B (round 14: seven blind reports, 178 findings; reports and dispositions are kept outside the repository)
+B1. gmx_blocks_1211.py: main Section 8.4 becomes one paragraph of Section 8.3 (an exploratory description that tests
+    no theorem); Technical Appendix T20 is rewritten as an exploratory event study with the figure and summary table;
+    the status paragraph of Table T3 says the study is unregistered and has no row in the table.
+B2. panel16_1211_edits.json: exact replacements by region, applied in order with exact counts:
+    - Sections 6 and 7 and the supplement proofs: Theorem 7.4(ii) is restated (for every T >= T_0, two populations
+      with the pre-cut root of M_0 that meet the hypotheses of Theorem 7.3(iv) and the bound on F(.;1) with the
+      margins halved; number of groups not restricted), (iii) holds for T >= T_0, the supplement proof writes out the
+      margin step, symbols used twice are renamed (thm74_audit_1204.py rows 2, 16, 17, 18, 21 follow);
+    - Section 9, the verification note and the Lean tables: revision history, file names and unverifiable counts
+      leave the main text; the tables say which statement of 7.4(ii) is audited;
+    - Sections 3 to 7: assumptions stated before the results that use them, the lower bound stated once, Theorem
+      7.7(iii) shortened, Table 3 notes spelled out, the minimax sentence moved from Theorem 7.1(i) to Section 7.6,
+      the quadratic charge written nu_q in the main text;
+    - Sections 8.1 to 8.3: registered wording before the post hoc reading, the information ratio with its range
+      across specifications, a fifth qualification (specification sensitivity);
+    - abstract (no venue names, no empirical sentence), Introduction, Section 2, conclusion and Declarations.
+    make_fig1_jedc.py: the Panel B legend says "Verified class reports" (the curve is a function of their number);
+    Supplement Section S14 prints the Panel B computation.
 """
+import json
+from pathlib import Path
+
+import gmx_blocks_1211
+
+HERE = Path(__file__).resolve().parent
 STATS = {}
 
 MAIN = [
@@ -115,5 +141,23 @@ def _apply(t, edits, doc):
     return t
 
 
+def _apply_file(texts):
+    """Part B, edits of the round's findings by region (panel16_1211_edits.json): a list of
+    {"doc": main|supp|tech, "old": ..., "new": ..., "finding": ..., "n": 1}, applied in order with exact counts."""
+    for k, e in enumerate(json.loads((HERE / 'panel16_1211_edits.json').read_text())):
+        t = texts[e['doc']]
+        n = e.get('n', 1)
+        c = t.count(e['old'])
+        if c != n:
+            raise SystemExit(f"panel16_1211 part B [{k}: {e['doc']}: {e.get('finding')}]: expected {n} of "
+                             f"{e['old'][:80]!r}, found {c}")
+        texts[e['doc']] = t.replace(e['old'], e['new'])
+        STATS[f"B{k}:{e.get('finding')}"] = n
+    return texts
+
+
 def apply(main, supp, tech):
-    return _apply(main, MAIN, 'main'), _apply(supp, SUPP, 'supplement'), _apply(tech, TECH, 'appendix')
+    main, supp, tech = _apply(main, MAIN, 'main'), _apply(supp, SUPP, 'supplement'), _apply(tech, TECH, 'appendix')
+    main, tech = gmx_blocks_1211.main_text(main), gmx_blocks_1211.tech_text(tech)
+    texts = _apply_file({'main': main, 'supp': supp, 'tech': tech})
+    return texts['main'], texts['supp'], texts['tech']

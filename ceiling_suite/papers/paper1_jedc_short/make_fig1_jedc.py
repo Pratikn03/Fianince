@@ -94,7 +94,7 @@ def main():
     leg0.get_frame().set_linewidth(0.6)
 
     ax1.semilogx(ns, norm.cdf(-np.sqrt(ns) * distance / 2.0), color=c0, lw=1.55, label="Noisy public response (30 lags)")
-    ax1.semilogx(ns, norm.cdf(-np.sqrt(ns) * tag_distance / 2.0), color=c1, lw=1.55, label="One verified class report")
+    ax1.semilogx(ns, norm.cdf(-np.sqrt(ns) * tag_distance / 2.0), color=c1, lw=1.55, label="Verified class reports")
     ax1.axhline(0.05, color="#333333", ls=":", lw=1.05, label="5% likelihood-ratio error")
     ax1.set_ylim(-0.015, 0.515)
     ax1.set_xticks([1e0, 1e2, 1e4, 1e6, 1e8])

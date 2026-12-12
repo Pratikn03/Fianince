@@ -2557,3 +2557,55 @@ DOWNLOAD_MANIFEST.json. After the pass: 94 claims, 536 numbers, 0 uncovered, all
 in the audit runner or CI. Part A1: the abstract says "Most finite-population statements are machine-checked in
 Lean 4". signoff_1204.py records the first author's instruction of 11 December that the sign-off of all three authors
 covers the material of 10 and 11 December.
+
+## 11 December 2026: blind panel, round 14 (panel16_1211.py part B, gmx_blocks_1211.py, panel16_1211_edits.json)
+
+The first author asked for a publication build, another review round and work on every major and minor point.
+Seven reports, run with an AI tool, gave 178 findings (31 major). They are not independent review; the reports and the
+per-finding record are kept out of the repository.
+
+What changed in the paper:
+
+- Section 8.4 on GMX v2 is gone from the main text. One paragraph in Section 8.3 describes the study as an
+  unregistered, exploratory description that tests no theorem; the figure, the summary table and the details are in the
+  Technical Appendix. The abstract has no empirical sentence about it. The study has no row in Table T3.
+- Theorem 7.4(ii) is restated so that it concludes what the Lean statement concludes: two alternatives that meet the
+  hypotheses of Theorem 7.3(iv) and the bound on F(.;1) with the margins halved and have the pre-cut root of M_0. The
+  supplement proof writes out the margin step. The lower bound is not claimed for populations that are not finitely
+  supported. The audit table (thm74_audit_1204.py), the verification note and Table 7 follow the new wording; the
+  counts stay 21 rows, 13 same, 4 wider, 4 different.
+- The AR(2) recomputation of the information ratio (range 1.47e3 to 3.22e6) had no saved script or output. Its digits
+  were removed from the main text and the supplement. ceiling_suite/p1_empirics/p1_ar2_ratio_1211.py now recomputes it
+  from the saved development estimates (no market data is read) and reproduces every printed digit: baseline 4.677e5,
+  range 1.474e3 to 3.224e6, feedback 0.00030 to 0.00143. It is a reconstruction, not the original code: two conventions
+  were settled by matching the printed values, which the Technical Appendix says.
+- Figure 1, Panel B: the supplement now prints the computation behind it (2.03e6 repetitions; errors 0.106 and 0.039
+  after one and two verified reports), recomputed from make_fig1_jedc.py; the legend label is corrected.
+- Citations and references added for the stationary bootstrap (Politis and Romano, 1994) and the KPSS test
+  (Kwiatkowski et al., 1992).
+- Wording, definitions, cross-references and table notes across the three documents (273 edits in the JSON list, each
+  with the finding it answers), including a last proofreading pass of the merged text.
+
+Not done, left to the authors: relabelling Theorems 4.1 and 4.2 as propositions; deleting three citation-only
+passages with their 19 references; anything that needs new data or a new computation.
+
+Number checks: taiwan_numbers_1202.json and taiwan_numbers_supp_1202.json were re-anchored to the new sentences (claims
+for deleted sentences removed, none re-specified); gmx_numbers_1211.json likewise.
+
+## 11 December 2026: closest recent papers, and a reproduction guide without local paths
+
+- Main Section 2 compares the article with four papers it did not cite: Clayton and Coppola (2026), Chen and Poor (2022),
+  Goldstein and Leitner (2018) and Cartea et al. (2025). Records and abstracts were checked at the source; the
+  comparisons rest on the abstracts, not on a reading of the proofs. "The AI Monoculture Paradox in Financial Markets"
+  (named in the author's plan) was not found under that title and is not cited.
+- final_scientific_closure/REPRODUCTION.md now runs from any fresh checkout; it named folders of one computer.
+
+## 11 December 2026: two statements in the Declarations, and registers
+
+- "Doctoral thesis (in preparation)" was wrong: the first author is not enrolled in a doctoral program. The paper now
+  says "a research monograph by the first author (working draft)", as the README does.
+- The sentence that all authors approved the final manuscript is replaced by "Each author's approval of the final
+  version is to be recorded before submission". S. Khatiwada's review of the 226-page version says that the third
+  author's approval and their Lean and data checks are still to be done. signoff_1204.APPROVAL_RECORDED guards the sentence
+  (audit check 83).
+- validation/paper1/build_registers.py builds a claim register, a test registry and a checksum file from the sources.

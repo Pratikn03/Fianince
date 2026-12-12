@@ -211,8 +211,10 @@ def twfe_did_boot(
 
 def run_event_study_daily(df: pd.DataFrame) -> dict:
     """
-    Volatility-controlled daily event study across all 17 markets (tau in [-14, +14], base tau=-1),
-    using pure Never-Treated controls (AAVE, NEAR, OP) + Sun-Abraham-style clean relative time.
+    Volatility-controlled daily event study across all 17 markets: one pooled two-way fixed-effects regression
+    on dosage-scaled event-day indicators (tau <= -12 and tau >= +12 binned, base tau = -1), with the absolute daily
+    oracle return and the daily range as controls and a wild bootstrap by calendar day (500 draws). Markets that
+    were raised earlier serve as comparisons for later ones; this is not a cohort-specific estimator.
     """
     # Build daily market panel (all 46 days including May 29 & June 7)
     df_c = df.copy()
@@ -688,13 +690,13 @@ def make_figure(es: dict, ddd: dict, oos: dict, out_pdf: Path) -> None:
     ct_s = np.array(cal["never_treated_50x"]["share_gt55x"], dtype=float) * 100
     ax.plot(dates, w1_s, color="#1f4e79", lw=1.8, label="Wave 1 (BTC, ETH, BTC+, ETH+)")
     ax.plot(dates, w2_s, color="#c55a11", lw=1.6, ls="--", label="Wave 2 (10 altcoin markets)")
-    ax.plot(dates, ct_s, color="#595959", lw=1.4, ls=":", label="Controls (AAVE, NEAR, OP)")
+    ax.plot(dates, ct_s, color="#595959", lw=1.4, ls=":", label="Left at 50x (AAVE, NEAR, OP)")
     ax.axvline(pd.Timestamp("2024-05-29"), color="#1f4e79", lw=0.9, alpha=0.65, ls="-.")
     ax.axvline(pd.Timestamp("2024-06-07"), color="#c55a11", lw=0.9, alpha=0.65, ls="-.")
     ax.text(pd.Timestamp("2024-05-29") + pd.Timedelta(hours=10), 33.0, "May 29\nWave 1", color="#1f4e79", fontsize=6.8, va="top", ha="left")
     ax.text(pd.Timestamp("2024-06-07") + pd.Timedelta(hours=10), 33.0, "Jun 7\nWave 2", color="#c55a11", fontsize=6.8, va="top", ha="left")
-    ax.set_title("A. Staggered 50x → 100x Rollout (All 17 Markets)")
-    ax.set_ylabel("Trades with Leverage > 55x (%)")
+    ax.set_title("A. Position increases above 55x, by rollout group")
+    ax.set_ylabel("Position increases with leverage > 55x (%)")
     ax.set_ylim(-1.5, 44.0)
     ax.legend(frameon=False, loc="upper left", fontsize=7.0)
     ax.tick_params(axis="x", rotation=25)
@@ -716,9 +718,9 @@ def make_figure(es: dict, ddd: dict, oos: dict, out_pdf: Path) -> None:
     ax.axvline(-0.5, color="#888888", lw=0.9, ls="--")
     ax.fill_between(taus_full, lo_full, hi_full, color="#1f4e79", alpha=0.18)
     ax.plot(taus_full, b_full, color="#1f4e79", lw=1.6, marker="o", ms=3)
-    ax.set_title(f"B. Volatility-Controlled Event Study (Pre-trend p={e_gt['pretrend_joint_wald_p']:.2f})")
+    ax.set_title("B. Event-study coefficients, share above 55x\n(outcome ruled out before the change)")
     ax.set_xlabel("Days Relative to Market Cap Increase (τ = −1 ref.)")
-    ax.set_ylabel("Effect per 50x→100x Dosage (pp)")
+    ax.set_ylabel("Coefficient per unit of dosage (pp)")
     ax.set_xlim(-12.5, 12.5)
     ax.grid(alpha=0.2)
 
@@ -730,17 +732,16 @@ def make_figure(es: dict, ddd: dict, oos: dict, out_pdf: Path) -> None:
     ct_d = [ddd["cells_by_group_cohort"]["never_treated_50x_3mkts"][c]["d_mean_lev"] for c in cohs]
     x = np.arange(len(cohs))
     w = 0.35
-    ax.bar(x - w/2, tr_d, width=w, color="#1f4e79", label="Treated 100x markets")
-    ax.bar(x + w/2, ct_d, width=w, color="#a6a6a6", label="Never-treated 50x controls")
+    ax.bar(x - w/2, tr_d, width=w, color="#1f4e79", label="Markets raised to 100x")
+    ax.bar(x + w/2, ct_d, width=w, color="#a6a6a6", label="Markets left at 50x")
     ax.axhline(0, color="black", lw=0.7)
     for i, (tv, cv) in enumerate(zip(tr_d, ct_d)):
         ax.text(i - w/2, tv + (0.7 if tv >= 0 else -1.8), f"{tv:+.1f}x", ha="center", fontsize=7.5, color="#1f4e79", fontweight="bold")
         ax.text(i + w/2, cv + (0.7 if cv >= 0 else -1.8), f"{cv:+.1f}x", ha="center", fontsize=7.5, color="#555555")
-    ddd_p = ddd["ddd_wallet_clustered"]["binary_DDD_Treated_vs_Control"]["d_mean_lev"]["p_val"]
-    ax.set_title(f"C. Within-Wallet Triple-Difference (H vs L DDD p={ddd_p:.1e})")
+    ax.set_title("C. Change in within-wallet mean leverage, by pre-change cohort")
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
-    ax.set_ylabel("Within-Wallet Δ Mean Leverage")
+    ax.set_ylabel("Change in within-wallet mean leverage (x)")
     ax.set_ylim(-6.5, max(tr_d) + 5.5)
     ax.legend(frameon=False, loc="upper right")
     ax.grid(axis="y", alpha=0.2)
@@ -752,20 +753,23 @@ def make_figure(es: dict, ddd: dict, oos: dict, out_pdf: Path) -> None:
     px_vals = [cv["d_mean_lev"]["price_only_market"]["r2_oos"], cv["post_gt55"]["price_only_market"]["r2_oos"], cv["post_adopted_gt55x"]["price_only_market"]["auroc"]]
     tg_vals = [cv["d_mean_lev"]["wallet_tagged_only"]["r2_oos"], cv["post_gt55"]["wallet_tagged_only"]["r2_oos"], cv["post_adopted_gt55x"]["wallet_tagged_only"]["auroc"]]
     x2 = np.arange(len(metrics))
-    ax.bar(x2 - w/2, px_vals, width=w, color="#c55a11", alpha=0.85, label="Price-only + Dosage")
-    ax.bar(x2 + w/2, tg_vals, width=w, color="#2e7d32", alpha=0.9, label="Wallet-tagged + Dosage")
+    ax.bar(x2 - w/2, px_vals, width=w, color="#c55a11", alpha=0.85, label="Market-level features + dosage (one value per market)")
+    ax.bar(x2 + w/2, tg_vals, width=w, color="#2e7d32", alpha=0.9, label="Wallet's own pre-change leverage + dosage")
     for i, (pv, tv) in enumerate(zip(px_vals, tg_vals)):
         ax.text(i - w/2, max(pv, 0) + 0.025, f"{pv:.3f}", ha="center", fontsize=7.5, color="#c55a11")
         ax.text(i + w/2, max(tv, 0) + 0.025, f"{tv:.3f}", ha="center", fontsize=7.5, color="#2e7d32", fontweight="bold")
-    ax.set_title("D. Out-of-Sample Prediction: Price-Only vs. Wallet-Tagged")
+    ax.set_title("D. Out-of-sample fit: market-level vs. wallet-level predictors")
     ax.set_xticks(x2)
     ax.set_xticklabels(metrics)
-    ax.set_ylabel("Out-of-Sample Predictive Accuracy")
-    ax.set_ylim(0, 1.05)
-    ax.legend(frameon=False, loc="upper left")
+    ax.set_ylabel("Out-of-sample R² or AUROC")
+    ax.plot([2 - 0.45, 2 + 0.45], [0.5, 0.5], color="black", lw=0.9, ls="--")
+    ax.text(2 + 0.47, 0.5, "AUROC\nchance", va="center", ha="left", fontsize=6.5)
+    ax.set_xlim(-0.6, 2.95)
+    ax.set_ylim(0, 1.18)
+    ax.legend(frameon=False, loc="upper left", fontsize=6.8)
     ax.grid(axis="y", alpha=0.2)
 
-    fig.suptitle("GMX v2 Arbitrum Staggered Leverage-Cap Natural Experiment (17 Markets, 130,072 On-Chain Trades)", fontsize=10.5, fontweight="bold")
+    fig.suptitle("GMX v2 Arbitrum staggered leverage-cap rollout, May-June 2024 (exploratory; 17 markets, 130,072 position changes)", fontsize=10.5, fontweight="bold")
     fig.savefig(out_pdf, format="pdf")
     plt.close(fig)
 

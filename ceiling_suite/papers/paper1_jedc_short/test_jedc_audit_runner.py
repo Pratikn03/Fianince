@@ -647,7 +647,8 @@ def run_audit_checks():
 
     import signoff_1204 as _so
     _marks = (_so.APPROVAL_NEW in main_text, _so.DECL_NEW in main_text, _so.SUPP_NEW in supp_text)
-    _olds = (_so.APPROVAL_OLD in main_text, _so.SUPP_OLD in supp_text)
+    _approval = (_so.APPROVAL_OLD in main_text, _so.APPROVAL_PENDING in main_text)
+    _olds = (_approval == (_so.APPROVAL_RECORDED, not _so.APPROVAL_RECORDED), _so.SUPP_OLD in supp_text)
     check(83, "Sign-off: material of 4 December 2026 marked as not yet checked by the authors while the flag is False",
           (all(_marks) and not any(_olds)) if not _so.AUTHORS_CHECKED_1204 else (all(_olds) and not any(_marks)),
           "Approval sentence, AI declaration and supplement pointer agree with signoff_1204.AUTHORS_CHECKED_1204")

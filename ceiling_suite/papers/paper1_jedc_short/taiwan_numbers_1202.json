@@ -142,7 +142,7 @@
   },
   {
    "doc": "main",
-   "text": "Budget contribution $S_i = \\kappa w_i / (1 - r_i)$",
+   "text": "Budget contribution $\\hat S_i = \\hat\\kappa \\hat w_i / (1 - \\hat r_i)$",
    "values": [
     "#constant in the formula"
    ]
@@ -194,7 +194,7 @@
   },
   {
    "doc": "main",
-   "text": "Lagged-flow price impact $\\kappa = 0.0038 \\; [0.0032, 0.0044]$; aggregate price persistence $\\sum_{j=1}^5 a_j = 0.97$",
+   "text": "Lagged-flow price impact $\\hat\\kappa = 0.0038 \\; [0.0032, 0.0044]$; aggregate price persistence $\\sum_{j=1}^5 a_j = 0.97$",
    "values": [
     "M:runs/primary/bootstrap/ci/kappa/est",
     "M:runs/primary/bootstrap/ci/kappa/ci95[0]",
@@ -204,7 +204,7 @@
   },
   {
    "doc": "main",
-   "text": "Within-stock $R^2$: price equation $0.95$, about what the detrending filter gives a random walk; rules $0.14$ (Foreign), $0.18$ (Trust) and $0.10$ (Dealers).",
+   "text": "Within-stock $R^2$: price equation $0.95$, about what the detrending filter gives a random walk; rules $0.14$ (foreign investors), $0.18$ (investment trusts) and $0.10$ (dealers).",
    "values": [
     "M:runs/primary/equations/price/R2",
     "M:runs/primary/equations/Foreign/R2",
@@ -296,34 +296,6 @@
   },
   {
    "doc": "main",
-   "text": "Reaching $80\\%$ power at $5\\%$ size needs $1.125$~nats.",
-   "values": [
-    "#design choice (power)",
-    "#design choice (size)",
-    "=2 * (0.80 - 0.05) ** 2"
-   ]
-  },
-  {
-   "doc": "main",
-   "text": "At $245.5$ trading days a year, that takes at least $2.7 \\times 10^9$ years of prices for one stock, against $5{,}700$ years of tags.",
-   "values": [
-    "M:runs/primary/records/days_per_year",
-    "=2 * (0.80 - 0.05) ** 2 / v('M:runs/primary/Q1/price_rate_per_stock_day') / v('M:runs/primary/records/days_per_year')",
-    "=2 * (0.80 - 0.05) ** 2 / v('M:runs/primary/Q1/tag_rate_per_stock_day') / v('M:runs/primary/records/days_per_year')~2"
-   ]
-  },
-  {
-   "doc": "main",
-   "text": "halting foreign feedback lowers the budget by $0.0014$ ($95\\%$ CI $[0.0012, 0.0016]$).",
-   "values": [
-    "M:runs/primary/bootstrap/ci/H_Foreign/est",
-    "#confidence level of the intervals (P1M protocol: 95% intervals)",
-    "M:runs/primary/bootstrap/ci/H_Foreign/ci95[0]",
-    "M:runs/primary/bootstrap/ci/H_Foreign/ci95[1]"
-   ]
-  },
-  {
-   "doc": "main",
    "text": "(nonnegative weights, memories in $[0, 0.99]$), the compositions the panel cannot tell apart (whole-panel divergence at most $0.02$ nats; Section~\\ref{S-app:barrier}) imply foreign contributions from $0$ to $0.0018$, while removing all feedback takes off $0.0016$ to $0.0018$.",
    "values": [
     "@P1MA1:r′_c ∈ [0, 0.99]",
@@ -337,16 +309,15 @@
   },
   {
    "doc": "main",
-   "text": "the range widens to $[0, 0.028]$, the cap the search puts on each class's contribution ($1 - \\sum_j \\hat a_j$",
+   "text": "the range widens to $[0, 0.028]$, an upper end set by the search's cap and not by the record",
    "values": [
     "A1A:configs/T_g0.00_primary_panel/H_Foreign/min",
-    "A1A:configs/T_g0.00_primary_panel/H_Foreign/max",
-    "=v('A1A:configs/T_g0.00_primary_panel/hbar') + v('M:runs/primary/bootstrap/ci/sum_a/est')"
+    "A1A:configs/T_g0.00_primary_panel/H_Foreign/max"
    ]
   },
   {
    "doc": "main",
-   "text": "(Wald test, centered bootstrap $p = 0.001$, the floor with $999$ resamples;",
+   "text": "centered bootstrap $p = 0.001$, the smallest value that $999$ resamples can give",
    "values": [
     "DEV:equal_impact/block20/p_bootstrap",
     "DEV:equal_impact/block20/B_used"
@@ -361,26 +332,17 @@
   },
   {
    "doc": "main",
-   "text": "The total, $0.0026$, stays small, and decoupling feedback from flow persistence leaves the foreign contribution at $0.0013$.",
+   "text": "The total, $0.0026$, stays small.",
    "values": [
-    "DEV:equal_impact/block20/ci/U_class_impact/est",
-    "A1B:runs/primary/H[0]"
+    "DEV:equal_impact/block20/ci/U_class_impact/est"
    ]
   },
   {
    "doc": "main",
-   "text": "Separating feedback worth $0.0017$ from a budget of $0.97$",
+   "text": "separating feedback worth $0.0017$ from a budget of $0.97$",
    "values": [
     "M:runs/primary/effects/U",
     "M:runs/primary/effects/S"
-   ]
-  },
-  {
-   "doc": "main",
-   "text": "Per stock-day, tags carry $6.4 \\times 10^{5}$ times the information of prices with price-limit days excluded and $4.4 \\times 10^{6}$ times under first differencing.",
-   "values": [
-    "DEV:specs/limit_excluded/Q1/information_ratio_tags_to_prices",
-    "DEV:specs/first_differenced/Q1/information_ratio_tags_to_prices"
    ]
   },
   {
@@ -390,15 +352,6 @@
     "DEV:specs/first_differenced/bootstrap/ci/H_Foreign/est",
     "DEV:specs/first_differenced/bootstrap/ci/H_Foreign/ci95[0]",
     "DEV:specs/first_differenced/bootstrap/ci/H_Foreign/ci95[1]"
-   ]
-  },
-  {
-   "doc": "main",
-   "text": "($\\kappa = 0.0038$) and feedback contributes $0.0017$ to a budget of $0.97$",
-   "values": [
-    "M:runs/primary/bootstrap/ci/kappa/est",
-    "M:runs/primary/effects/U",
-    "M:runs/primary/effects/S"
    ]
   },
   {
@@ -451,12 +404,10 @@
   },
   {
    "doc": "main",
-   "text": "their expected values are $0.0038$ and $-0.0011$ (the same with $4$ and with $200$ simulated panels)",
+   "text": "their expected values are $0.0038$ and $-0.0011$.",
    "values": [
     "PW:power_at_estimate/E_D",
-    "PW:power_at_estimate/E_D_rc",
-    "PW:reps",
-    "PW2:panels_per_lambda"
+    "PW:power_at_estimate/E_D_rc"
    ]
   },
   {
@@ -1027,22 +978,6 @@
   },
   {
    "doc": "main",
-   "text": "with the tighter cap of twice the largest tagged contribution in Table~\\ref{tab:taiwan} ($0.00137$ unrounded) the range is $[0, 0.0027]$.",
-   "values": [
-    "PW:H_F_dev",
-    "A1A:configs/T_g0.00_tight_panel/H_Foreign/min",
-    "A1A:configs/T_g0.00_tight_panel/H_Foreign/max"
-   ]
-  },
-  {
-   "doc": "main",
-   "text": "A longer bootstrap block changes no sign and changes interval widths by at most $27\\%$.",
-   "values": [
-    "=100 * max(abs((v('DEV:block60/bootstrap/ci/%s/ci95[1]' % k) - v('DEV:block60/bootstrap/ci/%s/ci95[0]' % k)) / (v('DEV:specs/baseline/bootstrap/ci/%s/ci95[1]' % k) - v('DEV:specs/baseline/bootstrap/ci/%s/ci95[0]' % k)) - 1) for k in ('r_Foreign', 'r_Trust', 'r_Dealers', 'w_Foreign', 'w_Trust', 'w_Dealers', 'H_Foreign', 'H_Trust', 'H_Dealers', 'kappa'))"
-   ]
-  },
-  {
-   "doc": "main",
    "text": "(units of $10^{-4}$)",
    "values": [
     "#unit of the column (a power of ten)"
@@ -1058,13 +993,35 @@
   },
   {
    "doc": "main",
-   "text": "A post hoc bootstrap over the estimated parameters on the development data ($999$ date-block resamples; the record's moments are held fixed, so the interval is conditional on the realized record) puts it between $1.79 \\times 10^{5}$ and $3.34 \\times 10^{7}$ ($95\\%$; $4.8 \\times 10^{5}$ at the point estimates of the archived code",
+   "text": "A post hoc bootstrap over the estimated parameters on the development data ($999$ date-block resamples, conditional on the realized record) puts it between $1.79 \\times 10^{5}$ and $3.34 \\times 10^{7}$ ($95\\%$)",
    "values": [
     "RI:B_used",
     "RI:ci95/ratio[0]",
     "RI:ci95/ratio[1]",
-    "#confidence level of the percentile interval (2.5% and 97.5%)",
-    "RI:point/ratio"
+    "#confidence level of the percentile interval (2.5% and 97.5%)"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "the other least-squares runs and specifications give $1.8 \\times 10^{5}$ to $3.3 \\times 10^{7}$",
+   "values": [
+    "M:runs/dealer_own_account/Q1/information_ratio_tags_to_prices",
+    "DEV:specs/first_differenced_all_days/Q1/information_ratio_tags_to_prices"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "second-order autoregressive (AR(2)) rule errors",
+   "values": [
+    "#order of the error autoregression"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "the bound for tags runs from $0.22$ to $0.95$",
+   "values": [
+    "DEV:specs/limit_excluded/Q1/power_minus_size_bound_tags",
+    "DEV:specs/first_differenced_all_days/Q1/power_minus_size_bound_tags"
    ]
   },
   {
@@ -1090,14 +1047,14 @@
   },
   {
    "doc": "main",
-   "text": "the KPSS test rejects stationarity of $x_t$ for $33\\%$ of the stocks",
+   "text": "rejects stationarity of $x_t$ for $33\\%$ of the stocks",
    "values": [
     "=100 * (1 - v('STR:per_stock/series/proxy/share_kpss_p_above_0_05'))"
    ]
   },
   {
    "doc": "main",
-   "text": "The registered premise has same-day flows (a lag $d = 0$ of the flow response), the calibration $d = 1$, and the forecast design fits either. With same-day timing, which also picks up the day's own price impact, feedback contributes $0.0032$ (foreign $0.0023$, information ratio $3.5 \\times 10^{5}$",
+   "text": "The premise of the registered holdout test reported below has same-day flows (a lag $d = 0$ of the flow response), the calibration has $d = 1$, and the holdout's forecast design fits either. With same-day timing, which also picks up the day's own price impact, feedback contributes $0.0032$ (foreign $0.0023$, information ratio $3.5 \\times 10^{5}$",
    "values": [
     "M:runs/same_day_timing/delay",
     "#timing of the calibration d = 1",
@@ -1122,12 +1079,8 @@
   },
   {
    "doc": "main",
-   "text": "In the same simulation feedback $2.9$ times the estimate ($3.0$ with $200$ panels per value instead of $4$) reproduces the observed gain. The check has less than $80\\%$ power against feedback up to $10$ times the estimate",
+   "text": "The check has less than $80\\%$ power against feedback up to $10$ times the estimate",
    "values": [
-    "PW:power_at_estimate/lambda_matching_observed_D",
-    "PW2:lambda_matching_observed_D",
-    "PW2:panels_per_lambda",
-    "PW:reps",
     "#power level (80%)",
     "=max(g['lambda'] for g in raw('PW:grid'))"
    ]
@@ -1143,62 +1096,23 @@
   },
   {
    "doc": "main",
-   "text": "follow a protocol fixed before their run but written on 21~November 2026, after the holdout readout of 8~November and after the 2013--2016 files were first downloaded; it is not a registration, and the equal-impact Wald test and the decoupled-memory check are outside it. Table~\\ref{tab:taiwan} and the plug-in ratio use the panel of the protocol's run ($270{,}060$ stock-days), the parameter bootstrap of the information ratio and Table~\\ref{S-tab:p1m_sensitivity} the panel re-extracted with the later code ($269{,}967$).",
-   "values": [
-    "#date the protocol was written (21 November 2026)",
-    "#year",
-    "#date of the holdout readout (8 November 2026)",
-    "=int(raw('M:period[0]')[:4])",
-    "=int(raw('M:period[1]')[:4])",
-    "M:runs/primary/records/pooled_stock_days",
-    "DEV:specs/baseline/records/pooled_stock_days"
-   ]
-  },
-  {
-   "doc": "main",
-   "text": "even the uniform cut's range straddles zero ($[-0.016, 0.0019]$)",
-   "values": [
-    "RG:configs/first_differenced__T_panel/U/min",
-    "RG:configs/first_differenced__T_panel/U/max"
-   ]
-  },
-  {
-   "doc": "main",
-   "text": "the reported class flows of days $t$ and $t - 1$ (as amended by A3)",
+   "text": "the reported class flows of days $t$ and $t - 1$ (as amended before the holdout data were requested)",
    "values": [
     "#lag index"
    ]
   },
   {
    "doc": "main",
-   "text": "with AR(2) errors the foreign rule is $(0.70, 0.094)$ at the better of two local fits, and the foreign contribution $0.0012$ at the impact of Table~\\ref{tab:taiwan};",
+   "text": "(item~1 gives the exploratory recomputation from saved estimates)",
    "values": [
-    "#order of the error autoregression",
-    "RA:classes/Foreign/ar2_errors/minima[0]/theta[0]",
-    "RA:classes/Foreign/ar2_errors/minima[0]/theta[1]",
-    "=v('M:runs/primary/theta/kappa') * v('RA:classes/Foreign/ar2_errors/minima[0]/theta[1]') / (1 - v('RA:classes/Foreign/ar2_errors/minima[0]/theta[0]'))"
+    "#item number (cross-reference to item 1 of the list above)"
    ]
   },
   {
    "doc": "main",
-   "text": "(they are roughly $6$ to $27$ times as wide as independent sampling of an autoregressive coefficient would give)",
-   "values": [
-    "=min((v('M:runs/primary/bootstrap/ci/%s/ci95[1]' % k) - v('M:runs/primary/bootstrap/ci/%s/ci95[0]' % k)) / (2 * 1.959964) / sqrt((1 - v('M:runs/primary/bootstrap/ci/%s/est' % k) ** 2) / v('M:runs/primary/equations/Foreign/rows')) for k in ('r_Foreign', 'r_Trust', 'r_Dealers'))",
-    "=max((v('M:runs/primary/bootstrap/ci/%s/ci95[1]' % k) - v('M:runs/primary/bootstrap/ci/%s/ci95[0]' % k)) / (2 * 1.959964) / sqrt((1 - v('M:runs/primary/bootstrap/ci/%s/est' % k) ** 2) / v('M:runs/primary/equations/Foreign/rows')) for k in ('r_Foreign', 'r_Trust', 'r_Dealers'))"
-   ]
-  },
-  {
-   "doc": "main",
-   "text": "the primary class is Foreign (foreign investors and foreign dealers; $284$ stocks qualify).",
+   "text": "the primary class is the foreign class (foreign investors and foreign dealers; $284$ stocks qualify).",
    "values": [
     "HR:primary_block20/n_stocks"
-   ]
-  },
-  {
-   "doc": "main",
-   "text": "Coefficients are fitted per stock on the $1{,}000$ trading days before the holdout and held fixed",
-   "values": [
-    "HO:n_days/fit_origins"
    ]
   },
   {
@@ -1208,6 +1122,20 @@
     "SPEC:primary/alpha_one_sided",
     "#confidence level of the interval (95%)",
     "SPEC:primary/D_star"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "(Politis and Romano, 1994)",
+   "values": [
+    "#year of a cited publication"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "(Kwiatkowski et al., 1992)",
+   "values": [
+    "#year of a cited publication"
    ]
   }
  ]
