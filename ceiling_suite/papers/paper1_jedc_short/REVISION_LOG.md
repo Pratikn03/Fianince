@@ -2609,3 +2609,27 @@ for deleted sentences removed, none re-specified); gmx_numbers_1211.json likewis
   author's approval and their Lean and data checks are still to be done. signoff_1204.APPROVAL_RECORDED guards the sentence
   (audit check 83).
 - validation/paper1/build_registers.py builds a claim register, a test registry and a checksum file from the sources.
+
+## 12 December 2026: review of the 226-page version and checks of the revision plan (panel17_1212.py)
+
+Edits in panel17_1212_edits.json; `src` says where each comes from.
+
+- Review by S. Khatiwada (third author): 243 entries read against the current text; wording, labels, notation and
+  definitions corrected; personal sign-off and the third author's own checks stay open.
+- Taiwan (p1_dev_robustness_1212.py, development data 2013-2016 only, post hoc): the ratio of tag to price information,
+  4.7e5, holds when each record has its own closest alternative. Against one alternative without feedback it is 216
+  [161, 300]; with class-specific impacts 9.5e4; with AR(2) rule errors 2.2e3 [1.1e3, 7.3e5]. Panels in which flows move
+  prices and do not respond to them return about 40% of the foreign response. The main text says so.
+- GMX v2 (gmx_robustness_1212.py, post hoc): take-up above 55x holds by wave and with markets held out; inference by
+  market weakens the volume and basis coefficients; nothing is concluded from thresholds feasible before the change.
+  run_full_gmx_study.py runs again under pandas 3 and reproduces all 2,074 saved values.
+- Theory (proof_falsification_1212.py): 50 checks, no counterexample to a theorem. Corrected: the range after Proposition
+  T1.7 (99.2% to 99.97%), and the tap-error slope (-0.49 in a larger rerun, against -0.42 from three lengths).
+- New Section T21 of the Technical Appendix: what the law of the pricing error says about a uniform cut when the dealer
+  primitives are unknown. Two short additions on signed feedback and common shocks. Proved on paper only.
+- Literature (literature_1212/): 188 references checked; Polyanskiy and Wu (2021), Beraja (2023) and McKay and Wolf (2023)
+  are now credited, and a sentence that called the dual form specific to this market is corrected.
+- The AI declaration says that the material of this date is still being checked by the authors.
+
+Not included: a regret calculation close to a textbook one; noisy labels and policy-dependent populations (see
+research_extension/paper1_uplift_1212/EXTENSIONS.md).

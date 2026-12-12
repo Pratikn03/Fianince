@@ -17,6 +17,8 @@ from pathlib import Path
 
 from aggregation_1204 import small
 
+import panel17_1212  # edits of 12 December 2026 to the section this module writes
+
 HERE = Path(__file__).resolve().parent
 EMP = HERE.parents[1] / 'p1_empirics'
 LOC = EMP / 'results' / 'p1_stationarity_local.json'
@@ -224,6 +226,7 @@ def _yes(flag, a, b):
     return a if flag else b
 
 
+@panel17_1212.in_section('stationarity_1204')
 def tex_section():
     s = strings()
     F, T, D = s['Foreign'], s['Trust'], s['Dealers']

@@ -14,6 +14,8 @@ from pathlib import Path
 
 from lucas_1204 import sci, tt
 
+import panel17_1212  # edits of 12 December 2026 to the section this module writes
+
 HERE = Path(__file__).resolve().parent
 THEORY = HERE.parents[1] / 'p1_theory'
 RES = THEORY / 'temporal_aggregation_results.json'
@@ -153,6 +155,7 @@ def within(x):
     return 'zero in floating point' if x == '0' else f'${x}$'
 
 
+@panel17_1212.in_section('aggregation_1204')
 def tex_section():
     s = strings()
     b = s['budgets']

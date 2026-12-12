@@ -11,6 +11,8 @@ from pathlib import Path
 
 from lucas_1204 import sci, tt
 
+import panel17_1212  # edits of 12 December 2026 to the section this module writes
+
 HERE = Path(__file__).resolve().parent
 THEORY = HERE.parents[1] / 'p1_theory'
 RES = THEORY / 'heterogeneous_impact_results.json'
@@ -88,6 +90,7 @@ def strings(d=None):
     return out
 
 
+@panel17_1212.in_section('hetimpact_1204')
 def tex_section():
     s = strings()
     return rf"""\section{{Class-specific price impact}}\label{{app:hetimpact}}

@@ -132,7 +132,7 @@ def build_hourly_panel(df: pd.DataFrame) -> pd.DataFrame:
         g["hl_range_bps"] = np.where(g["lo_idx"] > 0, (g["hi_idx"] - g["lo_idx"]) / g["lo_idx"] * 1e4, 0.0)
         return g
 
-    hr = hr.groupby("market", group_keys=False).apply(add_vol)
+    hr = pd.concat([add_vol(g) for _, g in hr.groupby("market")])  # keeps the key column in every pandas version
     hr["treated_active"] = (
         ((hr["wave"] == 1) & (hr["window"].isin([1, 2])))
         | ((hr["wave"] == 2) & (hr["window"] == 2))
@@ -244,7 +244,7 @@ def run_event_study_daily(df: pd.DataFrame) -> dict:
         g["hl_range_bps"] = np.where(g["lo_idx"] > 0, (g["hi_idx"] - g["lo_idx"]) / g["lo_idx"] * 1e4, 0.0)
         return g
 
-    daily = daily.groupby("market", group_keys=False).apply(add_dvol)
+    daily = pd.concat([add_dvol(g) for _, g in daily.groupby("market")])
 
     # Calendar-time wave averages for Panel A of figure
     cal_series = {}

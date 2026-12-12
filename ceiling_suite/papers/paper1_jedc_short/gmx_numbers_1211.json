@@ -1,9 +1,10 @@
 {
- "_about": "Every number in the GMX v2 evidence of Paper 1, with the saved result value it reports. The main-text scope is now one paragraph of Section 8.3 (\"An exploratory on-chain description\"); the Technical Appendix section (from \\label{app:gmx_natural_exp} to the reference list) holds the data paragraph, the 17-market table, the figure caption, the four exercises (hourly difference-in-differences with the daily event study, within-wallet contrasts and address incidence, high-frequency fits, out-of-sample description), the summary table and the paragraph on what the study does not show. verify_gmx_numbers.py checks each claim and that no number in the scope is left unchecked. Source F is the 17-market result file, source P the five-market first-stage result file (high-frequency fits), source D the download manifest (per-market record and address counts, oracle match). A value \"#...\" marks a number that is not a result (a date, a cap, a threshold, a script constant that the result files do not store). Sources are relative to the repository root. Built by a script (build3.py), not by hand.",
+ "_about": "Every number in the GMX v2 evidence of Paper 1, with the saved result value it reports. The main-text scope is now one paragraph of Section 8.3 (\"An exploratory on-chain description\"); the Technical Appendix section (from \\label{app:gmx_natural_exp} to the reference list) holds the data paragraph, the 17-market table, the figure caption, the four exercises (hourly difference-in-differences with the daily event study, within-wallet contrasts and address incidence, high-frequency fits, out-of-sample description), the summary table, the checks added afterwards with their table, and the paragraph on what the study does not show. verify_gmx_numbers.py checks each claim and that no number in the scope is left unchecked. Source F is the 17-market result file, source P the five-market first-stage result file (high-frequency fits), source D the download manifest (per-market record and address counts, oracle match), source R the result file of the checks added afterwards (gmx_robustness_1212.py). A value \"#...\" marks a number that is not a result (a date, a cap, a threshold, a script constant that the result files do not store). Sources are relative to the repository root. Built by scripts (build3.py; the claims on source R by build_claims.py), not by hand.",
  "sources": {
   "F": "exploratory_dex_shock/results/gmx_v2_full_17market_results.json",
   "P": "exploratory_dex_shock/results/gmx_v2_empirical_pilot_results.json",
-  "D": "exploratory_dex_shock/data/DOWNLOAD_MANIFEST.json"
+  "D": "exploratory_dex_shock/data/DOWNLOAD_MANIFEST.json",
+  "R": "exploratory_dex_shock/results/gmx_robustness_1212.json"
  },
  "scope": [
   [
@@ -14,7 +15,7 @@
   [
    "tech",
    "\\label{app:gmx_natural_exp}",
-   "\\begin{thebibliography}"
+   "\\section{The uniform cut when the dealer primitives are unknown}"
   ]
  ],
  "claims": [
@@ -641,7 +642,7 @@
   },
   {
    "doc": "tech",
-   "text": "When Wave~2 is compared only with the three markets left at $50\\times$, the leverage and liquidation coefficients are similar ($+20.8\\text{ pp}$ above $55\\times$, $+23.5\\times$ $p_{95}$, $+14.3\\times$ mean, $+2.16\\text{ pp}$ liquidations; day-resampled $p \\le 0.004$), the volume coefficient is $+0.467$ ($p = 0.014$), and the one for log $|\\text{net signed flow}|$ is not ($+0.278$, $p = 0.102$)",
+   "text": "When Wave~2 is compared only with the three markets left at $50\\times$, the leverage and liquidation coefficients are similar ($+20.8\\text{ pp}$ above $55\\times$, $+23.5\\times$ $p_{95}$, $+14.3\\times$ mean, $+2.16\\text{ pp}$ liquidations; day-resampled $p \\le 0.004$), the volume coefficient is $+0.467$ (day-resampled $p = 0.014$, but $p = 0.105$ with a wild bootstrap by market), and the one for log $|\\text{net signed flow}|$ is not distinguishable from zero ($+0.278$, $p = 0.102$)",
    "values": [
     "#label of the rollout wave (Wave 1 / Wave 2)",
     "F:test5_oos_horse_race/market_summary_table[14]/post_cap && F:test5_oos_horse_race/market_summary_table[15]/post_cap && F:test5_oos_horse_race/market_summary_table[16]/post_cap",
@@ -653,6 +654,7 @@
     "=max(v('F:test1_staggered_did_vol_controlled/wave2_vs_never_treated_only_vol_controlled/share_gt55x/p_two_sided'), v('F:test1_staggered_did_vol_controlled/wave2_vs_never_treated_only_vol_controlled/p95_lev/p_two_sided'), v('F:test1_staggered_did_vol_controlled/wave2_vs_never_treated_only_vol_controlled/mean_lev/p_two_sided'), v('F:test1_staggered_did_vol_controlled/wave2_vs_never_treated_only_vol_controlled/liq_share/p_two_sided'))",
     "F:test1_staggered_did_vol_controlled/wave2_vs_never_treated_only_vol_controlled/log_volume/beta",
     "F:test1_staggered_did_vol_controlled/wave2_vs_never_treated_only_vol_controlled/log_volume/p_two_sided",
+    "R:3_hourly/W2_NEVER/with_controls/log_volume/p_wild_market",
     "F:test1_staggered_did_vol_controlled/wave2_vs_never_treated_only_vol_controlled/log_abs_net_flow/beta",
     "F:test1_staggered_did_vol_controlled/wave2_vs_never_treated_only_vol_controlled/log_abs_net_flow/p_two_sided"
    ]
@@ -1166,6 +1168,482 @@
    "text": "\\pdfbookmark[1]{References}{techrefs}",
    "values": [
     "#LaTeX layout setting (PDF bookmark level), not a reported number"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "several specifications; $p = 0.125$ with a wild bootstrap by market)",
+   "values": [
+    "R:3_hourly/W2_NEVER/with_controls/abs_basis_bps/p_wild_market"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "$22$ of the $23$ $H$ pairs and $78$ of the $87$ $L$ pairs belong to addresses that also trade in raised markets",
+   "values": [
+    "R:8_addresses/unchanged_benchmark_overlap/H/also_active_in_raised_markets",
+    "R:8_addresses/unchanged_benchmark_overlap/H/pairs && F:test2_within_wallet_ddd/cells_by_group_cohort/never_treated_50x_3mkts/H/n_wallet_mkts",
+    "R:8_addresses/unchanged_benchmark_overlap/L/also_active_in_raised_markets",
+    "R:8_addresses/unchanged_benchmark_overlap/L/pairs && F:test2_within_wallet_ddd/cells_by_group_cohort/never_treated_50x_3mkts/L/n_wallet_mkts"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "volume $p=0.105$ and $|\\text{basis}|$ $p=0.125$ with inference by market",
+   "values": [
+    "R:3_hourly/W2_NEVER/with_controls/log_volume/p_wild_market",
+    "R:3_hourly/W2_NEVER/with_controls/abs_basis_bps/p_wild_market"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "of $37{,}361$ position increases made under a $50\\times$ cap, $282$ exceed $50\\times$ and $43$, by ten addresses, exceed $55\\times$",
+   "values": [
+    "R:1_support/increases_under_50x_cap",
+    "#design constant: leverage cap 50x before the change",
+    "R:1_support/above/50",
+    "#design constant: leverage cap 50x before the change",
+    "R:1_support/above/55",
+    "#design constant: leverage threshold 55x that defines the above-old-cap outcome"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "the share above $45\\times$ would not have moved",
+   "values": [
+    "#design constant: leverage threshold 45x that defines the outcome (gmx_robustness_1212.py)"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "On equal-weight daily means it rose by $12.0\\text{ pp}$ in Wave~1 and $5.5\\text{ pp}$ in the Wave~2 markets raised to $100\\times$, against $20.1$ and $22.4\\text{ pp}$ for the share above $55\\times$",
+   "values": [
+    "=100*v('R:5_levels/sh45/wave1/change')",
+    "#label of the rollout wave (Wave 1 / Wave 2)",
+    "=100*v('R:5_levels/sh45/wave2_100x/change')",
+    "#label of the rollout wave (Wave 1 / Wave 2)",
+    "R:1_universe/SOL/cap_after",
+    "=100*v('R:5_levels/sh55/wave1/change')",
+    "=100*v('R:5_levels/sh55/wave2_100x/change')",
+    "#design constant: leverage threshold 55x that defines the above-old-cap outcome"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "and fell by $1.1\\text{ pp}$ in the markets raised to $60\\times$ or $75\\times$ and by $3.6$ and $5.1\\text{ pp}$ in the unchanged markets over the two sets of windows",
+   "values": [
+    "=-100*v('R:5_levels/sh45/wave2_60x75x/change')",
+    "R:1_universe/UNI/cap_after && R:1_universe/AVAX/cap_after && R:1_universe/ATOM/cap_after",
+    "R:1_universe/ARB/cap_after",
+    "=-100*v('R:5_levels/sh45/wave1/unchanged_change')",
+    "=-100*v('R:5_levels/sh45/wave2_100x/unchanged_change') && =-100*v('R:5_levels/sh45/wave2_60x75x/unchanged_change')"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "are clear in the pooled hourly regression and for Wave~1, and weaker with equal weight per market ($p$ between $0.069$ and $0.095$ for all $14$ raised markets)",
+   "values": [
+    "#label of the rollout wave (Wave 1 / Wave 2)",
+    "=min([v('R:5_group_time/' + y + '/daily_mean/all14_vs_unchanged/p_randomization') for y in ('sh20', 'sh30', 'sh40', 'sh45')])",
+    "=max([v('R:5_group_time/' + y + '/daily_mean/all14_vs_unchanged/p_randomization') for y in ('sh20', 'sh30', 'sh40', 'sh45')])",
+    "R:5_group_time/sh45/daily_mean/all14_vs_unchanged/markets_raised"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "a $95\\%$ interval for a differential linear trend before the change allows a drift of $-32$ to $+15\\text{ pp}$ in the share above $45\\times$ between the two windows",
+   "values": [
+    "#level of the confidence interval (gmx_robustness_1212.py, welch)",
+    "=100*v('R:6_pretrends/sh45/slope_per_day/implied_drift_ci95[0]')",
+    "=100*v('R:6_pretrends/sh45/slope_per_day/implied_drift_ci95[1]')",
+    "#design constant: leverage threshold 45x that defines the outcome (gmx_robustness_1212.py)"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "In the pooled regression the markets raised to $60\\times$ or $75\\times$ act mostly as comparisons ($874$ of their $912$ market-hours after the change have negative residual dosage)",
+   "values": [
+    "R:1_universe/UNI/cap_after && R:1_universe/AVAX/cap_after && R:1_universe/ATOM/cap_after",
+    "R:1_universe/ARB/cap_after",
+    "R:3_hourly/POOLED/with_controls/_negative_weights/sample_n10770/by_group/wave2_75x_60x[0]",
+    "R:3_hourly/POOLED/with_controls/_negative_weights/sample_n10770/by_group/wave2_75x_60x[1]"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "Without the volatility controls no share coefficient of the pooled regression moves by more than $0.4\\text{ pp}$",
+   "values": [
+    "=100*max(abs(v('R:3_hourly/POOLED/with_controls/' + y + '/beta') - v('R:3_hourly/POOLED/without_controls/' + y + '/beta')) for y in ('sh20', 'sh30', 'sh40', 'sh45', 'sh51', 'sh55', 'sh60', 'sh70', 'liq_share')) && =(lambda m: 0.4 if m <= 0.4 else m)(100*max(abs(v('R:3_hourly/POOLED/with_controls/' + y + '/beta') - v('R:3_hourly/POOLED/without_controls/' + y + '/beta')) for y in ('sh20', 'sh30', 'sh40', 'sh45', 'sh51', 'sh55', 'sh60', 'sh70', 'liq_share')))"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "the equal-weight daily contrast for the $14$ raised markets is $+0.5\\text{ pp}$ ($p=0.75$). For the absolute basis that contrast is $+0.37\\text{ bps}$ ($p=0.76$)",
+   "values": [
+    "R:5_group_time/liq_share/daily_mean/all14_vs_unchanged/markets_raised",
+    "=100*v('R:5_group_time/liq_share/daily_mean/all14_vs_unchanged/att')",
+    "R:5_group_time/liq_share/daily_mean/all14_vs_unchanged/p_randomization",
+    "R:5_group_time/abs_basis_bps/daily_mean/all14_vs_unchanged/att",
+    "R:5_group_time/abs_basis_bps/daily_mean/all14_vs_unchanged/p_randomization"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "With $H$ thresholds of $25$ to $40\\times$ and $L$ thresholds of $10$ to $20\\times$, the triple difference lies between $+16.9$ and $+21.9\\times$ for mean leverage and between $+34.6$ and $+46.2\\text{ pp}$ for the share above $55\\times$",
+   "values": [
+    "=min(int(k.split('_')[0][1:]) for k in raw('R:8_addresses/thresholds'))",
+    "=max(int(k.split('_')[0][1:]) for k in raw('R:8_addresses/thresholds'))",
+    "=min(int(k.split('_')[1][1:]) for k in raw('R:8_addresses/thresholds'))",
+    "=max(int(k.split('_')[1][1:]) for k in raw('R:8_addresses/thresholds'))",
+    "=min(d['d_mean']['beta'] for d in raw('R:8_addresses/thresholds').values())",
+    "=max(d['d_mean']['beta'] for d in raw('R:8_addresses/thresholds').values())",
+    "=100*min(d['d55']['beta'] for d in raw('R:8_addresses/thresholds').values())",
+    "=100*max(d['d55']['beta'] for d in raw('R:8_addresses/thresholds').values())",
+    "#design constant: leverage threshold 55x that defines the above-old-cap outcome"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "a permutation gives $p=0.019$ and $p=0.0015$, a wild bootstrap by market $p=0.13$ for both",
+   "values": [
+    "R:8_addresses/triple_difference_samples/baseline/d_mean/p_randomization",
+    "R:8_addresses/triple_difference_samples/baseline/d55/p_randomization",
+    "R:8_addresses/triple_difference_samples/baseline/d_mean/p_wild_market && R:8_addresses/triple_difference_samples/baseline/d55/p_wild_market"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "Only $30\\%$ of the $H$ pairs and $23\\%$ of the $L$ pairs of the raised markets trade again in the same market; counting pairs that leave as zero take-up lowers the contrast above $55\\times$ to $+12.9\\text{ pp}$",
+   "values": [
+    "=100*v('R:8_addresses/return_rates/raised/H/return_to_same_market')",
+    "=100*v('R:8_addresses/return_rates/raised/L/return_to_same_market')",
+    "#design constant: leverage threshold 55x that defines the above-old-cap outcome",
+    "=100*v('R:8_addresses/exits_counted_as_zero_take_up_d55/beta')"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "The $95.2\\%$ share of $H$ wallets in the volume above $55\\times$ compares with $55.8\\%$ of all later increase volume",
+   "values": [
+    "=100*v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/H/volume_usd')/(v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/H/volume_usd') + v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/M/volume_usd') + v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/L/volume_usd')) && =100*v('R:8_addresses/volume_above_T_share_of_addresses_at_or_above_H/T55/H35[0]')",
+    "#design constant: leverage threshold 55x that defines the above-old-cap outcome",
+    "=100*v('R:8_addresses/all_post_increase_volume_raised/H35_share_among_addresses_with_record')"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "no feature uses a record from 29~May on",
+   "values": [
+    "#calendar date of the sample window or rollout (not a result)"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "The wallet-level AUROC is $0.892$ within markets, $0.889$ when each market is held out in turn and $0.888$ when either wave is held out",
+   "values": [
+    "R:7_prediction/five_fold_wallet/wallet_leverage/all_17/auroc_within_market && R:7_prediction/five_fold_wallet/wallet_leverage/raised_14/auroc_within_market",
+    "R:7_prediction/leave_one_market_out/wallet_leverage/plain/raised_14/auroc && R:7_prediction/leave_one_market_out/wallet_leverage/wallets_of_held_out_market_removed/raised_14/auroc",
+    "R:7_prediction/hold_out_wave/train_wave1_and_unchanged_test_wave2/wallet_leverage/auroc && R:7_prediction/hold_out_wave/train_wave2_and_unchanged_test_wave1/wallet_leverage/auroc"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "the pair's highest $W_0$ leverage alone gives $0.895$, and a record without leverage (trade count, volume, side, number of markets) $0.707$, both within markets",
+   "values": [
+    "R:7_prediction/single_feature_pre_max_leverage/raised_14/auroc_within_market",
+    "R:7_prediction/five_fold_wallet/wallet_no_leverage/raised_14/auroc_within_market && R:7_prediction/five_fold_wallet/wallet_no_leverage/all_17/auroc_within_market"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "when the market is held out ($R^2=-2.49$ and $-0.23$)",
+   "values": [
+    "R:7_prediction/leave_one_market_out/market_level/plain/market_mean_adoption_r2_14_raised",
+    "R:7_prediction/leave_one_market_out/wallet_leverage/plain/market_mean_adoption_r2_14_raised"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "\\centering\\scriptsize\\setlength{\\tabcolsep}{3pt}\n\\caption{Checks on the GMX~v2",
+   "values": [
+    "#LaTeX layout setting (table column separation), not a reported number"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "Column~1: hourly regression per unit of dosage",
+   "values": [
+    "#column number of the table"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "Columns~2--6: difference in mean daily change",
+   "values": [
+    "#column number of the table",
+    "#column number of the table"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": " & Pooled & Wave~1 & Wave~1 & Wave~2 to $100\\times$ & Wave~2 to $60$, $75\\times$ & All $14$ & Pre-trend",
+   "values": [
+    "#label of the rollout wave (Wave 1 / Wave 2)",
+    "#label of the rollout wave (Wave 1 / Wave 2)",
+    "#label of the rollout wave (Wave 1 / Wave 2)",
+    "R:1_universe/SOL/cap_after",
+    "#label of the rollout wave (Wave 1 / Wave 2)",
+    "R:1_universe/UNI/cap_after && R:1_universe/AVAX/cap_after && R:1_universe/ATOM/cap_after",
+    "R:1_universe/ARB/cap_after",
+    "=sum(1 for m in raw('R:1_universe').values() if m['wave'] > 0)"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "Raised, comparison markets & $14$, $3$ & $4$, $3$ & $4$, $13$ & $6$, $3$ & $4$, $3$ & $14$, $3$ & ",
+   "values": [
+    "R:3_hourly/POOLED/with_controls/sh55/markets_raised",
+    "R:3_hourly/POOLED/with_controls/sh55/markets_comparison",
+    "R:5_group_time/sh55/daily_mean/wave1_vs_unchanged/markets_raised",
+    "R:5_group_time/sh55/daily_mean/wave1_vs_unchanged/markets_comparison",
+    "R:5_group_time/sh55/daily_mean/wave1_vs_unchanged_and_not_yet/markets_raised",
+    "R:5_group_time/sh55/daily_mean/wave1_vs_unchanged_and_not_yet/markets_comparison",
+    "R:5_group_time/sh55/daily_mean/wave2_100x_vs_unchanged/markets_raised",
+    "R:5_group_time/sh55/daily_mean/wave2_100x_vs_unchanged/markets_comparison",
+    "R:5_group_time/sh55/daily_mean/wave2_60x75x_vs_unchanged/markets_raised",
+    "R:5_group_time/sh55/daily_mean/wave2_60x75x_vs_unchanged/markets_comparison",
+    "R:5_group_time/sh55/daily_mean/all14_vs_unchanged/markets_raised",
+    "R:5_group_time/sh55/daily_mean/all14_vs_unchanged/markets_comparison"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "Dates after the change & $25$ & $25$ & $8$ & $17$ & $17$ & $25$ and $17$ & ",
+   "values": [
+    "R:3_hourly/POOLED/with_controls/sh55/dates_after_change",
+    "R:3_hourly/W1_NEVER/with_controls/sh55/dates_after_change",
+    "R:3_hourly/W1_NOTYET/with_controls/sh55/dates_after_change",
+    "R:3_hourly/W2_100_NEVER/with_controls/sh55/dates_after_change",
+    "R:3_hourly/W2_PART_NEVER/with_controls/sh55/dates_after_change",
+    "R:3_hourly/W1_NEVER/with_controls/sh55/dates_after_change",
+    "R:3_hourly/W2_NEVER/with_controls/sh55/dates_after_change"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "Smallest $p$ & $2/2^{17}$ & $1/35$ & $1/2{,}380$ & $1/84$ & $1/35$ & $1/680{,}680$ & ",
+   "values": [
+    "=2 if abs(v('R:3_hourly/POOLED/with_controls/sh55/p_wild_min') - 2/2**17) < 1e-6 else 0",
+    "=2 if abs(v('R:3_hourly/POOLED/with_controls/sh55/p_wild_min') - 2/2**17) < 1e-6 else 0",
+    "=1 if abs(v('R:5_group_time/sh55/daily_mean/wave1_vs_unchanged/p_min')*v('R:5_group_time/sh55/daily_mean/wave1_vs_unchanged/n_assignments') - 1) < 0.01 else 0",
+    "R:5_group_time/sh55/daily_mean/wave1_vs_unchanged/n_assignments",
+    "=1 if abs(v('R:5_group_time/sh55/daily_mean/wave1_vs_unchanged_and_not_yet/p_min')*v('R:5_group_time/sh55/daily_mean/wave1_vs_unchanged_and_not_yet/n_assignments') - 1) < 0.01 else 0",
+    "R:5_group_time/sh55/daily_mean/wave1_vs_unchanged_and_not_yet/n_assignments",
+    "=1 if abs(v('R:5_group_time/sh55/daily_mean/wave2_100x_vs_unchanged/p_min')*v('R:5_group_time/sh55/daily_mean/wave2_100x_vs_unchanged/n_assignments') - 1) < 0.01 else 0",
+    "R:5_group_time/sh55/daily_mean/wave2_100x_vs_unchanged/n_assignments",
+    "=1 if abs(v('R:5_group_time/sh55/daily_mean/wave2_60x75x_vs_unchanged/p_min')*v('R:5_group_time/sh55/daily_mean/wave2_60x75x_vs_unchanged/n_assignments') - 1) < 0.01 else 0",
+    "R:5_group_time/sh55/daily_mean/wave2_60x75x_vs_unchanged/n_assignments",
+    "=1 if abs(v('R:5_group_time/sh55/daily_mean/all14_vs_unchanged/p_min')*v('R:5_group_time/sh55/daily_mean/all14_vs_unchanged/n_assignments') - 1) < 0.01 else 0",
+    "R:5_group_time/sh55/daily_mean/all14_vs_unchanged/n_assignments"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "$>20\\times$ (pp) & $+11.7$ $(0.002)$ & $+18.5$ $(0.029)$ & $+8.6$ $(0.053)$ & $+11.8$ $(0.119)$ & $+7.2$ $(0.371)$ & $+12.4$ $(0.069)$ & $<\\!0.0001$",
+   "values": [
+    "#design constant: leverage threshold 20x that defines the outcome (gmx_robustness_1212.py)",
+    "=100*v('R:3_hourly/POOLED/with_controls/sh20/beta')",
+    "R:3_hourly/POOLED/with_controls/sh20/p_wild_market",
+    "=100*v('R:5_group_time/sh20/daily_mean/wave1_vs_unchanged/att')",
+    "R:5_group_time/sh20/daily_mean/wave1_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh20/daily_mean/wave1_vs_unchanged_and_not_yet/att')",
+    "R:5_group_time/sh20/daily_mean/wave1_vs_unchanged_and_not_yet/p_randomization",
+    "=100*v('R:5_group_time/sh20/daily_mean/wave2_100x_vs_unchanged/att')",
+    "R:5_group_time/sh20/daily_mean/wave2_100x_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh20/daily_mean/wave2_60x75x_vs_unchanged/att')",
+    "R:5_group_time/sh20/daily_mean/wave2_60x75x_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh20/daily_mean/all14_vs_unchanged/att')",
+    "R:5_group_time/sh20/daily_mean/all14_vs_unchanged/p_randomization",
+    "=(lambda p: 0.0001 if p < 0.0001 else p)(v('R:6_pretrends/sh20/paper_wald_p'))"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "$>30\\times$ (pp) & $+13.5$ $(0.0004)$ & $+17.0$ $(0.029)$ & $+12.5$ $(0.005)$ & $+11.6$ $(0.107)$ & $+5.4$ $(0.486)$ & $+11.3$ $(0.073)$ & $0.0002$",
+   "values": [
+    "#design constant: leverage threshold 30x that defines the outcome (gmx_robustness_1212.py)",
+    "=100*v('R:3_hourly/POOLED/with_controls/sh30/beta')",
+    "R:3_hourly/POOLED/with_controls/sh30/p_wild_market",
+    "=100*v('R:5_group_time/sh30/daily_mean/wave1_vs_unchanged/att')",
+    "R:5_group_time/sh30/daily_mean/wave1_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh30/daily_mean/wave1_vs_unchanged_and_not_yet/att')",
+    "R:5_group_time/sh30/daily_mean/wave1_vs_unchanged_and_not_yet/p_randomization",
+    "=100*v('R:5_group_time/sh30/daily_mean/wave2_100x_vs_unchanged/att')",
+    "R:5_group_time/sh30/daily_mean/wave2_100x_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh30/daily_mean/wave2_60x75x_vs_unchanged/att')",
+    "R:5_group_time/sh30/daily_mean/wave2_60x75x_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh30/daily_mean/all14_vs_unchanged/att')",
+    "R:5_group_time/sh30/daily_mean/all14_vs_unchanged/p_randomization",
+    "R:6_pretrends/sh30/paper_wald_p"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "$>40\\times$ (pp) & $+13.9$ $(0.0002)$ & $+14.9$ $(0.029)$ & $+13.7$ $(0.006)$ & $+9.6$ $(0.167)$ & $+3.2$ $(0.543)$ & $+9.3$ $(0.095)$ & $0.0004$",
+   "values": [
+    "#design constant: leverage threshold 40x that defines the outcome (gmx_robustness_1212.py)",
+    "=100*v('R:3_hourly/POOLED/with_controls/sh40/beta')",
+    "R:3_hourly/POOLED/with_controls/sh40/p_wild_market",
+    "=100*v('R:5_group_time/sh40/daily_mean/wave1_vs_unchanged/att')",
+    "R:5_group_time/sh40/daily_mean/wave1_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh40/daily_mean/wave1_vs_unchanged_and_not_yet/att')",
+    "R:5_group_time/sh40/daily_mean/wave1_vs_unchanged_and_not_yet/p_randomization",
+    "=100*v('R:5_group_time/sh40/daily_mean/wave2_100x_vs_unchanged/att')",
+    "R:5_group_time/sh40/daily_mean/wave2_100x_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh40/daily_mean/wave2_60x75x_vs_unchanged/att')",
+    "R:5_group_time/sh40/daily_mean/wave2_60x75x_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh40/daily_mean/all14_vs_unchanged/att')",
+    "R:5_group_time/sh40/daily_mean/all14_vs_unchanged/p_randomization",
+    "R:6_pretrends/sh40/paper_wald_p"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "$>45\\times$ (pp) & $+14.4$ $(0.0002)$ & $+15.6$ $(0.029)$ & $+14.3$ $(0.005)$ & $+10.6$ $(0.143)$ & $+4.0$ $(0.486)$ & $+10.2$ $(0.070)$ & $<\\!0.0001$",
+   "values": [
+    "#design constant: leverage threshold 45x that defines the outcome (gmx_robustness_1212.py)",
+    "=100*v('R:3_hourly/POOLED/with_controls/sh45/beta')",
+    "R:3_hourly/POOLED/with_controls/sh45/p_wild_market",
+    "=100*v('R:5_group_time/sh45/daily_mean/wave1_vs_unchanged/att')",
+    "R:5_group_time/sh45/daily_mean/wave1_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh45/daily_mean/wave1_vs_unchanged_and_not_yet/att')",
+    "R:5_group_time/sh45/daily_mean/wave1_vs_unchanged_and_not_yet/p_randomization",
+    "=100*v('R:5_group_time/sh45/daily_mean/wave2_100x_vs_unchanged/att')",
+    "R:5_group_time/sh45/daily_mean/wave2_100x_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh45/daily_mean/wave2_60x75x_vs_unchanged/att')",
+    "R:5_group_time/sh45/daily_mean/wave2_60x75x_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh45/daily_mean/all14_vs_unchanged/att')",
+    "R:5_group_time/sh45/daily_mean/all14_vs_unchanged/p_randomization",
+    "=(lambda p: 0.0001 if p < 0.0001 else p)(v('R:6_pretrends/sh45/paper_wald_p'))"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "mean of $\\min(\\text{lev},50)$ & $+5.2$ $(0.001)$ & $+7.2$ $(0.029)$ & $+4.4$ $(0.019)$ & $+4.8$ $(0.095)$ & $+1.9$ $(0.457)$ & $+4.7$ $(0.076)$ & $0.0004$",
+   "values": [
+    "#design constant: old cap 50x at which leverage is truncated in this outcome (gmx_robustness_1212.py)",
+    "R:3_hourly/POOLED/with_controls/mean_min50/beta",
+    "R:3_hourly/POOLED/with_controls/mean_min50/p_wild_market",
+    "R:5_group_time/mean_min50/daily_mean/wave1_vs_unchanged/att",
+    "R:5_group_time/mean_min50/daily_mean/wave1_vs_unchanged/p_randomization",
+    "R:5_group_time/mean_min50/daily_mean/wave1_vs_unchanged_and_not_yet/att",
+    "R:5_group_time/mean_min50/daily_mean/wave1_vs_unchanged_and_not_yet/p_randomization",
+    "R:5_group_time/mean_min50/daily_mean/wave2_100x_vs_unchanged/att",
+    "R:5_group_time/mean_min50/daily_mean/wave2_100x_vs_unchanged/p_randomization",
+    "R:5_group_time/mean_min50/daily_mean/wave2_60x75x_vs_unchanged/att",
+    "R:5_group_time/mean_min50/daily_mean/wave2_60x75x_vs_unchanged/p_randomization",
+    "R:5_group_time/mean_min50/daily_mean/all14_vs_unchanged/att",
+    "R:5_group_time/mean_min50/daily_mean/all14_vs_unchanged/p_randomization",
+    "R:6_pretrends/mean_min50/paper_wald_p"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "$>51\\times$ (pp) & $+20.3$ $(<\\!0.0001)$ & $+21.3$ $(0.029)$ & $+19.8$ $(0.0004)$ & $+23.4$ $(0.012)$ & $+14.3$ $(0.029)$ & $+20.2$ $(<\\!0.0001)$ & $0.086$",
+   "values": [
+    "#design constant: leverage threshold 51x that defines the outcome (gmx_robustness_1212.py)",
+    "=100*v('R:3_hourly/POOLED/with_controls/sh51/beta')",
+    "=(lambda p: 0.0001 if p < 0.0001 else p)(v('R:3_hourly/POOLED/with_controls/sh51/p_wild_market'))",
+    "=100*v('R:5_group_time/sh51/daily_mean/wave1_vs_unchanged/att')",
+    "R:5_group_time/sh51/daily_mean/wave1_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh51/daily_mean/wave1_vs_unchanged_and_not_yet/att')",
+    "R:5_group_time/sh51/daily_mean/wave1_vs_unchanged_and_not_yet/p_randomization",
+    "=100*v('R:5_group_time/sh51/daily_mean/wave2_100x_vs_unchanged/att')",
+    "R:5_group_time/sh51/daily_mean/wave2_100x_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh51/daily_mean/wave2_60x75x_vs_unchanged/att')",
+    "R:5_group_time/sh51/daily_mean/wave2_60x75x_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh51/daily_mean/all14_vs_unchanged/att')",
+    "=(lambda p: 0.0001 if p < 0.0001 else p)(v('R:5_group_time/sh51/daily_mean/all14_vs_unchanged/p_randomization'))",
+    "R:6_pretrends/sh51/paper_wald_p"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "$>55\\times$ (pp) & $+19.6$ $(<\\!0.0001)$ & $+20.1$ $(0.029)$ & $+18.6$ $(0.0004)$ & $+22.4$ $(0.012)$ & $+13.5$ $(0.029)$ & $+19.2$ $(<\\!0.0001)$ & $0.168$",
+   "values": [
+    "#design constant: leverage threshold 55x that defines the above-old-cap outcome",
+    "=100*v('R:3_hourly/POOLED/with_controls/sh55/beta')",
+    "=(lambda p: 0.0001 if p < 0.0001 else p)(v('R:3_hourly/POOLED/with_controls/sh55/p_wild_market'))",
+    "=100*v('R:5_group_time/sh55/daily_mean/wave1_vs_unchanged/att')",
+    "R:5_group_time/sh55/daily_mean/wave1_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh55/daily_mean/wave1_vs_unchanged_and_not_yet/att')",
+    "R:5_group_time/sh55/daily_mean/wave1_vs_unchanged_and_not_yet/p_randomization",
+    "=100*v('R:5_group_time/sh55/daily_mean/wave2_100x_vs_unchanged/att')",
+    "R:5_group_time/sh55/daily_mean/wave2_100x_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh55/daily_mean/wave2_60x75x_vs_unchanged/att')",
+    "R:5_group_time/sh55/daily_mean/wave2_60x75x_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh55/daily_mean/all14_vs_unchanged/att')",
+    "=(lambda p: 0.0001 if p < 0.0001 else p)(v('R:5_group_time/sh55/daily_mean/all14_vs_unchanged/p_randomization'))",
+    "R:6_pretrends/sh55/paper_wald_p"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "$>60\\times$ (pp) & $+21.5$ $(<\\!0.0001)$ & $+18.9$ $(0.029)$ & $+17.5$ $(0.0004)$ & $+21.4$ $(0.012)$ & $+3.3$ $(0.543)$ & $+15.5$ $(0.003)$ & $0.135$",
+   "values": [
+    "#design constant: leverage threshold 60x that defines the outcome (gmx_robustness_1212.py)",
+    "=100*v('R:3_hourly/POOLED/with_controls/sh60/beta')",
+    "=(lambda p: 0.0001 if p < 0.0001 else p)(v('R:3_hourly/POOLED/with_controls/sh60/p_wild_market'))",
+    "=100*v('R:5_group_time/sh60/daily_mean/wave1_vs_unchanged/att')",
+    "R:5_group_time/sh60/daily_mean/wave1_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh60/daily_mean/wave1_vs_unchanged_and_not_yet/att')",
+    "R:5_group_time/sh60/daily_mean/wave1_vs_unchanged_and_not_yet/p_randomization",
+    "=100*v('R:5_group_time/sh60/daily_mean/wave2_100x_vs_unchanged/att')",
+    "R:5_group_time/sh60/daily_mean/wave2_100x_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh60/daily_mean/wave2_60x75x_vs_unchanged/att')",
+    "R:5_group_time/sh60/daily_mean/wave2_60x75x_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh60/daily_mean/all14_vs_unchanged/att')",
+    "R:5_group_time/sh60/daily_mean/all14_vs_unchanged/p_randomization",
+    "R:6_pretrends/sh60/paper_wald_p"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "$>70\\times$ (pp) & $+18.9$ $(<\\!0.0001)$ & $+16.0$ $(0.029)$ & $+15.2$ $(0.0004)$ & $+19.2$ $(0.012)$ & $+3.1$ $(0.714)$ & $+13.7$ $(0.002)$ & $0.156$",
+   "values": [
+    "#design constant: leverage threshold 70x that defines the outcome (gmx_robustness_1212.py)",
+    "=100*v('R:3_hourly/POOLED/with_controls/sh70/beta')",
+    "=(lambda p: 0.0001 if p < 0.0001 else p)(v('R:3_hourly/POOLED/with_controls/sh70/p_wild_market'))",
+    "=100*v('R:5_group_time/sh70/daily_mean/wave1_vs_unchanged/att')",
+    "R:5_group_time/sh70/daily_mean/wave1_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh70/daily_mean/wave1_vs_unchanged_and_not_yet/att')",
+    "R:5_group_time/sh70/daily_mean/wave1_vs_unchanged_and_not_yet/p_randomization",
+    "=100*v('R:5_group_time/sh70/daily_mean/wave2_100x_vs_unchanged/att')",
+    "R:5_group_time/sh70/daily_mean/wave2_100x_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh70/daily_mean/wave2_60x75x_vs_unchanged/att')",
+    "R:5_group_time/sh70/daily_mean/wave2_60x75x_vs_unchanged/p_randomization",
+    "=100*v('R:5_group_time/sh70/daily_mean/all14_vs_unchanged/att')",
+    "R:5_group_time/sh70/daily_mean/all14_vs_unchanged/p_randomization",
+    "R:6_pretrends/sh70/paper_wald_p"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "mean leverage & $+13.6$ $(<\\!0.0001)$ & $+14.7$ $(0.029)$ & $+11.4$ $(0.0004)$ & $+13.4$ $(0.024)$ & $+4.0$ $(0.257)$ & $+11.1$ $(0.003)$ & $0.0001$",
+   "values": [
+    "R:3_hourly/POOLED/with_controls/mean_lev/beta",
+    "=(lambda p: 0.0001 if p < 0.0001 else p)(v('R:3_hourly/POOLED/with_controls/mean_lev/p_wild_market'))",
+    "R:5_group_time/mean_lev/daily_mean/wave1_vs_unchanged/att",
+    "R:5_group_time/mean_lev/daily_mean/wave1_vs_unchanged/p_randomization",
+    "R:5_group_time/mean_lev/daily_mean/wave1_vs_unchanged_and_not_yet/att",
+    "R:5_group_time/mean_lev/daily_mean/wave1_vs_unchanged_and_not_yet/p_randomization",
+    "R:5_group_time/mean_lev/daily_mean/wave2_100x_vs_unchanged/att",
+    "R:5_group_time/mean_lev/daily_mean/wave2_100x_vs_unchanged/p_randomization",
+    "R:5_group_time/mean_lev/daily_mean/wave2_60x75x_vs_unchanged/att",
+    "R:5_group_time/mean_lev/daily_mean/wave2_60x75x_vs_unchanged/p_randomization",
+    "R:5_group_time/mean_lev/daily_mean/all14_vs_unchanged/att",
+    "R:5_group_time/mean_lev/daily_mean/all14_vs_unchanged/p_randomization",
+    "R:6_pretrends/mean_lev/paper_wald_p"
    ]
   }
  ]

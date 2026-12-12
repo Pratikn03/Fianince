@@ -16,12 +16,15 @@
   "STR": "results/p1_stationarity_results.json",
   "RI1": "results/p1_ratio_interval_1205.json",
   "PW2": "power/p1t_detectable_feedback_more_panels_1206_results.json",
-  "RA": "results/p1_rule_residual_autocorr_1206.json"
+  "RA": "results/p1_rule_residual_autocorr_1206.json",
+  "DR1212": "results/p1_dev_robustness_1212.json",
+  "AR2R": "results/p1_ar2_ratio_1211.json"
  },
  "texts": {
   "P1M": "P1M_measurement_protocol.md",
   "P1MA1": "P1M_A1_protocol.md",
-  "SPECTXT": "P1T_taiwan_spec.json"
+  "SPECTXT": "P1T_taiwan_spec.json",
+  "DRS": "p1_dev_robustness_1212.py"
  },
  "scope": [
   [
@@ -250,8 +253,11 @@
   },
   {
    "doc": "supp",
-   "text": "Panel~B: estimated persistence $\\hat{r}_c$ ($95\\%$ confidence interval) across the baseline, limit days excluded ($\\hat{\\kappa}=0.00409$), and first differences $\\Delta x_t$ ($\\sum \\hat{a}_j=-0.109$, $\\hat{\\kappa}_{\\Delta x}=0.00209$).",
+   "text": "Panel~B uses the development period 2013--2016 (300 stocks) and not the holdout: estimated persistence $\\hat{r}_c$ ($95\\%$ confidence interval) across the baseline, limit days excluded ($\\hat{\\kappa}=0.00409$), and first differences $\\Delta x_t$ ($\\sum \\hat{a}_j=-0.109$, $\\hat{\\kappa}_{\\Delta x}=0.00209$).",
    "values": [
+    "=int(raw('M:period[0]')[:4])",
+    "=int(raw('M:period[1]')[:4])",
+    "M:runs/primary/equations/price/stocks",
     "#confidence level of the intervals (P1M protocol: 95% intervals)",
     "R3:p1m_exclude_limits/theta/kappa",
     "R3:p1m_price_diff/diff_sum_a",
@@ -1103,13 +1109,6 @@
   },
   {
    "doc": "main",
-   "text": "(item~1 gives the exploratory recomputation from saved estimates)",
-   "values": [
-    "#item number (cross-reference to item 1 of the list above)"
-   ]
-  },
-  {
-   "doc": "main",
    "text": "the primary class is the foreign class (foreign investors and foreign dealers; $284$ stocks qualify).",
    "values": [
     "HR:primary_block20/n_stocks"
@@ -1136,6 +1135,56 @@
    "text": "(Kwiatkowski et al., 1992)",
    "values": [
     "#year of a cited publication"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "it is $2.2 \\times 10^{3}$ $[1.1 \\times 10^{3}, 7.3 \\times 10^{5}]$; with class-specific impacts it is $9.5 \\times 10^{4}$ $[4.3 \\times 10^{4}, 9.2 \\times 10^{5}]$.",
+   "values": [
+    "DR1212:ratio_runs/baseline/bootstrap_block20/common_ar2/rates/SEP/ratio/est",
+    "DR1212:ratio_runs/baseline/bootstrap_block20/common_ar2/rates/SEP/ratio/ci95[0]",
+    "DR1212:ratio_runs/baseline/bootstrap_block20/common_ar2/rates/SEP/ratio/ci95[1]",
+    "DR1212:ratio_runs/baseline/bootstrap_block20/class/rates/SEP/ratio/est",
+    "DR1212:ratio_runs/baseline/bootstrap_block20/class/rates/SEP/ratio/ci95[0]",
+    "DR1212:ratio_runs/baseline/bootstrap_block20/class/rates/SEP/ratio/ci95[1]"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "the baseline ratio is $216$ $[161, 300]$ if that alternative has no feedback, $5.4 \\times 10^{3}$ $[8.2 \\times 10^{2}, 7.4 \\times 10^{5}]$ if it is the single-memory population closest for the tags, and $5.1 \\times 10^{5}$ if it is the one closest for prices",
+   "values": [
+    "DR1212:ratio_runs/baseline/bootstrap_block20/common/rates/NOFB/ratio/est",
+    "DR1212:ratio_runs/baseline/bootstrap_block20/common/rates/NOFB/ratio/ci95[0]",
+    "DR1212:ratio_runs/baseline/bootstrap_block20/common/rates/NOFB/ratio/ci95[1]",
+    "DR1212:ratio_runs/baseline/bootstrap_block20/common/rates/TAGCLOSE/ratio/est",
+    "DR1212:ratio_runs/baseline/bootstrap_block20/common/rates/TAGCLOSE/ratio/ci95[0]",
+    "DR1212:ratio_runs/baseline/bootstrap_block20/common/rates/TAGCLOSE/ratio/ci95[1]",
+    "DR1212:ratio_runs/baseline/bootstrap_block20/common/rates/PRICECLOSE/ratio/est"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "is then $1.3 \\times 10^{-5}$ $[-0.9 \\times 10^{-5}, 3.8 \\times 10^{-5}]$",
+   "values": [
+    "DEV:equal_impact/block20/ci/H_Dealers_class_impact/est",
+    "DEV:equal_impact/block20/ci/H_Dealers_class_impact/ci95[0]",
+    "DEV:equal_impact/block20/ci/H_Dealers_class_impact/ci95[1]"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "returns a foreign response of $0.10$ and a total of $0.0005$",
+   "values": [
+    "DR1212:null_panels/N1/w_Foreign/mean",
+    "DR1212:null_panels/N1/common/U/mean"
+   ]
+  },
+  {
+   "doc": "main",
+   "text": "committed on 8~November 2026 before the holdout was opened",
+   "values": [
+    "=int(raw('UL:P1T/log[5]/utc')[8:10])",
+    "=int(raw('UL:P1T/log[5]/utc')[:4])"
    ]
   }
  ]

@@ -1,0 +1,5653 @@
+{
+ "script": "proof_falsification_1212.py",
+ "seed": 20261212,
+ "post_hoc": true,
+ "python": "3.12.13",
+ "numpy": "2.5.5",
+ "scipy": "1.18.1",
+ "mpmath": "1.3.0",
+ "sympy": "1.14.0",
+ "summary": {
+  "checks": 50,
+  "PASS": 49,
+  "FAIL": 1,
+  "NOT_RUN": 0,
+  "assertions": 66516,
+  "admissible_inputs": 71563,
+  "inadmissible_inputs": 8083,
+  "existing_scripts": {
+   "certify_numerics_1202.py": "PASS",
+   "slit_certificate_check.py": "PASS",
+   "stakes_table.py": "PASS",
+   "enforcement_check.py": "PASS",
+   "lucas_critique_check.py": "PASS",
+   "heterogeneous_impact_check.py": "PASS",
+   "record_value_check.py": "PASS",
+   "tau_uniform_check.py": "PASS",
+   "pilot_check.py": "PASS",
+   "equilibrium_uniform_cut_check.py": "PASS",
+   "test_four_proof_gaps.py": "PASS"
+  }
+ },
+ "reading": "Agreement at finitely many inputs is not a proof. FAIL means that a printed number or statement did not reproduce; see each entry.",
+ "repairs": [
+  "PF-02: the random strategies were unbounded and overflowed; they are now bounded functions",
+  "PF-15: the printed ratio range did not reproduce; the discrepancy was kept and a second route and the archived design were added to explain it",
+  "PF-17: the identity S = 1 - kappa/sum of taps is tested only where the truncated sum has converged",
+  "PF-26: depth 60 added, since the known-K bound was still moving by 1.4% between depths 20 and 40",
+  "PF-28: cell probabilities in the upper tail now use the survival function (cancellation to zero had faked a violation)",
+  "PF-30: boundedness of the logarithm ratio is tested at its maximum over T, since for h near one it falls only beyond T = exp(e^16)",
+  "PF-34: the crowded distance is found from its first-order condition; for n near 2 it lies far below any grid",
+  "PF-35: record lengths 1e10 and 1e12 added; the statement is for large N, and the values at 1e6 and 1e8 are reported",
+  "PF-37: spacings reduced to 0.01-0.00125; at 0.04 the O(d eta^2) term gave a slope of 1.08",
+  "PF-43: boundedness of the tagged-rate variance is tested at smaller spacings instead of by a slope at 0.1-0.025",
+  "PF-49: the first economy tried had no equilibrium; its weights were halved",
+  "After the first full run (PF-15 FAIL, all others PASS): the archived certification script is run through FLINT_PYTHON and the second section of equilibrium_uniform_cut_check.py is requested; no check, tolerance or seed of this script was changed"
+ ],
+ "checks": [
+  {
+   "id": "PF-01",
+   "claim": "The state recursion (2) equals the convolution x_t = a x_{t-1} + kappa sum_m k_m x_{t-1-m} + shock_t from zero initial states; the first kernel tap acts with one period of delay.",
+   "location": "Main eqs. (1)-(3); Supp. eqs. S1, S2, S6",
+   "tolerance": "symbolic zero; 1e-11 relative on paths",
+   "maps": [
+    "MATH-01",
+    "MODEL-01",
+    "MODEL-05",
+    "Sujan: Dynamics and notation",
+    "Sujan: Response and filtering lemmas"
+   ],
+   "kind": "symbolic + numerical",
+   "status": "PASS",
+   "assertions": 6,
+   "failed": [],
+   "admissible_inputs": 200,
+   "inadmissible_inputs": 200,
+   "values": {
+    "paths agree (signed weights included)": 1.0720031666733241e-15,
+    "a one-step index error would be seen": 0.18522640081038783,
+    "nonzero initial states break the identity (inadmissible)": 0.14155165051910146
+   },
+   "seconds": 0.8
+  },
+  {
+   "id": "PF-02",
+   "claim": "Equal kernels below lag T give equal prices, flows, insider trades, profit and dealer inventory on dates t <= T for arbitrary causal rules and the same exogenous draws; the same kernels with different inputs or initial states do not.",
+   "location": "Main Thm 4.1; Supp. Thm S2.1(i)-(iv), Prop. S2.2",
+   "tolerance": "1e-11 on equal dates; visible difference at date T+1",
+   "maps": [
+    "MATH-02",
+    "MODEL-04",
+    "MODEL-05",
+    "Sujan: The feedback kernel (sufficiency audit)",
+    "Sujan: Equilibrium invariance"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 5,
+   "failed": [],
+   "admissible_inputs": 300,
+   "inadmissible_inputs": 300,
+   "values": {
+    "outcomes equal on t <= 2K-1": 9.947598300641403e-14,
+    "first possible difference is at date 2K": 0.000460041174317638,
+    "label permutation and splitting one group leave every outcome unchanged": 1.1253220577600587e-12,
+    "different exogenous draws: not covered, paths differ": 1.1975320396374638,
+    "different initial states: not covered, paths differ": 3.2063661641159964
+   },
+   "seconds": 0.1
+  },
+  {
+   "id": "PF-03",
+   "claim": "Groups with one memory rate merge (0.02 + 0.03 at 0.6 acts as 0.05) while halts differ; with class impacts and one memory, two economies share prices and flows and differ by d after a halt.",
+   "location": "Main Section 3 (example after eq. (3)); Tech. Prop. T16.1(v) and its numerical check",
+   "tolerance": "1e-13 on paths; printed digits",
+   "maps": [
+    "MATH-02",
+    "MODEL-04",
+    "Sujan: The feedback kernel",
+    "Sujan: Equal-memory class-specific construction",
+    "Sujan: Class-specific counterexample table"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 8,
+   "failed": [],
+   "admissible_inputs": 4,
+   "inadmissible_inputs": 0,
+   "values": {
+    "same price path": 4.440892098500626e-16,
+    "budget before": {
+     "got": 0.76,
+     "printed": "0.76"
+    },
+    "economy 1 after halt of class 1": {
+     "got": 0.46,
+     "printed": "0.46"
+    },
+    "economy 2 after halt of class 1": {
+     "got": 0.36,
+     "printed": "0.36"
+    },
+    "printed impact 1.33": {
+     "got": 1.3333333333333335,
+     "printed": "1.33"
+    },
+    "budgets": {
+     "before": 0.425,
+     "halt_002": 0.375,
+     "halt_003": 0.35,
+     "halt_merged": 0.3
+    }
+   },
+   "seconds": 0.0
+  },
+  {
+   "id": "PF-04",
+   "claim": "With known (a, kappa), zero states and noiseless responses the recursion is inverted to the kernel and the kernel to M; the minimal realization has the stated dimension; a rate-0 atom is confounded with a; closed-loop poles are not memory rates.",
+   "location": "Main Thm 4.2; Supp. Thm S2.3(i), Thm S4.3(i), example 0.4256/0.8224",
+   "tolerance": "1e-6 on recovered atoms at 80 digits; exact ranks",
+   "maps": [
+    "MATH-03",
+    "MODEL-04",
+    "Sujan: Observability and probes",
+    "Sujan: General linear population",
+    "Sujan: Non-Gaussian continuation / initialization"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 8,
+   "failed": [],
+   "admissible_inputs": 40,
+   "inadmissible_inputs": 1,
+   "values": {
+    "atoms recovered (both signs of weights)": 3.2517215235595546e-77,
+    "minimal dimension 1 + |supp| for a > 0 and |supp| for a = 0": 40,
+    "closed-loop pole 1": {
+     "got": 0.4255661319230006,
+     "printed": "0.4256"
+    },
+    "closed-loop pole 2": {
+     "got": 0.8224338680769994,
+     "printed": "0.8224"
+    }
+   },
+   "seconds": 0.2
+  },
+  {
+   "id": "PF-05",
+   "claim": "The hard pair has equal responses through tap 2K-1 and the first difference is upsilon_2K^Radau - upsilon_2K^Gauss = -+ kappa^2 W g_K (d eta)^(2K-1); the next tap follows the recursion; the upper bounds 2W C(m,n) d^n rho^(m-n) and C_U d^n hold; the Gaussian divergence has order 4K-2.",
+   "location": "Main Thm 6.1(i)-(ii); Supp. proof of Thm S4.1; Tech. text after Prop. T2.1",
+   "tolerance": "1e-25 relative at 60 digits; slopes within 0.15 of 4K-2 on spacings 0.05 to 0.0125",
+   "maps": [
+    "MATH-02",
+    "MATH-07",
+    "MATH-08",
+    "Sujan: Cost of composition (K=2 power six)",
+    "Sujan: Two-point lower bound (first unmatched moment)",
+    "Sujan: Two-point kernel remainder (next coefficient)",
+    "Sujan: Quadrature and Gaussian divergence"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 45,
+   "failed": [],
+   "admissible_inputs": 8,
+   "inadmissible_inputs": 0,
+   "values": {
+    "K=2 d=0.1: |tap 2K| = kappa^2 W g_K d^n": 1.0,
+    "K=2 d=0.1: l1 response bound C_U d^n": 0.03370085084466558,
+    "K=2 d=0.02: |tap 2K| = kappa^2 W g_K d^n": 1.0,
+    "K=2 d=0.02: l1 response bound C_U d^n": 0.08901328516928764,
+    "K=3 d=0.1: |tap 2K| = kappa^2 W g_K d^n": 1.0,
+    "K=3 d=0.1: l1 response bound C_U d^n": 0.005359498889417384,
+    "K=3 d=0.02: |tap 2K| = kappa^2 W g_K d^n": 1.0,
+    "K=3 d=0.02: l1 response bound C_U d^n": 0.019756636072529796,
+    "K=4 d=0.1: |tap 2K| = kappa^2 W g_K d^n": 1.0,
+    "K=4 d=0.1: l1 response bound C_U d^n": 0.0008622485948369831,
+    "K=4 d=0.02: |tap 2K| = kappa^2 W g_K d^n": 1.0,
+    "K=4 d=0.02: l1 response bound C_U d^n": 0.004467690166336304,
+    "K=5 d=0.1: |tap 2K| = kappa^2 W g_K d^n": 1.0,
+    "K=5 d=0.1: l1 response bound C_U d^n": 0.00013949883327509188,
+    "K=5 d=0.02: |tap 2K| = kappa^2 W g_K d^n": 1.0,
+    "K=5 d=0.02: l1 response bound C_U d^n": 0.001018099904948351,
+    "K=2: slope of the stationary divergence rate": {
+     "got": 5.946115523264159,
+     "want": 6.0,
+     "tol": 0.15
+    },
+    "K=2: slope of the reset divergence": {
+     "got": 5.945353238766266,
+     "want": 6.0,
+     "tol": 0.15
+    },
+    "K=3: slope of the stationary divergence rate": {
+     "got": 9.955657731934652,
+     "want": 10.0,
+     "tol": 0.15
+    },
+    "K=3: slope of the reset divergence": {
+     "got": 9.956274454019669,
+     "want": 10.0,
+     "tol": 0.15
+    },
+    "K=2 factor in sample size when the spacing halves": 60.95660542021526,
+    "K=3 factor in sample size when the spacing halves": 986.3373804888082
+   },
+   "seconds": 0.1
+  },
+  {
+   "id": "PF-06",
+   "claim": "Gauss and Gauss-Radau rules: positive weights, nodes in [-1,1], exact through 2K-2, gap g_K = 4^K/(K C(2K,K)^2) with the stated bounds; endpoint weight 1/K^2; largest weights differ by pi/(4K^2)+O(K^-3); confluent Vandermonde determinant prod w prod (s_i-s_j)^4.",
+   "location": "Supp. Thm S4.1 text; Tech. Props T2.1, T2.2; Supp. proof of Thm S13.2",
+   "tolerance": "1e-40 on moments at 60 digits; printed digits",
+   "maps": [
+    "MATH-07",
+    "Sujan: Largest-weight comparison (small K)",
+    "Sujan: Alternative finite-grid proof",
+    "Sujan: Inverse-moment map",
+    "Sujan: Scaled separation",
+    "Sujan: Matching upper bound"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 85,
+   "failed": [],
+   "admissible_inputs": 11,
+   "inadmissible_inputs": 1,
+   "values": {
+    "K=2: both rules exact through 2K-2": 3.8893845486632136e-62,
+    "K=2: largest Radau weight is the larger": 0.25,
+    "K=3: both rules exact through 2K-2": 1.9446922743316068e-62,
+    "K=3: largest Radau weight is the larger": 0.06804138174397717,
+    "K=4: both rules exact through 2K-2": 1.9446922743316068e-62,
+    "K=4: largest Radau weight is the larger": 0.06212089141189881,
+    "K=5: both rules exact through 2K-2": 1.9446922743316068e-62,
+    "K=5: largest Radau weight is the larger": 0.02738207853129681,
+    "K=6: both rules exact through 2K-2": 1.9446922743316068e-62,
+    "K=6: largest Radau weight is the larger": 0.026506424308441967,
+    "K=7: both rules exact through 2K-2": 1.1661937708561362e-62,
+    "K=7: largest Radau weight is the larger": 0.01457532267054854,
+    "K=8: both rules exact through 2K-2": 2.91703841149741e-62,
+    "K=8: largest Radau weight is the larger": 0.014444192037065805,
+    "K=9: both rules exact through 2K-2": 3.789631362908772e-62,
+    "K=9: largest Radau weight is the larger": 0.009016823885853415,
+    "K=10: both rules exact through 2K-2": 1.9446922743316068e-62,
+    "K=10: largest Radau weight is the larger": 0.009029116256092753,
+    "K=11: both rules exact through 2K-2": 4.375557617246115e-62,
+    "K=11: largest Radau weight is the larger": 0.006120238581553353,
+    "K=12: both rules exact through 2K-2": 1.409901898890415e-61,
+    "K=12: largest Radau weight is the larger": 0.006159307369365159,
+    "g_2": {
+     "got": 0.2222222222222222,
+     "printed": "0.222"
+    },
+    "g_3": {
+     "got": 0.05333333333333334,
+     "printed": "0.0533"
+    },
+    "g_4": {
+     "got": 0.013061224489795919,
+     "printed": "0.0131"
+    },
+    "K^2 x largest-weight gap, K=10": {
+     "got": 0.9029116256092762,
+     "printed": "0.903"
+    },
+    "K^2 x largest-weight gap, K=20": {
+     "got": 0.8508382128349867,
+     "printed": "0.851"
+    },
+    "K^2 x largest-weight gap, K=30": {
+     "got": 0.830590361187715,
+     "printed": "0.831"
+    },
+    "K^2 x largest-weight gap, K=40": {
+     "got": 0.8198909318700487,
+     "printed": "0.820"
+    },
+    "K^2 x largest-weight gap, K=50": {
+     "got": 0.813282699295391,
+     "printed": "0.813"
+    },
+    "K^2 x largest-weight gap, K=60": {
+     "got": 0.8087976065662041,
+     "printed": "0.809"
+    },
+    "smallest gap before normalization, K <= 61": {
+     "got": 0.00041786060322067387,
+     "printed": "4.2e-4"
+    },
+    "W1 scales by W d": {
+     "got": 0.002976490037162369,
+     "want": 0.00297649003716237,
+     "tol": 1e-14
+    }
+   },
+   "seconds": 2.6
+  },
+  {
+   "id": "PF-07",
+   "claim": "The dealer demand H = (E p_{t+1} - p_t)/(A V) is the CARA-normal optimum (first and second order) and the price law clears the market at every state exactly when the three equations (4) hold.",
+   "location": "Main Thm 5.1(i), eq. (4)",
+   "tolerance": "1e-9 relative",
+   "maps": [
+    "MATH-05",
+    "MODEL-01",
+    "Sujan: Equilibrium section setup",
+    "Sujan: Equilibrium formal algebra"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 63,
+   "failed": [],
+   "admissible_inputs": 360,
+   "inadmissible_inputs": 300,
+   "values": {
+    "numerical optimum equals (E p - p)/(A V)": 3.012392194207314e-08,
+    "excess demand zero at random states at equilibrium roots": 7.760329399186216e-11,
+    "a 5% wrong impact does not clear the market": 0.029520238142631813
+   },
+   "seconds": 0.1
+  },
+  {
+   "id": "PF-08",
+   "claim": "Every root on (max(D_min, max r), 1] solves both original pricing equations, has bar a < D < 1, positive effective weights, a stable closed loop and budget below one; F is strictly convex and has at most two roots; kappa_- and S_M are positive and decreasing.",
+   "location": "Main Section 5 (branch selection); Supp. Thm S8.1(i), Cor. S8.2 proof",
+   "tolerance": "1e-9 relative residuals",
+   "maps": [
+    "MATH-06",
+    "MODEL-07",
+    "Sujan: Equilibrium roots and closed loop",
+    "Sujan: Equilibrium fragility proof (substitute roots back)",
+    "Sujan: Dealer-equilibrium inequalities",
+    "Sujan: Further checks, roots and weights"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 4879,
+   "failed": [],
+   "admissible_inputs": 666,
+   "inadmissible_inputs": 1,
+   "values": {
+    "both pricing equations hold at every root": 1.717592734706841e-11,
+    "F convex on the grid (second differences)": 0.0,
+    "negative feedback (signed case): D": {
+     "got": 1.176695799067992,
+     "printed": "1.1767"
+    },
+    "populations": 1500,
+    "with_two_roots": 376,
+    "without_root": 834
+   },
+   "seconds": 0.3
+  },
+  {
+   "id": "PF-09",
+   "claim": "At the discriminant boundary D = D_min the two impact roots coincide but kappa_- has infinite slope, so no regular branch passes through it; the fold (dF/dD = 0) is a different point, with D - D_crit of order sqrt(lambda_crit - lambda), V < 2 sigma_F^2 and budget below one; lambda_crit < 1/(kappa_- S_M(1)).",
+   "location": "Supp. Thm S8.1(i)-(iii); Main Section 5",
+   "tolerance": "exponents within 0.02; 1e-10 identities",
+   "maps": [
+    "MATH-06",
+    "MATH-10",
+    "MATH-15",
+    "MODEL-07",
+    "Sujan: Inventory equilibrium (discriminant boundary)",
+    "Sujan: Liquidity collapse",
+    "Sujan: Equilibrium cut direction (fold)"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 962,
+   "failed": [],
+   "admissible_inputs": 200,
+   "inadmissible_inputs": 0,
+   "values": {
+    "median fold exponent": {
+     "got": 0.5007587012574051,
+     "want": 0.5,
+     "tol": 0.02
+    },
+    "fold exponents in [0.45, 0.55]": [
+     0.4988668954641987,
+     0.5403083876987305
+    ],
+    "no feedback: the boundary Lambda_0 = 0 is A = 0.4": {
+     "got": 0.4,
+     "want": 0.4,
+     "tol": 1e-12
+    }
+   },
+   "seconds": 0.2
+  },
+  {
+   "id": "PF-10",
+   "claim": "Printed numbers of the equilibrium sections.",
+   "location": "Supp. tables and checks after Thm S3.1 and Thm S3.2; Supp. Section S16; Tech. Section T17, near the fold",
+   "tolerance": "half a unit in the last printed digit",
+   "maps": [
+    "MATH-06",
+    "MODEL-07",
+    "Sujan: Numerical fragility example",
+    "Sujan: Capacity withdrawal",
+    "Sujan: Feasible dealer construction",
+    "Sujan: Hard pairs at principal roots"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 81,
+   "failed": [],
+   "admissible_inputs": 80,
+   "inadmissible_inputs": 40,
+   "values": {
+    "0.02 at 0.7: kappa": {
+     "got": 0.5916407956095212,
+     "printed": "0.5916"
+    },
+    "0.02 at 0.7: D": {
+     "got": 0.9532820608228243,
+     "printed": "0.9533"
+    },
+    "0.02 at 0.7: kappa/D": {
+     "got": 0.6206356124008535,
+     "printed": "0.6206"
+    },
+    "0.02 at 0.7: spectral radius": {
+     "got": 0.7866248769389887,
+     "printed": "0.787"
+    },
+    "two groups: kappa": {
+     "got": 0.5691472637508516,
+     "printed": "0.569147"
+    },
+    "two groups: D": {
+     "got": 0.9702921227488924,
+     "printed": "0.970292"
+    },
+    "two groups: kappa/D": {
+     "got": 0.5865731055699238,
+     "printed": "0.586573"
+    },
+    "two groups: spectral radius": {
+     "got": 0.8809206556690476,
+     "printed": "0.881"
+    },
+    "Gauss: kappa": {
+     "got": 0.5759368652786006,
+     "printed": "0.5759"
+    },
+    "Gauss: D": {
+     "got": 0.9649231545831304,
+     "printed": "0.9649"
+    },
+    "Gauss: kappa/D": {
+     "got": 0.5968732976745893,
+     "printed": "0.5969"
+    },
+    "Gauss: spectral radius": {
+     "got": 0.7661487351140852,
+     "printed": "0.766"
+    },
+    "Radau: kappa": {
+     "got": 0.5743461108898454,
+     "printed": "0.5743"
+    },
+    "Radau: D": {
+     "got": 0.9661620302241666,
+     "printed": "0.9662"
+    },
+    "Radau: kappa/D": {
+     "got": 0.5944614804998982,
+     "printed": "0.5945"
+    },
+    "Radau: spectral radius": {
+     "got": 0.7379995410535108,
+     "printed": "0.738"
+    },
+    "impacts of the pair differ by": {
+     "got": 0.0015907543887551112,
+     "printed": "0.0016"
+    },
+    "second root": {
+     "got": 0.8179928979890898,
+     "printed": "0.8180"
+    },
+    "its kappa": {
+     "got": 1.07377727104317,
+     "printed": "1.0738"
+    },
+    "its slope": {
+     "got": -2.418735720738363,
+     "printed": "-2.42"
+    },
+    "kappa_- without feedback": {
+     "got": 0.5358983848622454,
+     "printed": "0.5359"
+    },
+    "kappa_+ without feedback": {
+     "got": 7.464101615137754,
+     "printed": "7.46"
+    },
+    "A* at weight 0.02": {
+     "got": 0.2547304110993468,
+     "printed": "0.2547"
+    },
+    "A* at weight 0.05": {
+     "got": 0.12965026901889085,
+     "printed": "0.1297"
+    },
+    "A* at weight 0.1": {
+     "got": 0.06772337559531119,
+     "printed": "0.0677"
+    },
+    "A* at weight 0.2": {
+     "got": 0.034249926223570815,
+     "printed": "0.0342"
+    },
+    "A* at weight 0.0005": {
+     "got": 0.3966545732316438,
+     "printed": "0.3967"
+    },
+    "w A* at w = 1": {
+     "got": 0.006875302483150717,
+     "printed": "0.006875"
+    },
+    "A*, 0.2 and 0.2 at 0.5, 0.85": {
+     "got": 0.008399544286365763,
+     "printed": "0.0084"
+    },
+    "capacity: halting 0.01 of 0.02 at 0.7 restores the equilibrium at A = 0.26 but not if A rises to 0.35": {
+     "Astar_half": 0.3284953200222647
+    },
+    "realization D = 0.8": {
+     "got": 0.8,
+     "want": 0.8,
+     "tol": 1e-15
+    },
+    "A": {
+     "got": 0.18823529411764706,
+     "printed": "0.18824"
+    },
+    "Gauss: weight 1": {
+     "got": 0.06443375672974067,
+     "printed": "0.064"
+    },
+    "Gauss: weight 2": {
+     "got": 0.03556624327025937,
+     "printed": "0.036"
+    },
+    "Gauss: principal root": {
+     "got": 0.8623051366893052,
+     "printed": "0.8623"
+    },
+    "Gauss: slope at 0.8": {
+     "got": -0.40757575769934107,
+     "printed": "-0.41"
+    },
+    "Gauss: slope at principal": {
+     "got": 0.2908057501610495,
+     "printed": "0.29"
+    },
+    "Radau: weight 1": {
+     "got": 0.037500000000000006,
+     "printed": "0.0375"
+    },
+    "Radau: weight 2": {
+     "got": 0.06250000000000003,
+     "printed": "0.0625"
+    },
+    "Radau: principal root": {
+     "got": 0.8606651335631759,
+     "printed": "0.8607"
+    },
+    "Radau: slope at 0.8": {
+     "got": -0.3833333334368749,
+     "printed": "-0.38"
+    },
+    "Radau: slope at principal": {
+     "got": 0.27976237496063483,
+     "printed": "0.28"
+    },
+    "d=0.1: response gap over d^3 at D = 0.8": {
+     "got": 1.2172902825863456,
+     "printed": "1.22"
+    },
+    "d=0.1: unit-innovation gap over d^3 at the principal roots": {
+     "got": 6.510621758908918,
+     "printed": "6.5"
+    },
+    "d=0.1: difference of principal roots": {
+     "got": 0.0016400031261293302,
+     "printed": "1.6e-3"
+    },
+    "d=0.05: response gap over d^3 at D = 0.8": {
+     "got": 1.2543213999540597,
+     "printed": "1.25"
+    },
+    "d=0.05: unit-innovation gap over d^3 at the principal roots": {
+     "got": 7.614910081752699,
+     "printed": "7.6"
+    },
+    "d=0.05: difference of principal roots": {
+     "got": 0.0002383898536597595,
+     "printed": "2.4e-4"
+    },
+    "d=0.025: response gap over d^3 at D = 0.8": {
+     "got": 1.2885503598774457,
+     "printed": "1.29"
+    },
+    "d=0.025: unit-innovation gap over d^3 at the principal roots": {
+     "got": 8.208691250367007,
+     "printed": "8.2"
+    },
+    "d=0.025: difference of principal roots": {
+     "got": 3.201684135623051e-05,
+     "printed": "3.2e-5"
+    },
+    "D = 0.8 solves both equations with positive weights over the whole admissible spacing range": 80,
+    "root between the memories": {
+     "got": 0.5665744132532676,
+     "printed": "0.567"
+    },
+    "its spectral radius": {
+     "got": 0.9484413764788285,
+     "printed": "0.95"
+    },
+    "lambda_crit": {
+     "got": 1.4678846403631953,
+     "printed": "1.468"
+    },
+    "D_crit": {
+     "got": 0.8886462464793272,
+     "printed": "0.889"
+    },
+    "upper bound": {
+     "got": 27.990381056766584,
+     "printed": "27.99"
+    },
+    "V at 0": {
+     "got": 1.0717967697244908,
+     "printed": "1.072"
+    },
+    "S* at 0": {
+     "got": 0.6,
+     "printed": "0.600"
+    },
+    "D/kappa at 0": {
+     "got": 1.8660254037844388,
+     "printed": "1.87"
+    },
+    "V at 0.5": {
+     "got": 1.0868346881575657,
+     "printed": "1.087"
+    },
+    "S* at 0.5": {
+     "got": 0.6588727011343167,
+     "printed": "0.659"
+    },
+    "D/kappa at 0.5": {
+     "got": 1.6967715740358689,
+     "printed": "1.70"
+    },
+    "V at 0.9": {
+     "got": 1.1179467412039399,
+     "printed": "1.118"
+    },
+    "S* at 0.9": {
+     "got": 0.7356029237227828,
+     "printed": "0.736"
+    },
+    "D/kappa at 0.9": {
+     "got": 1.4558848651382856,
+     "printed": "1.46"
+    },
+    "V at 0.99": {
+     "got": 1.1452278794718158,
+     "printed": "1.145"
+    },
+    "S* at 0.99": {
+     "got": 0.7769498809861543,
+     "printed": "0.777"
+    },
+    "D/kappa at 0.99": {
+     "got": 1.3120337486670708,
+     "printed": "1.31"
+    },
+    "V at 0.999": {
+     "got": 1.1563798235039084,
+     "printed": "1.156"
+    },
+    "S* at 0.999": {
+     "got": 0.7898286709008111,
+     "printed": "0.790"
+    },
+    "D/kappa at 0.999": {
+     "got": 1.2643859027037834,
+     "printed": "1.26"
+    },
+    "V at 1": {
+     "got": 1.1620855884025483,
+     "printed": "1.162"
+    },
+    "S* at 1": {
+     "got": 0.795749128991047,
+     "printed": "0.796"
+    },
+    "D/kappa at 1": {
+     "got": 1.2419319599174812,
+     "printed": "1.24"
+    },
+    "a 2% rise in A lowers the figure threshold by about 2% or more": 0.01995094936185493,
+    "fragility figure: (lambda_crit, D_crit) at the stated inputs and at A + 2%": [
+     [
+      1.2031961836759033,
+      0.7762081415671733
+     ],
+     [
+      1.1791912775430082,
+      0.7762499898025232
+     ]
+    ]
+   },
+   "seconds": 0.1
+  },
+  {
+   "id": "PF-11",
+   "claim": "S*_theta = 1 - (1 - bar a/D) S_M(1)/S_M(D) equals the reduced-form budget at every root, decreases in D, and the largest root rises as the cut deepens; below a root with negative slope a small cut raises the budget; the full cut gives D = 1 and bar a from the original pricing relation.",
+   "location": "Main Thm 7.3(i)-(ii) and text; Supp. proof and Section S16 checks (a)-(c), (f)",
+   "tolerance": "1e-9 identities; printed digits",
+   "maps": [
+    "MATH-15",
+    "MATH-10",
+    "MODEL-06",
+    "MODEL-07",
+    "Sujan: Equilibrium cut direction",
+    "Sujan: Post-cut equilibrium proof (full cut)",
+    "Sujan: Fixed versus moving impact",
+    "Sujan: Figure 1 / both outcomes"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 3038,
+   "failed": [],
+   "admissible_inputs": 1200,
+   "inadmissible_inputs": 0,
+   "values": {
+    "formula equals the reduced-form budget": 3.7695591093012126e-10,
+    "reversals on lower roots were tested": 611,
+    "full cut: budget is bar a": {
+     "got": 0.4,
+     "want": 0.4,
+     "tol": 1e-15
+    },
+    "formula at D = 1 without cancellation": {
+     "got": 0.4,
+     "want": 0.4,
+     "tol": 1e-15
+    },
+    "root tends to 1 and budget to bar a as theta -> 0": [
+     0.999210467369687,
+     0.9999921247452175,
+     0.9999999212494495
+    ],
+    "principal S*": {
+     "got": 0.6503624998443585,
+     "printed": "0.650"
+    },
+    "principal after 50% cut": {
+     "got": 0.48662545077827235,
+     "printed": "0.487"
+    },
+    "root after cut": {
+     "got": 0.95376582004346,
+     "printed": "0.954"
+    },
+    "lower S*": {
+     "got": 0.7553191489361699,
+     "printed": "0.755"
+    },
+    "lower after cut": {
+     "got": 0.9133385240322616,
+     "printed": "0.913"
+    },
+    "lower root after cut": {
+     "got": 0.7016640471382766,
+     "printed": "0.702"
+    },
+    "fixed-impact formula": {
+     "got": 0.5571177089439483,
+     "printed": "0.557"
+    },
+    "matching weight at 0": {
+     "got": 0.06205411949423869,
+     "printed": "0.062054"
+    },
+    "matching weight at 0.93": {
+     "got": 0.00032287830206995853,
+     "printed": "0.00032288"
+    },
+    "same pre-cut root": {
+     "got": 0.9532820608228243,
+     "want": 0.9532820608228243,
+     "tol": 1e-09
+    },
+    "D": {
+     "got": 0.9532820608228243,
+     "printed": "0.9533"
+    },
+    "S*": {
+     "got": 0.6871160100656017,
+     "printed": "0.6871"
+    },
+    "after cut, one group": {
+     "got": 0.6379083018835416,
+     "printed": "0.6379"
+    },
+    "after cut, two groups": {
+     "got": 0.628554712344783,
+     "printed": "0.6286"
+    },
+    "reductions differ by (relative to the larger)": {
+     "got": 0.159723057766758,
+     "printed": "0.16"
+    },
+    "(f) principal root": {
+     "got": 0.9789473684210527,
+     "printed": "0.979"
+    },
+    "(f) slope": {
+     "got": 0.9420803780708226,
+     "printed": "0.94"
+    },
+    "(f) other root": {
+     "got": 0.6502559891514809,
+     "printed": "0.650"
+    },
+    "lower roots tested (statement reverses there, as printed)": 611,
+    "relative to the smaller": 0.19008382800824553
+   },
+   "seconds": 0.6
+  },
+  {
+   "id": "PF-12",
+   "claim": "Small-feedback expansion of D and kappa has a second-order remainder; both kappa and kappa/D rise with positive feedback; dS*/ds at zero feedback.",
+   "location": "Main Thm 5.1(iv); Supp. first-order check and Section S20, local equilibrium feedback",
+   "tolerance": "remainder exponents within 0.1 of 2",
+   "maps": [
+    "MATH-05",
+    "MODEL-03",
+    "Sujan: First-order effective budget",
+    "Sujan: Linear functional bounds"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 250,
+   "failed": [],
+   "admissible_inputs": 80,
+   "inadmissible_inputs": 0,
+   "values": {
+    "median remainder exponent, D": {
+     "got": 2.0002152692883852,
+     "want": 2.0,
+     "tol": 0.1
+    },
+    "median remainder exponent, kappa": {
+     "got": 2.0002607373994303,
+     "want": 2.0,
+     "tol": 0.1
+    },
+    "median remainder exponent, S*": {
+     "got": 2.000211731853355,
+     "want": 2.0,
+     "tol": 0.1
+    },
+    "kappa at 0.005": {
+     "got": 0.5456886472102931,
+     "printed": "0.5457"
+    },
+    "first-order kappa at 0.005": {
+     "got": 0.5449292283230728,
+     "printed": "0.5449"
+    },
+    "D at 0.005": {
+     "got": 0.9906113678332891,
+     "printed": "0.9906"
+    },
+    "first-order D at 0.005": {
+     "got": 0.9910683602522959,
+     "printed": "0.9911"
+    },
+    "kappa at 0.01": {
+     "got": 0.5574078688794605,
+     "printed": "0.5574"
+    },
+    "first-order kappa at 0.01": {
+     "got": 0.5539600717839002,
+     "printed": "0.5540"
+    },
+    "doubling w multiplies the error by about": {
+     "got": 4.540046545563594,
+     "printed": "4.5"
+    }
+   },
+   "seconds": 0.1
+  },
+  {
+   "id": "PF-13",
+   "claim": "The equilibrium price path is the reduced-form closed loop with (bar a/D, kappa/D, w (D - bar a)/(D - r)); phi_0 = 1 + bar a - D and the reconstruction of S_M(z) hold; the inverse reweighting (D - r)/(D - bar a) is affine in r and its condition number is bounded by the margin D - r.",
+   "location": "Main Thm 5.3(i),(iii); Supp. Section S16, eq. S14",
+   "tolerance": "1e-9",
+   "maps": [
+    "MATH-03",
+    "MODEL-01",
+    "Sujan: Reduced form and reweighting (inverse map near the support boundary)",
+    "Sujan: Unknown inputs and returns",
+    "Sujan: Observability and probes (primitive versus effective impact)",
+    "Sujan: Audit table, stationarity and budget"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 5,
+   "failed": [],
+   "admissible_inputs": 250,
+   "inadmissible_inputs": 0,
+   "values": {
+    "paths from an arbitrary state": 1.7242829453254521e-10,
+    "phi_0 = 1 + bar a - D": 2.0764501229564303e-12,
+    "S_M(z) from the autoregressive form": 1.5132339825640884e-13,
+    "inverse reweighting": 2.220446049250313e-16,
+    "primitive mass = (D m0 - m1)/(D - bar a): fixed by two effective moments": 9.285786219810236e-14,
+    "median budget error if the primitive impact were used for the effective one": 0.0003510201908207833,
+    "reweighting factor (D-bar a)/(D-r) at margins 0.1, 0.01, 0.001": [
+     5.0,
+     50.0,
+     500.0
+    ]
+   },
+   "seconds": 0.2
+  },
+  {
+   "id": "PF-14",
+   "claim": "Testing constants and the printed sample counts: Gaussian two-point test, Pinsker, Bretagnolle-Huber, Figure 1B, the reset bounds, the loss bound, and the single-atom divergence.",
+   "location": "Main Fig. 1, Thm 6.1; Supp. Section S14, eq. S9, Prop. S5.1(ii); Tech. Cor. T1.2",
+   "tolerance": "printed digits; inequalities with no slack below 1e-12",
+   "maps": [
+    "MATH-23",
+    "MATH-08",
+    "Sujan: Introduction (both outcomes)",
+    "Sujan: Figure 1 (criterion of the two reports)",
+    "Sujan: Linear functional bounds (single atom)",
+    "Sujan: Table 4 (ceiling)"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 23,
+   "failed": [],
+   "admissible_inputs": 20000,
+   "inadmissible_inputs": 0,
+   "values": {
+    "S economy 0": {
+     "got": 0.5006688963210701,
+     "printed": "0.5007"
+    },
+    "S economy 1": {
+     "got": 0.5006269592476489,
+     "printed": "0.5006"
+    },
+    "post-halt, economy 0": {
+     "got": 0.3945416360950873,
+     "printed": "0.3945"
+    },
+    "post-halt, economy 1": {
+     "got": 0.3454545454545454,
+     "printed": "0.3455"
+    },
+    "uniform cut 1/3": {
+     "got": 0.36688963210702336,
+     "printed": "0.3669"
+    },
+    "||d||/tau over 30 coordinates": {
+     "got": 0.002310725040840157,
+     "printed": "2.31e-3"
+    },
+    "repetitions for 5% error": {
+     "got": 2026832.9850261891,
+     "printed": "2.03e6"
+    },
+    "error of the two-point test at that N": {
+     "got": 0.05000000000000007,
+     "want": 0.05,
+     "tol": 1e-09
+    },
+    "one class report": {
+     "got": 0.10564977366685535,
+     "printed": "0.106"
+    },
+    "two class reports": {
+     "got": 0.03854993587177088,
+     "printed": "0.039"
+    },
+    "error sum >= 1 - TV, Pinsker, Bretagnolle-Huber, KL >= 1/2 when both errors <= 1/4": 0,
+    "e^-1/4 >= 1/12 (constant of Main Thm 7.4(ii))": 0.09196986029286058,
+    "loss bound inversion at eps=0.01": {
+     "got": 0.010000000000000009,
+     "want": 0.01,
+     "tol": 1e-14
+    },
+    "loss bound inversion at eps=0.1": {
+     "got": 0.09999999999999998,
+     "want": 0.1,
+     "tol": 1e-14
+    },
+    "loss bound inversion at eps=0.3": {
+     "got": 0.3,
+     "want": 0.3,
+     "tol": 1e-14
+    },
+    "single-atom divergence, r=0.3": {
+     "got": 0.009615384615384614,
+     "want": 0.009615384615384614,
+     "tol": 1.0615384615384614e-14
+    },
+    "single-atom divergence, r=0.9": {
+     "got": 0.04605263157894737,
+     "want": 0.04605263157894738,
+     "tol": 4.705263157894737e-14
+    },
+    "single-atom divergence, r=0.99": {
+     "got": 0.4396984924623113,
+     "want": 0.43969849246231085,
+     "tol": 4.406984924623113e-13
+    },
+    "same count with the printed 1.645": 2027193.7307099246
+   },
+   "seconds": 1.4
+  },
+  {
+   "id": "PF-15",
+   "claim": "The n x n Gaussian divergence of two stationary records is nonnegative, zero for equal laws, below C n eps^2, invariant to the innovation variance, and tends to n times the Whittle rate; a zero or fixed start adds boundary terms.",
+   "location": "Supp. Thm S4.4 proof; Tech. Prop. T1.7 and check (99.4% to 99.98%)",
+   "tolerance": "printed range at two digits after the point of a percent",
+   "maps": [
+    "MATH-08",
+    "MATH-09",
+    "MODEL-05",
+    "Sujan: Passive information cost (stationary start)",
+    "Sujan: Cumulative log-loss (starting state)",
+    "Sujan: Detection proof details"
+   ],
+   "kind": "numerical",
+   "status": "FAIL",
+   "assertions": 55,
+   "failed": [
+    {
+     "assertion": "printed range 99.4% to 99.98% for this design",
+     "times": 1,
+     "first": [
+      0.99207763179549,
+      0.9996788475429327
+     ]
+    }
+   ],
+   "admissible_inputs": 24,
+   "inadmissible_inputs": 1,
+   "values": {
+    "printed range 99.4% to 99.98% for this design": [
+     0.99207763179549,
+     0.9996788475429327
+    ],
+    "innovation variance cancels": {
+     "got": 0.9999999999999805,
+     "want": 1.0,
+     "tol": 1e-08
+    },
+    "log-det/trace form equals eigenvalue form (n = 12)": {
+     "got": 0.9999999999997027,
+     "want": 1.0,
+     "tol": 0.0001
+    },
+    "zero start: divergence = half the cumulative excess forecast error": {
+     "got": 0.9999999999999661,
+     "want": 1.0,
+     "tol": 1e-06
+    },
+    "the two starts differ (so the initial law must be stated)": 0.017609041682934392,
+    "range of the ratio in the design of the proposition (common persistence, rescaled weights)": [
+     0.99207763179549,
+     0.9996788475429327
+    ],
+    "second route at n = 250, two designs": [
+     {
+      "spacing": 0.1,
+      "margin": 0.1,
+      "common_persistence": 0.9925380490374329,
+      "unequal_persistence_unscaled_weights": 0.9947289008681371
+     },
+     {
+      "spacing": 0.2,
+      "margin": 0.1,
+      "common_persistence": 0.9920776317984226,
+      "unequal_persistence_unscaled_weights": 0.994276042327666
+     },
+     {
+      "spacing": 0.2,
+      "margin": 0.001,
+      "common_persistence": 0.9941882782889276,
+      "unequal_persistence_unscaled_weights": 0.9957810264179638
+     }
+    ],
+    "T = 120, d = 0.1: divergence over T times rate": {
+     "zero_start": 0.9310051477553992,
+     "stationary_start": 0.9476931153258011
+    }
+   },
+   "seconds": 6.5
+  },
+  {
+   "id": "PF-16",
+   "claim": "Near instability at a common budget the divergence rate stays below a constant times (d eta)^(4K-2); without rescaling it grows like 1/eps and levels off. Table S4 and one calendar conversion.",
+   "location": "Supp. Prop. S4.5, Fig. S2, Table S4; Tech. Section T1(b)",
+   "tolerance": "printed digits (two significant figures in the table)",
+   "maps": [
+    "MATH-09",
+    "MATH-11",
+    "Sujan: Approach to instability",
+    "Sujan: Near-instability finite sample",
+    "Sujan: Calendar-year illustration",
+    "Sujan: Near instability and policy"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 30,
+   "failed": [],
+   "admissible_inputs": 36,
+   "inadmissible_inputs": 0,
+   "values": {
+    "K=2: printed range of the limit 0.27 to 0.33 as eps -> 0": [
+     0.2720489905349868,
+     0.3063156667050221,
+     0.3279819056346635
+    ],
+    "K=2: rescaling c": {
+     "got": 0.0015898251192369983,
+     "printed": "1.6e-3"
+    },
+    "K=2: unrescaled budget gap": {
+     "got": 0.0004826254826255094,
+     "printed": "4.8e-4"
+    },
+    "K=2: slope at margin 1e-6": {
+     "got": 5.865125124923161,
+     "want": 6.0,
+     "tol": 0.2
+    },
+    "K=3: printed range of the limit 0.51 to 0.57 as eps -> 0": [
+     0.5075536150519787,
+     0.5421776818570629,
+     0.5694255521607867
+    ],
+    "K=3: rescaling c": {
+     "got": 1.5762925599016597e-05,
+     "printed": "1.6e-5"
+    },
+    "K=3: unrescaled budget gap": {
+     "got": 4.793404275726942e-06,
+     "printed": "4.8e-6"
+    },
+    "K=3: slope at margin 1e-6": {
+     "got": 9.917026497478226,
+     "want": 10.0,
+     "tol": 0.2
+    },
+    "unrescaled: grows roughly like 1/eps, then levels off": -0.8575052908295498,
+    "Table years K=2 r=0.5 d=0.1 margin 0.1": {
+     "got": 31338.99486728784,
+     "printed": "31000"
+    },
+    "Table years K=2 r=0.5 d=0.1 margin 1e-06": {
+     "got": 23476.133361552187,
+     "printed": "23000"
+    },
+    "Table years K=2 r=0.5 d=0.05 margin 0.1": {
+     "got": 1785923.8241848138,
+     "printed": "1.8e6"
+    },
+    "Table years K=2 r=0.5 d=0.05 margin 1e-06": {
+     "got": 1334395.1384792114,
+     "printed": "1.3e6"
+    },
+    "Table years K=2 r=0.8 d=0.1 margin 0.1": {
+     "got": 279.7378351232462,
+     "printed": "280"
+    },
+    "Table years K=2 r=0.8 d=0.1 margin 1e-06": {
+     "got": 157.243312351971,
+     "printed": "160"
+    },
+    "Table years K=2 r=0.8 d=0.05 margin 0.1": {
+     "got": 14540.840468867686,
+     "printed": "15000"
+    },
+    "Table years K=2 r=0.8 d=0.05 margin 1e-06": {
+     "got": 8053.534911264837,
+     "printed": "8100"
+    },
+    "Table years K=2 r=0.9 d=0.05 margin 0.1": {
+     "got": 480.11964199502535,
+     "printed": "480"
+    },
+    "Table years K=2 r=0.9 d=0.05 margin 1e-06": {
+     "got": 231.90593689020918,
+     "printed": "230"
+    },
+    "Table years K=2 r=0.9 d=0.025 margin 0.1": {
+     "got": 24507.52151446301,
+     "printed": "25000"
+    },
+    "Table years K=2 r=0.9 d=0.025 margin 1e-06": {
+     "got": 11433.290238527781,
+     "printed": "11000"
+    },
+    "Table years K=3 r=0.5 d=0.1 margin 0.1": {
+     "got": 196242228.58246377,
+     "printed": "2.0e8"
+    },
+    "Table years K=3 r=0.5 d=0.1 margin 1e-06": {
+     "got": 125832191.77782704,
+     "printed": "1.3e8"
+    },
+    "Table years K=3 r=0.5 d=0.05 margin 0.1": {
+     "got": 188117169718.1424,
+     "printed": "1.9e11"
+    },
+    "Table years K=3 r=0.5 d=0.05 margin 1e-06": {
+     "got": 120623522559.22173,
+     "printed": "1.2e11"
+    },
+    "5-minute bars around the clock over trading days": {
+     "got": 417.14285714285717,
+     "printed": "417"
+    },
+    "K=2: I/(d eta)^(4K-2) over spacings and margins": [
+     0.20379270010798903,
+     0.3279819056346635
+    ],
+    "K=3: I/(d eta)^(4K-2) over spacings and margins": [
+     0.32544770963968306,
+     0.5694255521607867
+    ],
+    "unrescaled: rate by margin": {
+     "0.1": 3.615779749062966e-07,
+     "0.01": 4.1270689721900585e-06,
+     "0.001": 2.9726721731061765e-05,
+     "1e-06": 9.132097160395052e-05,
+     "1e-07": 9.14914028277193e-05
+    }
+   },
+   "seconds": 0.3
+  },
+  {
+   "id": "PF-17",
+   "claim": "Lag truncation and sampling error enter separately: the printed depth L makes the bias part at most eps/2 and the printed length makes the sampling part at most eps/2; the tail bounds and the second-difference inversion hold; the guarantee degrades like m^-4 log^2(1/m).",
+   "location": "Main Thm 6.2 and (i); Supp. proofs of Main Thms 6.2, 7.1(iii), 7.4(i)",
+   "tolerance": "1e-10 on identities; no violation of a bound",
+   "maps": [
+    "MATH-11",
+    "MATH-25",
+    "Sujan: Passive recovery (truncation against statistical error)",
+    "Sujan: Near instability and policy (margin to zero)",
+    "Sujan: Grid and truncation"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 409,
+   "failed": [],
+   "admissible_inputs": 20400,
+   "inadmissible_inputs": 0,
+   "values": {
+    "depth and length rules give eps/2 + eps/2": 0,
+    "0 <= upsilon_t <= kappa rho_0^-t": 1.0,
+    "finite second-difference identity for any sequence": 9.237055564881302e-14,
+    "T threshold over m^-4 log^2(1/m) stays bounded as m -> 0": [
+     72280.60342563888,
+     49074.175060576,
+     39150.609541698024
+    ],
+    "truncation bias of the first L taps and its bound": {
+     "5": {
+      "bias_l2": 0.017664682039016,
+      "bound": 18.61374751692229
+     },
+     "10": {
+      "bias_l2": 0.003569050550930152,
+      "bound": 5.457115140637545
+     },
+     "20": {
+      "bias_l2": 0.0001530592548980582,
+      "bound": 0.3316704012471214
+     },
+     "30": {
+      "bias_l2": 6.577865801058748e-06,
+      "bound": 0.017457455629859446
+     },
+     "45": {
+      "bias_l2": 5.86040866895942e-08,
+      "bound": 0.00019048881416836215
+     }
+    }
+   },
+   "seconds": 0.4
+  },
+  {
+   "id": "PF-18",
+   "claim": "Sensitivity of the fitted tap-error slope in log T (printed -0.42, standard error 0.01, L = 30, three record lengths) to the lag depth. Design: the printed economy at spacing 0.56 of the script (d eta = 0.28), T = 62,500 to 4,000,000, L in {5, 10, 20, 30, 45}, 60 records per length, common records across depths, bootstrap over records.",
+   "location": "Supp. Section S7, simulation of the passive estimator; Main Section 6.2 (T^-0.42)",
+   "tolerance": "PASS if the 95% interval at L >= 20 contains -0.5; this is a sensitivity report, and every depth is listed",
+   "maps": [
+    "Sujan: Passive-estimator simulation (slope over several lag depths)",
+    "Sujan: Slope comparisons",
+    "MATH-11"
+   ],
+   "kind": "Monte Carlo",
+   "status": "PASS",
+   "assertions": 7,
+   "failed": [],
+   "admissible_inputs": 240,
+   "inadmissible_inputs": 0,
+   "values": {
+    "L=20: interval contains -0.5 (median of max error, taps 0-3 (printed statistic))": {
+     "slope": -0.4881442141130035,
+     "ci": [
+      -0.5343277197267909,
+      -0.4496528553605369
+     ]
+    },
+    "L=20: interval contains -0.5 (root mean square l2 error, all L taps)": {
+     "slope": -0.5025768748110196,
+     "ci": [
+      -0.5140133250349775,
+      -0.48943799817732486
+     ]
+    },
+    "L=30: interval contains -0.5 (median of max error, taps 0-3 (printed statistic))": {
+     "slope": -0.48877998086392815,
+     "ci": [
+      -0.526691318229409,
+      -0.44759785858844836
+     ]
+    },
+    "L=30: interval contains -0.5 (root mean square l2 error, all L taps)": {
+     "slope": -0.5092285602494167,
+     "ci": [
+      -0.5191085969162146,
+      -0.4989570762548633
+     ]
+    },
+    "L=45: interval contains -0.5 (median of max error, taps 0-3 (printed statistic))": {
+     "slope": -0.48915195667879513,
+     "ci": [
+      -0.5322250305926679,
+      -0.4561668925277304
+     ]
+    },
+    "L=45: interval contains -0.5 (root mean square l2 error, all L taps)": {
+     "slope": -0.5059999613364153,
+     "ci": [
+      -0.5135023555494109,
+      -0.49873649262663705
+     ]
+    },
+    "archived three-point slope": {
+     "got": -0.4203314934873579,
+     "printed": "-0.42"
+    },
+    "slopes by depth": {
+     "L=5": {
+      "median of max error, taps 0-3 (printed statistic)": {
+       "slope": -0.07732761551241576,
+       "ci": [
+        -0.09668272422407086,
+        -0.05689056829657355
+       ]
+      },
+      "root mean square l2 error, all L taps": {
+       "slope": -0.024618532983286565,
+       "ci": [
+        -0.03313775736514164,
+        -0.01582795939809455
+       ]
+      }
+     },
+     "L=10": {
+      "median of max error, taps 0-3 (printed statistic)": {
+       "slope": -0.4680470912317405,
+       "ci": [
+        -0.5134413071170738,
+        -0.441395306042804
+       ]
+      },
+      "root mean square l2 error, all L taps": {
+       "slope": -0.29948462435923695,
+       "ci": [
+        -0.3136057702461546,
+        -0.28332856142230867
+       ]
+      }
+     },
+     "L=20": {
+      "median of max error, taps 0-3 (printed statistic)": {
+       "slope": -0.4881442141130035,
+       "ci": [
+        -0.5343277197267909,
+        -0.4496528553605369
+       ]
+      },
+      "root mean square l2 error, all L taps": {
+       "slope": -0.5025768748110196,
+       "ci": [
+        -0.5140133250349775,
+        -0.48943799817732486
+       ]
+      }
+     },
+     "L=30": {
+      "median of max error, taps 0-3 (printed statistic)": {
+       "slope": -0.48877998086392815,
+       "ci": [
+        -0.526691318229409,
+        -0.44759785858844836
+       ]
+      },
+      "root mean square l2 error, all L taps": {
+       "slope": -0.5092285602494167,
+       "ci": [
+        -0.5191085969162146,
+        -0.4989570762548633
+       ]
+      }
+     },
+     "L=45": {
+      "median of max error, taps 0-3 (printed statistic)": {
+       "slope": -0.48915195667879513,
+       "ci": [
+        -0.5322250305926679,
+        -0.4561668925277304
+       ]
+      },
+      "root mean square l2 error, all L taps": {
+       "slope": -0.5059999613364153,
+       "ci": [
+        -0.5135023555494109,
+        -0.49873649262663705
+       ]
+      }
+     }
+    },
+    "archived three points": {
+     "T": [
+      250000,
+      1000000,
+      4000000
+     ],
+     "median_tap_error": [
+      0.0024754321803295946,
+      0.0014106230023193111,
+      0.0007718296921223299
+     ],
+     "note": "40 records each; median sampling error of each point is about 10%, so the residual-based standard error 0.01 of a three-point fit understates the uncertainty"
+    },
+    "spread of a three-point, 40-record slope at L = 30 (2.5%, 50%, 97.5%)": [
+     -0.5495089953564963,
+     -0.47788254481616965,
+     -0.39870088809007037
+    ]
+   },
+   "seconds": 6.9
+  },
+  {
+   "id": "PF-19",
+   "claim": "The Yule-Walker matrix from double-summed return covariances can fail to be positive definite; within the spectral margin it cannot; every failure is flagged and goes to the fallback. The ceiling rule abstains between its bounds.",
+   "location": "Main Section 7.3, return-based estimator; Supp. proof of Main Thm 7.4(i); Main Thm 7.1 decision rule",
+   "tolerance": "no unflagged failure",
+   "maps": [
+    "MATH-12",
+    "MATH-24",
+    "Sujan: Post-cut root stability (admissible root and fallback)",
+    "Sujan: Supervisory separation (equality at the ceiling)",
+    "Sujan: Audit table, record and estimator",
+    "Sujan: Numerical return estimators"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 247,
+   "failed": [],
+   "admissible_inputs": 344,
+   "inadmissible_inputs": 3656,
+   "values": {
+    "true post-cut budget: error of the fallback 0.4": {
+     "got": 0.08821622860540301,
+     "printed": "0.088"
+    },
+    "smallest eigenvalue at least sigma_e^2/4": 0.02048728532459689,
+    "positive definite whenever L max|error| is below the smallest eigenvalue": 344,
+    "outside that event failures occur": 2740,
+    "printed rule never certifies wrongly when |S_hat - S| <= eps": 0,
+    "fallback share in 60 new records, by T (oracle lag depth, as in the paper)": {
+     "20000": 0.95,
+     "500000": 0.8333333333333334
+    },
+    "equality": "the archived function abstains when the upper endpoint equals the ceiling; the printed rule certifies compliance there (a + theta(S_hat + eps - a) <= ceiling). The code is the more cautious of the two; exact equality has probability zero"
+   },
+   "seconds": 20.4
+  },
+  {
+   "id": "PF-20",
+   "claim": "Averaging a policy over labelings keeps the mean budget, does not raise a convex symmetric cost, and weakly dominates for a convex loss, hard ceilings included; uniqueness needs strictness; within-tag averaging respects the tag partition; a single halt guarantees only the smallest contribution.",
+   "location": "Supp. Thm S9.1, proof; Tech. Cor. T1.3, Thm T1.4",
+   "tolerance": "1e-12 slack on inequalities",
+   "maps": [
+    "MATH-13",
+    "MODEL-04",
+    "Sujan: Permutation minimax proof (cost constraint)",
+    "Sujan: Minimax without labels (strict convexity)",
+    "Sujan: Partial tags and minimax",
+    "Sujan: Further checks, symmetrization",
+    "Sujan: Filtering-loss curvature"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 22462,
+   "failed": [],
+   "admissible_inputs": 4000,
+   "inadmissible_inputs": 2007,
+   "values": {
+    "ties occur for a convex loss that is not strictly convex (no uniqueness)": 398,
+    "strict gain is typical for a strictly convex loss": 4000,
+    "averaging ACROSS verified tags can do worse (symmetry group must respect the partition)": 709,
+    "an asymmetric cost can rise under averaging (inadmissible: cost must be symmetric)": 2007,
+    "P(r) is the stationary one-step forecast error": {
+     "got": 0.7443137254901959,
+     "want": 0.7443137254901961,
+     "tol": 1e-12
+    }
+   },
+   "seconds": 0.3
+  },
+  {
+   "id": "PF-21",
+   "claim": "The hard pairs separate the halt decision: largest group by activity q = w/(1-r) (the halt rule) is also the largest by weight up to the Gauss tie; post-halt budgets differ by kappa W (v2-v1)/(1-r_c)+O(d eta); the cutoff pair removes at least kappa W/K^2 in one economy and nothing in the other; Table 4 cross-foots.",
+   "location": "Main Props 7.2(ii)-(iii), Thm 7.1(ii), Table 4; Supp. Prop. S5.1(ii); Tech. Prop. T1.6, eq. T1",
+   "tolerance": "printed digits; strict orderings",
+   "maps": [
+    "MATH-14",
+    "MODEL-04",
+    "MODEL-06",
+    "Sujan: Targeted versus uniform action (activity against weight)",
+    "Sujan: Table 4 (cross-footing)",
+    "Sujan: Magnitudes (admissible toward the upper range)",
+    "Sujan: Largest weights in hard pairs",
+    "Sujan: All-K separation",
+    "Sujan: Largest-weight comparison"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 163,
+   "failed": [],
+   "admissible_inputs": 42,
+   "inadmissible_inputs": 0,
+   "values": {
+    "K=2: gap tends to kappa W (v2 - v1)/(1 - r_c)": {
+     "got": 0.9993759036813143,
+     "want": 1.0,
+     "tol": 0.05
+    },
+    "K=3: gap tends to kappa W (v2 - v1)/(1 - r_c)": {
+     "got": 0.9912761024844822,
+     "want": 1.0,
+     "tol": 0.05
+    },
+    "K=4: gap tends to kappa W (v2 - v1)/(1 - r_c)": {
+     "got": 0.997381249996483,
+     "want": 1.0,
+     "tol": 0.05
+    },
+    "K=5: gap tends to kappa W (v2 - v1)/(1 - r_c)": {
+     "got": 0.9923896807924012,
+     "want": 1.0,
+     "tol": 0.25
+    },
+    "K=6: gap tends to kappa W (v2 - v1)/(1 - r_c)": {
+     "got": 0.9964456414242978,
+     "want": 1.0,
+     "tol": 0.25
+    },
+    "K=7: gap tends to kappa W (v2 - v1)/(1 - r_c)": {
+     "got": 0.9928041920615002,
+     "want": 1.0,
+     "tol": 0.25
+    },
+    "K=8: gap tends to kappa W (v2 - v1)/(1 - r_c)": {
+     "got": 0.9958965389412766,
+     "want": 1.0,
+     "tol": 0.25
+    },
+    "S=0.50: share of feedback 40%": 40.0,
+    "S=0.50: post-halt economy 0": {
+     "got": 0.3942264973081037,
+     "printed": "0.394"
+    },
+    "S=0.50: post-halt economy 1": {
+     "got": 0.34531249999999997,
+     "printed": "0.345"
+    },
+    "S=0.50: ceiling": {
+     "got": 0.36976949865405184,
+     "printed": "0.370"
+    },
+    "S=0.50: uniform theta": {
+     "got": 0.34884749327025927,
+     "printed": "0.349"
+    },
+    "S=0.50: theta = 0.349 rounded is on the wrong side of the ceiling or not": 3.0501345948175107e-05,
+    "S=0.50: variance, no action": {
+     "got": 1.2333296289411542,
+     "printed": "1.23"
+    },
+    "S=0.50: variance, halt economy 0": {
+     "got": 1.1505988531178972,
+     "printed": "1.151"
+    },
+    "S=0.50: variance, halt economy 1": {
+     "got": 1.121922446894842,
+     "printed": "1.122"
+    },
+    "S=0.50: variance, uniform cut": {
+     "got": 1.1333662327877319,
+     "printed": "1.133"
+    },
+    "S=0.50: observations 1/(2I)": {
+     "got": 723577171.0183775,
+     "printed": "7.2e8"
+    },
+    "S=0.80: share of feedback 63%": 62.5,
+    "S=0.80: post-halt economy 0": {
+     "got": 0.5355662432702594,
+     "printed": "0.536"
+    },
+    "S=0.80: post-halt economy 1": {
+     "got": 0.41328125,
+     "printed": "0.413"
+    },
+    "S=0.80: ceiling": {
+     "got": 0.47442374663512965,
+     "printed": "0.474"
+    },
+    "S=0.80: uniform theta": {
+     "got": 0.3488474932702593,
+     "printed": "0.349"
+    },
+    "S=0.80: theta = 0.349 rounded is on the wrong side of the ceiling or not": 7.625336487032675e-05,
+    "S=0.80: variance, no action": {
+     "got": 2.067473035637775,
+     "printed": "2.07"
+    },
+    "S=0.80: variance, halt economy 0": {
+     "got": 1.281745054880008,
+     "printed": "1.282"
+    },
+    "S=0.80: variance, halt economy 1": {
+     "got": 1.1659620093499958,
+     "printed": "1.166"
+    },
+    "S=0.80: variance, uniform cut": {
+     "got": 1.2088625565836384,
+     "printed": "1.209"
+    },
+    "S=0.80: observations 1/(2I)": {
+     "got": 80228184.82059917,
+     "printed": "8.0e7"
+    },
+    "S=0.90: share of feedback 67%": 66.66666666666667,
+    "S=0.90: post-halt economy 0": {
+     "got": 0.5826794919243112,
+     "printed": "0.583"
+    },
+    "S=0.90: post-halt economy 1": {
+     "got": 0.4359375,
+     "printed": "0.436"
+    },
+    "S=0.90: ceiling": {
+     "got": 0.5093084959621557,
+     "printed": "0.509"
+    },
+    "S=0.90: uniform theta": {
+     "got": 0.3488474932702594,
+     "printed": "0.349"
+    },
+    "S=0.90: theta = 0.349 rounded is on the wrong side of the ceiling or not": 9.15040378444143e-05,
+    "S=0.90: variance, no action": {
+     "got": 3.516875519225885,
+     "printed": "3.52"
+    },
+    "S=0.90: variance, halt economy 0": {
+     "got": 1.349128458141803,
+     "printed": "1.349"
+    },
+    "S=0.90: variance, halt economy 1": {
+     "got": 1.1837581630172016,
+     "printed": "1.184"
+    },
+    "S=0.90: variance, uniform cut": {
+     "got": 1.2429836767671272,
+     "printed": "1.243"
+    },
+    "S=0.90: observations 1/(2I)": {
+     "got": 48504808.01783075,
+     "printed": "4.9e7"
+    },
+    "S=0.95: share of feedback 68%": 68.42105263157893,
+    "S=0.95: post-halt economy 0": {
+     "got": 0.6062361162513371,
+     "printed": "0.606"
+    },
+    "S=0.95: post-halt economy 1": {
+     "got": 0.447265625,
+     "printed": "0.447"
+    },
+    "S=0.95: ceiling": {
+     "got": 0.5267508706256685,
+     "printed": "0.527"
+    },
+    "S=0.95: uniform theta": {
+     "got": 0.34884749327025927,
+     "printed": "0.349"
+    },
+    "S=0.95: theta = 0.349 rounded is on the wrong side of the ceiling or not": 9.912937433143032e-05,
+    "S=0.95: variance, no action": {
+     "got": 6.435601168014781,
+     "printed": "6.44"
+    },
+    "S=0.95: variance, halt economy 0": {
+     "got": 1.3896050956389638,
+     "printed": "1.390"
+    },
+    "S=0.95: variance, halt economy 1": {
+     "got": 1.1933441871401884,
+     "printed": "1.193"
+    },
+    "S=0.95: variance, uniform cut": {
+     "got": 1.2622669484696198,
+     "printed": "1.262"
+    },
+    "S=0.95: observations 1/(2I)": {
+     "got": 38433442.00234187,
+     "printed": "3.8e7"
+    },
+    "S=0.99: share of feedback 70%": 69.6969696969697,
+    "S=0.99: post-halt economy 0": {
+     "got": 0.6250814157129578,
+     "printed": "0.625"
+    },
+    "S=0.99: post-halt economy 1": {
+     "got": 0.456328125,
+     "printed": "0.456"
+    },
+    "S=0.99: ceiling": {
+     "got": 0.5407047703564789,
+     "printed": "0.541"
+    },
+    "S=0.99: uniform theta": {
+     "got": 0.3488474932702593,
+     "printed": "0.349"
+    },
+    "S=0.99: theta = 0.349 rounded is on the wrong side of the ceiling or not": 0.00010522964352110975,
+    "S=0.99: variance, no action": {
+     "got": 29.83114437791233,
+     "printed": "29.83"
+    },
+    "S=0.99: variance, halt economy 0": {
+     "got": 1.426012305408411,
+     "printed": "1.426"
+    },
+    "S=0.99: variance, halt economy 1": {
+     "got": 1.2013685411926565,
+     "printed": "1.201"
+    },
+    "S=0.99: variance, uniform cut": {
+     "got": 1.2789117295674897,
+     "printed": "1.279"
+    },
+    "S=0.99: observations 1/(2I)": {
+     "got": 32126424.39431604,
+     "printed": "3.2e7"
+    },
+    "smallest miss": {
+     "got": 0.024456998654051876,
+     "printed": "0.024"
+    },
+    "largest miss": {
+     "got": 0.08437664535647893,
+     "printed": "0.084"
+    },
+    "feedback removed, economy 0": {
+     "got": 0.5288675134594814,
+     "printed": "0.53"
+    },
+    "feedback removed, economy 1": {
+     "got": 0.7734375,
+     "printed": "0.77"
+    },
+    "robust window: R_G": {
+     "got": 0.5699094413101693,
+     "printed": "0.570"
+    },
+    "robust window: R_R": {
+     "got": 0.532,
+     "printed": "0.532"
+    },
+    "margin 0.018 holds an allowance 0.005": [
+     0.018000000000000016,
+     0.01990944131016925
+    ],
+    "labels": {
+     "K=2, d=0.05": {
+      "gap": 0.0490870906405419,
+      "gauss_activity_class": 1,
+      "gauss_weight_classes": [
+       0,
+       1
+      ],
+      "radau_activity_class": 1,
+      "radau_weight_class": 1
+     },
+     "K=2, d=0.01": {
+      "gap": 0.04983887274922916,
+      "gauss_activity_class": 1,
+      "gauss_weight_classes": [
+       0,
+       1
+      ],
+      "radau_activity_class": 1,
+      "radau_weight_class": 1
+     },
+     "K=2, d=0.002": {
+      "gap": 0.04996879518406572,
+      "gauss_activity_class": 1,
+      "gauss_weight_classes": [
+       0,
+       1
+      ],
+      "radau_activity_class": 1,
+      "radau_weight_class": 1
+     },
+     "K=3, d=0.05": {
+      "gap": 0.010720719033529336,
+      "gauss_activity_class": 1,
+      "gauss_weight_classes": [
+       1
+      ],
+      "radau_activity_class": 1,
+      "radau_weight_class": 1
+     },
+     "K=3, d=0.01": {
+      "gap": 0.01301742774002218,
+      "gauss_activity_class": 1,
+      "gauss_weight_classes": [
+       1
+      ],
+      "radau_activity_class": 1,
+      "radau_weight_class": 1
+     },
+     "K=3, d=0.002": {
+      "gap": 0.01348955914056571,
+      "gauss_activity_class": 1,
+      "gauss_weight_classes": [
+       1
+      ],
+      "radau_activity_class": 1,
+      "radau_weight_class": 1
+     }
+    },
+    "note": "in the Gauss economy the two largest weights tie at K = 2; the halt rule breaks the tie by activity and picks the slower memory"
+   },
+   "seconds": 0.1
+  },
+  {
+   "id": "PF-22",
+   "claim": "h(z) from the printed elliptic formula is the harmonic measure of the circle in the slit disk: agreement with an independent random walk and with the Laplace problem; limits 0 at the slit and 1 at the circle, increasing, above gamma; printed pairs; 1 - h <= C(1 - |z|).",
+   "location": "Main Section 7.3 and Table 3; Supp. Section S17, elliptic formula, check (a), Fig. S5",
+   "tolerance": "four standard errors for walks; printed digits",
+   "maps": [
+    "MATH-16",
+    "Sujan: Harmonic-measure figure (point in the slit domain)",
+    "Sujan: Formal harmonic bounds",
+    "Sujan: Annulus construction (boundary normalization)"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 52,
+   "failed": [],
+   "admissible_inputs": 5,
+   "inadmissible_inputs": 0,
+   "values": {
+    "gamma(0.5,0.55)": {
+     "got": 0.13750352374993502,
+     "printed": "0.138"
+    },
+    "h(0.5,0.55)": {
+     "got": 0.3350979282184053,
+     "printed": "0.335"
+    },
+    "gamma(0.5,0.65)": {
+     "got": 0.37851162325372983,
+     "printed": "0.379"
+    },
+    "h(0.5,0.65)": {
+     "got": 0.5700359152989486,
+     "printed": "0.570"
+    },
+    "gamma(0.5,0.75)": {
+     "got": 0.5849625007211562,
+     "printed": "0.585"
+    },
+    "h(0.5,0.75)": {
+     "got": 0.7251908750003652,
+     "printed": "0.725"
+    },
+    "gamma(0.5,0.9)": {
+     "got": 0.8479969065549501,
+     "printed": "0.848"
+    },
+    "h(0.5,0.9)": {
+     "got": 0.9019209082634531,
+     "printed": "0.902"
+    },
+    "gamma(0.9,0.91)": {
+     "got": 0.10487644368096005,
+     "printed": "0.105"
+    },
+    "h(0.9,0.91)": {
+     "got": 0.2941156801613664,
+     "printed": "0.294"
+    },
+    "gamma(0.9,0.93)": {
+     "got": 0.3112154740157186,
+     "printed": "0.311"
+    },
+    "h(0.9,0.93)": {
+     "got": 0.5162157464944069,
+     "printed": "0.516"
+    },
+    "gamma(0.9,0.95)": {
+     "got": 0.5131639773467603,
+     "printed": "0.513"
+    },
+    "h(0.9,0.95)": {
+     "got": 0.6762392754686322,
+     "printed": "0.676"
+    },
+    "gamma(0.9,0.98)": {
+     "got": 0.8082516283127275,
+     "printed": "0.808"
+    },
+    "h(0.9,0.98)": {
+     "got": 0.8771408111174033,
+     "printed": "0.877"
+    },
+    "gamma(0.7,0.75)": {
+     "got": 0.19343346837058065,
+     "printed": "0.19"
+    },
+    "h(0.7,0.75)": {
+     "got": 0.40184814375972977,
+     "printed": "0.40"
+    },
+    "gamma(0.7,0.85)": {
+     "got": 0.5443500244141304,
+     "printed": "0.5444"
+    },
+    "h(0.7,0.85)": {
+     "got": 0.6981340615005396,
+     "printed": "0.6981"
+    },
+    "gamma(0.7,0.95)": {
+     "got": 0.8561903625157327,
+     "printed": "0.86"
+    },
+    "h(0.7,0.95)": {
+     "got": 0.9078908335532319,
+     "printed": "0.91"
+    },
+    "random walk at b=0.700, z=0.750": {
+     "formula": 0.40184814375972977,
+     "walk": 0.401855
+    },
+    "random walk at b=0.700, z=0.950": {
+     "formula": 0.9078908335532319,
+     "walk": 0.909615
+    },
+    "random walk at b=0.500, z=0.550": {
+     "formula": 0.3350979282184053,
+     "walk": 0.334605
+    },
+    "random walk at b=0.900, z=0.930": {
+     "formula": 0.5162157464944069,
+     "walk": 0.515715
+    },
+    "random walk at b=0.629, z=0.953": {
+     "formula": 0.9333082246283306,
+     "walk": 0.932875
+    },
+    "Table 3: gamma(rbar + mu)": {
+     "got": 0.5953408365898519,
+     "printed": "0.60"
+    },
+    "Table 3: gamma(D_theta)": {
+     "got": 0.8958888619756951,
+     "printed": "0.90"
+    },
+    "Table 3: h(D_theta)": {
+     "got": 0.9333082246283306,
+     "printed": "0.93"
+    },
+    "rate exponent h/2": {
+     "got": 0.4666541123141653,
+     "printed": "0.47"
+    },
+    "rate exponent gamma/2": {
+     "got": 0.29767041829492596,
+     "printed": "0.30"
+    },
+    "rbar = 0.75: -h/2": {
+     "got": -0.4462238610714163,
+     "printed": "-0.446"
+    },
+    "rbar = 0.75: -gamma/2": {
+     "got": -0.4160699249571694,
+     "printed": "-0.416"
+    },
+    "b=0.05: square-root behaviour at the slit tip": {
+     "got": 0.4999954321382075,
+     "want": 0.5,
+     "tol": 0.01
+    },
+    "b=0.3: square-root behaviour at the slit tip": {
+     "got": 0.49999949346524486,
+     "want": 0.5,
+     "tol": 0.01
+    },
+    "b=0.63: square-root behaviour at the slit tip": {
+     "got": 0.49999995107343276,
+     "want": 0.5,
+     "tol": 0.01
+    },
+    "b=0.9: square-root behaviour at the slit tip": {
+     "got": 0.5000000853432365,
+     "want": 0.5,
+     "tol": 0.01
+    },
+    "b=0.99: square-root behaviour at the slit tip": {
+     "got": 0.5000001234313092,
+     "want": 0.5,
+     "tol": 0.01
+    },
+    "max of (1-h)/(1-z) for b = 0.05, 0.3, 0.63, 0.9, 0.99 (grows as b -> 1: constants are not uniform in rbar)": [
+     1.0524220132574953,
+     1.4283973376524597,
+     2.7024295947934633,
+     9.999075754033926,
+     99.99097518709472
+    ]
+   },
+   "seconds": 3.0
+  },
+  {
+   "id": "PF-23",
+   "claim": "Two-constants inequality 0 <= h log M + (1-h) log eps for analytic u with u(z) = 1, and its sharpness: the best trade-off between the norm on the circle and the size on the slit has exponent h(z), not gamma(z).",
+   "location": "Supp. Section S17, Lemmas A and B",
+   "tolerance": "no violation beyond 1e-12; extrapolated exponent within 0.02 of h",
+   "maps": [
+    "MATH-17",
+    "MATH-25",
+    "Sujan: Lower and upper modulus bounds",
+    "Sujan: Exact rate section (modulus)",
+    "Sujan: Formal Lemma B"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 12,
+   "failed": [],
+   "admissible_inputs": 915,
+   "inadmissible_inputs": 0,
+   "values": {
+    "b=0.7, z=0.75: inequality holds for five near-extremal polynomials": 0.0,
+    "b=0.7, z=0.75: exponent from the last step": {
+     "got": 0.382909757234078,
+     "want": 0.40184814375972977,
+     "tol": 0.02
+    },
+    "b=0.7, z=0.75: 300 random polynomials": 0,
+    "b=0.7, z=0.85: inequality holds for five near-extremal polynomials": 0.0,
+    "b=0.7, z=0.85: exponent from the last step": {
+     "got": 0.6898316681634363,
+     "want": 0.6981340615005396,
+     "tol": 0.02
+    },
+    "b=0.7, z=0.85: 300 random polynomials": 0,
+    "b=0.5, z=0.65: inequality holds for five near-extremal polynomials": 0.0,
+    "b=0.5, z=0.65: exponent from the last step": {
+     "got": 0.5531191937330855,
+     "want": 0.5700359152989486,
+     "tol": 0.02
+    },
+    "b=0.5, z=0.65: 300 random polynomials": 0
+   },
+   "seconds": 8.4
+  },
+  {
+   "id": "PF-24",
+   "claim": "Two-moment construction, in exact rational arithmetic: both moments exact, zeta_- and zeta_+ above their printed lower bounds, both alternatives positive on (0, rbar], primitive total mass and S_M(D) unchanged, total variation at most 2 C_* B.",
+   "location": "Supp. proof of Main Thm 7.4(ii), paragraph \"The pair\"; PublicationRevision80.lean, band_pair_alternatives",
+   "tolerance": "exact (zero tolerance)",
+   "maps": [
+    "MATH-18",
+    "MATH-19",
+    "Sujan: The harmonic-measure result and Revision 80",
+    "Sujan: Audit table, weight and memory conditions (total mass, moments)"
+   ],
+   "kind": "exact arithmetic",
+   "status": "PASS",
+   "assertions": 26228,
+   "failed": [],
+   "admissible_inputs": 1457,
+   "inadmissible_inputs": 3,
+   "values": {
+    "zeroth moment only: primitive mass changes, so the first moment is needed": 0.01,
+    "B too large: lambda > 1 and a negative weight appears (excluded by large T)": 32.0,
+    "smallest (r_+ - r_-) zeta_pm over rbar B (printed lower bound 1)": [
+     1.4736969185634468,
+     1.6190232831664804
+    ],
+    "all memories at rbar": "no r_+ exists in (rho_0, rbar]; the construction is undefined there and the hypothesis excludes it"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "PF-25",
+   "claim": "Both alternatives lie in one admissible class: common pre-cut root, halved margins (slope, window, stability, kappa_p), same weight band, the root-difference formula, separation of the budgets of order G_chi(z_0) with a fixed sign, and the S_M(1) change of smaller order.",
+   "location": "Supp. proof of Main Thm 7.4(ii), margins (a)-(d) and \"The separation\"; Main Thm 7.4(ii)",
+   "tolerance": "margins checked with no slack; integral formula to 1e-6 relative",
+   "maps": [
+    "MATH-19",
+    "MATH-22",
+    "MATH-21",
+    "Sujan: Theorem 7.4 (common comparison class)",
+    "Sujan: Theorem 7.4 audit method",
+    "Sujan: Further checks, roots and weights"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 335,
+   "failed": [],
+   "admissible_inputs": 48,
+   "inadmissible_inputs": 0,
+   "values": {
+    "once the halved margins hold they hold at smaller B": {
+     "case": 11,
+     "B": 6.69495596173698e-05
+    },
+    "D_+ - D_- equals the integral formula": {
+     "direct": 1.079667466541423e-09,
+     "formula": 1.0796675275960612e-09
+    },
+    "halved margins reached at some B in the grid": {
+     "case": 11
+    },
+    "positive separation in every case": {
+     "cases": 12,
+     "min_ratio": 0.012691106532749491
+    },
+    "Table 3 economy: G_chi(1) stays of order delta sqrt(log(B/delta))": [
+     1.1014752418247389,
+     1.1417271245337262,
+     1.118357622824877,
+     1.0857263577395033
+    ],
+    "Table 3 economy: its share of G_chi(z_0) falls as delta/B -> 0": [
+     0.6398464890478768,
+     0.46953169198578515,
+     0.3307811729200388,
+     0.2567764996532572
+    ],
+    "rbar = 0.7, z = 0.75: G_chi(1) stays of order delta sqrt(log(B/delta))": [
+     1.2359385559354108,
+     0.863840522403265,
+     0.6939952205542367,
+     0.6269342526108007
+    ],
+    "rbar = 0.7, z = 0.75: its share of G_chi(z_0) falls as delta/B -> 0": [
+     0.006245856107835682,
+     9.512603486461827e-05,
+     1.5253886625992413e-06,
+     9.782829918968985e-08
+    ],
+    "cases": [
+     {
+      "case": 0,
+      "B": 0.0014650596521131965,
+      "G": 6.145680907943069e-06,
+      "dS": -2.8055625256317995e-07,
+      "ratio": -0.04565096313421857,
+      "h": 0.9303478263269624,
+      "sign_as_printed": true
+     },
+     {
+      "case": 1,
+      "B": 0.0008871864997823139,
+      "G": 1.8040556053834755e-06,
+      "dS": 1.4553204518152896e-06,
+      "ratio": 0.806693788967742,
+      "h": 0.9646316820446582,
+      "sign_as_printed": true
+     },
+     {
+      "case": 2,
+      "B": 0.014064411523168691,
+      "G": 5.188347255398495e-05,
+      "dS": 6.584586774716072e-07,
+      "ratio": 0.012691106532749491,
+      "h": 0.9818206247496084,
+      "sign_as_printed": true
+     },
+     {
+      "case": 3,
+      "B": 0.0012388520845709754,
+      "G": 3.30440218986558e-06,
+      "dS": 3.8389148004913665e-07,
+      "ratio": 0.11617577340509903,
+      "h": 0.969201834197284,
+      "sign_as_printed": true
+     },
+     {
+      "case": 4,
+      "B": 0.00801161172195236,
+      "G": 1.3210985678655603e-05,
+      "dS": 5.367393132171827e-07,
+      "ratio": 0.0406282563824415,
+      "h": 0.9663789067673565,
+      "sign_as_printed": true
+     },
+     {
+      "case": 5,
+      "B": 0.00153388454771669,
+      "G": 5.916180546416368e-06,
+      "dS": 1.7135139583901449e-06,
+      "ratio": 0.2896317894537682,
+      "h": 0.926105412541996,
+      "sign_as_printed": true
+     }
+    ],
+    "share of the S_M(1) term at delta/B = 1e-3 (vanishes only as T grows)": [
+     9.163139936514394,
+     1.6767252479190047,
+     11.714679776042292,
+     1.883897475263688,
+     2.1024612633649062,
+     2.5819987426722104,
+     1.6762803546996383,
+     1.5989180359474942,
+     4.197041478961775,
+     1.9336973047666788,
+     4.079829764497648,
+     6.005288541052841
+    ],
+    "sweep of the negligible term": {
+     "Table 3 economy": {
+      "h": 0.9333082578402342,
+      "sweep": [
+       {
+        "delta_over_B": 0.001,
+        "G_z0": 0.004524466951530609,
+        "G_1": 0.0028949642937500103,
+        "share": 0.6398464890478768,
+        "bound_ratio": 1.1014752418247389
+       },
+       {
+        "delta_over_B": 1e-06,
+        "G_z0": 9.038177731610086e-06,
+        "G_1": 4.24371088279113e-06,
+        "share": 0.46953169198578515,
+        "bound_ratio": 1.1417271245337262
+       },
+       {
+        "delta_over_B": 1e-09,
+        "G_z0": 1.5391077269437392e-08,
+        "G_1": 5.091078591687448e-09,
+        "share": 0.3307811729200388,
+        "bound_ratio": 1.118357622824877
+       },
+       {
+        "delta_over_B": 1e-11,
+        "G_z0": 2.1279885839553536e-10,
+        "G_1": 5.464174598901472e-11,
+        "share": 0.2567764996532572,
+        "bound_ratio": 1.0857263577395033
+       }
+      ]
+     },
+     "rbar = 0.7, z = 0.75": {
+      "h": 0.40184814375972977,
+      "sweep": [
+       {
+        "delta_over_B": 0.001,
+        "G_z0": 0.5200838614586405,
+        "G_1": 0.0032483689626782164,
+        "share": 0.006245856107835682,
+        "bound_ratio": 1.2359385559354108
+       },
+       {
+        "delta_over_B": 1e-06,
+        "G_z0": 0.03375340946269785,
+        "G_1": 3.210828005348332e-06,
+        "share": 9.512603486461827e-05,
+        "bound_ratio": 0.863840522403265
+       },
+       {
+        "delta_over_B": 1e-09,
+        "G_z0": 0.002071119055398342,
+        "G_1": 3.1592615259978807e-09,
+        "share": 1.5253886625992413e-06,
+        "bound_ratio": 0.6939952205542367
+       },
+       {
+        "delta_over_B": 1e-11,
+        "G_z0": 0.0003225237361296207,
+        "G_1": 3.1551948553865117e-11,
+        "share": 9.782829918968985e-08,
+        "bound_ratio": 0.6269342526108007
+       }
+      ]
+     }
+    },
+    "size of B = (log T)^-4 at T = 1e6, 1e9, 1e12": [
+     2.7449361303704366e-05,
+     5.422096059990986e-06,
+     1.715585081481523e-06
+    ]
+   },
+   "seconds": 5.9
+  },
+  {
+   "id": "PF-26",
+   "claim": "Scope: the alternatives of Main Thm 7.4(ii) add atoms, so they are not members of a fixed-K class; with K known and separated memories the information bound for the cut is finite at every depth (parametric), while without a bound on K the variance of the L-tap functional keeps growing.",
+   "location": "Main Thm 7.4(ii) last sentence; Supp. proof; Supp. Remark (populations that are not finitely supported)",
+   "tolerance": "qualitative: bounded against growing by a factor above 10",
+   "maps": [
+    "MATH-20",
+    "MATH-04",
+    "Sujan: Recovery within a shrinking cluster (K known)",
+    "Sujan: Audit table, attainment"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 3,
+   "failed": [],
+   "admissible_inputs": 1,
+   "inadmissible_inputs": 1,
+   "values": {
+    "unknown K: variance grows with depth": 273.1937617139943,
+    "the near-extremal alternatives use more atoms than the two groups of the base": 160,
+    "T x variance bound of the post-cut budget, K = 2 known, depths 6, 10, 20, 40, 60": [
+     38.61140022440668,
+     1.9303309590222852,
+     0.5754663507027544,
+     0.5677056314536912,
+     0.5677055540515994
+    ],
+    "T x variance of sum phi_j z^-(j+1), no bound on K, same depths": [
+     1.9233744534827995,
+     3.28185348980725,
+     10.12988237680299,
+     75.35550689633448,
+     525.453902131564
+    ]
+   },
+   "seconds": 0.1
+  },
+  {
+   "id": "PF-27",
+   "claim": "A finite population approximates a population with a density in its kernel and in Wasserstein distance, never in total variation; record laws of the approximants converge.",
+   "location": "Supp. Remark (populations that are not finitely supported)",
+   "tolerance": "exact total variation; kernel error below 1e-12 at 12 atoms",
+   "maps": [
+    "MATH-04",
+    "MATH-21",
+    "MATH-20",
+    "Sujan: General linear population"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 2,
+   "failed": [],
+   "admissible_inputs": 4,
+   "inadmissible_inputs": 0,
+   "values": {
+    "rows": [
+     {
+      "atoms": 2,
+      "kernel_l2": 0.0001434495367446899,
+      "response_l2": 0.00010868972485443165,
+      "total_variation": 0.4
+     },
+     {
+      "atoms": 4,
+      "kernel_l2": 1.0887069308135278e-07,
+      "response_l2": 8.838693197080955e-08,
+      "total_variation": 0.4
+     },
+     {
+      "atoms": 8,
+      "kernel_l2": 7.042947251288258e-14,
+      "response_l2": 5.98031450653331e-14,
+      "total_variation": 0.4
+     },
+     {
+      "atoms": 12,
+      "kernel_l2": 6.975991294538271e-17,
+      "response_l2": 1.4600607363173624e-17,
+      "total_variation": 0.4
+     }
+    ],
+    "reading": "the paper claims its lower bound for finitely supported M_0 only and states the Borel construction without claiming the bound; this check agrees with that scope and proves nothing about the Borel case"
+   },
+   "seconds": 0.0
+  },
+  {
+   "id": "PF-28",
+   "claim": "Rounding by one common rule cannot raise the divergence of two record laws; different grids for the two candidates can; rounding inside the dynamics is another mechanism; the sub-cell coincidence of part (i).",
+   "location": "Tech. Thm T9.1(i)-(ii)",
+   "tolerance": "1e-10 slack on the data-processing inequality",
+   "maps": [
+    "MATH-21",
+    "MATH-10",
+    "Sujan: Tick-grid rounding",
+    "Sujan: Tick-grid information bound (same grid)",
+    "Sujan: Further checks, quadrature and ticks",
+    "Sujan: Lower bound and price observation"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 8,
+   "failed": [],
+   "admissible_inputs": 60,
+   "inadmissible_inputs": 60,
+   "values": {
+    "common grid: rounded divergence never above the raw one": -0.0012501239462591913,
+    "different grids for the two candidates can raise it (inadmissible)": 35,
+    "rounded Fisher information in (0, 1] at tick 0.05": 0.9997917100603949,
+    "rounded Fisher information in (0, 1] at tick 0.5": 0.9795918775727973,
+    "rounded Fisher information in (0, 1] at tick 2.0": 0.7464933971051397,
+    "rounded Fisher information in (0, 1] at tick 10.0": 1.5421753321152928e-05,
+    "paths away from half-ticks round alike": {
+     "paths": 383,
+     "violations": 0
+    },
+    "rounding inside the recursion gives another process (not covered, as printed)": 0.43,
+    "paths within the excluded band that did round differently": 1
+   },
+   "seconds": 20.0
+  },
+  {
+   "id": "PF-29",
+   "claim": "Arithmetic of Table 3 from the archived per-cell results: fallback shares, medians, the fallback error, calendar conversions and the two extrapolations; the estimator takes only prices, known primitives and class bounds.",
+   "location": "Main Table 3 and Section 7.4; Main Thm 7.4(i)",
+   "tolerance": "printed digits",
+   "maps": [
+    "MATH-24",
+    "Sujan: Table 3 (unconditional error and failure rate)",
+    "Sujan: Numerical return estimators (denominators)",
+    "Sujan: Calendar-year illustration",
+    "Sujan: Taiwan and Table 5 (units of a conversion)"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 36,
+   "failed": [],
+   "admissible_inputs": 0,
+   "inadmissible_inputs": 0,
+   "values": {
+    "T=500000: 200 records in the denominator": 200,
+    "T=500000: fallback share 73%": 73.0,
+    "T=500000: conditional median": {
+     "got": 0.08166023738131067,
+     "printed": "0.082"
+    },
+    "T=500000: lower": {
+     "got": 0.04907488545729399,
+     "printed": "0.049"
+    },
+    "T=500000: upper": {
+     "got": 0.11441385543492066,
+     "printed": "0.114"
+    },
+    "T=500000: all-run median": {
+     "got": 0.08821622860540324,
+     "printed": "0.088"
+    },
+    "T=8000000: 200 records in the denominator": 200,
+    "T=8000000: fallback share 40%": 40.0,
+    "T=8000000: conditional median": {
+     "got": 0.05432509073789532,
+     "printed": "0.054"
+    },
+    "T=8000000: lower": {
+     "got": 0.044501692198159915,
+     "printed": "0.045"
+    },
+    "T=8000000: upper": {
+     "got": 0.0603295849013844,
+     "printed": "0.060"
+    },
+    "T=8000000: all-run median": {
+     "got": 0.08821622860540324,
+     "printed": "0.088"
+    },
+    "T=8000000: all-run lower": {
+     "got": 0.07561318012094442,
+     "printed": "0.076"
+    },
+    "T=8000000: all-run upper": {
+     "got": 0.08821622860540324,
+     "printed": "0.088"
+    },
+    "T=32000000: 200 records in the denominator": 200,
+    "T=32000000: fallback share 23%": 23.0,
+    "T=32000000: conditional median": {
+     "got": 0.024690955897831657,
+     "printed": "0.025"
+    },
+    "T=32000000: lower": {
+     "got": 0.01802334852149512,
+     "printed": "0.018"
+    },
+    "T=32000000: upper": {
+     "got": 0.030177112709852905,
+     "printed": "0.030"
+    },
+    "T=32000000: all-run median": {
+     "got": 0.032972072539515174,
+     "printed": "0.033"
+    },
+    "T=32000000: all-run lower": {
+     "got": 0.02848832662705847,
+     "printed": "0.028"
+    },
+    "T=32000000: all-run upper": {
+     "got": 0.04833429402154821,
+     "printed": "0.048"
+    },
+    "pricing errors T=125000: median": {
+     "got": 0.0010470011621419029,
+     "printed": "0.0010"
+    },
+    "pricing errors T=500000: median": {
+     "got": 0.0007166092573654415,
+     "printed": "0.0007"
+    },
+    "extrapolation, exponent h/2": {
+     "got": 221985832.8637755,
+     "printed": "2.2e8"
+    },
+    "extrapolation, exponent gamma/2": {
+     "got": 666576072.513862,
+     "printed": "6.7e8"
+    },
+    "years before rounding: 2,300 and 6,800": [
+     2258.708108097024,
+     6782.418320246867
+    ],
+    "fallback error": {
+     "got": 0.08821622860540324,
+     "want": 0.088216,
+     "tol": 1e-05
+    },
+    "32 million minutes in years": {
+     "got": 325.6003256003256,
+     "printed": "326"
+    },
+    "1000 minutes in days": {
+     "got": 2.5641025641025643,
+     "printed": "2.6"
+    },
+    "1000 days in years": {
+     "got": 3.9682539682539684,
+     "printed": "4.0"
+    },
+    "2.2e8 observations in years": {
+     "got": 2238.5022385022385,
+     "printed": "2300"
+    },
+    "6.7e8 observations in years": {
+     "got": 6817.256817256817,
+     "printed": "6800"
+    }
+   },
+   "seconds": 0.0
+  },
+  {
+   "id": "PF-30",
+   "claim": "Logarithm bookkeeping of Theorem 7.4: 3h+2+(loglog) factor below (log T)^5, the part (i) powers, the lower-bound power 4 - 7h/2 <= 4 < 5, T^(-h(D_pm)/2) within exp O((log T)^-3), and gamma < h.",
+   "location": "Supp. proof of Main Thm 7.4(i)-(iii)",
+   "tolerance": "symbolic; limits checked to T = 10^400",
+   "maps": [
+    "MATH-25",
+    "MATH-17"
+   ],
+   "kind": "symbolic + numerical",
+   "status": "PASS",
+   "assertions": 11,
+   "failed": [],
+   "admissible_inputs": 6,
+   "inadmissible_inputs": 0,
+   "values": {
+    "h=0.3, beta=0.01: the ratio to (log T)^5 has a finite maximum and then falls": 0.15858784895816527,
+    "h=0.3, beta=0.5: the ratio to (log T)^5 has a finite maximum and then falls": 0.13252133271678185,
+    "h=0.9, beta=0.01: the ratio to (log T)^5 has a finite maximum and then falls": 1.609076221226888,
+    "h=0.9, beta=0.5: the ratio to (log T)^5 has a finite maximum and then falls": 0.9389106726122629,
+    "h=0.99, beta=0.01: the ratio to (log T)^5 has a finite maximum and then falls": 2.2778368954185444,
+    "h=0.99, beta=0.5: the ratio to (log T)^5 has a finite maximum and then falls": 1.8524976933991673,
+    "h=0.3, beta=0.01: maximum of the ratio to (log T)^5": 0.15858784895816527,
+    "h=0.3, beta=0.5: maximum of the ratio to (log T)^5": 0.13252133271678185,
+    "h=0.9, beta=0.01: maximum of the ratio to (log T)^5": 1.609076221226888,
+    "h=0.9, beta=0.5: maximum of the ratio to (log T)^5": 0.9389106726122629,
+    "h=0.99, beta=0.01: maximum of the ratio to (log T)^5": 2.2778368954185444,
+    "h=0.99, beta=0.5: maximum of the ratio to (log T)^5": 1.8524976933991673,
+    "h_max near 1": "for h_max -> 1 the power 3h+2 tends to 5 and the (loglog)^(h/2) factor is absorbed only because h_max < 1 on the class; the constant then depends on 1 - h_max"
+   },
+   "seconds": 0.0
+  },
+  {
+   "id": "PF-31",
+   "claim": "Before-minus-pilot tap variance is sigma^2 (1/N0 + 1/N1) for independent reset means, balanced or not; with shared shocks or one dependent record the covariance term -2 Cov must be added; the summed budget effect has variance kappa^2 L sigma^2 (1/N0 + 1/N1).",
+   "location": "Main Thm 7.5(ii)-(iii); Supp. proof of Main Thm 7.5",
+   "tolerance": "four Monte Carlo standard errors (5,000 replications)",
+   "maps": [
+    "MATH-26",
+    "Sujan: Pilot subtraction",
+    "Sujan: Pilot intervention (covariance term)",
+    "Sujan: Pilot variance repair (unbalanced case)",
+    "Sujan: Further checks, pilot and information value",
+    "Sujan: Claims register, recovery and instruments"
+   ],
+   "kind": "Monte Carlo",
+   "status": "PASS",
+   "assertions": 12,
+   "failed": [],
+   "admissible_inputs": 4,
+   "inadmissible_inputs": 4,
+   "values": {
+    "independent, N0=10000, N1=100": {
+     "observed": 0.005029911909031971,
+     "formula": 0.004948999999999999,
+     "se": 9.898989948494747e-05
+    },
+    "independent, N0=1000, N1=1000": {
+     "observed": 0.000982491081096526,
+     "formula": 0.00098,
+     "se": 1.9601960294049006e-05
+    },
+    "independent, N0=50, N1=2000": {
+     "observed": 0.01040543439735378,
+     "formula": 0.010044999999999998,
+     "se": 0.0002009200930140023
+    },
+    "independent, N0=1, N1=1": {
+     "observed": 0.9866099767051368,
+     "formula": 0.9799999999999999,
+     "se": 0.019601960294049006
+    },
+    "10,000 against 100: standard deviation over sigma": {
+     "got": 0.1004987562112089,
+     "printed": "0.1005"
+    },
+    "shared shocks, rho=0.5: sigma^2(1/N0+1/N1) - 2 Cov": {
+     "observed": 0.00494644467351338,
+     "formula": 0.0049,
+     "se": 9.800980147024503e-05
+    },
+    "shared shocks, rho=-0.5: sigma^2(1/N0+1/N1) - 2 Cov": {
+     "observed": 0.007090772940344643,
+     "formula": 0.007349999999999999,
+     "se": 0.00014701470220536753
+    },
+    "shared shocks, rho=0.9: sigma^2(1/N0+1/N1) - 2 Cov": {
+     "observed": 0.003877427928313179,
+     "formula": 0.00392,
+     "se": 7.840784117619602e-05
+    },
+    "one stationary record: quadratic form of its covariance": {
+     "observed": 1.7152680337355364,
+     "formula": 1.6742516874631326,
+     "se": 0.03348838275499681
+    },
+    "there the independent formula is wrong by a large factor (passive case needs its own argument)": 15.905391030899755,
+    "budget effect over L taps": {
+     "observed": 0.07417697395979465,
+     "formula": 0.072912,
+     "se": 0.0014583858458772463
+    },
+    "|r_hat - r| <= 2(|e1| + r|e0|)/w when |e0| <= w/2": 0,
+    "error of the formula sigma^2/N with N = N0 in that case": "factor 101 too small"
+   },
+   "seconds": 0.8
+  },
+  {
+   "id": "PF-32",
+   "claim": "In the dealer equilibrium the taps before minus the taps during a pilot are not the removed kernel; the printed correction recovers it exactly; D and D' are read off the first autoregressive coefficients.",
+   "location": "Main Thm 7.5(iv), displayed identity",
+   "tolerance": "1e-8 relative",
+   "maps": [
+    "MATH-26",
+    "MODEL-06",
+    "Sujan: Further checks, reset and equilibrium pilot",
+    "Sujan: Intervention and equilibrium correction"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 302,
+   "failed": [],
+   "admissible_inputs": 300,
+   "inadmissible_inputs": 0,
+   "values": {
+    "correction recovers the removed effective moments": 5.183490056589488e-16,
+    "the uncorrected difference does not": {
+     "median": 0.003277626052507295,
+     "max": 246.21579941575487
+    }
+   },
+   "seconds": 0.2
+  },
+  {
+   "id": "PF-33",
+   "claim": "Relabeling and audits with fines: routing best response, closed forms for both signs of the uniform value, threshold pi >= b_H, corner cases (nothing routed, cap), bounds and limits, every entry of Table T16.",
+   "location": "Main Prop. 7.6; Supp. Prop. S9.3; Tech. Prop. T19.1, Table T16",
+   "tolerance": "2e-5 of V_A against brute force; printed digits",
+   "maps": [
+    "MATH-27",
+    "MODEL-06",
+    "Sujan: Routing with fines (corners)",
+    "Sujan: Table T16",
+    "Sujan: Disclosure comparative statics",
+    "Sujan: Payoffs and strategic disclosure (signs)",
+    "Sujan: General disclosure primitives"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 1304,
+   "failed": [],
+   "admissible_inputs": 250,
+   "inadmissible_inputs": 0,
+   "values": {
+    "closed form equals brute force": 5.3646376434846066e-08,
+    "Table T16, economy 1, c_R=0.0001, pi/b=0": {
+     "got": 4e-05,
+     "printed": "0.000"
+    },
+    "Table T16, economy 1, c_R=0.0001, pi/b=0.25": {
+     "got": 0.25,
+     "printed": "0.250"
+    },
+    "Table T16, economy 1, c_R=0.0001, pi/b=0.5": {
+     "got": 0.5,
+     "printed": "0.500"
+    },
+    "Table T16, economy 1, c_R=0.0001, pi/b=0.75": {
+     "got": 0.75,
+     "printed": "0.750"
+    },
+    "Table T16, economy 1, c_R=0.0001, pi/b=1": {
+     "got": 1.0,
+     "printed": "1.000"
+    },
+    "Table T16, economy 1, c_R=0.0001, pi/b=1.25": {
+     "got": 1.0,
+     "printed": "1.000"
+    },
+    "Table T16, economy 1, c_R=0.01, pi/b=0": {
+     "got": 0.004,
+     "printed": "0.004"
+    },
+    "Table T16, economy 1, c_R=0.01, pi/b=0.25": {
+     "got": 0.25,
+     "printed": "0.250"
+    },
+    "Table T16, economy 1, c_R=0.01, pi/b=0.5": {
+     "got": 0.5,
+     "printed": "0.500"
+    },
+    "Table T16, economy 1, c_R=0.01, pi/b=0.75": {
+     "got": 0.75,
+     "printed": "0.750"
+    },
+    "Table T16, economy 1, c_R=0.01, pi/b=1": {
+     "got": 1.0,
+     "printed": "1.000"
+    },
+    "Table T16, economy 1, c_R=0.01, pi/b=1.25": {
+     "got": 1.0,
+     "printed": "1.000"
+    },
+    "Table T16, economy 1, c_R=1, pi/b=0": {
+     "got": 0.39999999999999997,
+     "printed": "0.400"
+    },
+    "Table T16, economy 1, c_R=1, pi/b=0.25": {
+     "got": 0.55625,
+     "printed": "0.556"
+    },
+    "Table T16, economy 1, c_R=1, pi/b=0.5": {
+     "got": 0.71875,
+     "printed": "0.719"
+    },
+    "Table T16, economy 1, c_R=1, pi/b=0.75": {
+     "got": 0.8671875,
+     "printed": "0.867"
+    },
+    "Table T16, economy 1, c_R=1, pi/b=1": {
+     "got": 1.0,
+     "printed": "1.000"
+    },
+    "Table T16, economy 1, c_R=1, pi/b=1.25": {
+     "got": 1.0,
+     "printed": "1.000"
+    },
+    "Table T16, economy 1, c_R=100, pi/b=0": {
+     "got": 0.9937499999999999,
+     "printed": "0.994"
+    },
+    "Table T16, economy 1, c_R=100, pi/b=0.25": {
+     "got": 0.995546875,
+     "printed": "0.996"
+    },
+    "Table T16, economy 1, c_R=100, pi/b=0.5": {
+     "got": 0.9971875000000001,
+     "printed": "0.997"
+    },
+    "Table T16, economy 1, c_R=100, pi/b=0.75": {
+     "got": 0.998671875,
+     "printed": "0.999"
+    },
+    "Table T16, economy 1, c_R=100, pi/b=1": {
+     "got": 1.0,
+     "printed": "1.000"
+    },
+    "Table T16, economy 1, c_R=100, pi/b=1.25": {
+     "got": 1.0,
+     "printed": "1.000"
+    },
+    "Table T16, economy 2, c_R=0.0001, pi/b=0": {
+     "got": 1.3333333333333335e-05,
+     "printed": "0.000"
+    },
+    "Table T16, economy 2, c_R=0.0001, pi/b=0.25": {
+     "got": 0.25,
+     "printed": "0.250"
+    },
+    "Table T16, economy 2, c_R=0.0001, pi/b=0.5": {
+     "got": 0.5,
+     "printed": "0.500"
+    },
+    "Table T16, economy 2, c_R=0.0001, pi/b=0.75": {
+     "got": 0.7500000000000001,
+     "printed": "0.750"
+    },
+    "Table T16, economy 2, c_R=0.0001, pi/b=1": {
+     "got": 1.0,
+     "printed": "1.000"
+    },
+    "Table T16, economy 2, c_R=0.0001, pi/b=1.25": {
+     "got": 1.0,
+     "printed": "1.000"
+    },
+    "Table T16, economy 2, c_R=0.01, pi/b=0": {
+     "got": 0.0013333333333333335,
+     "printed": "0.001"
+    },
+    "Table T16, economy 2, c_R=0.01, pi/b=0.25": {
+     "got": 0.25,
+     "printed": "0.250"
+    },
+    "Table T16, economy 2, c_R=0.01, pi/b=0.5": {
+     "got": 0.5,
+     "printed": "0.500"
+    },
+    "Table T16, economy 2, c_R=0.01, pi/b=0.75": {
+     "got": 0.7500000000000001,
+     "printed": "0.750"
+    },
+    "Table T16, economy 2, c_R=0.01, pi/b=1": {
+     "got": 1.0,
+     "printed": "1.000"
+    },
+    "Table T16, economy 2, c_R=0.01, pi/b=1.25": {
+     "got": 1.0,
+     "printed": "1.000"
+    },
+    "Table T16, economy 2, c_R=1, pi/b=0": {
+     "got": 0.1333333333333333,
+     "printed": "0.133"
+    },
+    "Table T16, economy 2, c_R=1, pi/b=0.25": {
+     "got": 0.30208333333333326,
+     "printed": "0.302"
+    },
+    "Table T16, economy 2, c_R=1, pi/b=0.5": {
+     "got": 0.5083333333333334,
+     "printed": "0.508"
+    },
+    "Table T16, economy 2, c_R=1, pi/b=0.75": {
+     "got": 0.7500000000000001,
+     "printed": "0.750"
+    },
+    "Table T16, economy 2, c_R=1, pi/b=1": {
+     "got": 1.0,
+     "printed": "1.000"
+    },
+    "Table T16, economy 2, c_R=1, pi/b=1.25": {
+     "got": 1.0,
+     "printed": "1.000"
+    },
+    "Table T16, economy 2, c_R=100, pi/b=0": {
+     "got": 0.98125,
+     "printed": "0.981"
+    },
+    "Table T16, economy 2, c_R=100, pi/b=0.25": {
+     "got": 0.9866406249999999,
+     "printed": "0.987"
+    },
+    "Table T16, economy 2, c_R=100, pi/b=0.5": {
+     "got": 0.9915625,
+     "printed": "0.992"
+    },
+    "Table T16, economy 2, c_R=100, pi/b=0.75": {
+     "got": 0.996015625,
+     "printed": "0.996"
+    },
+    "Table T16, economy 2, c_R=100, pi/b=1": {
+     "got": 1.0,
+     "printed": "1.000"
+    },
+    "Table T16, economy 2, c_R=100, pi/b=1.25": {
+     "got": 1.0,
+     "printed": "1.000"
+    },
+    "V_C -> 0 as c_R -> 0 without fines": {
+     "got": 1.2e-10,
+     "want": 0.0,
+     "tol": 1e-08
+    },
+    "V_C -> V_A as c_R -> infinity": {
+     "got": 0.999999999375,
+     "want": 1.0,
+     "tol": 1e-08
+    },
+    "V_C -> V_A pi/b_H as c_R -> 0 at fixed pi": {
+     "got": 0.4,
+     "want": 0.4,
+     "tol": 1e-07
+    },
+    "interior hiding share alpha/(2 alpha + b) does not depend on c_R": [
+     0.39999999999999997,
+     0.39999999999999997,
+     0.39999999999999997
+    ],
+    "corner cases met": {
+     "nothing_routed": 153,
+     "routed": 97,
+     "full_gap": 166
+    }
+   },
+   "seconds": 0.5
+  },
+  {
+   "id": "PF-34",
+   "claim": "Crowding: bounds (i)-(ii) of the paradox, record-value bounds, the asymptotic constant [4 c_d d_0/(n w L)]^(2/(n-2)), J* of order N^(-2/(n-2)), two-sided orders N^(-1/(n-1)), low-stakes separation, n = 2 hiding, tags, deterrence threshold.",
+   "location": "Main Thm 7.7; Supp. Thms S9.4, S9.5, Prop. S11.2(i); Tech. Prop. T19.3",
+   "tolerance": "no violated bound; constants within 1% at N = 1e14; slopes within 0.02",
+   "maps": [
+    "MATH-27",
+    "MATH-29",
+    "Sujan: Asymptotic best response (constants in the right regime)",
+    "Sujan: Surveillance paradox",
+    "Sujan: Value of owner-linked records",
+    "Sujan: Commitment and deterrence value",
+    "Sujan: Endogenous monitoring"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 1802,
+   "failed": [],
+   "admissible_inputs": 300,
+   "inadmissible_inputs": 2,
+   "values": {
+    "crowding bound (ii)": {
+     "n": 5.432036901237797,
+     "N": 42367441.52503572
+    },
+    "n=3: constant of the optimal distance": {
+     "got": 0.9918228048202908,
+     "want": 1.0,
+     "tol": 0.01
+    },
+    "n=3: slope of J* in log N": {
+     "got": -2.002439881770723,
+     "want": -2.0,
+     "tol": 0.02
+    },
+    "n=3: two-sided slope of the distance": {
+     "got": -0.49999932152431725,
+     "want": -0.5,
+     "tol": 0.02
+    },
+    "n=4: constant of the optimal distance": {
+     "got": 1.0000072377234264,
+     "want": 1.0,
+     "tol": 0.01
+    },
+    "n=4: slope of J* in log N": {
+     "got": -0.9999480664096906,
+     "want": -1.0,
+     "tol": 0.02
+    },
+    "n=4: two-sided slope of the distance": {
+     "got": -0.3332710452315135,
+     "want": -0.3333333333333333,
+     "tol": 0.02
+    },
+    "n=6: constant of the optimal distance": {
+     "got": 0.9989244634562865,
+     "want": 1.0,
+     "tol": 0.05
+    },
+    "n=6: slope of J* in log N": {
+     "got": -0.4937663571606871,
+     "want": -0.5,
+     "tol": 0.02
+    },
+    "n=6: two-sided slope of the distance": {
+     "got": -0.19926552931821423,
+     "want": -0.2,
+     "tol": 0.02
+    },
+    "low stakes L(1-alpha) < c_d d_0^2: near-full separation": 0.2,
+    "threshold of the two regimes is L(1-alpha) = c_d d_0^2": [
+     0.2,
+     3.195669493418547e-05,
+     0.04210526315789474
+    ],
+    "n = 2: complete hiding at large N (outside n > 2)": 0.0,
+    "deterrence value v_c d_0 above the cost: committed payoff positive at large N; below: negative": [
+     0.18987591657340783,
+     0.1998904008173225
+    ]
+   },
+   "seconds": 1.0
+  },
+  {
+   "id": "PF-35",
+   "claim": "Mixed equilibrium of the simultaneous game: one p* in (0,1) at which the group is indifferent between a crowded and a strictly larger distance, admissible group weights that make the supervisor indifferent, no profitable deviation for either side, and no pure equilibrium.",
+   "location": "Supp. Prop. S11.2(ii); Main Thm 7.7(iii)",
+   "tolerance": "indifference to 1e-9; deviations searched on grids",
+   "maps": [
+    "MATH-27",
+    "Sujan: Mixed equilibrium argument (weights and indifference at the endpoints)",
+    "Sujan: Endogenous monitoring (who commits first)"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 47,
+   "failed": [],
+   "admissible_inputs": 8,
+   "inadmissible_inputs": 0,
+   "values": {
+    "N=1e+06, C=0.1: p* in (0,1), two distances, crowded below separated": {
+     "p": 0.037539926269930614,
+     "crowded": 0.01770985855292756,
+     "separated": 0.2
+    },
+    "N=1e+06, C=0.1: group indifferent": 0.0,
+    "N=1e+06, C=0.1: group weight on the crowded distance in (0,1), supervisor indifferent": 0.9602536733253024,
+    "N=1e+06, C=0.1: no pure equilibrium": [
+     -0.09973119172649408,
+     0.85
+    ],
+    "N=1e+06, C=0.6: p* in (0,1), two distances, crowded below separated": {
+     "p": 0.037539926269930614,
+     "crowded": 0.01770985855292756,
+     "separated": 0.2
+    },
+    "N=1e+06, C=0.6: group indifferent": 0.0,
+    "N=1e+06, C=0.6: group weight on the crowded distance in (0,1), supervisor indifferent": 0.3953985713692421,
+    "N=1e+06, C=0.6: no pure equilibrium": [
+     -0.599731191726494,
+     0.35
+    ],
+    "N=1e+08, C=0.1: p* in (0,1), two distances, crowded below separated": {
+     "p": 0.041480873185957196,
+     "crowded": 0.002749984443182607,
+     "separated": 0.2
+    },
+    "N=1e+08, C=0.1: group indifferent": 0.0,
+    "N=1e+08, C=0.1: group weight on the crowded distance in (0,1), supervisor indifferent": 0.9062180815478736,
+    "N=1e+08, C=0.1: no pure equilibrium": [
+     -0.09997263112677365,
+     0.85
+    ],
+    "N=1e+08, C=0.6: p* in (0,1), two distances, crowded below separated": {
+     "p": 0.041480873185957196,
+     "crowded": 0.002749984443182607,
+     "separated": 0.2
+    },
+    "N=1e+08, C=0.6: group indifferent": 0.0,
+    "N=1e+08, C=0.6: group weight on the crowded distance in (0,1), supervisor indifferent": 0.3731486218138303,
+    "N=1e+08, C=0.6: no pure equilibrium": [
+     -0.5999726311267737,
+     0.35
+    ],
+    "N=1e+10, C=0.1: p* in (0,1), two distances, crowded below separated": {
+     "p": 0.0420375129516139,
+     "crowded": 0.0003181253361825438,
+     "separated": 0.2
+    },
+    "N=1e+10, C=0.1: group indifferent": 0.0,
+    "N=1e+10, C=0.1: group weight on the crowded distance in (0,1), supervisor indifferent": 0.8961457495679929,
+    "N=1e+10, C=0.1: no larger monitoring level pays when its cost is at least C(alpha_min)": -1.3877787807814457e-17,
+    "N=1e+10, C=0.1: no pure equilibrium": [
+     -0.09999725811676316,
+     0.85
+    ],
+    "N=1e+10, C=0.6: p* in (0,1), two distances, crowded below separated": {
+     "p": 0.0420375129516139,
+     "crowded": 0.0003181253361825438,
+     "separated": 0.2
+    },
+    "N=1e+10, C=0.6: group indifferent": 0.0,
+    "N=1e+10, C=0.6: group weight on the crowded distance in (0,1), supervisor indifferent": 0.3690011909985853,
+    "N=1e+10, C=0.6: no larger monitoring level pays when its cost is at least C(alpha_min)": 0.0,
+    "N=1e+10, C=0.6: no pure equilibrium": [
+     -0.5999972581167632,
+     0.35
+    ],
+    "N=1e+12, C=0.1: p* in (0,1), two distances, crowded below separated": {
+     "p": 0.04209841549240081,
+     "crowded": 3.248659107348246e-05,
+     "separated": 0.2
+    },
+    "N=1e+12, C=0.1: group indifferent": 0.0,
+    "N=1e+12, C=0.1: group weight on the crowded distance in (0,1), supervisor indifferent": 0.8948820222656975,
+    "N=1e+12, C=0.1: no larger monitoring level pays when its cost is at least C(alpha_min)": -8.326672684688674e-17,
+    "N=1e+12, C=0.1: no pure equilibrium": [
+     -0.09999972576222438,
+     0.85
+    ],
+    "N=1e+12, C=0.6: p* in (0,1), two distances, crowded below separated": {
+     "p": 0.04209841549240081,
+     "crowded": 3.248659107348246e-05,
+     "separated": 0.2
+    },
+    "N=1e+12, C=0.6: group indifferent": 0.0,
+    "N=1e+12, C=0.6: group weight on the crowded distance in (0,1), supervisor indifferent": 0.3684808326976401,
+    "N=1e+12, C=0.6: no larger monitoring level pays when its cost is at least C(alpha_min)": 0.0,
+    "N=1e+12, C=0.6: no pure equilibrium": [
+     -0.5999997257622244,
+     0.35
+    ],
+    "committed payoff N=1e+04": {
+     "got": -0.09771265001061286,
+     "printed": "-0.0977"
+    },
+    "committed payoff N=1e+06": {
+     "got": -0.09973115882795484,
+     "printed": "-0.0997"
+    },
+    "committed payoff N=1e+08": {
+     "got": -0.09997264340595362,
+     "printed": "-0.1000"
+    },
+    "gain of the best larger level (positive: N is not yet large enough for this equilibrium in the continuous-level game; with binary monitoring it exists at every N shown)": {
+     "N=1e+06, C=0.1": 0.09260396156757614,
+     "N=1e+06, C=0.6": 1.1102230246251565e-16,
+     "N=1e+08, C=0.1": 0.003614703224095628,
+     "N=1e+08, C=0.6": 1.1102230246251565e-16,
+     "N=1e+10, C=0.1": -1.3877787807814457e-17,
+     "N=1e+10, C=0.6": 0.0,
+     "N=1e+12, C=0.1": -8.326672684688674e-17,
+     "N=1e+12, C=0.6": 0.0
+    }
+   },
+   "seconds": 0.6
+  },
+  {
+   "id": "PF-36",
+   "claim": "Repeated surveillance: value difference, separation threshold d_S a_T (B - L) >= L (d_S >= L/B for a permanent restriction), supervisor value, myopic limit and Table T17, against own value iteration.",
+   "location": "Tech. Prop. T19.2, Table T17 and check",
+   "tolerance": "1e-9 on values; printed digits",
+   "maps": [
+    "MATH-27",
+    "Sujan: Repeated surveillance",
+    "Sujan: Discount-factor table",
+    "Sujan: Market-wide inference and repeat play (discounting)"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 209,
+   "failed": [],
+   "admissible_inputs": 192,
+   "inadmissible_inputs": 0,
+   "values": {
+    "threshold agrees with value iteration in every case": {
+     "cases": 192,
+     "knife_edge_skipped": 0
+    },
+    "formula for V_n - V_p": 2.0197177263980848e-12,
+    "formula for the supervisor value": 1.4210854715202004e-14,
+    "Table T17 B/L=1.5, T=5": {
+     "got": 0.709011195150891,
+     "printed": "0.709"
+    },
+    "Table T17 B/L=1.5, T=20": {
+     "got": 0.6667336363774249,
+     "printed": "0.667"
+    },
+    "Table T17 B/L=1.5, T=None": {
+     "got": 0.6666666666666572,
+     "printed": "0.667"
+    },
+    "Table T17 B/L=2, T=5": {
+     "got": 0.5086603916420042,
+     "printed": "0.509"
+    },
+    "Table T17 B/L=2, T=20": {
+     "got": 0.5000002384209378,
+     "printed": "0.500"
+    },
+    "Table T17 B/L=2, T=None": {
+     "got": 0.5,
+     "printed": "0.500"
+    },
+    "Table T17 B/L=4, T=1": {
+     "got": 0.3333333333333333,
+     "printed": "0.333"
+    },
+    "Table T17 B/L=4, T=5": {
+     "got": 0.2501839151776448,
+     "printed": "0.250"
+    },
+    "Table T17 B/L=4, T=20": {
+     "got": 0.25000000000000705,
+     "printed": "0.250"
+    },
+    "Table T17 B/L=4, T=None": {
+     "got": 0.25000000000011413,
+     "printed": "0.250"
+    },
+    "supervisor value at d_S = 0.9, N = 1e4": {
+     "got": 8.496042505258336,
+     "printed": "8.50"
+    }
+   },
+   "seconds": 0.5
+  },
+  {
+   "id": "PF-37",
+   "claim": "Desk optimum under charge, tax and cap; a quadratic charge on the flow itself is an exact uniform cut at every memory; a charge on changes of exposure is not; white-noise tax incidence d sqrt(1+r); exit and cap kinks are transversal at interior memories and give budget gaps of order d eta on matched pairs; denominators bounded on the disk for small charges.",
+   "location": "Main Thm 7.8 and text; Supp. Prop. S20.1(i)-(iv), Section S20",
+   "tolerance": "1e-6 against search; slopes within 0.05",
+   "maps": [
+    "MATH-28",
+    "MODEL-06",
+    "MODEL-03",
+    "Sujan: Exit kink (transversality)",
+    "Sujan: Analytic continuation of incidence",
+    "Sujan: Instrument incidence (held-fixed inputs)",
+    "Sujan: Taxes, charges and caps",
+    "Sujan: Scheduled revisions and analytic terms",
+    "Sujan: Square-summability boundary",
+    "Sujan: Approximation in the inside disk"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 21,
+   "failed": [],
+   "admissible_inputs": 400,
+   "inadmissible_inputs": 2,
+   "values": {
+    "desk optimum": 1.5120776846666587e-08,
+    "variance of the signal and of its one-period change": [
+     0.4689438400710095,
+     0.4689438400710094,
+     0.182728549365191,
+     0.18272854936519098
+    ],
+    "charge on changes of exposure: retention varies with memory (not a uniform cut)": [
+     0.8895926584745282,
+     0.9963444205389669
+    ],
+    "real part of B positive on the circle, hence denominator off zero in the disk for a small charge": {
+     "min_Re_B": 0.5668781281312603,
+     "min_abs_denominator": 0.7936293940879484
+    },
+    "Taylor coefficients of the charge incidence decay (square summable)": 0.013688174420256619,
+    "proportional tax: coefficients of d sqrt(1+r)/(1-r) tend to d sqrt 2, not square summable": [
+     1.4142141200687077,
+     7999.181690901743
+    ],
+    "exit memory": {
+     "got": 0.49999999999999956,
+     "want": 0.5,
+     "tol": 1e-14
+    },
+    "one-sided slopes of the incidence differ": 0.666649443870071,
+    "K=2, exit: budget gap of order d eta": 1.0031983084357925,
+    "K=2, cap: budget gap of order d eta": 0.9965228670439102,
+    "K=2, no crossing (inadmissible: no transversal kink): gap of higher order": 3.0209355677796546,
+    "K=3, exit: budget gap of order d eta": 0.9991461541398834,
+    "K=3, cap: budget gap of order d eta": 0.9981436004430274,
+    "K=3, no crossing (inadmissible: no transversal kink): gap of higher order": 5.028360713467295,
+    "white-noise tax at d = 0.1, r = 0.35": {
+     "got": 11.618950038622252,
+     "printed": "11.6"
+    },
+    "white-noise tax at d = 0.1, r = 0.41": {
+     "got": 11.874342087037917,
+     "printed": "11.9"
+    },
+    "smallest |denominator| on the circle at charges 0.1, 1, 10": [
+     0.7936293940879484,
+     2.2721132725606057,
+     3.4082905996723505
+    ]
+   },
+   "seconds": 0.3
+  },
+  {
+   "id": "PF-38",
+   "claim": "Desks that re-optimize: with the pre-policy scales and memories fixed, pre-policy prices and tagged flows have one law while the budget under the same charge takes any value in (a, S_0); uniform only when elasticities agree; Table T9.",
+   "location": "Tech. Prop. T15.1(i)-(iv), Table T9",
+   "tolerance": "printed digits; 1e-10 on targets",
+   "maps": [
+    "MATH-28",
+    "MODEL-06",
+    "Sujan: Rules responding to policy",
+    "Sujan: Policy-response construction",
+    "Sujan: Table T9 and class-specific impact"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 13,
+   "failed": [],
+   "admissible_inputs": 9,
+   "inadmissible_inputs": 0,
+   "values": {
+    "economy A: retention 1": {
+     "got": 0.47484505520210024,
+     "printed": "0.475"
+    },
+    "economy A: retention 2": {
+     "got": 0.9990537856475695,
+     "printed": "0.999"
+    },
+    "economy A: budget under the charge": {
+     "got": 0.637327906165807,
+     "printed": "0.637"
+    },
+    "economy B: retention 1": {
+     "got": 0.9963380247160847,
+     "printed": "0.996"
+    },
+    "economy B: retention 2": {
+     "got": 0.9786411919818475,
+     "printed": "0.979"
+    },
+    "economy B: budget under the charge": {
+     "got": 0.8960331315562271,
+     "printed": "0.896"
+    },
+    "S_0": {
+     "got": 0.8999999999999999,
+     "want": 0.9,
+     "tol": 1e-15
+    },
+    "every target retention is produced by some (beta, b) with the same pre-policy ratios": 1.176836406102666e-14,
+    "equal risk parameters do not give a uniform cut (memories differ)": [
+     0.7221269639230814,
+     0.9722762828347843
+    ],
+    "equal elasticities give one retention, and then S = a + theta (S_0 - a)": [
+     0.700000000000003,
+     0.7000000000000045
+    ],
+    "rigid limit, lambda = 1e2": {
+     "got": 0.0017974885828996312,
+     "printed": "1.8e-3"
+    },
+    "rigid limit: bound 4 nu/(lambda b) holds and the response falls like 1/lambda": [
+     0.0017974885828996312,
+     1.7865446042653055e-05
+    ]
+   },
+   "seconds": 0.3
+  },
+  {
+   "id": "PF-39",
+   "claim": "Pro-rata batch: fills do not depend on arrival order and are additive under splitting; full fills when U <= C, with the two formulas equal at U = C; on a congested side executed flow differs from submitted flow and kernel preservation fails; time priority gives order-dependent outcomes.",
+   "location": "Tech. Prop. T7.1",
+   "tolerance": "exact arithmetic",
+   "maps": [
+    "MODEL-06",
+    "Sujan: Batch execution model",
+    "Sujan: Further checks, venue and causal design"
+   ],
+   "kind": "exact arithmetic",
+   "status": "PASS",
+   "assertions": 2005,
+   "failed": [],
+   "admissible_inputs": 500,
+   "inadmissible_inputs": 2,
+   "values": {
+    "time priority: fills depend on arrival order in some cases (so the result is about the pro-rata rule)": 218
+   },
+   "seconds": 0.0
+  },
+  {
+   "id": "PF-40",
+   "claim": "A linear question with separate bias and variance (discounted feedback): truncation bias and variance as stated, interval coverage, and the criterion on Taylor coefficients: bounded cost over delta for 1/(1-beta r), growing for 1/(z-r), z < 1.",
+   "location": "Supp. Thm S10.1(i),(iii),(iv), Prop. S10.2",
+   "tolerance": "coverage at least 95% less four standard errors",
+   "maps": [
+    "MATH-17",
+    "MODEL-02",
+    "Sujan: Linear policy functionals (bias and variance)",
+    "Sujan: Parametric functional criterion",
+    "Sujan: Square-summability boundary"
+   ],
+   "kind": "numerical + Monte Carlo",
+   "status": "PASS",
+   "assertions": 3,
+   "failed": [],
+   "admissible_inputs": 4000,
+   "inadmissible_inputs": 0,
+   "values": {
+    "printed sample size covers at half-width eps": {
+     "coverage": 0.998,
+     "depth": 17,
+     "N": 1966
+    },
+    "bias bound and standard deviation": [
+     0.004023607997582603,
+     0.00255079987950236
+    ],
+    "modulus over delta at delta = 1e-2, 1e-4, 1e-6, 1e-8 (upper values)": {
+     "1/(1-0.9r)": [
+      2.2929837963178765,
+      2.294131580489393,
+      2.2941593257422266,
+      2.2941658240831018
+     ],
+     "1/(0.9-r)": [
+      31.493528245049713,
+      128.18162220954605,
+      496.5302586902982,
+      2191.784233727143
+     ]
+    }
+   },
+   "seconds": 0.2
+  },
+  {
+   "id": "PF-41",
+   "claim": "Rents from a misjudged kernel and the targeted halt with a fixed dealer rule: exact value against the first-order weights, the bound 2 S T^2 eps/(1 - lambda eps), sign, and the printed gaps.",
+   "location": "Supp. Thms S8.3, S8.4 and numerical checks",
+   "tolerance": "printed digits; no violated bound",
+   "maps": [
+    "MODEL-06",
+    "Sujan: Rents and tagging in equilibrium",
+    "Sujan: Evasion and targeted halt"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 413,
+   "failed": [],
+   "admissible_inputs": 400,
+   "inadmissible_inputs": 0,
+   "values": {
+    "V(0) = T/(2 lambda (T+1))": {
+     "got": 0.9090909090909091,
+     "want": 0.9090909090909091,
+     "tol": 1e-12
+    },
+    "first-order rent per unit": {
+     "got": 0.32203571871074377,
+     "printed": "0.322"
+    },
+    "sign and size, kernel error sign 1": [
+     -0.3216953816387491,
+     -0.3042598268045568
+    ],
+    "sign and size, kernel error sign -1": [
+     0.3223681524863675,
+     0.3299428982049127
+    ],
+    "d=0.05: post-halt gap W/4 at lag 0": {
+     "got": 0.125,
+     "want": 0.125,
+     "tol": 1e-15
+    },
+    "d=0.05: post-halt budgets differ": 0.3051528293539271,
+    "d=0.1: post-halt gap W/4 at lag 0": {
+     "got": 0.125,
+     "want": 0.125,
+     "tol": 1e-15
+    },
+    "d=0.1: post-halt budgets differ": 0.296167510235698,
+    "d=0.2: post-halt gap W/4 at lag 0": {
+     "got": 0.125,
+     "want": 0.125,
+     "tol": 1e-15
+    },
+    "d=0.2: post-halt budgets differ": 0.27666089307929415
+   },
+   "seconds": 0.0
+  },
+  {
+   "id": "PF-42",
+   "claim": "The impulse response of a positive stable economy is nonnegative, nonincreasing and completely monotone, also with zero-weight groups; with a nonzero initial state or a signed group this fails.",
+   "location": "Supp. Lemma S7.1",
+   "tolerance": "1e-12",
+   "maps": [
+    "MODEL-05",
+    "MATH-29",
+    "Sujan: Positive response geometry (zero weights)",
+    "Sujan: Response and filtering lemmas (initialization)",
+    "Sujan: Positive geometry and non-Gaussian bounds"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 3,
+   "failed": [],
+   "admissible_inputs": 1500,
+   "inadmissible_inputs": 1500,
+   "values": {
+    "first five alternating differences nonnegative": 0,
+    "a contrarian group can break monotonicity (inadmissible)": 1265,
+    "a nonzero initial memory state changes the first taps (inadmissible)": [
+     0.10000000000000009,
+     -0.6940000000000001,
+     -0.7516400000000001
+    ]
+   },
+   "seconds": 0.2
+  },
+  {
+   "id": "PF-43",
+   "claim": "Partial tags: the divergence exponent of the hard pair is 4K'-2 in the number K' of untagged groups; with at most one untagged group the weights have no spacing penalty; tagged weights stay at order one and tagged rates at accuracy d eta cost order (d eta)^-2.",
+   "location": "Supp. Thms S5.4, S5.3; Main Thm 7.1(iv)",
+   "tolerance": "slopes within 0.2",
+   "maps": [
+    "MATH-02",
+    "MATH-03",
+    "MODEL-02",
+    "Sujan: Partial disclosure (limiting cases)",
+    "Sujan: Value of class-tagged disclosure",
+    "Sujan: Disclosure and supervisory separation",
+    "Sujan: Tagged flow identity"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 9,
+   "failed": [],
+   "admissible_inputs": 4,
+   "inadmissible_inputs": 0,
+   "values": {
+    "K=3, 0 tagged: divergence slope": {
+     "got": 9.94425984825652,
+     "want": 10.0,
+     "tol": 0.2
+    },
+    "K=3, 1 tagged: divergence slope": {
+     "got": 5.882258483274787,
+     "want": 6.0,
+     "tol": 0.2
+    },
+    "K=4, 2 tagged: divergence slope": {
+     "got": 5.909508789653116,
+     "want": 6.0,
+     "tol": 0.2
+    },
+    "K=2, 0 tagged: divergence slope": {
+     "got": 5.909406998981551,
+     "want": 6.0,
+     "tol": 0.2
+    },
+    "both tagged: weight penalty": 0.08840452542361371,
+    "tagged rates: variance converges as the spacing shrinks, so accuracy c d eta costs order (d eta)^-2": [
+     24.701089879958165,
+     36.97598538585434,
+     44.12736048867716,
+     47.91963394764245,
+     49.863912871754714
+    ],
+    "one untagged: weight penalty": 0.035964032054716176,
+    "none tagged: weight penalty": -6.070551268252448,
+    "both tagged: variance bound slope in d eta, weight 1 and rate 2": [
+     0.08840452542361371,
+     -0.4185493775599498
+    ],
+    "one untagged: variance bound slope in d eta, weight 1 and rate 2": [
+     0.035964032054716176,
+     -0.5342937665038632
+    ],
+    "none tagged: variance bound slope in d eta, weight 1 and rate 2": [
+     -6.070551268252448,
+     -4.378717264884476
+    ]
+   },
+   "seconds": 0.0
+  },
+  {
+   "id": "PF-44",
+   "claim": "Table S6 at stricter precision: efficient information at 60 and at 120 digits and by a second formula (ratio of Gram determinants from divided differences), horizon 96, and a horizon of 144; fitted slopes.",
+   "location": "Supp. Section S13, Table S6 S6",
+   "tolerance": "relative 1e-12 between precisions and formulas; printed slopes",
+   "maps": [
+    "MATH-07",
+    "Sujan: High-precision finite design (stricter precision)",
+    "Sujan: Smooth-family lower bound"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 15,
+   "failed": [],
+   "admissible_inputs": 6,
+   "inadmissible_inputs": 0,
+   "values": {
+    "power K=2: 60 against 120 digits": 5.2822871662853943e-17,
+    "power K=2: slope": {
+     "got": 6.001896101235356,
+     "printed": "6.0019"
+    },
+    "power K=2: second formula": 0.0,
+    "power K=3: 60 against 120 digits": 6.155107642883484e-17,
+    "power K=3: slope": {
+     "got": 10.090898904697445,
+     "printed": "10.0909"
+    },
+    "hump K=2: 60 against 120 digits": 5.717041014097802e-17,
+    "hump K=2: slope": {
+     "got": 6.000590520901583,
+     "printed": "6.0006"
+    },
+    "hump K=2: second formula": 0.0,
+    "hump K=3: 60 against 120 digits": 1.6831683163242038e-17,
+    "hump K=3: slope": {
+     "got": 9.979181815945024,
+     "printed": "9.9792"
+    },
+    "window K=2: 60 against 120 digits": 6.569681585454696e-17,
+    "window K=2: slope": {
+     "got": 5.999092808883194,
+     "printed": "5.9991"
+    },
+    "window K=2: second formula": 0.0,
+    "window K=3: 60 against 120 digits": 3.3272844955964666e-18,
+    "window K=3: slope": {
+     "got": 10.008057552980913,
+     "printed": "10.0081"
+    },
+    "power K=2: information at horizon 144 over horizon 96": 1.0126787227858158,
+    "hump K=2: information at horizon 144 over horizon 96": 1.0,
+    "window K=2: information at horizon 144 over horizon 96": 1.0
+   },
+   "seconds": 3.8
+  },
+  {
+   "id": "PF-45",
+   "claim": "Temporal aggregation: one root of the loop gain in (r_max, 1), its bracket, equality for one class with a = 0, response below rho^m, R^2 bound; printed columns; trailing 60-day mean of a random walk has first-order persistence 118/121.",
+   "location": "Tech. Prop. T17.1(i)-(iv), Table T11; Main footnote on the filter",
+   "tolerance": "printed digits",
+   "maps": [
+    "MODEL-01",
+    "MATH-29",
+    "Sujan: Temporal aggregation (clock)",
+    "Sujan: Two timescale regimes",
+    "Sujan: Trailing-mean filter and sign",
+    "Sujan: Further checks, impact and aggregation"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 817,
+   "failed": [],
+   "admissible_inputs": 400,
+   "inadmissible_inputs": 0,
+   "values": {
+    "rho at half-life 1": {
+     "got": 0.875,
+     "printed": "0.87500"
+    },
+    "R^2 at half-life 1": {
+     "got": 2.8595422593258973e-46,
+     "printed": "2.9e-46"
+    },
+    "rho at half-life 5": {
+     "got": 0.967637640824031,
+     "printed": "0.96764"
+    },
+    "R^2 at half-life 5": {
+     "got": 9.88344763951964e-13,
+     "printed": "9.9e-13"
+    },
+    "rho at half-life 15": {
+     "got": 0.9887104009776041,
+     "printed": "0.98871"
+    },
+    "R^2 at half-life 15": {
+     "got": 7.087138682633707e-06,
+     "printed": "7.1e-6"
+    },
+    "rho at half-life 30": {
+     "got": 0.9942899921085615,
+     "printed": "0.99429"
+    },
+    "R^2 at half-life 30": {
+     "got": 0.0002918827910767588,
+     "printed": "2.9e-4"
+    },
+    "rho at half-life 60": {
+     "got": 0.997128505088224,
+     "printed": "0.99713"
+    },
+    "R^2 at half-life 60": {
+     "got": 0.0013637700522724024,
+     "printed": "1.4e-3"
+    },
+    "rho at half-life 120": {
+     "got": 0.9985601059543868,
+     "printed": "0.99856"
+    },
+    "R^2 at half-life 120": {
+     "got": 0.0020998355261165344,
+     "printed": "2.1e-3"
+    },
+    "rho at half-life 390": {
+     "got": 0.9995560695000552,
+     "printed": "0.99956"
+    },
+    "R^2 at half-life 390": {
+     "got": 0.0014116530244727026,
+     "printed": "1.4e-3"
+    },
+    "rho at half-life 1950": {
+     "got": 0.9999111507689648,
+     "printed": "0.99991"
+    },
+    "R^2 at half-life 1950": {
+     "got": 0.00037298387574673795,
+     "printed": "3.7e-4"
+    },
+    "118/121": 0.9747899159663865
+   },
+   "seconds": 0.1
+  },
+  {
+   "id": "PF-46",
+   "claim": "Class ban: Delta A = -(kappa_0 + d K_rem) K_S with the cross term -d K_rem K_S; class-specific impact: uniform cut and halt of a class with opposite signs of flow and impact; signed stability counterexample.",
+   "location": "Supp. Prop. S15.1; Tech. Prop. T16.1(iii),(iv),(vi), Table T10",
+   "tolerance": "symbolic zero; printed digits",
+   "maps": [
+    "MODEL-06",
+    "MATH-28",
+    "Sujan: Intervention and equilibrium correction (symbolic)",
+    "Sujan: Class-specific impact proposition",
+    "Sujan: Sensitivity table and class-ban design"
+   ],
+   "kind": "symbolic + numerical",
+   "status": "PASS",
+   "assertions": 12,
+   "failed": [],
+   "admissible_inputs": 0,
+   "inadmissible_inputs": 1,
+   "values": {
+    "C1: budget": {
+     "got": 0.9726468298273949,
+     "printed": "0.972647"
+    },
+    "C1: budget after a halt of dealers": {
+     "got": 0.9726346805736636,
+     "printed": "0.972635"
+    },
+    "C1: spectral radius": {
+     "got": 0.9726935433978396,
+     "printed": "0.9727"
+    },
+    "C1: smallest root modulus": {
+     "got": 1.028073031621833,
+     "printed": "1.0281"
+    },
+    "C2: budget": {
+     "got": 0.6147560762030784,
+     "printed": "0.6148"
+    },
+    "C2: budget after a halt of dealers": {
+     "got": 0.7341590612777054,
+     "printed": "0.7342"
+    },
+    "C2: spectral radius": {
+     "got": 0.7216932915332922,
+     "printed": "0.7217"
+    },
+    "C2: smallest root modulus": {
+     "got": 1.3856301724454498,
+     "printed": "1.3856"
+    },
+    "signed case a = 0, r = 1/2, weight -2: budget -4 < 1 but unstable": 1.5
+   },
+   "seconds": 0.0
+  },
+  {
+   "id": "PF-47",
+   "claim": "Units and timing: rescaling the price unit by c and the flow unit by f leaves D, budgets and exponents unchanged and moves kappa by c/f, A by 1/(c f), w by f/c; future shocks never move past prices, flows or the estimator input.",
+   "location": "Main Sections 3-5, Theorems 5.1, 7.3, 7.4",
+   "tolerance": "1e-9 relative",
+   "maps": [
+    "MODEL-01",
+    "Sujan: Dynamics and notation",
+    "Sujan: Payoffs (units)",
+    "Sujan: Audit table, dealer primitives"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 2,
+   "failed": [],
+   "admissible_inputs": 300,
+   "inadmissible_inputs": 0,
+   "values": {
+    "equations (4), D_min, V and S* are consistent in units": 1.887379141862766e-15,
+    "units": "kappa: price per flow; w, q: flow per price; A: 1/(price x flow); sigma_F: price; sigma_xi: flow; D, bar a, theta, r, S, S*: pure numbers"
+   },
+   "seconds": 0.1
+  },
+  {
+   "id": "PF-48",
+   "claim": "What initial conditions and shock laws do: stationary and zero starts give different finite divergences with a boundary term that does not grow with the record; non-Gaussian news obeys KL <= 2 sigma^2 C_f KL_Gauss for a logistic law from a common observed start.",
+   "location": "Supp. Lemma S7.2; Supp. Thm S4.4 proof",
+   "tolerance": "bounded boundary term; inequality with Monte Carlo error",
+   "maps": [
+    "MODEL-05",
+    "MATH-09",
+    "Sujan: Non-Gaussian news",
+    "Sujan: Passive information cost (boundary terms)"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 3,
+   "failed": [],
+   "admissible_inputs": 3,
+   "inadmissible_inputs": 1,
+   "values": {
+    "zero start: n x rate minus the divergence is a boundary term, constant in n (in units of one observation)": [
+     -8.343504201730479,
+     -8.343504201731298,
+     -8.343504201705302
+    ],
+    "logistic: C_f is half the Fisher information 1/(3 s^2), approached at small shifts": {
+     "got": 0.5483083491861565,
+     "want": 0.5483113556160754,
+     "tol": 0.001
+    },
+    "factor 2 sigma^2 C_f > 1: the non-Gaussian bound is weaker, as stated": 1.096616698372313,
+    "laplace news": "KL of a Laplace shift is below u^2/(2 b^2) as well; a uniform law has infinite divergence, so the density hypothesis is needed"
+   },
+   "seconds": 0.2
+  },
+  {
+   "id": "PF-49",
+   "claim": "One economy, five interventions with the same nominal removal of feedback weight: uniform cut at fixed impact, uniform cut in equilibrium, class halt, charge on exposure changes, cap. The resulting effective budgets are different numbers.",
+   "location": "Main Sections 7.1, 7.2, 7.6; Tech. Table T8",
+   "tolerance": "pairwise differences above 1e-4; equilibrium identities to 1e-9",
+   "maps": [
+    "MODEL-06",
+    "MODEL-03",
+    "MATH-28",
+    "Sujan: Taxes, charges and caps",
+    "Sujan: Institutional mapping"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 3,
+   "failed": [],
+   "admissible_inputs": 6,
+   "inadmissible_inputs": 0,
+   "values": {
+    "no two interventions give the same budget": 0.002303683014294844,
+    "zero feedback: every instrument leaves bar a": {
+     "got": 0.4,
+     "want": 0.4,
+     "tol": 1e-15
+    },
+    "K = 1: weight and memory have finite variance bounds": [
+     7.492145700758983,
+     55.511961753366826
+    ],
+    "effective budgets": {
+     "before": 0.5304315362926807,
+     "uniform cut, dealers and impact fixed": 0.47788347958820376,
+     "uniform cut, new equilibrium": 0.4567209700532484,
+     "halt of class 2, then class 1 scaled up to the same total weight, new equilibrium": 0.42262069955438075,
+     "memory-dependent retention with the same total weight": 0.45902465306754325,
+     "per-class cap with the same total weight": 0.4466120111089059
+    }
+   },
+   "seconds": 0.0
+  },
+  {
+   "id": "PF-50",
+   "claim": "Random search for counterexamples near the margins: post-cut Lipschitz bound of Thm 7.3(iii) and orders of the budget gap, near-fold direction, near-instability, long memory, near-equal memories, tiny and huge weights.",
+   "location": "Main Thms 5.1, 7.3(i)-(iii); Supp. Prop. S16.1",
+   "tolerance": "no violation; slopes of matched-pair gaps within 0.25 of 2K-1",
+   "maps": [
+    "MATH-29",
+    "MATH-15",
+    "MATH-22",
+    "MATH-06",
+    "MATH-10",
+    "Sujan: Uniform root refinement",
+    "Sujan: Hard pairs at principal roots"
+   ],
+   "kind": "numerical",
+   "status": "PASS",
+   "assertions": 3,
+   "failed": [],
+   "admissible_inputs": 12000,
+   "inadmissible_inputs": 0,
+   "values": {
+    "no violation of any of eight statements": [],
+    "K=2: median slope of the post-cut budget gap": {
+     "n": 28,
+     "median": 2.9545878709824724,
+     "low": 2.9425494967543764,
+     "high": 2.960320299002119
+    },
+    "K=3: median slope of the post-cut budget gap": {
+     "n": 25,
+     "median": 4.997535311826918,
+     "low": 4.9821722290333375,
+     "high": 5.190434931161054
+    },
+    "economies by family": {
+     "near_fold": 2177,
+     "near_discriminant": 1410,
+     "long_memory": 2060,
+     "near_equal": 2244,
+     "tiny_weights": 2045,
+     "zero_bar_a": 2064
+    }
+   },
+   "seconds": 5.2
+  }
+ ],
+ "existing": [
+  {
+   "script": "certify_numerics_1202.py",
+   "maps": [
+    "MATH-16",
+    "MATH-15"
+   ],
+   "exit": 0,
+   "seconds": 0.3,
+   "values_different_beyond_1e_6": 0,
+   "first_differences": [],
+   "reference_entries_not_produced": 0,
+   "not_produced_sections": [],
+   "status": "PASS"
+  },
+  {
+   "script": "slit_certificate_check.py",
+   "maps": [
+    "MATH-16"
+   ],
+   "exit": 0,
+   "seconds": 202.8,
+   "values_different_beyond_1e_6": 0,
+   "first_differences": [],
+   "reference_entries_not_produced": 0,
+   "not_produced_sections": [],
+   "status": "PASS"
+  },
+  {
+   "script": "stakes_table.py",
+   "maps": [
+    "MATH-14"
+   ],
+   "exit": 0,
+   "seconds": 1.1,
+   "values_different_beyond_1e_6": 0,
+   "first_differences": [],
+   "reference_entries_not_produced": 0,
+   "not_produced_sections": [],
+   "status": "PASS"
+  },
+  {
+   "script": "enforcement_check.py",
+   "maps": [
+    "MATH-27"
+   ],
+   "exit": 0,
+   "seconds": 5.5,
+   "values_different_beyond_1e_6": 0,
+   "first_differences": [],
+   "reference_entries_not_produced": 0,
+   "not_produced_sections": [],
+   "status": "PASS"
+  },
+  {
+   "script": "lucas_critique_check.py",
+   "maps": [
+    "MATH-28"
+   ],
+   "exit": 0,
+   "seconds": 1.4,
+   "values_different_beyond_1e_6": 0,
+   "first_differences": [],
+   "reference_entries_not_produced": 0,
+   "not_produced_sections": [],
+   "status": "PASS"
+  },
+  {
+   "script": "heterogeneous_impact_check.py",
+   "maps": [
+    "MATH-28"
+   ],
+   "exit": 0,
+   "seconds": 26.4,
+   "values_different_beyond_1e_6": 0,
+   "first_differences": [],
+   "reference_entries_not_produced": 0,
+   "not_produced_sections": [],
+   "status": "PASS"
+  },
+  {
+   "script": "record_value_check.py",
+   "maps": [
+    "MATH-27"
+   ],
+   "exit": 0,
+   "seconds": 0.7,
+   "values_different_beyond_1e_6": 0,
+   "first_differences": [],
+   "reference_entries_not_produced": 0,
+   "not_produced_sections": [],
+   "status": "PASS"
+  },
+  {
+   "script": "tau_uniform_check.py",
+   "maps": [
+    "MATH-08"
+   ],
+   "exit": 0,
+   "seconds": 4.4,
+   "status": "PASS",
+   "tail": "430486       123.457476\n   1.0e-08    0.100     4.5456e-22      1818.235239       130.612245\n   1.0e-08    0.030     3.0706e-25      1684.808961       124.076397\n   1.0e-08    0.010     4.1845e-28      1673.786927       123.525406\n   1.0e-08    0.001     4.1811e-34      1672.430487       123.457476\n"
+  },
+  {
+   "script": "pilot_check.py",
+   "maps": [
+    "MATH-26"
+   ],
+   "exit": 0,
+   "seconds": 0.2,
+   "values_different_beyond_1e_6": 0,
+   "first_differences": [],
+   "reference_entries_not_produced": 0,
+   "not_produced_sections": [],
+   "status": "PASS"
+  },
+  {
+   "script": "equilibrium_uniform_cut_check.py",
+   "maps": [
+    "MATH-15"
+   ],
+   "exit": 0,
+   "seconds": 11.8,
+   "values_different_beyond_1e_6": 0,
+   "first_differences": [],
+   "reference_entries_not_produced": 24,
+   "not_produced_sections": [
+    "principal_root_barrier"
+   ],
+   "status": "PASS"
+  },
+  {
+   "script": "test_four_proof_gaps.py",
+   "maps": [
+    "MATH-12"
+   ],
+   "exit": 0,
+   "seconds": 1.3,
+   "status": "PASS",
+   "tail": ""
+  }
+ ],
+ "not_run": [
+  {
+   "id": "MATH-30",
+   "reason": "asks for a reader who follows every step of every proof; a computation cannot supply it"
+  },
+  {
+   "id": "MATH-04 (Borel lower bound)",
+   "reason": "the paper does not claim the lower bound for populations with a density; nothing to test beyond PF-27"
+  },
+  {
+   "id": "MATH-17 (Lemma B constants)",
+   "reason": "the conformal-map construction is not recomputed; PF-23 tests the two-constants inequality and the exponent, not the log^2 factor or the constants"
+  },
+  {
+   "id": "MATH-24 (probability at least 1 - beta)",
+   "reason": "the failure probability of the theorem holds for T >= T_0 with unspecified T_0; simulations at feasible T show fallback shares of 23% to 88%, so the guarantee is not tested"
+  },
+  {
+   "id": "PF-15 at n = 4000",
+   "reason": "only one of the twelve cells at the largest printed length is rerun, to keep the run short"
+  },
+  {
+   "id": "passive_upper_check.py, stage2_*.py, estimator_as_defined_*.py, exact_rate_check.py",
+   "reason": "long archived simulations; not rerun. PF-18 and PF-29 recompute from their saved output or repeat the design in a smaller run"
+  }
+ ],
+ "by_plan_or_review_item": {
+  "MATH-01": [
+   {
+    "check": "PF-01",
+    "status": "PASS"
+   }
+  ],
+  "MODEL-01": [
+   {
+    "check": "PF-01",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-07",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-13",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-45",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-47",
+    "status": "PASS"
+   }
+  ],
+  "MODEL-05": [
+   {
+    "check": "PF-01",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-02",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-15",
+    "status": "FAIL"
+   },
+   {
+    "check": "PF-42",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-48",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Dynamics and notation": [
+   {
+    "check": "PF-01",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-47",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Response and filtering lemmas": [
+   {
+    "check": "PF-01",
+    "status": "PASS"
+   }
+  ],
+  "MATH-02": [
+   {
+    "check": "PF-02",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-03",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-05",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-43",
+    "status": "PASS"
+   }
+  ],
+  "MODEL-04": [
+   {
+    "check": "PF-02",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-03",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-04",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-20",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-21",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: The feedback kernel (sufficiency audit)": [
+   {
+    "check": "PF-02",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Equilibrium invariance": [
+   {
+    "check": "PF-02",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: The feedback kernel": [
+   {
+    "check": "PF-03",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Equal-memory class-specific construction": [
+   {
+    "check": "PF-03",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Class-specific counterexample table": [
+   {
+    "check": "PF-03",
+    "status": "PASS"
+   }
+  ],
+  "MATH-03": [
+   {
+    "check": "PF-04",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-13",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-43",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Observability and probes": [
+   {
+    "check": "PF-04",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: General linear population": [
+   {
+    "check": "PF-04",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-27",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Non-Gaussian continuation / initialization": [
+   {
+    "check": "PF-04",
+    "status": "PASS"
+   }
+  ],
+  "MATH-07": [
+   {
+    "check": "PF-05",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-06",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-44",
+    "status": "PASS"
+   }
+  ],
+  "MATH-08": [
+   {
+    "check": "PF-05",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-14",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-15",
+    "status": "FAIL"
+   },
+   {
+    "check": "tau_uniform_check.py",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Cost of composition (K=2 power six)": [
+   {
+    "check": "PF-05",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Two-point lower bound (first unmatched moment)": [
+   {
+    "check": "PF-05",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Two-point kernel remainder (next coefficient)": [
+   {
+    "check": "PF-05",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Quadrature and Gaussian divergence": [
+   {
+    "check": "PF-05",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Largest-weight comparison (small K)": [
+   {
+    "check": "PF-06",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Alternative finite-grid proof": [
+   {
+    "check": "PF-06",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Inverse-moment map": [
+   {
+    "check": "PF-06",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Scaled separation": [
+   {
+    "check": "PF-06",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Matching upper bound": [
+   {
+    "check": "PF-06",
+    "status": "PASS"
+   }
+  ],
+  "MATH-05": [
+   {
+    "check": "PF-07",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-12",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Equilibrium section setup": [
+   {
+    "check": "PF-07",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Equilibrium formal algebra": [
+   {
+    "check": "PF-07",
+    "status": "PASS"
+   }
+  ],
+  "MATH-06": [
+   {
+    "check": "PF-08",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-09",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-10",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-50",
+    "status": "PASS"
+   }
+  ],
+  "MODEL-07": [
+   {
+    "check": "PF-08",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-09",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-10",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-11",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Equilibrium roots and closed loop": [
+   {
+    "check": "PF-08",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Equilibrium fragility proof (substitute roots back)": [
+   {
+    "check": "PF-08",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Dealer-equilibrium inequalities": [
+   {
+    "check": "PF-08",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Further checks, roots and weights": [
+   {
+    "check": "PF-08",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-25",
+    "status": "PASS"
+   }
+  ],
+  "MATH-10": [
+   {
+    "check": "PF-09",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-11",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-28",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-50",
+    "status": "PASS"
+   }
+  ],
+  "MATH-15": [
+   {
+    "check": "PF-09",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-11",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-50",
+    "status": "PASS"
+   },
+   {
+    "check": "certify_numerics_1202.py",
+    "status": "PASS"
+   },
+   {
+    "check": "equilibrium_uniform_cut_check.py",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Inventory equilibrium (discriminant boundary)": [
+   {
+    "check": "PF-09",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Liquidity collapse": [
+   {
+    "check": "PF-09",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Equilibrium cut direction (fold)": [
+   {
+    "check": "PF-09",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Numerical fragility example": [
+   {
+    "check": "PF-10",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Capacity withdrawal": [
+   {
+    "check": "PF-10",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Feasible dealer construction": [
+   {
+    "check": "PF-10",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Hard pairs at principal roots": [
+   {
+    "check": "PF-10",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-50",
+    "status": "PASS"
+   }
+  ],
+  "MODEL-06": [
+   {
+    "check": "PF-11",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-21",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-32",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-33",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-37",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-38",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-39",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-41",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-46",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-49",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Equilibrium cut direction": [
+   {
+    "check": "PF-11",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Post-cut equilibrium proof (full cut)": [
+   {
+    "check": "PF-11",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Fixed versus moving impact": [
+   {
+    "check": "PF-11",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Figure 1 / both outcomes": [
+   {
+    "check": "PF-11",
+    "status": "PASS"
+   }
+  ],
+  "MODEL-03": [
+   {
+    "check": "PF-12",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-37",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-49",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: First-order effective budget": [
+   {
+    "check": "PF-12",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Linear functional bounds": [
+   {
+    "check": "PF-12",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Reduced form and reweighting (inverse map near the support boundary)": [
+   {
+    "check": "PF-13",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Unknown inputs and returns": [
+   {
+    "check": "PF-13",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Observability and probes (primitive versus effective impact)": [
+   {
+    "check": "PF-13",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Audit table, stationarity and budget": [
+   {
+    "check": "PF-13",
+    "status": "PASS"
+   }
+  ],
+  "MATH-23": [
+   {
+    "check": "PF-14",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Introduction (both outcomes)": [
+   {
+    "check": "PF-14",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Figure 1 (criterion of the two reports)": [
+   {
+    "check": "PF-14",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Linear functional bounds (single atom)": [
+   {
+    "check": "PF-14",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Table 4 (ceiling)": [
+   {
+    "check": "PF-14",
+    "status": "PASS"
+   }
+  ],
+  "MATH-09": [
+   {
+    "check": "PF-15",
+    "status": "FAIL"
+   },
+   {
+    "check": "PF-16",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-48",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Passive information cost (stationary start)": [
+   {
+    "check": "PF-15",
+    "status": "FAIL"
+   }
+  ],
+  "Sujan: Cumulative log-loss (starting state)": [
+   {
+    "check": "PF-15",
+    "status": "FAIL"
+   }
+  ],
+  "Sujan: Detection proof details": [
+   {
+    "check": "PF-15",
+    "status": "FAIL"
+   }
+  ],
+  "MATH-11": [
+   {
+    "check": "PF-16",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-17",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-18",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Approach to instability": [
+   {
+    "check": "PF-16",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Near-instability finite sample": [
+   {
+    "check": "PF-16",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Calendar-year illustration": [
+   {
+    "check": "PF-16",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-29",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Near instability and policy": [
+   {
+    "check": "PF-16",
+    "status": "PASS"
+   }
+  ],
+  "MATH-25": [
+   {
+    "check": "PF-17",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-23",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-30",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Passive recovery (truncation against statistical error)": [
+   {
+    "check": "PF-17",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Near instability and policy (margin to zero)": [
+   {
+    "check": "PF-17",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Grid and truncation": [
+   {
+    "check": "PF-17",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Passive-estimator simulation (slope over several lag depths)": [
+   {
+    "check": "PF-18",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Slope comparisons": [
+   {
+    "check": "PF-18",
+    "status": "PASS"
+   }
+  ],
+  "MATH-12": [
+   {
+    "check": "PF-19",
+    "status": "PASS"
+   },
+   {
+    "check": "test_four_proof_gaps.py",
+    "status": "PASS"
+   }
+  ],
+  "MATH-24": [
+   {
+    "check": "PF-19",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-29",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Post-cut root stability (admissible root and fallback)": [
+   {
+    "check": "PF-19",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Supervisory separation (equality at the ceiling)": [
+   {
+    "check": "PF-19",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Audit table, record and estimator": [
+   {
+    "check": "PF-19",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Numerical return estimators": [
+   {
+    "check": "PF-19",
+    "status": "PASS"
+   }
+  ],
+  "MATH-13": [
+   {
+    "check": "PF-20",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Permutation minimax proof (cost constraint)": [
+   {
+    "check": "PF-20",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Minimax without labels (strict convexity)": [
+   {
+    "check": "PF-20",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Partial tags and minimax": [
+   {
+    "check": "PF-20",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Further checks, symmetrization": [
+   {
+    "check": "PF-20",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Filtering-loss curvature": [
+   {
+    "check": "PF-20",
+    "status": "PASS"
+   }
+  ],
+  "MATH-14": [
+   {
+    "check": "PF-21",
+    "status": "PASS"
+   },
+   {
+    "check": "stakes_table.py",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Targeted versus uniform action (activity against weight)": [
+   {
+    "check": "PF-21",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Table 4 (cross-footing)": [
+   {
+    "check": "PF-21",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Magnitudes (admissible toward the upper range)": [
+   {
+    "check": "PF-21",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Largest weights in hard pairs": [
+   {
+    "check": "PF-21",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: All-K separation": [
+   {
+    "check": "PF-21",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Largest-weight comparison": [
+   {
+    "check": "PF-21",
+    "status": "PASS"
+   }
+  ],
+  "MATH-16": [
+   {
+    "check": "PF-22",
+    "status": "PASS"
+   },
+   {
+    "check": "certify_numerics_1202.py",
+    "status": "PASS"
+   },
+   {
+    "check": "slit_certificate_check.py",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Harmonic-measure figure (point in the slit domain)": [
+   {
+    "check": "PF-22",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Formal harmonic bounds": [
+   {
+    "check": "PF-22",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Annulus construction (boundary normalization)": [
+   {
+    "check": "PF-22",
+    "status": "PASS"
+   }
+  ],
+  "MATH-17": [
+   {
+    "check": "PF-23",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-30",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-40",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Lower and upper modulus bounds": [
+   {
+    "check": "PF-23",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Exact rate section (modulus)": [
+   {
+    "check": "PF-23",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Formal Lemma B": [
+   {
+    "check": "PF-23",
+    "status": "PASS"
+   }
+  ],
+  "MATH-18": [
+   {
+    "check": "PF-24",
+    "status": "PASS"
+   }
+  ],
+  "MATH-19": [
+   {
+    "check": "PF-24",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-25",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: The harmonic-measure result and Revision 80": [
+   {
+    "check": "PF-24",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Audit table, weight and memory conditions (total mass, moments)": [
+   {
+    "check": "PF-24",
+    "status": "PASS"
+   }
+  ],
+  "MATH-22": [
+   {
+    "check": "PF-25",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-50",
+    "status": "PASS"
+   }
+  ],
+  "MATH-21": [
+   {
+    "check": "PF-25",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-27",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-28",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Theorem 7.4 (common comparison class)": [
+   {
+    "check": "PF-25",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Theorem 7.4 audit method": [
+   {
+    "check": "PF-25",
+    "status": "PASS"
+   }
+  ],
+  "MATH-20": [
+   {
+    "check": "PF-26",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-27",
+    "status": "PASS"
+   }
+  ],
+  "MATH-04": [
+   {
+    "check": "PF-26",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-27",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Recovery within a shrinking cluster (K known)": [
+   {
+    "check": "PF-26",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Audit table, attainment": [
+   {
+    "check": "PF-26",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Tick-grid rounding": [
+   {
+    "check": "PF-28",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Tick-grid information bound (same grid)": [
+   {
+    "check": "PF-28",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Further checks, quadrature and ticks": [
+   {
+    "check": "PF-28",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Lower bound and price observation": [
+   {
+    "check": "PF-28",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Table 3 (unconditional error and failure rate)": [
+   {
+    "check": "PF-29",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Numerical return estimators (denominators)": [
+   {
+    "check": "PF-29",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Taiwan and Table 5 (units of a conversion)": [
+   {
+    "check": "PF-29",
+    "status": "PASS"
+   }
+  ],
+  "MATH-26": [
+   {
+    "check": "PF-31",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-32",
+    "status": "PASS"
+   },
+   {
+    "check": "pilot_check.py",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Pilot subtraction": [
+   {
+    "check": "PF-31",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Pilot intervention (covariance term)": [
+   {
+    "check": "PF-31",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Pilot variance repair (unbalanced case)": [
+   {
+    "check": "PF-31",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Further checks, pilot and information value": [
+   {
+    "check": "PF-31",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Claims register, recovery and instruments": [
+   {
+    "check": "PF-31",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Further checks, reset and equilibrium pilot": [
+   {
+    "check": "PF-32",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Intervention and equilibrium correction": [
+   {
+    "check": "PF-32",
+    "status": "PASS"
+   }
+  ],
+  "MATH-27": [
+   {
+    "check": "PF-33",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-34",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-35",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-36",
+    "status": "PASS"
+   },
+   {
+    "check": "enforcement_check.py",
+    "status": "PASS"
+   },
+   {
+    "check": "record_value_check.py",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Routing with fines (corners)": [
+   {
+    "check": "PF-33",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Table T16": [
+   {
+    "check": "PF-33",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Disclosure comparative statics": [
+   {
+    "check": "PF-33",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Payoffs and strategic disclosure (signs)": [
+   {
+    "check": "PF-33",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: General disclosure primitives": [
+   {
+    "check": "PF-33",
+    "status": "PASS"
+   }
+  ],
+  "MATH-29": [
+   {
+    "check": "PF-34",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-42",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-45",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-50",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Asymptotic best response (constants in the right regime)": [
+   {
+    "check": "PF-34",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Surveillance paradox": [
+   {
+    "check": "PF-34",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Value of owner-linked records": [
+   {
+    "check": "PF-34",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Commitment and deterrence value": [
+   {
+    "check": "PF-34",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Endogenous monitoring": [
+   {
+    "check": "PF-34",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Mixed equilibrium argument (weights and indifference at the endpoints)": [
+   {
+    "check": "PF-35",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Endogenous monitoring (who commits first)": [
+   {
+    "check": "PF-35",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Repeated surveillance": [
+   {
+    "check": "PF-36",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Discount-factor table": [
+   {
+    "check": "PF-36",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Market-wide inference and repeat play (discounting)": [
+   {
+    "check": "PF-36",
+    "status": "PASS"
+   }
+  ],
+  "MATH-28": [
+   {
+    "check": "PF-37",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-38",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-46",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-49",
+    "status": "PASS"
+   },
+   {
+    "check": "lucas_critique_check.py",
+    "status": "PASS"
+   },
+   {
+    "check": "heterogeneous_impact_check.py",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Exit kink (transversality)": [
+   {
+    "check": "PF-37",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Analytic continuation of incidence": [
+   {
+    "check": "PF-37",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Instrument incidence (held-fixed inputs)": [
+   {
+    "check": "PF-37",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Taxes, charges and caps": [
+   {
+    "check": "PF-37",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-49",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Scheduled revisions and analytic terms": [
+   {
+    "check": "PF-37",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Square-summability boundary": [
+   {
+    "check": "PF-37",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-40",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Approximation in the inside disk": [
+   {
+    "check": "PF-37",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Rules responding to policy": [
+   {
+    "check": "PF-38",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Policy-response construction": [
+   {
+    "check": "PF-38",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Table T9 and class-specific impact": [
+   {
+    "check": "PF-38",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Batch execution model": [
+   {
+    "check": "PF-39",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Further checks, venue and causal design": [
+   {
+    "check": "PF-39",
+    "status": "PASS"
+   }
+  ],
+  "MODEL-02": [
+   {
+    "check": "PF-40",
+    "status": "PASS"
+   },
+   {
+    "check": "PF-43",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Linear policy functionals (bias and variance)": [
+   {
+    "check": "PF-40",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Parametric functional criterion": [
+   {
+    "check": "PF-40",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Rents and tagging in equilibrium": [
+   {
+    "check": "PF-41",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Evasion and targeted halt": [
+   {
+    "check": "PF-41",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Positive response geometry (zero weights)": [
+   {
+    "check": "PF-42",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Response and filtering lemmas (initialization)": [
+   {
+    "check": "PF-42",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Positive geometry and non-Gaussian bounds": [
+   {
+    "check": "PF-42",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Partial disclosure (limiting cases)": [
+   {
+    "check": "PF-43",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Value of class-tagged disclosure": [
+   {
+    "check": "PF-43",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Disclosure and supervisory separation": [
+   {
+    "check": "PF-43",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Tagged flow identity": [
+   {
+    "check": "PF-43",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: High-precision finite design (stricter precision)": [
+   {
+    "check": "PF-44",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Smooth-family lower bound": [
+   {
+    "check": "PF-44",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Temporal aggregation (clock)": [
+   {
+    "check": "PF-45",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Two timescale regimes": [
+   {
+    "check": "PF-45",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Trailing-mean filter and sign": [
+   {
+    "check": "PF-45",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Further checks, impact and aggregation": [
+   {
+    "check": "PF-45",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Intervention and equilibrium correction (symbolic)": [
+   {
+    "check": "PF-46",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Class-specific impact proposition": [
+   {
+    "check": "PF-46",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Sensitivity table and class-ban design": [
+   {
+    "check": "PF-46",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Payoffs (units)": [
+   {
+    "check": "PF-47",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Audit table, dealer primitives": [
+   {
+    "check": "PF-47",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Non-Gaussian news": [
+   {
+    "check": "PF-48",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Passive information cost (boundary terms)": [
+   {
+    "check": "PF-48",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Institutional mapping": [
+   {
+    "check": "PF-49",
+    "status": "PASS"
+   }
+  ],
+  "Sujan: Uniform root refinement": [
+   {
+    "check": "PF-50",
+    "status": "PASS"
+   }
+  ]
+ },
+ "seconds": 296.7
+}
