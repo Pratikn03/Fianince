@@ -1,6 +1,6 @@
 # Author contributions (CRediT), Paper 1
 
-*Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision*
+*When Can Prices Guide Trading Restrictions?*
 
 This page repeats the statement printed in the paper. If the two differ, the paper is right.
 

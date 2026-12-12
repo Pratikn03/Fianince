@@ -570,7 +570,11 @@ def auroc_within(y, s, g):
 
 def ols_pred(X, y, tr, te):
     X = np.column_stack([np.ones(len(X)), X])
-    return X[te] @ np.linalg.lstsq(X[tr], y[tr], rcond=None)[0]
+    # Predict once per distinct test vector in this fold. Row-dependent
+    # floating point differences must not break exact structural ties.
+    rows, inv = np.unique(X[te], axis=0, return_inverse=True)
+    beta = np.linalg.lstsq(X[tr], y[tr], rcond=None)[0]
+    return (rows @ beta)[inv.ravel()]
 
 
 # ================================================================== main

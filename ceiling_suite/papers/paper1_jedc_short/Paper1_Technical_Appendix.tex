@@ -11,13 +11,13 @@
 \usepackage[authoryear,round]{natbib}
 \usepackage{xr-hyper}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black,filecolor=blue!50!black]{hyperref}
-\hypersetup{pdftitle={Prices Reveal How Much, Not Who: Technical Appendix}, pdfauthor={Pratik Niroula, Prashant Niroula, Sujan Khatiwada}, pdfsubject={Technical Appendix}, pdfkeywords={algorithmic trading; feedback trading; aggregate response; observational equivalence; market supervision; disclosure}}
+\hypersetup{pdftitle={When Can Prices Guide Trading Restrictions?: Technical Appendix}, pdfauthor={Pratik Niroula, Prashant Niroula, Sujan Khatiwada}, pdfsubject={Technical Appendix}, pdfkeywords={algorithmic trading; feedback trading; aggregate response; observational equivalence; market supervision; disclosure}}
 \usepackage{fancyhdr}
 \onehalfspacing
 \emergencystretch=2em
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small \ifanonymous[redacted for blind review]\else Niroula, Niroula and Khatiwada\fi}
-\fancyhead[R]{\small Prices Reveal How Much, Not Who}
+\fancyhead[R]{\small Trading Restrictions}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 \setlength{\headheight}{14pt}
@@ -36,7 +36,7 @@
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\KL}{\mathrm{KL}}
 \newcommand{\lab}[1]{}
-\title{Prices Reveal How Much, Not Who:\\ Trading Algorithms and the Limits of Price-Based Supervision}
+\title{When Can Prices Guide Trading Restrictions?}
 \author{\ifanonymous[redacted for blind review]\else Pratik Niroula\thanks{Department of Computer Information Science, Minnesota State University, Mankato, MN 56001, USA. \texttt{pratik.niroula@mnsu.edu}.}
 \and Prashant Niroula\,\thanks{Faculty of Management, Tribhuvan University, Kirtipur, Nepal. \texttt{prashantniroula20@gmail.com}.}
 \and Sujan Khatiwada\thanks{Department of Electrical, Computer and Robotics Engineering, Minnesota State University, Mankato, MN 56001, USA. \texttt{sujan.khatiwada@mnsu.edu}.}\fi}
@@ -55,7 +55,7 @@
 \begin{document}
 \singlespacing\small\sloppy
 \setcounter{page}{1}\renewcommand{\thepage}{T-\arabic{page}}\renewcommand{\thesection}{T\arabic{section}}\renewcommand{\thesubsection}{\thesection(\alph{subsection})}\setcounter{table}{0}\renewcommand{\thetable}{T\arabic{table}}\setcounter{figure}{0}\renewcommand{\thefigure}{T\arabic{figure}}\renewcommand{\theequation}{T\arabic{equation}}
-\begin{center}{\Large Technical Appendix}\\[4pt]{\large Prices Reveal How Much, Not Who}\\[2pt]{\normalsize \ifanonymous[redacted for blind review]\else Niroula, Niroula and Khatiwada\fi, \paperdate}\end{center}
+\begin{center}{\Large Technical Appendix}\\[4pt]{\large When Can Prices Guide Trading Restrictions?}\\[2pt]{\normalsize \ifanonymous[redacted for blind review]\else Niroula, Niroula and Khatiwada\fi, \paperdate}\end{center}
 
 \noindent This appendix follows the Online Supplement in the working-paper file and is part of the replication archive. It collects extensions, two steps that main results use (the proof of Supplement Proposition~\ref{S-prop:nearcrit} in Section~\ref{app:nearcrit}, and the general-$K$ construction behind Main Proposition~\ref{M-n:target}(ii) in Proposition~\ref{prop:targetK}), the declaration-by-declaration Lean~4 tables and the dated log of pre-specified tests. Numbers beginning with S refer to the Online Supplement and numbers prefixed Main to the main text (in the register tables, theorem numbers without S or T are main-text numbers). Section and table numbers are separate: Table~\ref{tab:claims_full} is in Section~\ref{app:claims_full}, and Table~\ref{tab:thm74audit} in Section~\ref{app:thm74audit}.
 
@@ -1532,6 +1532,34 @@ the second from Main Theorem~\ref{M-n:eqcut}(i). This proves the first claim. Th
 \end{proof}
 
 \paragraph{Reading.} If $\bar a$ is known, not knowing $\varrho$ costs little in the paper's examples. At the given law of the record, the budget after a $50\%$ cut is $0.6379$ in the one-group economy of Section~\ref{S-sec:eqcut} and $0.4866$ in its Gauss economy, and the bounds at $\varrho = \infty$ are $0.6385$ and $0.4881$. At fixed impact, not knowing $a$ costs more: if $S$ is estimated separately, an error in $a$ enters the budget after the cut with factor $1 - \theta$. We simulated $200$ records of length $20{,}000$ at each of $\Delta\eta = 0.2$, $0.1$, $0.05$, $0.025$, with $a = 0.2$, unit Gaussian news, two groups at rates $0.6 \pm \Delta\eta/\sqrt3$ with $c_i = 0.12$, and $\theta = 0.5$. Fitting $a$ and two groups with rates in $[0.3, 0.9]$ to the first five of twelve least-squares autoregressive coefficients gives a root-mean-square error of $0.056$ to $0.063$ for $a$, with no trend in the spacing. This contributes about $0.03$ to the error of the budget after the cut. With $a$ known, and $S$ the sum of the twelve coefficients, that error is $0.004$. The rates of Main Theorem~\ref{M-n:exactrate} are not rederived for estimated $(\bar a, \varrho)$. Proved on paper only; the script is \nolinkurl{extensions_check_1212.py}.
+
+\paragraph{A matched comparison near a decision threshold.}
+In a separate exploratory calculation we use the same four widths and sample sizes as above. We discard $2{,}000$ initial draws per record and compare three estimators on each of $800$ retained records. Write $S_{12}$ for the coefficient sum. The first two methods use this same estimate, substituting the true or fitted $a$ in the post-cut formula. The third uses both fitted parameters and the implied group budget. For each record we consider two hypothetical ceilings, $0.02$ below and above the true post-cut budget. We first classify every record, then defer if the estimate is within $0.02$ of the ceiling.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+& &\multicolumn{3}{c}{Lower ceiling}&\multicolumn{3}{c}{Higher ceiling}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Method & Large error & Wrong & Defer & Released wrong & Wrong & Defer & Released wrong\\
+\midrule
+$S_{12}$, true $a$ & 0 & 0 & 454 & 0 & 0 & 346 & 0\\
+$S_{12}$, fitted $a$ &299 &265 &397 &131 &34 &272 &0\\
+Joint fit &398 &109 &282 &26 &289 &299 &193\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each entry counts records out of $800$. Large error means absolute budget error above $0.02$. Wrong counts mistakes before deferral. Released wrong counts errors among all draws that survive the screen, with the same denominator of $800$. With the coefficient sum held fixed, estimating persistence alone raises the count of large errors from zero to $299$. The joint fit makes more mistakes on the higher ceiling. The screen trades errors for deferrals, with no nominal confidence guarantee. These ceilings are chosen using simulation truth to stress the rule. They are unavailable to an actual supervisor.
+
+\paragraph{A certificate for a computed principal root.}
+For a given intervention let $F$ be the continuous equilibrium equation on its admissible domain, oriented to increase at the largest root. Suppose an event of probability at least $1-\alpha$ guarantees $\|\widehat F-F\|_\infty\le e$ on that domain, including every admissible point above a proposed bracket $[l,u]$. Require $\widehat F(l)<-e$, $\widehat F(u)>e$, $\widehat F>e$ everywhere above $u$, and a certified lower bound $F'\ge m>0$ throughout the bracket. Assume the whole bracket is admissible. The endpoint signs imply existence, the derivative implies uniqueness there, and the tail condition excludes any larger root. A numerical solution $\widehat D\in[l,u]$ with $|\widehat F(\widehat D)|\le\tau$ therefore satisfies
+\[
+ |\widehat D-D_*|\le(e+\tau)/m,\qquad
+ |\widehat B(\widehat D)-B(D_*)|\le e_B+L(e+\tau)/m ,
+\]
+where $B$ is the true post-cut budget, $L$ bounds its Lipschitz constant there and $\|\widehat B-B\|_\infty\le e_B$ on the same event. The first inequality follows by the mean value theorem and the second by adding and subtracting $B(\widehat D)$. Add failure probabilities if the bands are separate. For data-selected actions require simultaneous bands over those actions. Defer if a certificate fails or the interval straddles the ceiling. Pointwise checks on a grid alone do not certify the tail. This argument is conditional on the bands and becomes uninformative at a fold.
+
+\paragraph{Reproduction and verification scope.}
+The paired experiment is in \nolinkurl{paired.py}. In the GMX replication, prediction scores for identical design rows within a fitted fold are computed once per distinct row. This prevents numerical noise from ranking tied observations. The market-only control consequently has within-market area $0.5$ when both outcomes occur. Pooled ranks can still reflect composition. Leverage prediction does not identify a feedback kernel or the effect of changing a leverage limit. The accompanying Lean additions address scalar risk comparisons, interval propagation and the determinant guard. The likelihood integration, branch certificate, numerical implementation and empirical assumptions require separate checks.
 
 \pdfbookmark[1]{References}{techrefs}\begin{thebibliography}{99}\setlength{\itemsep}{2pt}\small
 \bibitem[Abramowitz and Stegun(1964)]{abramowitz1964} Abramowitz, M., Stegun, I.A., 1964. \emph{Handbook of Mathematical Functions}. National Bureau of Standards, Washington, DC.

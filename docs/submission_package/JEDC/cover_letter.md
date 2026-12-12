@@ -4,14 +4,10 @@ To the Editors, *Journal of Economic Dynamics and Control*
 
 Dear Editors,
 
-We submit "Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision" for
+We submit "When Can Prices Guide Trading Restrictions?" for
 consideration as a research article.
 
-The paper asks what a supervisor can learn from prices when several groups of trading algorithms respond to past
-pricing errors. Under the assumptions of the model, prices depend on the trader population only through one aggregate
-feedback kernel. A market-wide cut can then be evaluated from prices at a rate that does not depend on how similar the
-groups are, while evaluating a halt of one group can need far more data, and verified class records or a pilot remove
-that penalty. In a competitive dealer equilibrium the effect of a uniform cut also depends on the equilibrium branch.
+An exchange considering a uniform cut or a targeted halt needs to know which decision can be supported by its price record. We show how the answer depends on the observed signal, the separation of trading rules and dealer repricing. For a fixed-impact two-market decision we derive the largest fee the exchange should pay for verified class records. With heterogeneous opportunity costs those records can change the preferred restriction. Under a common optimal action their value is zero.
 
 The results are theoretical. Two data exercises show magnitudes and do not test the theorems: a calibration to Taiwan
 Stock Exchange flows, whose common-impact assumption the data reject, and an unregistered description of a change in
