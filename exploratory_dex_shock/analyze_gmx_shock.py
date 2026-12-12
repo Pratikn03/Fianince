@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """
-Exploratory High-Frequency On-Chain Empirical Audit of Paper 1 Predictions
-Dataset: GMX v2 Arbitrum Staggered 50x -> 100x Leverage-Cap Rollout (May-June 2024)
-  - Wave 1 (2024-05-29 14:12 UTC): BTC/USD, ETH/USD
-  - Wave 2 (2024-06-07 13:23 UTC): SOL/USD, LINK/USD, ARB/USD
+First stage (five markets) of the exploratory GMX v2 leverage study, Arbitrum, May-June 2024
 
-Standalone exploratory script; preserves all frozen Paper 1 artifacts untouched.
-Reports every supportive, mixed, and negative result transparently.
+Unregistered and exploratory. Tests no theorem or prediction of the paper, whose wording governs (see README.md). The
+appendix takes only the high-frequency fits from this script; the 17-market extension is run_full_gmx_study.py.
+Schedule, constants (largest leverage offered by the web interface):
+  - Wave 1 (2024-05-29 14:12 UTC): BTC/USD, ETH/USD
+  - Wave 2 (2024-06-07 13:23 UTC): SOL/USD and LINK/USD to 100x, ARB/USD to 75x (this script treats all five alike)
+
+The JSON holds every number computed here.
 """
 
 import datetime
@@ -31,7 +33,7 @@ MARKETS = {
     "ARB": {"wave": 2, "shock_ts": int(datetime.datetime(2024, 6, 7, 13, 23, 0, tzinfo=datetime.UTC).timestamp())},
 }
 
-# Clean donut windows excluding transition days (May 29 and June 7)
+# Windows that leave out the two rollout dates (May 29 and June 7)
 W0_START = int(datetime.datetime(2024, 5, 10, 0, 0, 0, tzinfo=datetime.UTC).timestamp())
 W0_END = int(datetime.datetime(2024, 5, 29, 0, 0, 0, tzinfo=datetime.UTC).timestamp())
 W1_START = int(datetime.datetime(2024, 5, 30, 0, 0, 0, tzinfo=datetime.UTC).timestamp())
@@ -83,8 +85,9 @@ def date_block_bootstrap_did(
     seed: int = 20261210,
 ) -> dict:
     """
-    Two-way fixed effects (market + hour_bin) DiD estimator with exact day-cluster bootstrap
-    (via day-level multinomial frequency weights, preserving cross-market & intraday dependence).
+    Two-way fixed effects (market + hour_bin) difference-in-differences with a bootstrap that resamples calendar days
+    (multinomial day weights). It allows for dependence across markets within a day, not within a market over days, so
+    the intervals are too narrow: the limit varies over five markets.
     """
     sub = panel[["market", "hour_bin", "day_bin", outcome, treat_col]].dropna().copy()
     if len(sub) < 20:
@@ -100,9 +103,9 @@ def date_block_bootstrap_did(
     n_days = int(day_codes.max()) + 1
 
     def fit_twfe_weighted(obs_w: np.ndarray) -> float:
-        # Exact WLS Frisch-Waugh double demeaning with cluster weights obs_w >= 0
+        # Weighted least squares by 12 rounds of alternating demeaning, weights obs_w >= 0
         # Because hour_bin is nested inside day_bin, giving duplicated days separate hour FEs
-        # is algebraically identical to weighting every observation in day c by multiplicity w_c!
+        # is the same as weighting every observation in day c by its multiplicity w_c.
         y = y_all.copy()
         d = d_all.copy()
         h_wsum = np.bincount(hr_codes, weights=obs_w, minlength=n_h)
@@ -143,8 +146,8 @@ def date_block_bootstrap_did(
 
 
 def run_test_1_staggered_did(df: pd.DataFrame) -> dict:
-    """Test A: First-stage & Staggered Difference-in-Differences across all 5 markets."""
-    # Build market x hour panel on clean donut windows (0, 1, 2)
+    """Hourly difference-in-differences across the five markets (descriptive; none of them stays unchanged)."""
+    # Build market x hour panel on windows 0, 1 and 2 (rollout dates left out)
     clean = df[df["window"].isin([0, 1, 2])].copy()
     clean["abs_basis_bps"] = clean["basis_bps"].abs()
     clean["treated_active"] = (
@@ -188,19 +191,19 @@ def run_test_1_staggered_did(df: pd.DataFrame) -> dict:
 
     outcomes = ["share_gt55x", "share_gt75x", "p95_lev", "mean_lev", "log_volume", "log_abs_net_flow", "liq_share", "abs_basis_bps"]
 
-    # 1. Wave 1 clean DiD (W0 vs W1: BTC/ETH treated, SOL/LINK/ARB untreated controls)
+    # 1. Wave 1 (W0 vs W1: BTC/ETH raised, SOL/LINK/ARB not yet raised)
     p_w01 = grp[grp["window"].isin([0, 1])].copy()
     did_wave1 = {y: date_block_bootstrap_did(p_w01, y, "treated_active") for y in outcomes}
 
-    # 2. Wave 2 catch-up DiD (W1 vs W2: SOL/LINK/ARB turn on while BTC/ETH already on)
+    # 2. Wave 2 (W1 vs W2: SOL/LINK/ARB raised; the comparison markets BTC/ETH are already raised)
     p_w12 = grp[grp["window"].isin([1, 2])].copy()
     p_w12["wave2_turnon"] = ((p_w12["wave"] == 2) & (p_w12["window"] == 2)).astype(float)
     did_wave2 = {y: date_block_bootstrap_did(p_w12, y, "wave2_turnon") for y in outcomes}
 
-    # 3. Pooled staggered TWFE DiD across W0 + W1 + W2
+    # 3. Pooled two-way fixed-effects regression across W0 + W1 + W2 (mixes the comparisons above)
     did_pooled = {y: date_block_bootstrap_did(grp, y, "treated_active") for y in outcomes}
 
-    # 4. Pre-trend placebo test inside W0 (May 10-19 vs May 20-28, Wave 1 vs Wave 2)
+    # 4. Split check inside W0 (May 10-19 vs May 20-28, Wave 1 vs Wave 2)
     p_pre = grp[grp["window"] == 0].copy()
     mid_ts = int(datetime.datetime(2024, 5, 20, 0, 0, 0, tzinfo=datetime.UTC).timestamp()) // 3600
     p_pre["placebo_treat"] = ((p_pre["wave"] == 1) & (p_pre["hour_bin"] >= mid_ts)).astype(float)
@@ -217,11 +220,12 @@ def run_test_1_staggered_did(df: pd.DataFrame) -> dict:
 
 def run_test_2_wallet_incidence(df: pd.DataFrame) -> dict:
     """
-    Test B: Within-wallet heterogeneous incidence ('Who' responds to a cap relaxation).
-    Ex-ante cohort assignment strictly from W0 (May 10-28, BEFORE any shock):
-      H: pre-shock max leverage >= 35x (cap-constrained)
-      M: pre-shock max leverage in [15x, 35x)
-      L: pre-shock max leverage < 15x (unconstrained)
+    Which addresses take up the higher limit. Cohorts from W0 increases (May 10-28, before either change), thresholds
+    chosen during the study:
+      H: largest W0 leverage >= 35x      (key "H_cap_constrained_ge35x"; whether the limit bound them is not observed)
+      M: largest W0 leverage in [15x, 35x)
+      L: largest W0 leverage < 15x       (key "L_unconstrained_lt15x")
+    A gap between H and L includes reversion to the mean and is partly expected by construction.
     """
     w0 = df[df["window"] == 0]
     w0_inc = w0[w0["valid_lev"].notna()]
@@ -249,7 +253,8 @@ def run_test_2_wallet_incidence(df: pd.DataFrame) -> dict:
     df_post = df[is_post_mkt].copy()
     df_post["cohort"] = df_post["account"].map(cohort_map).fillna("NEW_post_shock_wallet")
 
-    # 1. Decomposition of ALL post-shock >55x volume & trades by ex-ante wallet cohort (incl. relabeling/churn check)
+    # 1. Volume and records above 55x after the change by W0 cohort; "NEW_post_shock_wallet" = no W0 increase in these five
+    # markets (says nothing about relabeling)
     post_gt55 = df_post[df_post["is_gt55x"] == 1.0]
     tot_gt55_trades = len(post_gt55)
     tot_gt55_vol = float(post_gt55["size_delta_usd"].sum())
@@ -263,7 +268,7 @@ def run_test_2_wallet_incidence(df: pd.DataFrame) -> dict:
             "unique_wallets": int(g["account"].nunique()),
         }
 
-    # 2. Balanced within-wallet panel (wallets active in BOTH pre and post with valid_lev)
+    # 2. Wallets with an increase both before and after the change (a selected group)
     pre_w = df[is_pre_mkt & df["valid_lev"].notna()].groupby("account").agg(
         pre_mean_lev=("valid_lev", "mean"),
         pre_max_lev=("valid_lev", "max"),
@@ -304,7 +309,7 @@ def run_test_2_wallet_incidence(df: pd.DataFrame) -> dict:
             "d_liq_rate": round(float(g["d_liq"].mean()), 5),
         }
 
-    # Formal Welch t-tests & Mann-Whitney U tests: H vs L
+    # Welch t and Mann-Whitney U statistics, H against L (unclustered)
     gH = panel_w[panel_w["cohort"] == "H_cap_constrained_ge35x"]
     gL = panel_w[panel_w["cohort"] == "L_unconstrained_lt15x"]
     h_vs_l_tests = {}
@@ -362,14 +367,15 @@ def ols_nw(y: np.ndarray, X: np.ndarray, max_lag: int = 6) -> dict:
 
 def run_test_3_highfreq_rules(df: pd.DataFrame) -> dict:
     """
-    Test C: High-frequency closed-loop flow rules u_{g,t} = r_g u_{g,t-1} + w_g x_{t-1}
-    on BTC and ETH at 5-min, 15-min, and 1-hour bars.
-    Also tests:
-      - Memory separation Delta_eta = |r_H - r_L| (and Algo vs Retail)
-      - Realized price impact homogeneity kappa_H vs kappa_L
-      - Exact basis x_t vs lagged return Delta log p_t stability (comparing to TWSE T11.3!)
+    Descriptive autoregressions of cohort flow, u_{g,t} = r_g u_{g,t-1} + w_g x_{t-1}, on BTC and ETH at 5-minute,
+    15-minute and 1-hour bars. x is the gap between execution and oracle price, on GMX a contract-computed impact term and
+    not a pricing error set by a market. Also reported:
+      - |r_H - r_L|, the difference of two imprecise estimates (and the same by number of records)
+      - realized price impact per dollar, H against L
+      - the same equation with the lagged return in place of x
+    The fits are outside the assumptions of the paper's theorems; no inference about its barrier is drawn from them.
     """
-    # Ex-ante wallet labels from W0
+    # Wallet labels from W0 ("Algo" = at least 15 records in W0, "Retail" = fewer; the names are labels, not findings)
     w0 = df[df["window"] == 0]
     w0_lev = w0[w0["valid_lev"].notna()].groupby("account")["valid_lev"].max()
     w0_cnt = w0.groupby("account")["id"].count()
@@ -431,7 +437,7 @@ def run_test_3_highfreq_rules(df: pd.DataFrame) -> dict:
                         s = wsub[wsub[col_name] == gname].groupby("bar")["signed_flow_usd"].sum().reindex(grid).fillna(0.0)
                         coh_flows[gname] = s.to_numpy(dtype=float)
 
-                # Standardize x_basis and x_ret so w_g is comparable (flow in $100k per 1-SD mispricing/return)
+                # Standardize x_basis and x_ret so w_g is comparable (flow in $100k per standard deviation of the gap or return)
                 x_basis = agg["basis_bps"].to_numpy(dtype=float)
                 x_ret = agg["ret_bps"].to_numpy(dtype=float)
                 sd_b = float(np.std(x_basis)) or 1.0
@@ -449,7 +455,7 @@ def run_test_3_highfreq_rules(df: pd.DataFrame) -> dict:
                     # Model 2: u_t = c + r u_{t-1} + w_ret * ret_{t-1}
                     X2 = np.column_stack([np.ones(len(u) - 1), u[:-1], xr[:-1]])
                     f2 = ols_nw(u[1:], X2, max_lag=6)
-                    # Model 3: Price-basis feedback eq: basis_t = c + a * basis_{t-1} + kappa * u_{t-1}
+                    # The equation for the gap itself is fitted after this loop
                     fits[name] = {
                         "basis_rule": {"r": f1["beta"][1], "r_se": f1["se"][1], "r_t": f1["t"][1], "w": f1["beta"][2], "w_se": f1["se"][2], "w_t": f1["t"][2], "r2": f1["r2"]},
                         "ret_rule": {"r": f2["beta"][1], "r_se": f2["se"][1], "r_t": f2["t"][1], "w": f2["beta"][2], "w_se": f2["se"][2], "w_t": f2["t"][2], "r2": f2["r2"]},
@@ -460,7 +466,7 @@ def run_test_3_highfreq_rules(df: pd.DataFrame) -> dict:
                 X_eq = np.column_stack([np.ones(len(xb) - 1), xb[:-1], u_agg[:-1]])
                 f_eq = ols_nw(xb[1:], X_eq, max_lag=6)
 
-                # Compute memory separation Delta_eta between cohorts
+                # Difference of the fitted lag coefficients between cohorts
                 rH = fits["H"]["basis_rule"]["r"]
                 rL = fits["L"]["basis_rule"]["r"]
                 rA = fits["Algo_ge15"]["basis_rule"]["r"]
@@ -468,7 +474,8 @@ def run_test_3_highfreq_rules(df: pd.DataFrame) -> dict:
                 d_eta_HL = abs(rH - rL) if (rH is not None and rL is not None) else None
                 d_eta_AR = abs(rA - rR) if (rA is not None and rR is not None) else None
 
-                # Compute implied Paper 1 super-resolution sample complexity factor (Delta_eta)^(-6) for K=2
+                # "paper1_2cohort_wall_HL_inv_deta6" below is the fitted gap to the power -6. It is not used in the paper: the gap has
+                # no usable precision and the cohorts are sorted on leverage, not on memory
                 bar_res[w_label] = {
                     "n_bars": int(len(grid)),
                     "basis_sd_bps": round(sd_b, 4),
@@ -485,8 +492,8 @@ def run_test_3_highfreq_rules(df: pd.DataFrame) -> dict:
 
 def run_test_4_cross_market_oos(df: pd.DataFrame) -> dict:
     """
-    Test D: Cross-market out-of-sample prediction of post-shock >55x leverage uptake & liquidation surge
-    from W0 wallet-tagged cap-binding share vs W0 price-only / aggregate-only observables.
+    Correlations across five markets between W0 statistics and later leverage. In sample, five observations, no
+    prediction is made; not used in the paper.
     """
     w0 = df[df["window"] == 0]
     w0_lev = w0[w0["valid_lev"].notna()].groupby("account")["valid_lev"].max()
@@ -498,20 +505,20 @@ def run_test_4_cross_market_oos(df: pd.DataFrame) -> dict:
         post_w = [1, 2] if meta["wave"] == 1 else [2]
         sp = df[(df["market"] == sym) & (df["window"].isin(post_w))]
 
-        # Tagged W0 predictor: share of W0 volume & trades from cap-constrained Cohort H (>=35x)
+        # Share of W0 volume and increases from cohort H (>= 35x)
         s0_inc = s0[s0["valid_lev"].notna()].copy()
         s0_inc["is_H"] = s0_inc["account"].map(is_H).fillna(False)
         w0_H_trade_share = float(s0_inc["is_H"].mean())
         w0_H_vol_share = float(s0_inc.loc[s0_inc["is_H"], "size_delta_usd"].sum() / max(1.0, s0_inc["size_delta_usd"].sum()))
 
-        # Price-only W0 predictors: hourly return vol & mean abs basis
+        # Market-level W0 statistics: hourly return volatility and mean absolute gap
         h0 = s0.groupby("hour_bin").agg(px=("exec_price_raw", "last"), basis=("basis_bps", "mean"))
         h0["ret"] = np.log(h0["px"] / h0["px"].shift(1)) * 1e4
         w0_ret_vol = float(h0["ret"].dropna().std())
         w0_abs_basis = float(s0["basis_bps"].abs().dropna().mean())
         w0_vol_usd = float(s0["size_delta_usd"].sum())
 
-        # Post-shock outcomes
+        # Outcomes after the change
         post_gt55 = float(sp["is_gt55x"].dropna().mean())
         post_gt75 = float(sp["is_gt75x"].dropna().mean())
         d_mean_lev = float(sp["valid_lev"].dropna().mean() - s0["valid_lev"].dropna().mean())
@@ -547,18 +554,19 @@ def main() -> None:
     df = load_all_markets()
     print(f"Loaded {len(df):,} total position changes across {df['account'].nunique():,} unique wallets.", flush=True)
 
-    print("Running Test 1: Staggered DiD & Pre-Trends...", flush=True)
+    print("1. Hourly difference-in-differences and split check...", flush=True)
     t1 = run_test_1_staggered_did(df)
 
-    print("Running Test 2: Within-Wallet Heterogeneous Incidence & Churn...", flush=True)
+    print("2. Within-wallet contrasts...", flush=True)
     t2 = run_test_2_wallet_incidence(df)
 
-    print("Running Test 3: High-Frequency Closed-Loop Flow Rules (5m / 15m / 1h)...", flush=True)
+    print("3. High-frequency descriptive fits (5m / 15m / 1h)...", flush=True)
     t3 = run_test_3_highfreq_rules(df)
 
-    print("Running Test 4: Cross-Market OOS Tagged vs Price-Only Prediction...", flush=True)
+    print("4. Correlations across the five markets...", flush=True)
     t4 = run_test_4_cross_market_oos(df)
 
+    # Key names and label values below are kept as first saved; README.md says what they mean.
     out = {
         "metadata": {
             "dataset": "GMX v2 Arbitrum On-Chain Perpetuals (May 10 - June 25, 2024)",
@@ -581,27 +589,27 @@ def main() -> None:
     print(f"\nSaved full results to {out_path}", flush=True)
 
     # Concise console summary
-    print("\n=== TEST 1: STAGGERED DiD (POOLED TWFE, DAY-CLUSTER BOOTSTRAP) ===")
+    print("\n=== 1. Hourly regression, pooled, five markets (intervals by resampled days, too narrow) ===")
     for k, v in t1["did_pooled_staggered"].items():
         print(f"  {k:18s}: beta={v['beta']}  se={v['se_day_boot']}  ci95={v['ci95']}  p={v['p_two_sided']}")
-    print("\n=== TEST 1b: WAVE 1 CLEAN DiD (W1 vs W0: BTC/ETH vs SOL/LINK/ARB) ===")
+    print("\n=== 1b. Wave 1 (W1 vs W0: BTC/ETH vs SOL/LINK/ARB, not yet raised) ===")
     for k, v in t1["did_wave1_W1_vs_W0"].items():
         print(f"  {k:18s}: beta={v['beta']}  se={v['se_day_boot']}  ci95={v['ci95']}  p={v['p_two_sided']}")
-    print("\n=== TEST 1c: PRE-TREND PLACEBO IN W0 ===")
+    print("\n=== 1c. Split check inside W0 ===")
     for k in ["share_gt55x", "p95_lev", "mean_lev", "liq_share", "abs_basis_bps"]:
         v = t1["pretrend_placebo_W0"][k]
         print(f"  {k:18s}: beta={v['beta']}  p={v['p_two_sided']}")
 
-    print("\n=== TEST 2: WITHIN-WALLET HETEROGENEOUS INCIDENCE (H >=35x vs L <15x) ===")
+    print("\n=== 2. Within-wallet changes by W0 cohort (H >=35x, L <15x) ===")
     for coh, st in t2["within_wallet_panel_stats"].items():
         print(f"  {coh:25s}: n={st['n_returning_wallets']:4d} pre={st['pre_mean_lev']:5.1f}x -> post={st['post_mean_lev']:5.1f}x (d_lev={st['d_mean_lev']:+6.2f}x, d_max={st['d_max_lev']:+6.2f}x, post>55x={st['post_gt55_share']:.3f}, d_liq={st['d_liq_rate']:+.4f})")
     for col, tst in t2["H_vs_L_heterogeneity_tests"].items():
         print(f"  H vs L {col:12s}: diff={tst['diff_H_minus_L']:+.4f}  t={tst['welch_t']:.2f}  p={tst['welch_p']:.2e}")
-    print("\n=== TEST 2b: POST-SHOCK >55x VOLUME DECOMPOSITION (INCLUDING FRESH WALLETS) ===")
+    print("\n=== 2b. Volume above 55x after the change by W0 cohort ===")
     for coh, st in t2["post_gt55x_decomposition_incl_new_wallets"].items():
         print(f"  {coh:25s}: trades={st['n_gt55x_trades']:5d} ({100*st['share_gt55x_trades']:5.1f}%) vol_share={100*st['share_gt55x_volume']:5.1f}% wallets={st['unique_wallets']}")
 
-    print("\n=== TEST 3: HIGH-FREQUENCY FLOW RULES (15min, W0 vs W12) ===")
+    print("\n=== 3. High-frequency descriptive fits (15min, W0 vs W12) ===")
     for sym in ["BTC", "ETH"]:
         print(f"  [{sym}] Price impact H vs L diff: {t3['price_impact_homogeneity'][sym]['H_vs_L_diff_bps']:+.4f} bps (p={t3['price_impact_homogeneity'][sym]['welch_p']:.2e})")
         for wl in ["W0_pre", "W12_post"]:

@@ -1,10 +1,11 @@
 """Check every number in the Taiwan evidence of Paper 1 against the saved result files.
 
-Scope: main Section 8.2 (from \\label{sec:taiwan} to the start of Section 8.3, with its table and figure caption) and
+Scope: main Section 8.2 (sec:taiwan), Supplement Section sec:evidence_taiwan and
 Supplement Tables tab:p1m_sensitivity and tab:p1t_all.
 
 taiwan_numbers_1202.json lists claims. Each claim names a document ("main" or "supp"), an exact text snippet, and one
-value per number in the snippet, in order:
+value per number in the snippet, in order; the document "evid" is Supplement Section sec:evidence, which round 15
+moved from the main text, read with the main text's reference prefixes:
   "K:path/to/leaf"   a value in a saved result file (K names the file in "sources"; list indices as [i]; a source
                      may be a member of a zip, "archive.zip::member", and a .jsonl source is a list of records);
   "=expression"      a value computed from saved values, with v("K:path") (numbers), raw("K:path") (any value) and
@@ -196,6 +197,8 @@ def main():
 
     import blind_1204  # the named sources carry a blind-review switch around commit identifiers
     texts = {k: blind_1204.named_reading(p.read_text()) for k, p in DOCS.items()}
+    import round15_1212
+    texts['evid'] = round15_1212.evidence_text()  # text that round 15 moved from the main text to the supplement
     covered = {k: set() for k in texts}
     report = {'claims': [], 'uncovered': [], 'all_ok': True}
     ok = True

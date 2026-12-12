@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SHORT = ROOT / 'ceiling_suite/papers/paper1_jedc_short'
 RECEIPT = ROOT / 'final_scientific_closure/FINAL_BUILD_RECEIPT.json'
-BASE = 'c80d10a9fc234a0be8c51c200568e5eabb1943d3'
+BASE = 'b6138238dc43e5d70d1a50111d1bfc79bbce9fc5'
 
 
 def fingerprint(path):
@@ -33,7 +33,7 @@ def generate():
     assert pages['JEDC_main_and_supplement'] == pages['JEDC_main'] + pages['JEDC_online_supplement']
     assert pdfs['pdf_delivered/Paper1_JEDC_anonymous_submission.pdf']['author'] == ''
     src = [SHORT / ('Paper1_'+name+suffix+'.tex') for name in names[:3] for suffix in ('', '_anon')]
-    src.extend([SHORT / 'Paper1_Lean_Statements.tex', SHORT / 'build_short.py', SHORT / 'decision_revision.py',
+    src.extend([SHORT / 'Paper1_Lean_Statements.tex', SHORT / 'build_short.py', SHORT / 'decision_revision.py', SHORT / 'round15_1212.py',
                 ROOT / 'research_extension/paper1_publication_revision/Paper1Decision.lean'])
     main = src[0].read_text()
     abstract = main.split(r'\begin{abstract}')[1].split(r'\end{abstract}')[0].strip()
@@ -45,12 +45,12 @@ def generate():
     return {
         'schema_version': 'paper1.decision-revision.v2',
         'base_commit': BASE,
-        'repository_branch': 'paper1/decision-costs-and-proof-revision-c80d10a',
+        'repository_branch': 'main',
         'scope': 'Final pass on the tracked named and anonymous sources. Check Actions independently for clean rebuilds and Lean.',
         'historical_receipt': 'https://github.com/Pratikn03/Fianince/blob/'+BASE+'/final_scientific_closure/FINAL_BUILD_RECEIPT.json',
         'authors': 'Approval of this revision pending for all authors.',
         'environments': {'lean_toolchain_pinned': lock['lean_toolchain'], 'mathlib_commit': lock['mathlib_commit'],
-                         'pdflatex_version': 'pdfTeX 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian)',
+                         'pdflatex_version': 'pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/Homebrew)',
                          'simulation_python': '3.12.16', 'numpy': '2.3.5', 'scipy': '1.17.0', 'pandas': '2.2.3'},
         'manuscript_metrics': {
             'main_pdf_physical_pages': pages['JEDC_main'], 'main_pdf_numbered_pages': pages['JEDC_main'] - 1,
@@ -69,7 +69,7 @@ if __name__ == '__main__':
     if '--check' in sys.argv:
         if RECEIPT.read_text() != content:
             raise SystemExit('Receipt differs from the delivered files')
-        print('Receipt matches all seven delivered PDFs and ten source files')
+        print('Receipt matches all seven delivered PDFs and eleven source files')
     else:
         RECEIPT.parent.mkdir(parents=True, exist_ok=True)
         RECEIPT.write_text(content)

@@ -577,6 +577,9 @@ def main():
     import decision_revision
     for stem in (MAIN, SUPP, TECH):
         decision_revision.apply(stem)
+    import round15_1212  # blind panel, round 15 (12 December 2026)
+    for stem in (MAIN, SUPP, TECH):
+        round15_1212.apply(stem)
     print(f'supplement: {n} references to the main text rewritten; {len(dropped)} uncited references dropped')
     companion_aux()
     for _ in range(3):
@@ -608,9 +611,10 @@ def main():
 \usepackage{listings}
 \usepackage{needspace}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={When Can Prices Guide Trading Restrictions?: Lean Statements}, pdfauthor={Pratik Niroula, Prashant Niroula, Sujan Khatiwada}}
 \begin{document}
 \begin{center}{\large\scshape Companion to the Online Supplement}\\[6pt]
-{\Large\bfseries Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision}\\[6pt]
+{\Large\bfseries When Can Prices Guide Trading Restrictions?}\\[6pt]
 Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{center}
 ''' + lean_body.replace('__CLAIMSNO__', claims_no) + '\n\\end{document}\n')
     (HERE / (LEAN + '.tex')).write_text(authors_1211.named(master_1204.lean_companion(lean_doc), 'lean'))
@@ -660,6 +664,8 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
     (HERE / (TECH + '_anon.tex')).write_text(panel_1205.anon_technical(tech_doc))
     for stem in (MAIN, SUPP, TECH):
         decision_revision.apply(stem + '_anon')
+    for stem in (MAIN, SUPP, TECH):
+        round15_1212.apply(stem + '_anon')
     for _ in range(2):
         pdflatex(MAIN + '_anon')
         pdflatex(SUPP + '_anon')

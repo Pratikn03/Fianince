@@ -1,3 +1,7 @@
+> Record of the first revision of 12 December 2026 (commits 4e9de32d to b6138238). Since the second pass of that day the fee
+> result is Proposition 7.9 of the main text, the Taiwan intervals use 999 resamples, and `fee_curve.py` gives the fee by
+> length of the price record; see `ceiling_suite/papers/paper1_jedc_short/REVISION_LOG.md`.
+
 # Paper 1 revision and referee assessment
 
 **When Can Prices Guide Trading Restrictions?**  

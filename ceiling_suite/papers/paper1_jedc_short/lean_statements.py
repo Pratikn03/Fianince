@@ -4,9 +4,13 @@ Run from the repository root after a build:  python3 ceiling_suite/papers/paper1
 
 * Declarations of the Lean project (research_extension/current_manuscript_lean_20261008): the elaborated statement
   and axioms are read from its receipt, checked_theorem_types.json, written by verify_formalization.py.
-* Declarations in the standalone files research_extension/paper1_publication_revision/PublicationRevision*.lean
-  (compiled by CI against the same pinned Mathlib): each file is compiled once more with `#check @Name` and
-  `#print axioms Name` appended for its cited declarations, and the printed statement and axioms are recorded.
+* Declarations in the standalone files research_extension/paper1_publication_revision/PublicationRevision*.lean and
+  Paper1Decision.lean (compiled by CI against the same pinned Mathlib): each file is compiled once more with
+  `#check @Name` and `#print axioms Name` appended for its cited declarations, and the printed statement and axioms
+  are recorded.
+
+A code-font token counts as a cited name if it contains an underscore; inside the two Lean tables of the Technical
+Appendix, which print no other code-font words, a name without one (`absorption`) counts too (12 December 2026).
 
 Writes lean_statements.json (every cited name) and lean_statements_all.md (the same, readable). A cited name with no
 declaration anywhere is recorded as missing; the build fails if any is missing.
@@ -50,17 +54,17 @@ def cited_names():
             start = technical.index(label)
             regions.append(technical[start:technical.index(r'\end{longtable}', start)])
     documents = [(HERE / name).read_text() for name in DOCS]
-    for t in [*documents, *regions]:
+    for t, lean_table in [*((d, False) for d in documents), *((r, True) for r in regions)]:
         for raw in re.findall(r'\\(?:texttt|nolinkurl)\{([^}]*)\}', t.replace('\\allowbreak{}', '')):
             n = raw.replace('\\_', '_')
-            if re.fullmatch(r"[A-Za-z][\w']*", n) and '_' in n and n not in NOT_DECLARATIONS:
+            if re.fullmatch(r"[A-Za-z][\w']*", n) and ('_' in n or lean_table) and n not in NOT_DECLARATIONS:
                 names.add(n)
     return sorted(names)
 
 
 def pub_declarations():
     out = {}
-    for f in sorted(PUB.glob('PublicationRevision*.lean')):
+    for f in [*sorted(PUB.glob('PublicationRevision*.lean')), PUB / 'Paper1Decision.lean']:
         text = f.read_text()
         ns = re.findall(r'^namespace\s+(\S+)', text, re.M)
         for m in re.finditer(r'^(?:theorem|lemma)\s+([A-Za-z_][\w\']*)', text, re.M):

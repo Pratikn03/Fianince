@@ -7,7 +7,7 @@ Dear Editors,
 We submit "When Can Prices Guide Trading Restrictions?" for
 consideration as a research article.
 
-An exchange considering a uniform cut or a targeted halt needs to know which decision can be supported by its price record. We show how the answer depends on the observed signal, the separation of trading rules and dealer repricing. For a fixed-impact two-market decision we derive the largest fee the exchange should pay for verified class records. With heterogeneous opportunity costs those records can change the preferred restriction. Under a common optimal action their value is zero.
+An exchange considering a uniform cut or a targeted halt needs to know which decision can be supported by its price record. We show how the answer depends on the observed signal, the separation of trading rules and dealer repricing. Verified class records remove the cost of learning who trades, at a common price impact, and they are worth a fee only when they can change the preferred action.
 
 The results are theoretical. Two data exercises show magnitudes and do not test the theorems: a calibration to Taiwan
 Stock Exchange flows, whose common-impact assumption the data reject, and an unregistered description of a change in
@@ -17,8 +17,10 @@ Formal versions of most finite-population statements are checked in Lean 4; the 
 AI tools were used in writing, coding, proofs and formalization, as the declaration in the paper describes. Checks by
 AI tools are not independent review.
 
-Earlier working-paper versions, which this article supersedes, are public. The article is not under consideration
-elsewhere. Two related unpublished working papers are named in the Declarations; this article uses neither.
+Earlier working-paper versions, which this article supersedes, and the replication files are in a public repository that
+names the authors; an anonymous file is therefore not anonymous against a search. The article is not under consideration
+elsewhere. The Declarations name two related unpublished working papers, which this article does not use, and a monograph
+draft by the first author that shares the results of one supplement section (linear questions about the population).
 
 Sincerely,
 

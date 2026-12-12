@@ -12,6 +12,9 @@ and the workflow disagree, the workflow is right. Some steps rewrite tracked fil
 | 4 Number checks | Python 3.13 | no: they compare the text with saved results |
 | 5 Plan tests | Python 3.13, `numpy`, `scipy`, `statsmodels==0.15.0` | no |
 | 6 Information ratio with AR(2) errors | Python 3.13, `numpy`, `scipy` | no: it reads saved estimates |
+| 7 Value of a record and the matched comparison | Python 3.13 | no: they compare the text with saved results |
+| 8 GMX checks of 12 December 2026 | Python 3.13, `numpy`, `scipy`, `pandas`, `matplotlib` | no: the archived on-chain records are in the checkout |
+| 9 Taiwan checks of 12 December 2026 | the same, and the development files 2013-2016 | yes (`P1T_RAW_DIR`) |
 
 Versions are pinned by `research_extension/current_manuscript_lean_20261008/lean-toolchain` and `lake-manifest.json`
 (Lean 4.34.1; Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`) and by
@@ -78,6 +81,41 @@ revision files; `SCIPY_PYTHON` selects another interpreter with SciPy.
 ```bash
 python ceiling_suite/p1_empirics/p1_ar2_ratio_1211.py --check
 ```
+
+## 7. Value of a record and the matched comparison
+
+```bash
+python validation/paper1/decision_revision/check_revision.py
+python validation/paper1/decision_revision/fee_curve.py --check
+python validation/paper1/decision_revision/check_print.py
+```
+
+## 8. GMX checks of 12 December 2026
+
+```bash
+python exploratory_dex_shock/run_full_gmx_study.py
+python exploratory_dex_shock/gmx_robustness_1212.py
+python exploratory_dex_shock/gmx_round15_1212.py
+```
+
+These rewrite the result files. Every value should agree with the saved one except the last printed digit of a few
+floating-point numbers (15 of 2,074 values in the 17-market file on the machine used on 12 December).
+
+## 9. Taiwan checks of 12 December 2026
+
+```bash
+P1T_RAW_DIR=<folder> python ceiling_suite/p1_empirics/p1_dev_robustness_1212.py
+P1T_RAW_DIR=<folder> python ceiling_suite/p1_empirics/p1_dev_robustness_r15_1212.py
+```
+
+Both read the development period 2013-2016 only and stop if a later file is in the list.
+
+## Environments
+
+The environment to use is the one pinned in `requirements-validation.txt` with Python 3.13; the workflow uses it.
+Earlier files were written with other versions, which `FINAL_BUILD_RECEIPT.json` records for the paired simulation
+(Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0, pandas 2.2.3). `check_print.py` and the two number checks compare the
+printed values with the saved files, so they do not depend on those versions.
 
 ## What cannot be reproduced from the checkout
 

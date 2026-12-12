@@ -119,6 +119,10 @@ jobs:
           lean -DwarningAsError=true --root=../paper1_publication_revision ../paper1_publication_revision/PublicationRevisionClosureAudit.lean | tee "$proof_build/closure-audit.txt"
           # Theorem 7.4 (first drafted with an AI tool): the 36 declarations cited for it, each on the three standard axioms
           lean -DwarningAsError=true --root=../paper1_publication_revision ../paper1_publication_revision/PublicationRevisionTheorem74Audit.lean | tee "$proof_build/theorem74-audit.txt"
+          # Five inequalities on real numbers: the value of a record (n:fee in the main text), the budget after a
+          # cut with unknown dealer primitives (prop:primitives) and the observable determinant rule (prop:tagged)
+          lean -DwarningAsError=true --root=../paper1_publication_revision -o "$proof_build/Paper1Decision.olean" ../paper1_publication_revision/Paper1Decision.lean
+          lean -DwarningAsError=true --root=../paper1_publication_revision ../paper1_publication_revision/Paper1DecisionAxioms.lean | tee "$proof_build/decision-axioms.txt"
           python - "$proof_build" <<'PY_AUDIT'
           import re
           import sys
@@ -134,8 +138,23 @@ jobs:
               assert audited == declarations, (declarations - audited, audited - declarations)
               assert used <= {"propext", "Classical.choice", "Quot.sound"}, used
 
+          # Paper1Decision.lean: exactly these five theorems, each on the three standard axioms.
+          decision = {"Paper1Decision." + name for name in
+                      ("price_floor", "buy_signal", "no_purchase", "budget_band", "determinant_guard")}
+          source = Path("../paper1_publication_revision/Paper1Decision.lean").read_text()
+          declared = {"Paper1Decision." + name for name in re.findall(r"^(?:theorem|lemma) (\w+)", source, re.M)}
+          receipt = (Path(sys.argv[1]) / "decision-axioms.txt").read_text()
+          audited = re.findall(r"'([^']+)' (?:depends|does)", receipt)
+          used = {name.strip() for group in re.findall(r"axioms: \[([^\]]*)\]", receipt)
+                  for name in group.split(",") if name.strip()}
+          assert declared == decision, declared ^ decision
+          assert sorted(audited) == sorted(decision), audited
+          assert "sorryAx" not in receipt, receipt
+          assert used <= {"propext", "Classical.choice", "Quot.sound"}, used
+
           # Revisions 35-80: every axiom receipt lists only the three standard axioms. Every standalone revision file
-          # (all of PublicationRevision*.lean, legacy revisions included) is scanned for forbidden tokens.
+          # (all of PublicationRevision*.lean, legacy revisions included, and Paper1Decision*.lean) is scanned for
+          # forbidden tokens.
           receipts = sorted(Path(sys.argv[1]).glob("revision[3-8][0-9]*-axioms.txt"))
           for receipt_path in receipts:
               receipt = receipt_path.read_text()
@@ -149,7 +168,10 @@ jobs:
           assert all({name.strip() for name in used.split(",")} <= {"propext", "Classical.choice", "Quot.sound"}
                      for _, used in theorem74_receipts), theorem74_receipts
           assert "Theorem 7.4 declarations audited: 36; nonstandard axioms: #[]" in theorem74
-          for source_path in sorted(Path("../paper1_publication_revision").glob("PublicationRevision*.lean")):
+          revision_dir = Path("../paper1_publication_revision")
+          scanned = sorted([*revision_dir.glob("PublicationRevision*.lean"), *revision_dir.glob("Paper1Decision*.lean")])
+          assert revision_dir / "Paper1Decision.lean" in scanned
+          for source_path in scanned:
               code = re.sub(r"/-.*?-/|--[^\n]*", "", source_path.read_text(), flags=re.S)
               assert not re.search(r"\b(sorry|admit|native_decide|implemented_by|unsafe)\b|^\s*axiom\s", code, re.M), source_path
           PY_AUDIT
@@ -252,6 +274,10 @@ jobs:
           assert rebuilt[0] is True and committed == rebuilt, (committed, rebuilt)
           PY
           (cd ceiling_suite/papers/paper1_jedc_short && python verify_taiwan_numbers.py && python verify_gmx_numbers.py)
+          # The value of a record (main Section 7.9) and the matched example of the Technical Appendix
+          python validation/paper1/decision_revision/check_revision.py
+          python validation/paper1/decision_revision/fee_curve.py --check
+          python validation/paper1/decision_revision/check_print.py
       - name: Master revision plan tests and the double-blind scanner (statuses must equal the recorded ones)
         run: |
           # The per-stock stationarity code is checked offline on synthetic panels; it needs statsmodels.

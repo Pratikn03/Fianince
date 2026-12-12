@@ -27,7 +27,8 @@ def run_audit_checks():
     print("RUNNING EXTENDED ECONOMIC ENGINEERING AUDIT SUITE")
     print("=" * 80)
 
-    main_text = MAIN_TEX.read_text(errors="replace")
+    import round15_1212
+    main_text = round15_1212.main_for_checks()  # with the text that round 15 moved to the supplement in its old place
     supp_text = SUPP_TEX.read_text(errors="replace")
     _tech = SUPP_TEX.with_name("Paper1_Technical_Appendix.tex")
     if _tech.exists():
@@ -86,12 +87,12 @@ def run_audit_checks():
           "Found PSD verification uu^top succeq 0 in Lemma S7.1")
 
     # Check 9: Supplement Section S22 harmonic principle
-    check(9, "Supplement Section S22 harmonic principle",
+    check(9, "Supplement: harmonic principle",
           "minimum principle" in supp_text.lower() or "harmonic" in supp_text.lower(),
           "Found minimum principle for harmonic functions in disk bound")
 
     # Check 10: Supplement Section S23 Cauchy integral estimate
-    check(10, "Supplement Section S23 Cauchy integral estimate",
+    check(10, "Supplement: Cauchy integral estimate",
           "cauchy's integral estimate" in supp_text.lower() or "cauchy integral" in supp_text.lower(),
           "Found Cauchy integral estimate terminology")
 
@@ -130,28 +131,28 @@ def run_audit_checks():
           "Verified cross-document section mapping in supplement preamble")
 
     # Check 16: Section S6 uncompleted sentence removal
-    check(16, "Section S6 uncompleted sentence removal",
+    check(16, "Supplement: uncompleted sentence removal",
           "the resulting order of the" not in supp_text,
           "Confirmed elimination of incomplete sentence artifact in S6")
 
     # Check 17: Section S11.2 stray word-duplicated 'and and' removal
-    check(17, "Section S11.2 stray 'and' removal",
+    check(17, "Supplement: stray 'and' removal",
           re.search(r"\band\s+and\b", supp_text) is None,
           "Confirmed clean syntax in Section S11.2")
 
     # Check 18: Section S14 identifier p1_endogenous_contraction_sensitivity
-    check(18, "Section S14 identifier accuracy",
+    check(18, "Supplement: Lean identifier accuracy",
           "endogenous" in supp_text.lower(),
           "Verified Section S14 calibration sensitivity terminology")
 
     # Check 19: Table S2 Lean declaration sync (count read from the regenerated receipt files)
     _N_DECL = len(json.loads((Path(__file__).resolve().parents[3] / "research_extension/current_manuscript_lean_20261008/named_declarations.json").read_text()))
-    check(19, "Table S2 Lean declaration sync",
+    check(19, "Claims register (tab:claims): Lean declaration sync",
           f"{_N_DECL:,}" in supp_text and "PublicationRevision*.lean" not in supp_text,
           f"Declaration count {_N_DECL:,} in sync; build-file names kept out of the supplement prose (29 Nov)")
 
     # Check 20: Table S24 notation table update
-    check(20, "Table S24 notation table update",
+    check(20, "Notation table (tab:notation) update",
           r"\Delta g'" in supp_text and r"\tau" in supp_text,
           "Updated notation table with execution parameters")
 
@@ -178,7 +179,7 @@ def run_audit_checks():
           "Proposition moved to the supplement (27 Nov) with its proof; main text points to it")
 
     # Check 25: Table S2 new upgrade rows present
-    check(25, "Table S2 new upgrade rows present",
+    check(25, "Claims register (tab:claims): upgrade rows present",
           "PublicationRevision16.lean" in supp_text and "PublicationRevision17.lean" in supp_text and "PublicationRevision18.lean" in supp_text,
           "Found Revision 16 and 17 rows in Supplement Table S2")
 
@@ -316,7 +317,7 @@ def run_audit_checks():
         "ho_stoll_joint_carry_reduction", "apc_margin_buffer_bounds",
     ]
     missing_lean = [nm for nm in expected_lean if f"theorem {nm}" not in rev_src or nm.replace("_", r"\_") not in supp_text]
-    check(45, "Lean 4 Revision 15-17 theorem parity with Supplement Table S2",
+    check(45, "Lean 4 Revision 15-17 theorem parity with the claims register (tab:claims)",
           len(missing_lean) == 0,
           f"Missing or unsynced theorems: {missing_lean}")
 
@@ -327,7 +328,7 @@ def run_audit_checks():
 
     # Check 47: Prop 7.11 Stackelberg vs simultaneous game, GLRT, and Conclusion reconciliation
     check(47, "Prop 7.11 Stackelberg/simultaneous framing, GLRT, and Conclusion reconciliation",
-          r"\frac{4 c_{\mathrm{d}} \delta_0}{n \varpi \mathcal{L}}" in supp_text and "Stackelberg" in main_text and r"simultaneous\_no\_pure\_ne" in supp_text,
+          r"\frac{4 c_{\mathrm{d}} \delta_0}{n \varpi \mathcal{L}}" in supp_text and "Stackelberg" in supp_text and r"simultaneous\_no\_pure\_ne" in supp_text,
           "Confirmed Option A Proposition 7.11 Stackelberg/simultaneous game framing and GLRT scaling")
 
     # Check 48: Supplement S18.2 Proof of Theorem n:irr (with w_i>=0, a>=0) and S23 population Toeplitz fix
@@ -336,7 +337,7 @@ def run_audit_checks():
           "Confirmed Theorem n:irr nonnegative hypotheses/proof and S23 Toeplitz fix in Online Supplement")
 
     # Check 49: Table S2 minimaxtags uniqueness note and Table S1 Gaussian-control H3 labeling
-    check(49, "Table S2 minimaxtags entry and Table S1 Gaussian-control H3 labeling",
+    check(49, "Claims register: minimaxtags entry; Gaussian-control H3 labeling",
           "minimax_partial_tags_strict_unique" in supp_text and r"Price only, $K=3$ (H3)$^\dagger$" in supp_text,
           "Confirmed Table S2 minimaxtags qualification and Table S1 Gaussian-control marker")
 
@@ -360,7 +361,7 @@ def run_audit_checks():
     missing_bib = [k for k in req_bib_keys if f"{{{k}}}" not in supp_text or k not in supp_text]
     table_s2_slice = supp_text[supp_text.find("Machine-checked steps"):supp_text.find(r"\end{longtable}", supp_text.find("Machine-checked steps"))]
     py_in_lean_col = bool(re.search(r"e4\_reduced\_form\.py", table_s2_slice))
-    check(53, "Supplement 8 bibliography entries cited & Table S2 Lean column free of Python scripts",
+    check(53, "Supplement 8 bibliography entries cited & claims register Lean column free of Python scripts",
           len(missing_bib) == 0 and not py_in_lean_col and "Securities and Exchange Commission, 2012" in main_text[:main_text.find(r"\section*{References}")],
           f"Missing bib keys: {missing_bib}; py in Lean col: {py_in_lean_col}")
 
@@ -372,7 +373,7 @@ def run_audit_checks():
     # Check 55: Extended Lean Revision 15 & 17 new theorem names synced with Table S2
     new_rev_thms = ("supervisor_effort_collapse_general", "simultaneous_no_pure_ne", "apc_stressed_lookback_floor", "class_removal_kernel_did")
     missing_new_lean = [nm for nm in new_rev_thms if f"theorem {nm}" not in rev_src or nm.replace("_", r"\_") not in supp_text]
-    check(55, "Round-3 new Lean 4 declarations (Rev 15/17) synced with Table S2",
+    check(55, "Round-3 new Lean 4 declarations (Rev 15/17) synced with the claims register (tab:claims)",
           len(missing_new_lean) == 0,
           f"Missing new Lean declarations: {missing_new_lean}")
 
@@ -528,7 +529,7 @@ def run_audit_checks():
     registered = [r for r in class_rows if "registered" in r[6]]
     n_class, n_class_pass = len(class_rows), sum(map(passed, class_rows))
     n_reg, n_reg_pass = len(registered), sum(map(passed, registered))
-    check(73, "Section 8.3 class-report counts match the empirical ledger",
+    check(73, "Class-report counts (Supplement Section sec:evidence) match the empirical ledger",
           all(rows) and ledger["E1"][4] == "Pass 8/8" and ledger["E17"][4] == "Pass 12/12"
           and "all $20$ CFTC markets of two samples ($8$ and $12$)" in main_text
           and f"Of the ${n_class}$ recorded class-report outcomes, ${n_class_pass}$ pass" in main_text
@@ -557,7 +558,7 @@ def run_audit_checks():
                  and all(ev_done["facts"].get(f["id"], {}).get("all_found") for f in downloadable)
                  and all(ev_done["sources"][k].get("sha256") for k in ev_spec["sources"])
                  and all(n in recorded or n in allowed for n in numbers))
-    check(74, "Section 8.3 episode facts match their recorded official sources",
+    check(74, "Episode facts (Supplement Section sec:evidence) match their recorded official sources",
           ev_ok, "evidence_sources_1202.json facts in the text; found in the downloaded documents "
           "(evidence_sources_verified.json); no unrecorded number in the episodes")
 
@@ -582,7 +583,7 @@ def run_audit_checks():
                      f"outputs, uncovered {len(tw_rep.get('uncovered', []))}")
     except Exception as exc:  # noqa: BLE001
         tw_detail = f"{type(exc).__name__}: {exc}"
-    check(75, "Taiwan numbers (main Section 8.2; Supplement Sections S16 and S19 with their tables) match the saved outputs",
+    check(75, "Taiwan numbers (main Section 8.2; Supplement Sections sec:evidence, app:barrier and sec:p1t) match the saved outputs",
           tw_ok, tw_detail)
 
     # Theorems 7.3 and 7.4: every deterministic value quoted in their numerical checks is certified by ball arithmetic
@@ -609,7 +610,7 @@ def run_audit_checks():
           and "illustrative parameters, not empirical estimates" in tech_text
           and r"Proposition~\ref{T-prop:aggregation}" in main_text,
           "Day-long companion printed as 0.0117; fold calibration labelled as illustrative; pointer in the main text")
-    check(78, "Fix 5: registered Table S2 beside post hoc Table T7 with the stationary-bootstrap run",
+    check(78, "Fix 5: registered injection table beside post hoc Table T7 with the stationary-bootstrap run",
           "Run 4: the registered archive, stationary bootstrap" in tech_text
           and "Stationary, mean 12" in tech_text and "Stationary, mean 60" in tech_text
           and "a stationary bootstrap of the same archive (run~4)" in supp_text

@@ -56,7 +56,8 @@ AUTHORS_CHECKED_1204 = True  # the first author's approval in the session of 5 D
 # other authors' own approval. Until each author has approved the exact version, the paper prints APPROVAL_PENDING
 # (panel16_1211_edits.json makes the replacement). Set APPROVAL_RECORDED to True, and drop that edit, only then.
 APPROVAL_RECORDED = False
-APPROVAL_PENDING = r"Each author's approval of the final version is to be recorded before submission."
+APPROVAL_PENDING = (r"Each author's approval of the final version, and the validation checks credited above, are to be "
+                    r"recorded before submission.")  # round 15, R6-2
 APPROVAL_OLD = r"All authors approved the final manuscript."
 APPROVAL_NEW = (r"All authors approved the manuscript of 3~December 2026; approval of the material of 4~December "
                 r"(AI declaration below) is pending.")

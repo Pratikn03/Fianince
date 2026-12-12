@@ -2633,3 +2633,37 @@ Edits in panel17_1212_edits.json; `src` says where each comes from.
 
 Not included: a regret calculation close to a textbook one; noisy labels and policy-dependent populations (see
 research_extension/paper1_uplift_1212/EXTENSIONS.md).
+
+## 12 December 2026, second pass: structure of the main text, longer Taiwan runs, GMX schedule (round15_1212.py)
+
+Applied after decision_revision.py to the named and the anonymous sources. The text that left the main text is in
+Online Supplement Section "The market evidence in full"; the number checks read it there.
+
+- Main text: the market evidence is one section of about two pages (Table 5 stays); Section 9 on the Lean files is a page
+  shorter; Theorems 6.1, 7.3 and 7.4 have a paragraph on the idea of the proof; a paragraph says which flow the positive
+  feedback describes and that no dataset here contains the object of the theory.
+- The fee result is Proposition 7.9, called by its name (the Bayes value of an experiment), with symbols of its own. In
+  the example a short price record is worth nothing: the break-even fee is 0.0040 up to 1e5 price responses, 0.0016 at
+  1e6, 0.0002 at 2.03e6 and zero from 2.34e6 on (validation/paper1/decision_revision/fee_curve.py).
+- Statements corrected: the primitives of the second example after Theorem 7.3; the near-instability sentence holds for
+  budget-matched pairs; the range on which the budget of Proposition T21.1 increases; the direction of a remark on weaker
+  tests; "near-parametric" for the pilot.
+- Taiwan (p1_dev_robustness_r15_1212.py, development data 2013-2016, post hoc, 999 resamples). Unfavorable: the data
+  reject the AR(2) form of the rule errors in every class (p = 0.001), so those results are a sensitivity check; the
+  ratio 2.2e3 now has the interval [1.1e3, 2.7e6]; with unrestricted three-lag rules the ratio with separate
+  alternatives has no exact counterpart, and against no feedback it is 506 [335, 746] and 388 [280, 533]; simulated
+  panels without feedback return about 390 against no feedback and about 1e6 with separate alternatives. Under AR(2)
+  errors the tagged panel carries about 45 nats [0.23, 56], not 0.22.
+- GMX (gmx_round15_1212.py, data/gmx_parameter_events.json, post hoc): the schedule agrees with two contract transactions
+  (29 May 14:10:40 and 7 June 13:12:14 UTC). The 50x limit was the interface's; the contract allowed about 100x. The
+  second transaction also changed price-impact parameters in six markets, so the basis coefficients do not isolate the
+  leverage change. Five of the 407 new addresses above 55x supply 70.3% of their volume. Standard errors by market are
+  printed beside those by day.
+- Lean: Paper1Decision.lean is compiled in CI with an axiom check; its five lemmas are in the Lean tables; the count of
+  cited declarations is 546; receipts of 12 December added.
+- Checks: Section 7.9, the matched comparison and the fee curve are checked in CI (check_print.py, fee_curve.py).
+- The list of unchecked material in the AI declaration names what was added or changed on and after this date.
+
+Left to the authors: approvals and the record of each validation check; reading the material of this date; AI tool
+versions; the archive deposit; whether Sections 7.6 to 7.8 leave the main text; one numbering across the documents.
+

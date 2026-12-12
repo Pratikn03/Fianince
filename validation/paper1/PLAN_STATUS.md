@@ -17,7 +17,7 @@ named in the row is missing. Work was done with AI tools; none of it is independ
 | 9 Adaptive, common signals | PARTIAL | Questions E and F of the same file | Estimation under drift; left to separate work |
 | 10 Tests | PARTIAL | 112 existing tests and the new checks run; recorded scientific failures kept (T5.1, T11.3) | Property-test folder and CI tiers of the plan |
 | 11 Human review | BLOCKED_EXTERNAL | A co-author's review of the 226-page version was worked through | Any review by a person outside the author list |
-| 12 Manuscript | PARTIAL | Section-by-section fixes; main text 36 pages | The plan's five-figure set |
+| 12 Manuscript | PARTIAL | Section-by-section fixes; main text 34 pages, with the market evidence in the supplement | The plan's five-figure set |
 | 13 Authorship, journal | REQUIRES_AUTHOR_APPROVAL | `docs/submission_package/JEDC/` (register, highlights, letter draft) | Each author's approval; the journal's guide (the page refuses automated access); AI tool versions |
 | 14 Release | NOT_STARTED | | Waits for phase 13 |
 | 15 Referees | NOT_APPLICABLE | | Only after an editorial decision |
@@ -25,8 +25,10 @@ named in the row is missing. Work was done with AI tools; none of it is independ
 ## Results that are unfavorable and are in the paper
 
 - The ratio of tag to price information, 4.7e5, needs a separate alternative for each record. Against one alternative
-  without feedback it is 216 [161, 300].
-- With AR(2) rule errors the ratio is 2.2e3 [1.1e3, 7.3e5]; with class-specific impacts it is 9.5e4 [4.3e4, 9.2e5].
+  without feedback it is 216 [157, 296].
+- With AR(2) rule errors the ratio is 2.2e3 [1.1e3, 2.7e6]; with class-specific impacts it is 9.5e4 [4.2e4, 6.2e5]
+  (999 resamples). The data reject the AR(2) form in every class. With unrestricted three-lag rules only the ratio
+  against no feedback is defined: 506 [335, 746], or 388 [280, 533] with class-specific impacts.
 - Panels in which flows move prices and never respond to them return about 40% of the estimated foreign response.
 - With class-specific impacts the sign of the effect of halting dealers is not determined.
 - GMX v2: with inference by market, the Wave 2 volume and basis coefficients are not significant (p = 0.105, 0.125), and the

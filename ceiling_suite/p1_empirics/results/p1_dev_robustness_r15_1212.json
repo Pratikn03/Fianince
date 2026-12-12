@@ -1,0 +1,8233 @@
+{
+ "spec": "Follow-up to p1_dev_robustness_1212.py: 999 resamples, and a check of the AR(2) form of the rule errors (post hoc,\nexploratory, not registered).",
+ "design": "Follow-up to p1_dev_robustness_1212.py: 999 resamples, and a check of the AR(2) form of the rule errors (post hoc,\nexploratory, not registered).\n\nWritten 12 December 2026, after every result it refers to was known. It answers round-15 findings on the Taiwan\ncalibration: intervals from 199 resamples (R2-8), the whole-panel information under AR(2) rule errors (R2-1), the\nmissing diagnostics of the AR(2) form (R2-3), and values that were saved but not printed (R2-4, R2-10, R2-11, R2-13).\n\nData: the TWSE responses of 2013-01-02 to 2016-12-30 only, read through P1T_RAW_DIR with the loader of\np1_dev_robustness_1212.py (load_prep). The script asserts that no file name in the directory and no panel date is later\nthan 2016-12-30. The validation and holdout periods and their outputs are not opened. p1_dev_robustness_1212.py,\np1m_core.py and p1t_executor.py are used unchanged.\n\nDESIGN. Fixed before the full run; the code was debugged on a simulated market (--smoke, another seed, no file). Every\nquantity listed is reported.\n\n1. INTERVALS (R2-8, R2-1). Baseline specification, exactly item 3 and item 4 of p1_dev_robustness_1212.py (its function\n   job_boot): stationary date-block resamples with mean block 20, the same dates for every equation, parameters\n   re-estimated and every alternative re-optimized in each resample, each AR(2) rule at its own global minimum, the\n   tagged record's moments and the residual covariance held at the full sample. Only B (999 for 199) and the seed\n   (20261215 for 20261212) differ. All alternatives, common and class-specific impact, white and AR(2) errors. Whole-panel\n   information = rows of the price equation x rate per stock-day. Pinsker bound = min(1, sqrt(nats / 2)). To show what\n   999 resamples leave undetermined, each interval end carries a 95% Monte Carlo band from the order statistics of the\n   draws (binomial ranks).\n\n2. THE AR(2) FORM (R2-3). Per class, within-stock demeaned, on the rows where all lags exist:\n     U  u_t on u_{t-1}, u_{t-2}, u_{t-3}, x_{t-1}, x_{t-2}, x_{t-3}  (six free coefficients);\n     R  the rule u_t = r u_{t-1} + w x_{t-1} + eta_t with AR(2) eta (four parameters), which is U under two restrictions.\n   Statistic LR = n log(SSR_R / SSR_U), SSR_R at the global minimum.\n   Null imposed by recentring the dependent variable: y0 = y - X (b_U - b_R), so that least squares of y0 on X in the\n   full sample returns exactly b_R and leaves the residuals of U. Whole dates of (y0, X) are resampled (mean block 20,\n   B = 999, the index draws of item 1) and LR is recomputed with both models refitted; R is started at both minima of the\n   sample, at its full-sample fit and at four fixed points. p = (1 + #{LR* >= LR}) / (B + 1). Regressors are resampled as observed: the\n   bootstrap does not regenerate the flows recursively. The same with mean block 60 (seed 20261216).\n   Residual autocorrelations at lags 1 to 5 of the rule without error dynamics, of R and of U, pooled over stocks, with\n   95% intervals over the same resamples (residuals held at the full-sample fit).\n   Breusch-Godfrey type test: the residual on its own lags 1..q and on the derivatives of the fitted model with respect to\n   its parameters (Gauss-Newton form; for U its six regressors), with stock fixed effects; q = 5, and q = 2 as in the check\n   of 6 December. Wald statistic of the q coefficients with their date-block bootstrap covariance; the null is imposed\n   by recentring the bootstrap coefficients at the full-sample estimate. p as above. Blocks 20 and 60.\n\n3. THE RATIO WITH THE UNRESTRICTED RULE (R2-3). Under U the response of class c to x is the transfer function\n   C_c(L) / B_c(L), with B_c = 1 - b1 L - b2 L^2 - b3 L^3 and C_c = c1 + c2 L + c3 L^2, and the non-feedback flow is\n   e / B_c(L). There is then no single memory r_c. What stays defined is the divergence from this economy to the same\n   alternatives as before (one GEOMETRIC memory R for all classes, free weights; or no feedback), with impacts, a_j and the\n   law of non-feedback flow unchanged: SEP, TAGCLOSE, PRICECLOSE, NOFB and WORST as defined in p1_dev_robustness_1212.py.\n   MEANW and MEANH need the r_c and are not defined. Two facts fixed in advance for the reading: (i) this SEP also counts\n   the departure of each class's kernel from a geometric one, so it is not only about differences between the classes;\n   (ii) if the alternative may have any common kernel, the price rate is zero (prices depend on the aggregate kernel\n   only), so the ratio has no finite value and only the geometric alternatives give a number. Reported with the intervals\n   of item 1, and with the smallest root modulus of the loop.\n   Added after the first full run: OWN, the tag rate to the closest economy in which every class has its OWN geometric\n   memory R_c and weight W_c (point value; Nelder-Mead from 12 starts). It splits the tag rate of SEP: the part that\n   remains under OWN is departure from a geometric kernel and not a difference between class memories. (Under the rules\n   of Table 5, white or AR(2) errors, OWN is zero by construction.)\n\n4. SAVED VALUES (R2-4, R2-11, R2-13, R2-10), read from existing development outputs and copied here with their paths; no\n   new computation. R2-10 also gets the interval of sum_j a_j from the resamples of item 1.\n\nRuns: two full runs with the same seeds. The second added OWN to item 3 and nothing else; every number of the first\nrun was reproduced (compared field by field).\n\nUsage:\n  P1T_RAW_DIR=/path/to/P1T_raw_dev_2013_2016 python p1_dev_robustness_r15_1212.py        # writes results once\n  python p1_dev_robustness_r15_1212.py --smoke                                           # simulated market, no file\n",
+ "status": "post hoc, exploratory, not registered",
+ "computed_utc": "2026-12-12T17:50:14.162494+00:00",
+ "files_checked": 2060,
+ "period": [
+  "20130102",
+  "20161230"
+ ],
+ "B": 999,
+ "seed": 20261215,
+ "seed_block60": 20261216,
+ "mean_block": 20,
+ "source_sha256": {
+  "p1t_executor.py": "7dbadc5effe9a752d5430f446dd944e21081fd6da43a1aa1df049b38b06d0d7b",
+  "p1m_core.py": "e5bcc2f74dfbfb87c6e62fc889eb8faa8842b03100e81b68ed1502333fca26b6",
+  "p1_dev_robustness_1212.py": "74ede642c4f8f4d1f17f9fc51e661668ed0936af265055e93f3d48cd6f82b09d",
+  "p1_dev_robustness_r15_1212.py": "b2f06aeaa3ae1fa9478db0759dcb3d8a7dc0dcdde912ce17900b20259dacaa1f"
+ },
+ "check_unrestricted_code_at_ar2_parameters": {
+  "common": {
+   "SEP": 2.6645352591003757e-15,
+   "TAGCLOSE": 2.220446049250313e-16,
+   "PRICECLOSE": 4.056754931980322e-13,
+   "NOFB": 2.220446049250313e-16,
+   "WORST": 2.220446049250313e-16
+  },
+  "class": {
+   "SEP": 3.441691376337985e-14,
+   "TAGCLOSE": 8.881784197001252e-16,
+   "PRICECLOSE": 7.263079027097774e-13,
+   "NOFB": 0.0,
+   "WORST": 0.0
+  }
+ },
+ "check_points_against_p1_dev_robustness_1212": {
+  "common": {
+   "SEP": 0.0,
+   "TAGCLOSE": 0.0,
+   "PRICECLOSE": 0.0,
+   "NOFB": 0.0,
+   "WORST": 0.0
+  },
+  "class": {
+   "SEP": 0.0,
+   "TAGCLOSE": 0.0,
+   "PRICECLOSE": 0.0,
+   "NOFB": 0.0,
+   "WORST": 0.0
+  },
+  "common_ar2": {
+   "SEP": 0.0,
+   "TAGCLOSE": 0.0,
+   "PRICECLOSE": 0.0,
+   "NOFB": 0.0,
+   "WORST": 0.0
+  },
+  "class_ar2": {
+   "SEP": 0.0,
+   "TAGCLOSE": 0.0,
+   "PRICECLOSE": 0.0,
+   "NOFB": 0.0,
+   "WORST": 0.0
+  }
+ },
+ "intervals_B999": {
+  "rows_price_equation": 269967,
+  "resamples_used": 999,
+  "common": {
+   "rates": {
+    "SEP": {
+     "price": {
+      "est": 1.6584792118909474e-12,
+      "ci95": [
+       1.080576685524126e-14,
+       1.0347839391205658e-11
+      ],
+      "median": 1.1960906526735156e-12,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       5.320037135178614e-15,
+       1.5479786816502192e-14
+      ],
+      "mc_band_upper_end": [
+       9.48155903697627e-12,
+       1.1710378733114749e-11
+      ]
+     },
+     "tags": {
+      "est": 7.925192244146589e-07,
+      "ci95": [
+       1.7675228411611656e-07,
+       2.0835364127125444e-06
+      ],
+      "median": 8.043044430047427e-07,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.2842658506356103e-07,
+       1.9904766169424187e-07
+      ],
+      "mc_band_upper_end": [
+       1.982027146385165e-06,
+       2.2412409552774806e-06
+      ]
+     },
+     "ratio": {
+      "est": 477859.0040396422,
+      "ci95": [
+       184862.58686213542,
+       28456680.538003065
+      ],
+      "median": 580353.5404756615,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       174154.48404883014,
+       195950.37322264074
+      ],
+      "mc_band_upper_end": [
+       23764031.618315883,
+       48182675.33874219
+      ]
+     },
+     "panel_nats_price": {
+      "est": 4.477346573965634e-07,
+      "ci95": [
+       2.9172004606089172e-09,
+       2.7935751569256176e-06
+      ],
+      "median": 3.2290500523031097e-07,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.436234465272765e-09,
+       4.179031607490647e-09
+      ],
+      "mc_band_upper_end": [
+       2.5597080485353725e-06,
+       3.1614158154427892e-06
+      ],
+      "pinsker_bound_est": 0.0004731462022443821,
+      "pinsker_bound_ci95": [
+       3.819162513306364e-05,
+       0.0011818576811371193
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 0.21395403745755223,
+      "ci95": [
+       0.04771728388597564,
+       0.5624860747307674
+      ],
+      "median": 0.21713565756466138,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.03467093988985438,
+       0.0537363000846094
+      ],
+      "mc_band_upper_end": [
+       0.5350819226281639,
+       0.6050610969733956
+      ],
+      "pinsker_bound_est": 0.3270734148914829,
+      "pinsker_bound_ci95": [
+       0.154462428904209,
+       0.5303235214144133
+      ]
+     }
+    },
+    "TAGCLOSE": {
+     "price": {
+      "est": 1.4716267310516094e-10,
+      "ci95": [
+       4.900889200729874e-13,
+       1.0650959598783463e-09
+      ],
+      "median": 1.6315229375136062e-10,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       3.0579510946768444e-13,
+       1.2824318340430423e-12
+      ],
+      "mc_band_upper_end": [
+       8.722017269354197e-10,
+       1.2902541382791777e-09
+      ]
+     },
+     "tags": {
+      "est": 7.925192244155263e-07,
+      "ci95": [
+       1.7675228411607318e-07,
+       2.0835364127117635e-06
+      ],
+      "median": 8.04304443003008e-07,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.2842658506269367e-07,
+       1.9904766169424187e-07
+      ],
+      "mc_band_upper_end": [
+       1.982027146385165e-06,
+       2.2412409552774806e-06
+      ]
+     },
+     "ratio": {
+      "est": 5385.327730824787,
+      "ci95": [
+       860.1929157173869,
+       679695.256864178
+      ],
+      "median": 5185.757547852034,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       656.3364967314691,
+       945.7256134868048
+      ],
+      "mc_band_upper_end": [
+       401346.7164420096,
+       1428810.9900838404
+      ]
+     },
+     "panel_nats_price": {
+      "est": 3.972906537018099e-05,
+      "ci95": [
+       1.323078354853442e-07,
+       0.0002875407610004775
+      ],
+      "median": 4.404573528717357e-05,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       8.255458831766237e-08,
+       3.46214274941098e-07
+      ],
+      "mc_band_upper_end": [
+       0.00023546568361557446,
+       0.00034832603894881475
+      ],
+      "pinsker_bound_est": 0.004456964514677057,
+      "pinsker_bound_ci95": [
+       0.0002572040391258895,
+       0.011990428703771969
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 0.21395403745778638,
+      "ci95": [
+       0.047717283885963926,
+       0.5624860747305567
+      ],
+      "median": 0.21713565756419306,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.03467093988962022,
+       0.0537363000846094
+      ],
+      "mc_band_upper_end": [
+       0.5350819226281639,
+       0.6050610969733956
+      ],
+      "pinsker_bound_est": 0.32707341489166186,
+      "pinsker_bound_ci95": [
+       0.15446242890419004,
+       0.5303235214143139
+      ]
+     }
+    },
+    "PRICECLOSE": {
+     "price": {
+      "est": 1.658479211891025e-12,
+      "ci95": [
+       1.0805766855233586e-14,
+       1.0347839391204972e-11
+      ],
+      "median": 1.1960906526735156e-12,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       5.3200371351764935e-15,
+       1.5479786816482098e-14
+      ],
+      "mc_band_upper_end": [
+       9.48155903697627e-12,
+       1.1710378733114684e-11
+      ]
+     },
+     "tags": {
+      "est": 8.42478287832113e-07,
+      "ci95": [
+       1.8324689287627962e-07,
+       2.3439152159347283e-06
+      ],
+      "median": 8.767272927185862e-07,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.4398590933092925e-07,
+       2.1648162900310408e-07
+      ],
+      "mc_band_upper_end": [
+       2.196036058467292e-06,
+       2.4888900176179077e-06
+      ]
+     },
+     "ratio": {
+      "est": 507982.42256621685,
+      "ci95": [
+       206790.03782149445,
+       28818062.93853892
+      ],
+      "median": 650116.7306832668,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       195462.64357839152,
+       217694.68454400857
+      ],
+      "mc_band_upper_end": [
+       23764386.523380008,
+       48853465.33917142
+      ]
+     },
+     "panel_nats_price": {
+      "est": 4.477346573965843e-07,
+      "ci95": [
+       2.917200460606845e-09,
+       2.7935751569254325e-06
+      ],
+      "median": 3.2290500523031097e-07,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.4362344652721925e-09,
+       4.179031607485223e-09
+      ],
+      "mc_band_upper_end": [
+       2.5597080485353725e-06,
+       3.161415815442772e-06
+      ],
+      "pinsker_bound_est": 0.00047314620224439313,
+      "pinsker_bound_ci95": [
+       3.819162513305008e-05,
+       0.0011818576811370802
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 0.22744133593117205,
+      "ci95": [
+       0.04947061392913058,
+       0.6327797591002509
+      ],
+      "median": 0.23668743703335857,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.038871443984342974,
+       0.058442895937081
+      ],
+      "mc_band_upper_end": [
+       0.5928572665962394,
+       0.6719181713862536
+      ],
+      "pinsker_bound_est": 0.3372249515762231,
+      "pinsker_bound_ci95": [
+       0.15727462276084242,
+       0.5624854483007764
+      ]
+     }
+    },
+    "MEANW": {
+     "price": {
+      "est": 8.73198304576094e-11,
+      "ci95": [
+       4.222660597755515e-13,
+       5.024072922668392e-10
+      ],
+      "median": 6.169494492972378e-11,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.3607519615236922e-13,
+       6.532530312264692e-13
+      ],
+      "mc_band_upper_end": [
+       4.424541623460257e-10,
+       5.517719429482115e-10
+      ]
+     },
+     "tags": {
+      "est": 1.3679697976781355e-05,
+      "ci95": [
+       3.2434716849993885e-06,
+       3.629662036598889e-05
+      ],
+      "median": 1.4514762099194709e-05,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       2.728682673752182e-06,
+       3.8521955021105295e-06
+      ],
+      "mc_band_upper_end": [
+       3.417828628557787e-05,
+       3.878330511191807e-05
+      ]
+     },
+     "ratio": {
+      "est": 156661.98508507584,
+      "ci95": [
+       66400.52998040906,
+       15845798.59642847
+      ],
+      "median": 203396.586146626,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       62743.97550524761,
+       70185.81802331438
+      ],
+      "mc_band_upper_end": [
+       10294223.675817978,
+       51650552.46352829
+      ]
+     },
+     "panel_nats_price": {
+      "est": 2.357347266914944e-05,
+      "ci95": [
+       1.1399790135942632e-07,
+       0.00013563338947140176
+      ],
+      "median": 1.665559919784274e-05,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       3.6735812479666663e-08,
+       1.763567610811162e-07
+      ],
+      "mc_band_upper_end": [
+       0.00011944802284606952,
+       0.00014896021612189982
+      ],
+      "pinsker_bound_est": 0.003433181663497392,
+      "pinsker_bound_ci95": [
+       0.0002387445301566366,
+       0.008235089236656813
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 3.693067023697732,
+      "ci95": [
+       0.8756303203842299,
+       9.798889710344923
+      ],
+      "median": 3.9185067796332977,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.7366542753848554,
+       1.0399656631182732
+      ],
+      "mc_band_upper_end": [
+       9.227009413658601,
+       10.470212531149185
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       0.6616760235886706,
+       1.0
+      ]
+     }
+    },
+    "MEANH": {
+     "price": {
+      "est": 8.809264394826772e-12,
+      "ci95": [
+       4.444256062414222e-14,
+       5.0901445225784144e-11
+      ],
+      "median": 6.166018422369859e-12,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       2.5852450921827146e-14,
+       6.82114647548263e-14
+      ],
+      "mc_band_upper_end": [
+       4.612156563661202e-11,
+       5.6636095104275343e-11
+      ]
+     },
+     "tags": {
+      "est": 8.937680852864199e-07,
+      "ci95": [
+       1.8904382268437533e-07,
+       2.546533932616928e-06
+      ],
+      "median": 9.347754763369687e-07,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.5014478725507846e-07,
+       2.265819545183012e-07
+      ],
+      "mc_band_upper_end": [
+       2.3860653751411193e-06,
+       2.722167833714949e-06
+      ]
+     },
+     "ratio": {
+      "est": 101457.74326075216,
+      "ci95": [
+       44935.92186772058,
+       8165456.809269597
+      ],
+      "median": 131788.5449070451,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       42619.13601228547,
+       46177.84947635188
+      ],
+      "mc_band_upper_end": [
+       5586831.507797929,
+       12754875.048561445
+      ]
+     },
+     "panel_nats_price": {
+      "est": 2.3782106808781993e-06,
+      "ci95": [
+       1.1998024764017803e-08,
+       1.3741710463269268e-05
+      ],
+      "median": 1.6646214954319238e-06,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       6.979308618012909e-09,
+       1.8414844505466193e-08
+      ],
+      "mc_band_upper_end": [
+       1.2451300710219237e-05,
+       1.5289876687015903e-05
+      ],
+      "pinsker_bound_est": 0.0010904610678236521,
+      "pinsker_bound_ci95": [
+       7.745329161506889e-05,
+       0.0026212316249493548
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 0.24128788868051892,
+      "ci95": [
+       0.05103559367863276,
+       0.6874801261867941
+      ],
+      "median": 0.2523585310202624,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.040534137780891766,
+       0.06116965051544222
+      ],
+      "mc_band_upper_end": [
+       0.6441589111307225,
+       0.7348954835645236
+      ],
+      "pinsker_bound_est": 0.3473383715345304,
+      "pinsker_bound_ci95": [
+       0.15974290857285772,
+       0.5862934956942615
+      ]
+     }
+    },
+    "NOFB": {
+     "price": {
+      "est": 2.5958122489579353e-05,
+      "ci95": [
+       1.8086172366389048e-05,
+       3.8442515680562734e-05
+      ],
+      "median": 2.601779233116443e-05,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.75917926873389e-05,
+       1.856180971461375e-05
+      ],
+      "mc_band_upper_end": [
+       3.694405544810839e-05,
+       3.997761253369034e-05
+      ]
+     },
+     "tags": {
+      "est": 0.005602579153496429,
+      "ci95": [
+       0.004392345295391554,
+       0.006925427126185457
+      ],
+      "median": 0.005626241587790777,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.004260002532602251,
+       0.00454234074345431
+      ],
+      "mc_band_upper_end": [
+       0.006838041119676938,
+       0.00701253642201516
+      ]
+     },
+     "ratio": {
+      "est": 215.83144758429785,
+      "ci95": [
+       156.9171236698482,
+       296.1072533473657
+      ],
+      "median": 216.80144285235096,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       152.0052521936672,
+       161.03839289605415
+      ],
+      "mc_band_upper_end": [
+       289.81516896256807,
+       309.7440559442627
+      ]
+     },
+     "panel_nats_price": {
+      "est": 7.007836454144269,
+      "ci95": [
+       4.882669695236952,
+       10.378210630734479
+      ],
+      "median": 7.023945342267467,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       4.749203496422821,
+       5.01107608322513
+      ],
+      "mc_band_upper_end": [
+       9.973675817159478,
+       10.792636122882781
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 1512.5114863319704,
+      "ci95": [
+       1185.7882823609716,
+       1869.6367849749092
+      ],
+      "median": 1518.8995627311126,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1150.060103719032,
+       1226.2821034881297
+      ],
+      "mc_band_upper_end": [
+       1846.045446955824,
+       1893.1534202421665
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "WORST": {
+     "price": {
+      "est": 0.0015666481899417057,
+      "ci95": [
+       0.0015108760602495041,
+       0.00161612303625622
+      ],
+      "median": 0.0015653017128301832,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.001499400862492778,
+       0.0015165471968689329
+      ],
+      "mc_band_upper_end": [
+       0.0016121772354902061,
+       0.001620378484665175
+      ]
+     },
+     "tags": {
+      "est": 0.13212232639459612,
+      "ci95": [
+       0.09358449198440977,
+       0.1858835345551298
+      ],
+      "median": 0.13299150960370942,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.09066772007015822,
+       0.0945554812155856
+      ],
+      "mc_band_upper_end": [
+       0.18046136537615703,
+       0.19338630866161227
+      ]
+     },
+     "ratio": {
+      "est": 84.33439443702567,
+      "ci95": [
+       59.51783114096952,
+       118.42746180457242
+      ],
+      "median": 84.74092946426383,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       57.21336868714654,
+       60.83023815498904
+      ],
+      "mc_band_upper_end": [
+       115.10323408480403,
+       124.44110963393705
+      ]
+     },
+     "panel_nats_price": {
+      "est": 422.9433118939925,
+      "ci95": [
+       407.8866773573779,
+       436.2998877289829
+      ],
+      "median": 422.5798075076261,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       404.7887526445878,
+       409.4176970971152
+      ],
+      "mc_band_upper_end": [
+       435.2346517335845,
+       437.4487183696033
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 35668.66808976993,
+      "ci95": [
+       25264.724547555154,
+       50182.420173244725
+      ],
+      "median": 35903.318873184624,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       24477.292384180404,
+       25526.859597328
+      ],
+      "mc_band_upper_end": [
+       48718.613426504984,
+       52207.92159044948
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "U": {
+    "est": 0.0016579183221078668,
+    "ci95": [
+     0.0014002897900211467,
+     0.0019923698602918477
+    ],
+    "median": 0.0016495961410831247,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.001384238436922717,
+     0.0014095122996367212
+    ],
+    "mc_band_upper_end": [
+     0.001969156785512141,
+     0.00205710491006693
+    ]
+   },
+   "H_Foreign": {
+    "est": 0.0013659570662039899,
+    "ci95": [
+     0.0011641128781278414,
+     0.001630415542503973
+    ],
+    "median": 0.0013618992348342937,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.001149087848748292,
+     0.001174480151592874
+    ],
+    "mc_band_upper_end": [
+     0.0016012535882628852,
+     0.0016733397885203651
+    ],
+    "share_below_zero": 0.0
+   },
+   "r_Foreign": {
+    "est": 0.34862543880338626,
+    "ci95": [
+     0.31473242433463267,
+     0.3822329336158963
+    ],
+    "median": 0.3493709869533185,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.31159831938565635,
+     0.3182253602822195
+    ],
+    "mc_band_upper_end": [
+     0.3792410350974065,
+     0.384706721616608
+    ]
+   },
+   "w_Foreign": {
+    "est": 0.23751536734658632,
+    "ci95": [
+     0.20554570011594647,
+     0.2686427812712759
+    ],
+    "median": 0.2376376567953738,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.20348061238133516,
+     0.20748167480098742
+    ],
+    "mc_band_upper_end": [
+     0.26575189629016244,
+     0.2716300356889643
+    ]
+   },
+   "H_Trust": {
+    "est": 0.0004185429879455052,
+    "ci95": [
+     0.00033136135588590675,
+     0.0005325433015192798
+    ],
+    "median": 0.0004177378846093827,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.00032395688288733873,
+     0.00033691988074806067
+    ],
+    "mc_band_upper_end": [
+     0.0005219163794348782,
+     0.0005442071900442903
+    ],
+    "share_below_zero": 0.0
+   },
+   "r_Trust": {
+    "est": 0.4137009748866382,
+    "ci95": [
+     0.3948424313990363,
+     0.43200644562837737
+    ],
+    "median": 0.41354372395740824,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.39311132002938937,
+     0.39583278119048965
+    ],
+    "mc_band_upper_end": [
+     0.430767540655964,
+     0.43459128431513633
+    ]
+   },
+   "w_Trust": {
+    "est": 0.06550630660452432,
+    "ci95": [
+     0.056101903818724284,
+     0.07586689437532805
+    ],
+    "median": 0.06537364091833052,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.05515266197126351,
+     0.056663785724606806
+    ],
+    "mc_band_upper_end": [
+     0.07508936120339188,
+     0.07761009659902368
+    ]
+   },
+   "H_Dealers": {
+    "est": -0.00012658173204162823,
+    "ci95": [
+     -0.00018049063992320693,
+     -8.517967164482063e-05
+    ],
+    "median": -0.00012636151952101965,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     -0.00018667742645271418,
+     -0.00017339732942129495
+    ],
+    "mc_band_upper_end": [
+     -8.792173404552377e-05,
+     -8.014742676380724e-05
+    ],
+    "share_below_zero": 1.0
+   },
+   "r_Dealers": {
+    "est": 0.33449449796015107,
+    "ci95": [
+     0.23820221121837848,
+     0.4225981489790842
+    ],
+    "median": 0.3344551836158489,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.22958806975430235,
+     0.2423521871945498
+    ],
+    "mc_band_upper_end": [
+     0.4147634876587972,
+     0.4345689076505437
+    ]
+   },
+   "w_Dealers": {
+    "est": -0.022487778526847642,
+    "ci95": [
+     -0.02755500173915686,
+     -0.017552402373229296
+    ],
+    "median": -0.02238365028933182,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     -0.02789883777297607,
+     -0.02728146767167479
+    ],
+    "mc_band_upper_end": [
+     -0.017858305872877057,
+     -0.016929203022793535
+    ]
+   }
+  },
+  "class": {
+   "rates": {
+    "SEP": {
+     "price": {
+      "est": 8.299754559284697e-12,
+      "ci95": [
+       3.34659959529215e-13,
+       5.003364501107015e-11
+      ],
+      "median": 8.230040746555169e-12,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.406552588867558e-13,
+       4.5350600848970947e-13
+      ],
+      "mc_band_upper_end": [
+       4.3308686775511184e-11,
+       5.3436006020960944e-11
+      ]
+     },
+     "tags": {
+      "est": 7.925192244146589e-07,
+      "ci95": [
+       1.7675228411611656e-07,
+       2.0835364127125444e-06
+      ],
+      "median": 8.043044430047427e-07,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.2842658506356103e-07,
+       1.9904766169424187e-07
+      ],
+      "mc_band_upper_end": [
+       1.982027146385165e-06,
+       2.2412409552774806e-06
+      ]
+     },
+     "ratio": {
+      "est": 95487.067569738,
+      "ci95": [
+       42388.97253960606,
+       623302.2980213647
+      ],
+      "median": 96649.32208910953,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       39815.9640441449,
+       43249.51543054762
+      ],
+      "mc_band_upper_end": [
+       523215.61027226306,
+       781027.7075520216
+      ]
+     },
+     "panel_nats_price": {
+      "est": 2.240659839106412e-06,
+      "ci95": [
+       9.034714529422358e-08,
+       1.3507433042703575e-05
+      ],
+      "median": 2.221839410225259e-06,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       3.79722782758808e-08,
+       1.224316565939414e-07
+      ],
+      "mc_band_upper_end": [
+       1.1691916242724428e-05,
+       1.4425958237460763e-05
+      ],
+      "pinsker_bound_est": 0.0010584563852862364,
+      "pinsker_bound_ci95": [
+       0.0002125407552614599,
+       0.0025987913577953476
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 0.21395403745755223,
+      "ci95": [
+       0.04771728388597564,
+       0.5624860747307674
+      ],
+      "median": 0.21713565756466138,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.03467093988985438,
+       0.0537363000846094
+      ],
+      "mc_band_upper_end": [
+       0.5350819226281639,
+       0.6050610969733956
+      ],
+      "pinsker_bound_est": 0.3270734148914829,
+      "pinsker_bound_ci95": [
+       0.154462428904209,
+       0.5303235214144133
+      ]
+     }
+    },
+    "TAGCLOSE": {
+     "price": {
+      "est": 3.5573874468702944e-10,
+      "ci95": [
+       2.418562751511617e-11,
+       1.2511287779645976e-09
+      ],
+      "median": 3.108914699308731e-10,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.68562438199294e-11,
+       3.768179350627691e-11
+      ],
+      "mc_band_upper_end": [
+       1.147766719801794e-09,
+       1.378984508908788e-09
+      ]
+     },
+     "tags": {
+      "est": 7.925192244155263e-07,
+      "ci95": [
+       1.7675228411607318e-07,
+       2.0835364127117635e-06
+      ],
+      "median": 8.04304443003008e-07,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.2842658506269367e-07,
+       1.9904766169424187e-07
+      ],
+      "mc_band_upper_end": [
+       1.982027146385165e-06,
+       2.2412409552774806e-06
+      ]
+     },
+     "ratio": {
+      "est": 2227.812506373929,
+      "ci95": [
+       1098.2197752987786,
+       14982.040426560949
+      ],
+      "median": 2438.097997527332,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1024.3295843333954,
+       1145.0132647734802
+      ],
+      "mc_band_upper_end": [
+       10845.476091305985,
+       25584.060429753896
+      ]
+     },
+     "panel_nats_price": {
+      "est": 9.603772168692328e-05,
+      "ci95": [
+       6.529321303373367e-06,
+       0.00033776348280076853
+      ],
+      "median": 8.393043746282802e-05,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       4.55062957533488e-06,
+       1.0172840747509059e-05
+      ],
+      "mc_band_upper_end": [
+       0.0003098591380447309,
+       0.0003722803109165788
+      ],
+      "pinsker_bound_est": 0.00692956426072099,
+      "pinsker_bound_ci95": [
+       0.0018068371956783166,
+       0.01299545079635117
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 0.21395403745778638,
+      "ci95": [
+       0.047717283885963926,
+       0.5624860747305567
+      ],
+      "median": 0.21713565756419306,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.03467093988962022,
+       0.0537363000846094
+      ],
+      "mc_band_upper_end": [
+       0.5350819226281639,
+       0.6050610969733956
+      ],
+      "pinsker_bound_est": 0.32707341489166186,
+      "pinsker_bound_ci95": [
+       0.15446242890419004,
+       0.5303235214143139
+      ]
+     }
+    },
+    "PRICECLOSE": {
+     "price": {
+      "est": 8.299754559284697e-12,
+      "ci95": [
+       3.3465995952936484e-13,
+       5.00336450110701e-11
+      ],
+      "median": 8.230040746555169e-12,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.406552588867558e-13,
+       4.5350600848965777e-13
+      ],
+      "mc_band_upper_end": [
+       4.330868677551113e-11,
+       5.34360060209603e-11
+      ]
+     },
+     "tags": {
+      "est": 8.391085213627775e-07,
+      "ci95": [
+       1.8389858434039731e-07,
+       2.249433129958895e-06
+      ],
+      "median": 8.506791951100323e-07,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.343607903920782e-07,
+       2.1647981226016744e-07
+      ],
+      "mc_band_upper_end": [
+       2.165409735058535e-06,
+       2.3973612228020066e-06
+      ]
+     },
+     "ratio": {
+      "est": 101100.401869606,
+      "ci95": [
+       44618.98361238157,
+       661197.6511985733
+      ],
+      "median": 102709.12639774039,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       42402.60872225291,
+       46825.26415412879
+      ],
+      "mc_band_upper_end": [
+       536619.7198914308,
+       848154.2406411958
+      ]
+     },
+     "panel_nats_price": {
+      "est": 2.240659839106412e-06,
+      "ci95": [
+       9.034714529426405e-08,
+       1.3507433042703562e-05
+      ],
+      "median": 2.221839410225259e-06,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       3.79722782758808e-08,
+       1.2243165659392745e-07
+      ],
+      "mc_band_upper_end": [
+       1.1691916242724414e-05,
+       1.4425958237460588e-05
+      ],
+      "pinsker_bound_est": 0.0010584563852862364,
+      "pinsker_bound_ci95": [
+       0.0002125407552615075,
+       0.0025987913577953463
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 0.22653161018674495,
+      "ci95": [
+       0.04964654911862404,
+       0.607272713795613
+      ],
+      "median": 0.2296553102662701,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.03627297949977818,
+       0.058442405476440626
+      ],
+      "mc_band_upper_end": [
+       0.5845891699445475,
+       0.6472084172361894
+      ],
+      "pinsker_bound_est": 0.33654985528651243,
+      "pinsker_bound_ci95": [
+       0.15755403695022233,
+       0.5510320833652125
+      ]
+     }
+    },
+    "MEANW": {
+     "price": {
+      "est": 4.839556989323689e-10,
+      "ci95": [
+       2.0357205055347253e-11,
+       2.7313155893240185e-09
+      ],
+      "median": 4.827945172746656e-10,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       8.756863278225502e-12,
+       2.722264132385428e-11
+      ],
+      "mc_band_upper_end": [
+       2.5096599122320753e-09,
+       3.140120208784643e-09
+      ]
+     },
+     "tags": {
+      "est": 1.4482930573685507e-05,
+      "ci95": [
+       3.188568755710429e-06,
+       3.962783758305987e-05
+      ],
+      "median": 1.4836418972728749e-05,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       2.4257888661706473e-06,
+       3.790470553372352e-06
+      ],
+      "mc_band_upper_end": [
+       3.6831855863535615e-05,
+       4.202397254447418e-05
+      ]
+     },
+     "ratio": {
+      "est": 29926.14945052945,
+      "ci95": [
+       13660.48020617665,
+       196234.8190507333
+      ],
+      "median": 30461.74850512485,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       12999.544740626057,
+       14242.977681905706
+      ],
+      "mc_band_upper_end": [
+       165728.3916297409,
+       272447.75790224853
+      ]
+     },
+     "panel_nats_price": {
+      "est": 0.00013065206817367483,
+      "ci95": [
+       5.495773577176933e-06,
+       0.0007373650757030373
+      ],
+      "median": 0.00013033858744508964,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       2.364064108632704e-06,
+       7.349214810276969e-06
+      ],
+      "mc_band_upper_end": [
+       0.0006775253575255567,
+       0.0008477288324049637
+      ],
+      "pinsker_bound_est": 0.008082452232264501,
+      "pinsker_bound_ci95": [
+       0.0016576751155122243,
+       0.019201107724595438
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 3.909913318186155,
+      "ci95": [
+       0.8608083412728774,
+       10.698208428785922
+      ],
+      "median": 4.005343520810662,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.6548829428334911,
+       1.0233019638822738
+      ],
+      "mc_band_upper_end": [
+       9.94338563191112,
+       11.345085795914061
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       0.6560519572689641,
+       1.0
+      ]
+     }
+    },
+    "MEANH": {
+     "price": {
+      "est": 4.792478527870474e-11,
+      "ci95": [
+       1.9337146212220873e-12,
+       2.749000649532981e-10
+      ],
+      "median": 4.7729928550886303e-11,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       8.398741062847164e-13,
+       2.6340155420900846e-12
+      ],
+      "mc_band_upper_end": [
+       2.519326155222619e-10,
+       3.077366546355963e-10
+      ]
+     },
+     "tags": {
+      "est": 8.350633341732208e-07,
+      "ci95": [
+       1.8612441716535193e-07,
+       2.210730091899756e-06
+      ],
+      "median": 8.505291074767385e-07,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.3637447785277979e-07,
+       2.1819676179150177e-07
+      ],
+      "mc_band_upper_end": [
+       2.117773147096956e-06,
+       2.3430335315214462e-06
+      ]
+     },
+     "ratio": {
+      "est": 17424.45645435743,
+      "ci95": [
+       7857.442321592653,
+       111316.45529625617
+      ],
+      "median": 17519.490790622986,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       7327.300937008065,
+       8054.884140457865
+      ],
+      "mc_band_upper_end": [
+       91710.62622591364,
+       149695.57383911754
+      ]
+     },
+     "panel_nats_price": {
+      "est": 1.2938110507336082e-05,
+      "ci95": [
+       5.220391351474633e-07,
+       7.421394583524703e-05
+      ],
+      "median": 1.2885505621097123e-05,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       2.2673829285136605e-07,
+       7.110972738514338e-07
+      ],
+      "mc_band_upper_end": [
+       6.801349241469847e-05,
+       8.307874144200802e-05
+      ],
+      "pinsker_bound_est": 0.002543433752561297,
+      "pinsker_bound_ci95": [
+       0.0005109007414104345,
+       0.006091549303553531
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 0.22543954313674192,
+      "ci95": [
+       0.050247450528878565,
+       0.5968241707199013
+      ],
+      "median": 0.22961479155817266,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.036816608662481404,
+       0.05890592519056636
+      ],
+      "mc_band_upper_end": [
+       0.571728863202324,
+       0.6325417334042502
+      ],
+      "pinsker_bound_est": 0.3357376528904242,
+      "pinsker_bound_ci95": [
+       0.15850465376271852,
+       0.5462710731495405
+      ]
+     }
+    },
+    "NOFB": {
+     "price": {
+      "est": 6.443106934104177e-05,
+      "ci95": [
+       4.7727110645891225e-05,
+       8.961477072560496e-05
+      ],
+      "median": 6.433809763805501e-05,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       4.64562484918331e-05,
+       4.9227678163897897e-05
+      ],
+      "mc_band_upper_end": [
+       8.643505536267443e-05,
+       9.33067652646784e-05
+      ]
+     },
+     "tags": {
+      "est": 0.005602579153496429,
+      "ci95": [
+       0.004392345295391554,
+       0.006925427126185457
+      ],
+      "median": 0.005626241587790777,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.004260002532602251,
+       0.00454234074345431
+      ],
+      "mc_band_upper_end": [
+       0.006838041119676938,
+       0.00701253642201516
+      ]
+     },
+     "ratio": {
+      "est": 86.95462004271994,
+      "ci95": [
+       64.542285182947,
+       115.30698442053534
+      ],
+      "median": 87.23282494810034,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       63.88199451273771,
+       66.27952356616522
+      ],
+      "mc_band_upper_end": [
+       112.84488080400783,
+       118.0881649398916
+      ]
+     },
+     "panel_nats_price": {
+      "est": 17.394262496793026,
+      "ci95": [
+       12.884744879739317,
+       24.193030808479392
+      ],
+      "median": 17.369163205052796,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       12.541654036594705,
+       13.289848590873023
+      ],
+      "mc_band_upper_end": [
+       23.334612591095127,
+       25.18974749820943
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 1512.5114863319704,
+      "ci95": [
+       1185.7882823609716,
+       1869.6367849749092
+      ],
+      "median": 1518.8995627311126,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1150.060103719032,
+       1226.2821034881297
+      ],
+      "mc_band_upper_end": [
+       1846.045446955824,
+       1893.1534202421665
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "WORST": {
+     "price": {
+      "est": 0.0015919666437786617,
+      "ci95": [
+       0.0015454864289830795,
+       0.0016382652782962357
+      ],
+      "median": 0.001593107337879061,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.0015409409276743232,
+       0.001547690245556818
+      ],
+      "mc_band_upper_end": [
+       0.001635220630731591,
+       0.001641392657263228
+      ]
+     },
+     "tags": {
+      "est": 0.07799510039923233,
+      "ci95": [
+       0.05879196507835004,
+       0.10102088942254582
+      ],
+      "median": 0.07795437616957739,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.05783404510623685,
+       0.06038788353249219
+      ],
+      "mc_band_upper_end": [
+       0.1002882584514606,
+       0.10449059459385687
+      ]
+     },
+     "ratio": {
+      "est": 48.992923755050946,
+      "ci95": [
+       37.28623055965509,
+       63.526332299572864
+      ],
+      "median": 48.91731406530966,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       36.19897538518393,
+       38.07022733284138
+      ],
+      "mc_band_upper_end": [
+       62.562052479901396,
+       66.41681763151428
+      ]
+     },
+     "panel_nats_price": {
+      "est": 429.77845892099396,
+      "ci95": [
+       417.23033477327505,
+       442.27756238579985
+      ],
+      "median": 430.08640868519643,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       416.003199421454,
+       417.8252925222375
+      ],
+      "mc_band_upper_end": [
+       441.4556080167154,
+       443.1218515033819
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 21056.103269479554,
+      "ci95": [
+       15871.890436306927,
+       27272.306454736427
+      ],
+      "median": 21045.1090713723,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       15613.283655195444,
+       16302.73575361632
+      ],
+      "mc_band_upper_end": [
+       27074.52026936546,
+       28209.012350719757
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "U": {
+    "est": 0.002634075847213019,
+    "ci95": [
+     0.0022785619839732324,
+     0.003104361656387466
+    ],
+    "median": 0.0026336849015586353,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.002256976440294837,
+     0.0023022598358455187
+    ],
+    "mc_band_upper_end": [
+     0.003052293913477648,
+     0.0031485495693805566
+    ]
+   },
+   "H_Foreign": {
+    "est": 0.0012895990688411559,
+    "ci95": [
+     0.0010616465184823752,
+     0.0015727706903158837
+    ],
+    "median": 0.001287350495277246,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.00104401188911769,
+     0.001087695975744927
+    ],
+    "mc_band_upper_end": [
+     0.0015400915792859382,
+     0.001602931343893667
+    ],
+    "share_below_zero": 0.0
+   },
+   "r_Foreign": {
+    "est": 0.34862543880338626,
+    "ci95": [
+     0.31473242433463267,
+     0.3822329336158963
+    ],
+    "median": 0.3493709869533185,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.31159831938565635,
+     0.3182253602822195
+    ],
+    "mc_band_upper_end": [
+     0.3792410350974065,
+     0.384706721616608
+    ]
+   },
+   "w_Foreign": {
+    "est": 0.23751536734658632,
+    "ci95": [
+     0.20554570011594647,
+     0.2686427812712759
+    ],
+    "median": 0.2376376567953738,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.20348061238133516,
+     0.20748167480098742
+    ],
+    "mc_band_upper_end": [
+     0.26575189629016244,
+     0.2716300356889643
+    ]
+   },
+   "H_Trust": {
+    "est": 0.0013318293448113271,
+    "ci95": [
+     0.0010789121299387878,
+     0.0016326733398273412
+    ],
+    "median": 0.0013312742055873092,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.001057404844499809,
+     0.0010957758757358569
+    ],
+    "mc_band_upper_end": [
+     0.0016095657573106429,
+     0.0016626596819071544
+    ],
+    "share_below_zero": 0.0
+   },
+   "r_Trust": {
+    "est": 0.4137009748866382,
+    "ci95": [
+     0.3948424313990363,
+     0.43200644562837737
+    ],
+    "median": 0.41354372395740824,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.39311132002938937,
+     0.39583278119048965
+    ],
+    "mc_band_upper_end": [
+     0.430767540655964,
+     0.43459128431513633
+    ]
+   },
+   "w_Trust": {
+    "est": 0.06550630660452432,
+    "ci95": [
+     0.056101903818724284,
+     0.07586689437532805
+    ],
+    "median": 0.06537364091833052,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.05515266197126351,
+     0.056663785724606806
+    ],
+    "mc_band_upper_end": [
+     0.07508936120339188,
+     0.07761009659902368
+    ]
+   },
+   "H_Dealers": {
+    "est": 1.2647433560535849e-05,
+    "ci95": [
+     -8.542533627846704e-06,
+     3.636992366732072e-05
+    ],
+    "median": 1.3972854649472216e-05,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     -1.0529205587248282e-05,
+     -6.693394867755547e-06
+    ],
+    "mc_band_upper_end": [
+     3.514519023645189e-05,
+     3.9221529676249356e-05
+    ],
+    "share_below_zero": 0.14014014014014015
+   },
+   "r_Dealers": {
+    "est": 0.33449449796015107,
+    "ci95": [
+     0.23820221121837848,
+     0.4225981489790842
+    ],
+    "median": 0.3344551836158489,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.22958806975430235,
+     0.2423521871945498
+    ],
+    "mc_band_upper_end": [
+     0.4147634876587972,
+     0.4345689076505437
+    ]
+   },
+   "w_Dealers": {
+    "est": -0.022487778526847642,
+    "ci95": [
+     -0.02755500173915686,
+     -0.017552402373229296
+    ],
+    "median": -0.02238365028933182,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     -0.02789883777297607,
+     -0.02728146767167479
+    ],
+    "mc_band_upper_end": [
+     -0.017858305872877057,
+     -0.016929203022793535
+    ]
+   }
+  },
+  "common_ar2": {
+   "rates": {
+    "SEP": {
+     "price": {
+      "est": 7.663207961379238e-08,
+      "ci95": [
+       6.226388241562014e-13,
+       1.674369708674246e-07
+      ],
+      "median": 3.585685993543655e-08,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       3.8685422145532734e-13,
+       9.108367651956929e-13
+      ],
+      "mc_band_upper_end": [
+       1.562753341004206e-07,
+       1.832638405148713e-07
+      ]
+     },
+     "tags": {
+      "est": 0.0001648758566390545,
+      "ci95": [
+       8.590043968907668e-07,
+       0.0002085745195771272
+      ],
+      "median": 0.00014928263025160496,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       7.588956018617782e-07,
+       9.752771036684177e-07
+      ],
+      "mc_band_upper_end": [
+       0.00020569826604594464,
+       0.0002141818233366852
+      ]
+     },
+     "ratio": {
+      "est": 2151.5252811875907,
+      "ci95": [
+       1065.1612510278724,
+       2709787.542581531
+      ],
+      "median": 3621.7853246321893,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       970.1146042599446,
+       1163.4801838748206
+      ],
+      "mc_band_upper_end": [
+       1885998.6022090672,
+       4040075.651676983
+      ]
+     },
+     "panel_nats_price": {
+      "est": 0.02068813263709669,
+      "ci95": [
+       1.680919354409772e-07,
+       0.04520245671416602
+      ],
+      "median": 0.00968016890619,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.0443787360363035e-07,
+       2.458958689895856e-07
+      ],
+      "mc_band_upper_end": [
+       0.04218918312108825,
+       0.04947518923227826
+      ],
+      "pinsker_bound_est": 0.10170578311260547,
+      "pinsker_bound_ci95": [
+       0.0002899068259294503,
+       0.15033704918310392
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 44.51104038927562,
+      "ci95": [
+       0.23190284001540964,
+       56.308237326678295
+      ],
+      "median": 40.301383841135035,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.20487676894781867,
+       0.2632926338460517
+      ],
+      "mc_band_upper_end": [
+       55.53174378962554,
+       57.822024300734896
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       0.3405164019657567,
+       1.0
+      ]
+     }
+    },
+    "TAGCLOSE": {
+     "price": {
+      "est": 5.485261764806611e-07,
+      "ci95": [
+       2.1526447080670375e-11,
+       1.0089056771807447e-06
+      ],
+      "median": 4.504000535432001e-07,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.1124863304570324e-11,
+       2.9533150260424765e-11
+      ],
+      "mc_band_upper_end": [
+       9.665815789406918e-07,
+       1.0757323270529908e-06
+      ]
+     },
+     "tags": {
+      "est": 0.0001648758566390545,
+      "ci95": [
+       8.590043968907668e-07,
+       0.00020857451957712717
+      ],
+      "median": 0.00014928263025160496,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       7.588956018617782e-07,
+       9.752771036684177e-07
+      ],
+      "mc_band_upper_end": [
+       0.00020569826604594464,
+       0.0002141818233366852
+      ]
+     },
+     "ratio": {
+      "est": 300.57974205879555,
+      "ci95": [
+       178.91999414988985,
+       62262.442620079455
+      ],
+      "median": 323.0055099558335,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       169.68926894782905,
+       184.69716575872562
+      ],
+      "mc_band_upper_end": [
+       34924.28288555926,
+       140063.20301208695
+      ]
+     },
+     "panel_nats_price": {
+      "est": 0.14808396628595463,
+      "ci95": [
+       5.811430339027339e-06,
+       0.2723712389514541
+      ],
+      "median": 0.1215931512548971,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       3.003345971744937e-06,
+       7.972975976356092e-06
+      ],
+      "mc_band_upper_end": [
+       0.2609451291218817,
+       0.29041222913751474
+      ],
+      "pinsker_bound_est": 0.27210656578439507,
+      "pinsker_bound_ci95": [
+       0.0017046158422101062,
+       0.36903335821538824
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 44.51104038927562,
+      "ci95": [
+       0.23190284001540964,
+       56.30823732667829
+      ],
+      "median": 40.301383841135035,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.20487676894781867,
+       0.2632926338460517
+      ],
+      "mc_band_upper_end": [
+       55.53174378962554,
+       57.822024300734896
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       0.3405164019657567,
+       1.0
+      ]
+     }
+    },
+    "PRICECLOSE": {
+     "price": {
+      "est": 7.663207961379238e-08,
+      "ci95": [
+       6.22638824156117e-13,
+       1.6743697086742465e-07
+      ],
+      "median": 3.585685993543655e-08,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       3.86854221455314e-13,
+       9.108367651956929e-13
+      ],
+      "mc_band_upper_end": [
+       1.5627533410042063e-07,
+       1.8326384051487133e-07
+      ]
+     },
+     "tags": {
+      "est": 0.00030043122238639216,
+      "ci95": [
+       9.463574333581915e-07,
+       0.0008014199740552939
+      ],
+      "median": 0.00026038013458318503,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       8.267849389330742e-07,
+       1.0706625661275476e-06
+      ],
+      "mc_band_upper_end": [
+       0.0007639606218959828,
+       0.0008694358525371069
+      ]
+     },
+     "ratio": {
+      "est": 3920.436766175402,
+      "ci95": [
+       3016.512762430641,
+       4034223.3378222436
+      ],
+      "median": 5500.719249235148,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       2880.7610015687824,
+       3082.445152947932
+      ],
+      "mc_band_upper_end": [
+       2612888.059623709,
+       5621246.907908689
+      ]
+     },
+     "panel_nats_price": {
+      "est": 0.02068813263709669,
+      "ci95": [
+       1.6809193544095444e-07,
+       0.04520245671416603
+      ],
+      "median": 0.00968016890619,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.0443787360362675e-07,
+       2.458958689895856e-07
+      ],
+      "mc_band_upper_end": [
+       0.042189183121088256,
+       0.04947518923227827
+      ],
+      "pinsker_bound_est": 0.10170578311260547,
+      "pinsker_bound_ci95": [
+       0.0002899068259294307,
+       0.15033704918310395
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 81.10651581398713,
+      "ci95": [
+       0.25548527721141084,
+       216.3569461357855
+      ],
+      "median": 70.29404379301872,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.22320464960894523,
+       0.28904356098975564
+      ],
+      "mc_band_upper_end": [
+       206.24415721139277,
+       234.71898880188513
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       0.35741102194211277,
+       1.0
+      ]
+     }
+    },
+    "MEANW": {
+     "price": {
+      "est": null,
+      "ci95": [
+       4.417913512808749e-12,
+       9.959838717543581e-06
+      ],
+      "median": 1.1088134552154621e-09,
+      "draws": 420,
+      "draws_undefined": 579,
+      "mc_band_lower_end": [
+       1.2869930194974795e-12,
+       8.40347471704779e-12
+      ],
+      "mc_band_upper_end": [
+       6.123512350068332e-06,
+       6.1020524932431475e-05
+      ]
+     },
+     "tags": {
+      "est": null,
+      "ci95": [
+       1.0207494303402432e-05,
+       0.1266570576743157
+      ],
+      "median": 3.456926833020303e-05,
+      "draws": 420,
+      "draws_undefined": 579,
+      "mc_band_lower_end": [
+       7.774521602168464e-06,
+       1.2740766131650108e-05
+      ],
+      "mc_band_upper_end": [
+       0.07223530368746173,
+       0.5196167350344598
+      ]
+     },
+     "ratio": {
+      "est": null,
+      "ci95": [
+       376.8109353205326,
+       7040025.062090499
+      ],
+      "median": 28461.705008040975,
+      "draws": 420,
+      "draws_undefined": 579,
+      "mc_band_lower_end": [
+       353.4071445577952,
+       421.22960522399933
+      ],
+      "mc_band_upper_end": [
+       2421898.5580265424,
+       15034142.71013114
+      ]
+     },
+     "panel_nats_price": {
+      "est": null,
+      "ci95": [
+       1.1926908573124395e-06,
+       2.688827779059088
+      ],
+      "median": 0.0002993430420641527,
+      "draws": 420,
+      "draws_undefined": 579,
+      "mc_band_lower_end": [
+       3.4744564449467606e-07,
+       2.2686608589372408e-06
+      ],
+      "mc_band_upper_end": [
+       1.6531462586108974,
+       16.47352805443373
+      ],
+      "pinsker_bound_est": null,
+      "pinsker_bound_ci95": [
+       0.0007722340504382203,
+       1.0
+      ]
+     },
+     "panel_nats_tags": {
+      "est": null,
+      "ci95": [
+       2.755686614606644,
+       34193.225889161986
+      ],
+      "median": 9.33256166329992,
+      "draws": 420,
+      "draws_undefined": 579,
+      "mc_band_lower_end": [
+       2.0988642733726137,
+       3.4395864102631846
+      ],
+      "mc_band_upper_end": [
+       19501.14823059298,
+       140279.371107048
+      ],
+      "pinsker_bound_est": null,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "MEANH": {
+     "price": {
+      "est": null,
+      "ci95": [
+       1.1054868332988338e-12,
+       1.5851128246739272e-06
+      ],
+      "median": 1.7609012896409002e-10,
+      "draws": 420,
+      "draws_undefined": 579,
+      "mc_band_lower_end": [
+       4.2069447740839346e-13,
+       2.865617129483948e-12
+      ],
+      "mc_band_upper_end": [
+       1.0354859932714632e-06,
+       3.2020022007241627e-06
+      ]
+     },
+     "tags": {
+      "est": null,
+      "ci95": [
+       7.52330123719887e-07,
+       0.002183969830704519
+      ],
+      "median": 2.7553979266724173e-06,
+      "draws": 420,
+      "draws_undefined": 579,
+      "mc_band_lower_end": [
+       5.573974155982479e-07,
+       8.789715072220552e-07
+      ],
+      "mc_band_upper_end": [
+       0.0014304801103929184,
+       0.007426756023996477
+      ]
+     },
+     "ratio": {
+      "est": null,
+      "ci95": [
+       576.412591927408,
+       1235521.9130026537
+      ],
+      "median": 13700.446979847467,
+      "draws": 420,
+      "draws_undefined": 579,
+      "mc_band_lower_end": [
+       535.1802578883245,
+       603.094177705788
+      ],
+      "mc_band_upper_end": [
+       816511.5426243994,
+       3570426.3653469738
+      ]
+     },
+     "panel_nats_price": {
+      "est": null,
+      "ci95": [
+       2.9844496392518626e-07,
+       0.4279281539387461
+      ],
+      "median": 4.7538523846048494e-05,
+      "draws": 420,
+      "draws_undefined": 579,
+      "mc_band_lower_end": [
+       1.1357362598251176e-07,
+       7.73622059595393e-07
+      ],
+      "mc_band_upper_end": [
+       0.2795470471455171,
+       0.8644349281229
+      ],
+      "pinsker_bound_est": null,
+      "pinsker_bound_ci95": [
+       0.0003862932590178,
+       0.4625625114180494
+      ]
+     },
+     "panel_nats_tags": {
+      "est": null,
+      "ci95": [
+       0.20310430651028674,
+       589.5997832858069
+      ],
+      "median": 0.7438665120699725,
+      "draws": 420,
+      "draws_undefined": 579,
+      "mc_band_lower_end": [
+       0.1504789080968122,
+       0.23729330089021658
+      ],
+      "mc_band_upper_end": [
+       386.182423962445,
+       2004.979043530257
+      ],
+      "pinsker_bound_est": null,
+      "pinsker_bound_ci95": [
+       0.31867248587718294,
+       1.0
+      ]
+     }
+    },
+    "NOFB": {
+     "price": {
+      "est": 9.173419400693889e-06,
+      "ci95": [
+       4.635990253068926e-06,
+       2.220392429241585e-05
+      ],
+      "median": 1.1272012195948693e-05,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       4.4062846781093665e-06,
+       4.836774915097851e-06
+      ],
+      "mc_band_upper_end": [
+       2.1343300789280902e-05,
+       2.4273890603023613e-05
+      ]
+     },
+     "tags": {
+      "est": 0.003463286278289909,
+      "ci95": [
+       0.002051059309268677,
+       0.006066024306247896
+      ],
+      "median": 0.00349426482581627,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.0019749416438278934,
+       0.0021279841005492715
+      ],
+      "mc_band_upper_end": [
+       0.005933180653462748,
+       0.006212708599423184
+      ]
+     },
+     "ratio": {
+      "est": 377.53493294201087,
+      "ci95": [
+       126.99395904812886,
+       937.9450073365908
+      ],
+      "median": 328.2597750595471,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       120.58660982060285,
+       132.77021687368062
+      ],
+      "mc_band_upper_end": [
+       855.7015735925726,
+       1082.5611095613388
+      ]
+     },
+     "panel_nats_price": {
+      "est": 2.476520515347127,
+      "ci95": [
+       1.251564380650259,
+       5.99432682945063
+      ],
+      "median": 3.043071316503681,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.1895514556951514,
+       1.3057696135042214
+      ],
+      "mc_band_upper_end": [
+       5.761986884179797,
+       6.553149424426476
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       0.7910639609570957,
+       1.0
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 934.9730066910918,
+      "ci95": [
+       553.7183285453369,
+       1637.6263838848256
+      ],
+      "median": 943.3361922311409,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       533.1690707592849,
+       574.4854836729852
+      ],
+      "mc_band_upper_end": [
+       1601.7629814733777,
+       1677.2263024604786
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "WORST": {
+     "price": {
+      "est": 0.0015782055465519958,
+      "ci95": [
+       0.001499530574308965,
+       0.0016444382344814998
+      ],
+      "median": 0.0015769227635529638,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.0014925833230429503,
+       0.0015045839066506763
+      ],
+      "mc_band_upper_end": [
+       0.00163980850172626,
+       0.0016554481495619732
+      ]
+     },
+     "tags": {
+      "est": 0.07669036735962419,
+      "ci95": [
+       0.05345730547119319,
+       0.10894062536958486
+      ],
+      "median": 0.0761198185572985,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.05166087099448979,
+       0.054559424707264166
+      ],
+      "mc_band_upper_end": [
+       0.10578173044050544,
+       0.11394077198997232
+      ]
+     },
+     "ratio": {
+      "est": 48.5933961689429,
+      "ci95": [
+       34.023441711064606,
+       68.8085197725427
+      ],
+      "median": 48.194518180681285,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       32.995210942469974,
+       34.6684835206323
+      ],
+      "mc_band_upper_end": [
+       67.06929025511626,
+       72.11554466506787
+      ]
+     },
+     "panel_nats_price": {
+      "est": 426.0634167860026,
+      "ci95": [
+       404.82377055446835,
+       443.94405684826705
+      ],
+      "median": 425.71710770810296,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       402.94824197193617,
+       406.1880035267631
+      ],
+      "mc_band_upper_end": [
+       442.6941817855332,
+       446.9163705927972
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 20703.868404975663,
+      "ci95": [
+       14431.708386141614,
+       29410.373809150715
+      ],
+      "median": 20549.839056458204,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       13946.730359769424,
+       14729.244209945986
+      ],
+      "mc_band_upper_end": [
+       28557.57642183193,
+       30760.24839181686
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "U": {
+    "est": 0.0010181066201314795,
+    "ci95": [
+     0.0007317009376155245,
+     0.0015682341384213986
+    ],
+    "median": 0.0011346790219091186,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.0007108864322263464,
+     0.0007464570023072108
+    ],
+    "mc_band_upper_end": [
+     0.0015520080061603634,
+     0.0016205202159830345
+    ]
+   },
+   "H_Foreign": {
+    "est": 0.0011822279092681034,
+    "ci95": [
+     0.0010061356446543612,
+     0.001415423718097542
+    ],
+    "median": 0.0011761980869792147,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.0009910940762538193,
+     0.0010164755426499555
+    ],
+    "mc_band_upper_end": [
+     0.0013859503634935618,
+     0.0014496744932644165
+    ],
+    "share_below_zero": 0.0
+   },
+   "r_Foreign": {
+    "est": 0.7017027572988747,
+    "ci95": [
+     0.6788708296165744,
+     0.7212243182684268
+    ],
+    "median": 0.7025897670194617,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.6768268406439718,
+     0.6806934024832401
+    ],
+    "mc_band_upper_end": [
+     0.7200980307260063,
+     0.7233033118872303
+    ]
+   },
+   "w_Foreign": {
+    "est": 0.09414002685277369,
+    "ci95": [
+     0.07979883965210413,
+     0.10932090716440818
+    ],
+    "median": 0.09378417023439874,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.07776320392260828,
+     0.08091477167739303
+    ],
+    "mc_band_upper_end": [
+     0.10830222372565382,
+     0.11092628833791049
+    ]
+   },
+   "H_Trust": {
+    "est": 0.00031237434710615884,
+    "ci95": [
+     0.00024387499279383221,
+     0.000551838106992158
+    ],
+    "median": 0.00033160084492877656,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.0002368640781608519,
+     0.00024723777906129
+    ],
+    "mc_band_upper_end": [
+     0.0005471057022926833,
+     0.0005749583067484676
+    ],
+    "share_below_zero": 0.0
+   },
+   "r_Trust": {
+    "est": 0.6329621111550868,
+    "ci95": [
+     -0.1342008630583764,
+     0.6502022135708688
+    ],
+    "median": 0.6323284407017042,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     -0.1348585493150091,
+     -0.13279151207151985
+    ],
+    "mc_band_upper_end": [
+     0.6485268615383025,
+     0.6512294356905212
+    ]
+   },
+   "w_Trust": {
+    "est": 0.030606250666225857,
+    "ci95": [
+     0.025164286354684567,
+     0.15915415132170047
+    ],
+    "median": 0.03145832248320478,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.024418016693436382,
+     0.025486345718931394
+    ],
+    "mc_band_upper_end": [
+     0.15708609945895513,
+     0.16297901440645585
+    ]
+   },
+   "H_Dealers": {
+    "est": -0.0004764956362427829,
+    "ci95": [
+     -0.0007547335354702333,
+     -0.00015847601579171793
+    ],
+    "median": -0.0004400951692311082,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     -0.0007993586298562865,
+     -0.0007262232492135115
+    ],
+    "mc_band_upper_end": [
+     -0.0001689889875243026,
+     -0.00015018015753314422
+    ],
+    "share_below_zero": 1.0
+   },
+   "r_Dealers": {
+    "est": -0.2542320622037021,
+    "ci95": [
+     -0.2737606297420878,
+     0.7652499993035019
+    ],
+    "median": -0.13803452018159304,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     -0.28056953274666724,
+     -0.2706250204539341
+    ],
+    "mc_band_upper_end": [
+     0.7606942681555766,
+     0.7712401842855213
+    ]
+   },
+   "w_Dealers": {
+    "est": -0.15953673415018826,
+    "ci95": [
+     -0.21992010119528113,
+     -0.013326707584722654
+    ],
+    "median": -0.14342325056341787,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     -0.2289196225061769,
+     -0.21579464304975954
+    ],
+    "mc_band_upper_end": [
+     -0.013568594780883281,
+     -0.012950445956410036
+    ]
+   }
+  },
+  "class_ar2": {
+   "rates": {
+    "SEP": {
+     "price": {
+      "est": 8.687375288146667e-10,
+      "ci95": [
+       1.2190220593223265e-11,
+       2.177063317266586e-07
+      ],
+      "median": 8.424702304881585e-10,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       7.92478885621592e-12,
+       1.536632673621223e-11
+      ],
+      "mc_band_upper_end": [
+       2.118919290741067e-07,
+       2.2595024405700153e-07
+      ]
+     },
+     "tags": {
+      "est": 0.0001648758566390545,
+      "ci95": [
+       8.590043968907668e-07,
+       0.0002085745195771272
+      ],
+      "median": 0.00014928263025160496,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       7.588956018617782e-07,
+       9.752771036684177e-07
+      ],
+      "mc_band_upper_end": [
+       0.00020569826604594464,
+       0.0002141818233366852
+      ]
+     },
+     "ratio": {
+      "est": 189787.88318724572,
+      "ci95": [
+       731.8968430905697,
+       4671956.037530689
+      ],
+      "median": 51878.24328165566,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       692.8670365473427,
+       763.8547524551611
+      ],
+      "mc_band_upper_end": [
+       3744723.4271815466,
+       6842807.9625867605
+      ]
+     },
+     "panel_nats_price": {
+      "est": 0.00023453046444150914,
+      "ci95": [
+       3.290957282890705e-06,
+       0.05877352525725084
+      ],
+      "median": 0.0002274391607141967,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       2.1394314731460432e-06,
+       4.148401129995007e-06
+      ],
+      "mc_band_upper_end": [
+       0.05720382841634936,
+       0.06099910953733653
+      ],
+      "pinsker_bound_est": 0.01082890724961455,
+      "pinsker_bound_ci95": [
+       0.0012827621141292536,
+       0.17142567669000294
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 44.51104038927562,
+      "ci95": [
+       0.23190284001540964,
+       56.308237326678295
+      ],
+      "median": 40.301383841135035,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.20487676894781867,
+       0.2632926338460517
+      ],
+      "mc_band_upper_end": [
+       55.53174378962554,
+       57.822024300734896
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       0.3405164019657567,
+       1.0
+      ]
+     }
+    },
+    "TAGCLOSE": {
+     "price": {
+      "est": 5.057385012677977e-07,
+      "ci95": [
+       6.703214976125456e-10,
+       1.2844680536218725e-06
+      ],
+      "median": 3.290265824872479e-07,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       5.21400488482767e-10,
+       7.245411878428281e-10
+      ],
+      "mc_band_upper_end": [
+       1.2287938512767644e-06,
+       1.389841229967324e-06
+      ]
+     },
+     "tags": {
+      "est": 0.0001648758566390545,
+      "ci95": [
+       8.590043968907668e-07,
+       0.00020857451957712717
+      ],
+      "median": 0.00014928263025160496,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       7.588956018617782e-07,
+       9.752771036684177e-07
+      ],
+      "mc_band_upper_end": [
+       0.00020569826604594464,
+       0.0002141818233366852
+      ]
+     },
+     "ratio": {
+      "est": 326.01009459580325,
+      "ci95": [
+       141.92191425304878,
+       1804.9009616878682
+      ],
+      "median": 431.3486487748145,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       135.84756148830044,
+       147.4238488833776
+      ],
+      "mc_band_upper_end": [
+       1421.0279839546874,
+       2543.5201834638674
+      ]
+     },
+     "panel_nats_price": {
+      "est": 0.13653270597176353,
+      "ci95": [
+       0.00018096468374596608,
+       0.34676398703213607
+      ],
+      "median": 0.08882631939433484,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.00014076092567422716,
+       0.00019560221085836477
+      ],
+      "mc_band_upper_end": [
+       0.3317337896476343,
+       0.37521126733058857
+      ],
+      "pinsker_bound_est": 0.26127830561660065,
+      "pinsker_bound_ci95": [
+       0.009512220659393002,
+       0.4163916347815696
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 44.51104038927562,
+      "ci95": [
+       0.23190284001540964,
+       56.30823732667829
+      ],
+      "median": 40.301383841135035,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.20487676894781867,
+       0.2632926338460517
+      ],
+      "mc_band_upper_end": [
+       55.53174378962554,
+       57.822024300734896
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       0.3405164019657567,
+       1.0
+      ]
+     }
+    },
+    "PRICECLOSE": {
+     "price": {
+      "est": 8.687375288146676e-10,
+      "ci95": [
+       1.2190220593222559e-11,
+       2.1770633172665862e-07
+      ],
+      "median": 8.424702304881605e-10,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       7.92478885621592e-12,
+       1.536632673621223e-11
+      ],
+      "mc_band_upper_end": [
+       2.1189192907410653e-07,
+       2.2595024405700153e-07
+      ]
+     },
+     "tags": {
+      "est": 0.0002119644091188662,
+      "ci95": [
+       9.3875252813408e-07,
+       0.00037966391514089007
+      ],
+      "median": 0.00018164287941526552,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       8.260061580573491e-07,
+       1.050645698570836e-06
+      ],
+      "mc_band_upper_end": [
+       0.0003716336574839819,
+       0.00040662690968553024
+      ]
+     },
+     "ratio": {
+      "est": 243991.3116313474,
+      "ci95": [
+       826.8657638442901,
+       8007943.041743985
+      ],
+      "median": 61237.32118576814,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       771.1058863824666,
+       855.2086739582602
+      ],
+      "mc_band_upper_end": [
+       6262960.559149058,
+       11515930.801719384
+      ]
+     },
+     "panel_nats_price": {
+      "est": 0.00023453046444150936,
+      "ci95": [
+       3.2909572828905147e-06,
+       0.058773525257250846
+      ],
+      "median": 0.00022743916071419723,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       2.1394314731460432e-06,
+       4.148401129995007e-06
+      ],
+      "mc_band_upper_end": [
+       0.057203828416349314,
+       0.06099910953733653
+      ],
+      "pinsker_bound_est": 0.010828907249614555,
+      "pinsker_bound_ci95": [
+       0.0012827621141292167,
+       0.17142567669000294
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 57.223395636592954,
+      "ci95": [
+       0.25343220376277314,
+       102.49672817884067
+      ],
+      "median": 49.03758322710099,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.22299440447226837,
+       0.2836396673060729
+      ],
+      "mc_band_upper_end": [
+       100.32882360997813,
+       109.77584692707354
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       0.35597205210716554,
+       1.0
+      ]
+     }
+    },
+    "MEANW": {
+     "price": {
+      "est": 7.459154449671945e-07,
+      "ci95": [
+       9.41945589171789e-10,
+       3.828950065907515e-06
+      ],
+      "median": 6.7931102198623e-07,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       5.225671382579887e-10,
+       1.143775201110185e-09
+      ],
+      "mc_band_upper_end": [
+       3.504503654777922e-06,
+       4.065203298338481e-06
+      ]
+     },
+     "tags": {
+      "est": 0.003981412456544613,
+      "ci95": [
+       1.353101907766482e-05,
+       0.009272684991598766
+      ],
+      "median": 0.0009837365737441358,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.1793761074286452e-05,
+       1.4910079323242342e-05
+      ],
+      "mc_band_upper_end": [
+       0.00850211382202658,
+       0.010746963246554636
+      ]
+     },
+     "ratio": {
+      "est": 5337.619006829543,
+      "ci95": [
+       199.19548596199817,
+       1024758.7532770298
+      ],
+      "median": 4273.035398324753,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       185.16901203505495,
+       206.70653308398002
+      ],
+      "mc_band_upper_end": [
+       679492.9802198875,
+       1941122.2625663416
+      ]
+     },
+     "panel_nats_price": {
+      "est": 0.20137255493145859,
+      "ci95": [
+       0.00025429422487194037,
+       1.033690162442854
+      ],
+      "median": 0.18339155867255655,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.00014107588261409444,
+       0.0003087815597181133
+      ],
+      "mc_band_upper_end": [
+       0.9461003381694312,
+       1.0974707388425446
+      ],
+      "pinsker_bound_est": 0.3173110106279473,
+      "pinsker_bound_ci95": [
+       0.011275952839382142,
+       0.7189193843689479
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 1074.8499766559796,
+      "ci95": [
+       3.6529286273399384,
+       2503.318949126944
+      ],
+      "median": 265.5764116039831,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       3.1839262959418906,
+       4.025229384657766
+      ],
+      "mc_band_upper_end": [
+       2295.29016219105,
+       2901.3254267826155
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "MEANH": {
+     "price": {
+      "est": 6.77236949430484e-08,
+      "ci95": [
+       1.3354483374357894e-10,
+       5.74205624183198e-07
+      ],
+      "median": 6.28571742755747e-08,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       8.398065305208774e-11,
+       1.6532241576118334e-10
+      ],
+      "mc_band_upper_end": [
+       5.411604867275965e-07,
+       6.047582647492854e-07
+      ]
+     },
+     "tags": {
+      "est": 0.00018751092859056696,
+      "ci95": [
+       1.0849334151766212e-06,
+       0.0003808716210500668
+      ],
+      "median": 0.00018504363532032865,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       9.332786078744548e-07,
+       1.2182807181374163e-06
+      ],
+      "mc_band_upper_end": [
+       0.0003464901043200748,
+       0.0004052397274589819
+      ]
+     },
+     "ratio": {
+      "est": 2768.7640012591237,
+      "ci95": [
+       358.4944699586045,
+       496642.3983301861
+      ],
+      "median": 2518.6341702553805,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       339.63804861420203,
+       370.7423703820105
+      ],
+      "mc_band_upper_end": [
+       263793.7957735826,
+       961623.5134458402
+      ]
+     },
+     "panel_nats_price": {
+      "est": 0.018283162752689947,
+      "ci95": [
+       3.605269813125277e-05,
+       0.1550165697438654
+      ],
+      "median": 0.016969362767654077,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       2.267200496251297e-05,
+       4.463159661579939e-05
+      ],
+      "mc_band_upper_end": [
+       0.14609547312038904,
+       0.16326477445957033
+      ],
+      "pinsker_bound_est": 0.09561161737124299,
+      "pinsker_bound_ci95": [
+       0.0042457448187127765,
+       0.2784030978131039
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 50.62176285880959,
+      "ci95": [
+       0.2928962192949869,
+       102.82276892002339
+      ],
+      "median": 49.955675096523166,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.2519544259320429,
+       0.32889559063340384
+      ],
+      "mc_band_upper_end": [
+       93.54089399297763,
+       109.40135350291897
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       0.3826853925190945,
+       1.0
+      ]
+     }
+    },
+    "NOFB": {
+     "price": {
+      "est": 4.0729638564863065e-05,
+      "ci95": [
+       2.998282273608666e-05,
+       8.163774858095028e-05
+      ],
+      "median": 4.306618371542697e-05,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       2.9541970265970708e-05,
+       3.074041325230994e-05
+      ],
+      "mc_band_upper_end": [
+       7.801920546319862e-05,
+       8.400099911283344e-05
+      ]
+     },
+     "tags": {
+      "est": 0.003463286278289909,
+      "ci95": [
+       0.002051059309268677,
+       0.006066024306247896
+      ],
+      "median": 0.00349426482581627,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.0019749416438278934,
+       0.0021279841005492715
+      ],
+      "mc_band_upper_end": [
+       0.005933180653462748,
+       0.006212708599423184
+      ]
+     },
+     "ratio": {
+      "est": 85.03110757475862,
+      "ci95": [
+       49.89984308220123,
+       120.48293174534133
+      ],
+      "median": 76.82906154992811,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       48.52840486463951,
+       51.21168457946725
+      ],
+      "mc_band_upper_end": [
+       117.1220247460937,
+       125.24458711427951
+      ]
+     },
+     "panel_nats_price": {
+      "est": 10.995658334440387,
+      "ci95": [
+       8.09437270559311,
+       22.039498071153407
+      ],
+      "median": 11.626448419102672,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       7.975357086793314,
+       8.298897144486359
+      ],
+      "mc_band_upper_end": [
+       21.06261084128334,
+       22.677497727494305
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 934.9730066910918,
+      "ci95": [
+       553.7183285453369,
+       1637.6263838848256
+      ],
+      "median": 943.3361922311409,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       533.1690707592849,
+       574.4854836729852
+      ],
+      "mc_band_upper_end": [
+       1601.7629814733777,
+       1677.2263024604786
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "WORST": {
+     "price": {
+      "est": 0.0015843081049279576,
+      "ci95": [
+       0.0015076652302136557,
+       0.0016534146417502653
+      ],
+      "median": 0.0015836417996753602,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.0015018110801260098,
+       0.001511512301942483
+      ],
+      "mc_band_upper_end": [
+       0.0016471790357316832,
+       0.001657697015566253
+      ]
+     },
+     "tags": {
+      "est": 0.05250500434595817,
+      "ci95": [
+       0.038483888598948406,
+       0.07094757527298938
+      ],
+      "median": 0.052611720881259864,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.03739002978465922,
+       0.03954983482239469
+      ],
+      "mc_band_upper_end": [
+       0.06932815425504704,
+       0.07401587481209884
+      ]
+     },
+     "ratio": {
+      "est": 33.14065249217778,
+      "ci95": [
+       24.49346351883515,
+       44.14377404668955
+      ],
+      "median": 33.39437233477231,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       23.900030953764315,
+       25.24265562396762
+      ],
+      "mc_band_upper_end": [
+       43.469431041745764,
+       46.301943510305435
+      ]
+     },
+     "panel_nats_price": {
+      "est": 427.71090616308595,
+      "ci95": [
+       407.01985920509003,
+       446.36739058939395
+      ],
+      "median": 427.53102573295797,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       405.4394318683785,
+       408.0584416185063
+      ],
+      "mc_band_upper_end": [
+       444.6839827393753,
+       447.5234902013746
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 14174.61850826529,
+      "ci95": [
+       10389.379953392303,
+       19153.504053723125
+      ],
+      "median": 14203.428451151081,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       10094.074170875096,
+       10677.150257497427
+      ],
+      "mc_band_upper_end": [
+       18716.313819772284,
+       19981.84367539789
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "U": {
+    "est": 0.002157743888737901,
+    "ci95": [
+     0.0018547534488785908,
+     0.002954103189671528
+    ],
+    "median": 0.002217174939161076,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.0018433684064286995,
+     0.001885458002965131
+    ],
+    "mc_band_upper_end": [
+     0.002917025979268616,
+     0.0030142182943147214
+    ]
+   },
+   "H_Foreign": {
+    "est": 0.00111614050592897,
+    "ci95": [
+     0.0009266972780275044,
+     0.0013464255168655845
+    ],
+    "median": 0.0011137126090714781,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.0009082774152553073,
+     0.0009396407395126168
+    ],
+    "mc_band_upper_end": [
+     0.0013349908625469122,
+     0.0013942960428073676
+    ],
+    "share_below_zero": 0.0
+   },
+   "r_Foreign": {
+    "est": 0.7017027572988747,
+    "ci95": [
+     0.6788708296165744,
+     0.7212243182684268
+    ],
+    "median": 0.7025897670194617,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.6768268406439718,
+     0.6806934024832401
+    ],
+    "mc_band_upper_end": [
+     0.7200980307260063,
+     0.7233033118872303
+    ]
+   },
+   "w_Foreign": {
+    "est": 0.09414002685277369,
+    "ci95": [
+     0.07979883965210413,
+     0.10932090716440818
+    ],
+    "median": 0.09378417023439874,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.07776320392260828,
+     0.08091477167739303
+    ],
+    "mc_band_upper_end": [
+     0.10830222372565382,
+     0.11092628833791049
+    ]
+   },
+   "H_Trust": {
+    "est": 0.0009939942467664257,
+    "ci95": [
+     0.0007817900944948563,
+     0.0017539875486308541
+    ],
+    "median": 0.001039320015756755,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.0007577671748342069,
+     0.0007966569163993251
+    ],
+    "mc_band_upper_end": [
+     0.0017229635647332145,
+     0.0017929768542797903
+    ],
+    "share_below_zero": 0.0
+   },
+   "r_Trust": {
+    "est": 0.6329621111550868,
+    "ci95": [
+     -0.1342008630583764,
+     0.6502022135708688
+    ],
+    "median": 0.6323284407017042,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     -0.1348585493150091,
+     -0.13279151207151985
+    ],
+    "mc_band_upper_end": [
+     0.6485268615383025,
+     0.6512294356905212
+    ]
+   },
+   "w_Trust": {
+    "est": 0.030606250666225857,
+    "ci95": [
+     0.025164286354684567,
+     0.15915415132170047
+    ],
+    "median": 0.03145832248320478,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.024418016693436382,
+     0.025486345718931394
+    ],
+    "mc_band_upper_end": [
+     0.15708609945895513,
+     0.16297901440645585
+    ]
+   },
+   "H_Dealers": {
+    "est": 4.760913604250548e-05,
+    "ci95": [
+     -3.821681338991133e-05,
+     0.00012010193773880671
+    ],
+    "median": 3.475034304238158e-05,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     -5.075587684001229e-05,
+     -2.8625700428845486e-05
+    ],
+    "mc_band_upper_end": [
+     0.00010766314974311831,
+     0.00012830228111964664
+    ],
+    "share_below_zero": 0.14014014014014015
+   },
+   "r_Dealers": {
+    "est": -0.2542320622037021,
+    "ci95": [
+     -0.2737606297420878,
+     0.7652499993035019
+    ],
+    "median": -0.13803452018159304,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     -0.28056953274666724,
+     -0.2706250204539341
+    ],
+    "mc_band_upper_end": [
+     0.7606942681555766,
+     0.7712401842855213
+    ]
+   },
+   "w_Dealers": {
+    "est": -0.15953673415018826,
+    "ci95": [
+     -0.21992010119528113,
+     -0.013326707584722654
+    ],
+    "median": -0.14342325056341787,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     -0.2289196225061769,
+     -0.21579464304975954
+    ],
+    "mc_band_upper_end": [
+     -0.013568594780883281,
+     -0.012950445956410036
+    ]
+   }
+  }
+ },
+ "sum_a": {
+  "common": {
+   "est": 0.9720450904603539,
+   "ci95": [
+    0.9686576082408024,
+    0.9749143799861202
+   ],
+   "median": 0.9719947706323242,
+   "draws": 999,
+   "draws_undefined": 0,
+   "mc_band_lower_end": [
+    0.9681494475146494,
+    0.9690294312620011
+   ],
+   "mc_band_upper_end": [
+    0.9747170987156616,
+    0.9751702372291932
+   ]
+  },
+  "class": {
+   "est": 0.9710624549826794,
+   "ci95": [
+    0.9676135352953122,
+    0.9740126385514668
+   ],
+   "median": 0.9710165684503483,
+   "draws": 999,
+   "draws_undefined": 0,
+   "mc_band_lower_end": [
+    0.9669808738661008,
+    0.9679205216146487
+   ],
+   "mc_band_upper_end": [
+    0.9738044952971935,
+    0.974213402391874
+   ]
+  }
+ },
+ "ar2_profile": {
+  "Foreign": {
+   "cutoff_bootstrap_95": 114.90891389911876,
+   "share_of_resamples_with_global_minimum_in_the_other_basin": 0.0
+  },
+  "Trust": {
+   "cutoff_bootstrap_95": 164.67133188015967,
+   "share_of_resamples_with_global_minimum_in_the_other_basin": 0.25125125125125125
+  },
+  "Dealers": {
+   "cutoff_bootstrap_95": 2053.534948681222,
+   "share_of_resamples_with_global_minimum_in_the_other_basin": 0.35135135135135137
+  }
+ },
+ "ar2_form": {
+  "Foreign": {
+   "rows": 270567,
+   "minima": [
+    {
+     "theta": [
+      0.7017027572988747,
+      0.09414002685277369,
+      -0.4296693839045866,
+      -0.16558831233844354
+     ],
+     "ssr_share": 0.8257026748381083
+    },
+    {
+     "theta": [
+      -0.16538452677335594,
+      0.1440079845954955,
+      0.4474055310122138,
+      0.1100179362892899
+     ],
+     "ssr_share": 0.8365629954188576
+    }
+   ],
+   "ssr_share": {
+    "rule_white_errors_same_rows": 0.8621588313062226,
+    "rule_ar2_errors": 0.8257026748381083,
+    "unrestricted": 0.8184826252882392
+   },
+   "LR": 2376.2768140181915,
+   "coefficients_unrestricted": [
+    0.2958011467236319,
+    0.13559187339947568,
+    0.10630908002813094,
+    -1.1330368428408535,
+    1.0800612723170206,
+    0.2071285837399023
+   ],
+   "coefficients_implied_by_ar2_rule": [
+    0.27203337339428807,
+    0.1359118790743136,
+    0.1161937753443531,
+    0.09414002685277369,
+    0.04044908733859251,
+    0.01558848817004655
+   ],
+   "unrestricted_autoregressive_roots": {
+    "modulus": [
+     0.7034172452548384,
+     0.3887574047537498,
+     0.3887574047537498
+    ],
+    "real": [
+     0.7034172452548384,
+     -0.20380804926560347,
+     -0.20380804926560347
+    ],
+    "imag": [
+     0.0,
+     0.3310507495919926,
+     -0.3310507495919926
+    ]
+   },
+   "long_run_response": {
+    "unrestricted": 0.33344952089659047,
+    "ar2": 0.3155913410406409,
+    "white": 0.36463715578676653
+   },
+   "block20": {
+    "LR_test": {
+     "LR": 2376.2768140181915,
+     "p": 0.001,
+     "null_quantiles_50_95_99_max": [
+      13.327911740921113,
+      112.41560446298715,
+      178.08884507127863,
+      312.8302642161585
+     ]
+    },
+    "residual_autocorrelation": {
+     "ar2": [
+      {
+       "est": -0.009980473939545393,
+       "ci95": [
+        -0.03431810556852659,
+        0.016196843678284112
+       ],
+       "median": -0.0100566948578351,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.03845306200477612,
+        -0.03349351334387188
+       ],
+       "mc_band_upper_end": [
+        0.014783428758888684,
+        0.019286765055371243
+       ]
+      },
+      {
+       "est": -0.021107543806820023,
+       "ci95": [
+        -0.03210480069644914,
+        -0.00742411324219735
+       ],
+       "median": -0.02122960773166554,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.03280200145827321,
+        -0.031472837272650094
+       ],
+       "mc_band_upper_end": [
+        -0.008257942452137726,
+        -0.0067307875987534
+       ]
+      },
+      {
+       "est": -0.04322569329483244,
+       "ci95": [
+        -0.05528214002613806,
+        -0.0310073776963301
+       ],
+       "median": -0.04295818878898549,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.056173041687069165,
+        -0.05463731752779012
+       ],
+       "mc_band_upper_end": [
+        -0.0323606249143197,
+        -0.030109627671185794
+       ]
+      },
+      {
+       "est": 0.04025443715767286,
+       "ci95": [
+        0.029060458725224596,
+        0.052560256202743044
+       ],
+       "median": 0.040317565031635805,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.02822595002423694,
+        0.029532446590772806
+       ],
+       "mc_band_upper_end": [
+        0.051230794418187627,
+        0.05428517127809349
+       ]
+      },
+      {
+       "est": 0.03871285797423755,
+       "ci95": [
+        0.026019948728073096,
+        0.05169129325002833
+       ],
+       "median": 0.03863823736643546,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.024686163641475366,
+        0.027646667444469513
+       ],
+       "mc_band_upper_end": [
+        0.05084452743122778,
+        0.05265861526599819
+       ]
+      }
+     ],
+     "unrestricted": [
+      {
+       "est": -0.00858451779203542,
+       "ci95": [
+        -0.034627129246013806,
+        0.01985124111538228
+       ],
+       "median": -0.008436211429095102,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.03743759262424411,
+        -0.033263881899574424
+       ],
+       "mc_band_upper_end": [
+        0.017494529328349,
+        0.02214899187168356
+       ]
+      },
+      {
+       "est": -0.019332766366632264,
+       "ci95": [
+        -0.030357813788878234,
+        -0.0052426982873915225
+       ],
+       "median": -0.019444160250835008,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.03129696928616904,
+        -0.029730243863699983
+       ],
+       "mc_band_upper_end": [
+        -0.006344793424158893,
+        -0.004396091215241291
+       ]
+      },
+      {
+       "est": -0.03832836104662427,
+       "ci95": [
+        -0.050189321536679266,
+        -0.02653350244281892
+       ],
+       "median": -0.03818759932328161,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.05067749481163454,
+        -0.049407898900553575
+       ],
+       "mc_band_upper_end": [
+        -0.027731701324778073,
+        -0.02483326482038413
+       ]
+      },
+      {
+       "est": 0.03882722304117686,
+       "ci95": [
+        0.027474698448491874,
+        0.0512103473428733
+       ],
+       "median": 0.03893606844101176,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.026872998166148555,
+        0.028112052518359985
+       ],
+       "mc_band_upper_end": [
+        0.049817574254095255,
+        0.05280406873789228
+       ]
+      },
+      {
+       "est": 0.0377635027930748,
+       "ci95": [
+        0.025003540103197112,
+        0.05059602963359179
+       ],
+       "median": 0.03780082713348662,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.02369648457779044,
+        0.02665812404630331
+       ],
+       "mc_band_upper_end": [
+        0.04984245189061776,
+        0.05161937199958172
+       ]
+      }
+     ],
+     "rule": [
+      {
+       "est": -0.06070913898422187,
+       "ci95": [
+        -0.09097899369939234,
+        -0.028369155307803828
+       ],
+       "median": -0.060690484244383114,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.09344497948866788,
+        -0.0893597965944444
+       ],
+       "mc_band_upper_end": [
+        -0.03090758825284502,
+        -0.026087316257514145
+       ]
+      },
+      {
+       "est": 0.10943714587047593,
+       "ci95": [
+        0.09513701677248682,
+        0.12575230662995973
+       ],
+       "median": 0.10952376376703327,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.09326758838075463,
+        0.09596367967990051
+       ],
+       "mc_band_upper_end": [
+        0.12422983596844246,
+        0.1269365927523858
+       ]
+      },
+      {
+       "est": 0.10792556289175712,
+       "ci95": [
+        0.09264721047840471,
+        0.1219536205331177
+       ],
+       "median": 0.10809680706087989,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.09137404838719554,
+        0.09443376389681368
+       ],
+       "mc_band_upper_end": [
+        0.12085893651794026,
+        0.12411299621667879
+       ]
+      },
+      {
+       "est": 0.09685507557011054,
+       "ci95": [
+        0.08199375275132148,
+        0.11242490929615553
+       ],
+       "median": 0.09716920810160397,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.08035935060302353,
+        0.08281274888840515
+       ],
+       "mc_band_upper_end": [
+        0.11129797272464566,
+        0.11374421128668748
+       ]
+      },
+      {
+       "est": 0.08394925008351264,
+       "ci95": [
+        0.06831121319719989,
+        0.09949382915268447
+       ],
+       "median": 0.08412111287085068,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.06715764168254083,
+        0.06927115494387583
+       ],
+       "mc_band_upper_end": [
+        0.09860727297667245,
+        0.10054461669998425
+       ]
+      }
+     ]
+    },
+    "breusch_godfrey": {
+     "ar2_5": {
+      "coefficients_on_lagged_residuals": [
+       3.874675185628056,
+       -3.480381927444547,
+       0.2777609682342074,
+       0.1090000811631991,
+       -0.29845721442825374
+      ],
+      "ci95": [
+       [
+        1.8911882293583568,
+        5.7549560249845655
+       ],
+       [
+        -4.350417599372384,
+        -2.5462921602715056
+       ],
+       [
+        0.1324010956399057,
+        0.4290271109033961
+       ],
+       [
+        -0.012793228986546062,
+        0.222842293812345
+       ],
+       [
+        -0.36782385893297787,
+        -0.2271841536878409
+       ]
+      ],
+      "wald": 397.08215602326004,
+      "p": 0.001,
+      "rows": 263448,
+      "aux_R2": 0.015579703907660947,
+      "null_quantile_95": 11.118583067803918
+     },
+     "unrestricted_5": {
+      "coefficients_on_lagged_residuals": [
+       -2.49944559621541,
+       0.3641309697091268,
+       -0.10757461106168861,
+       -0.19143098332613,
+       0.008825067926693702
+      ],
+      "ci95": [
+       [
+        -3.112856271748263,
+        -1.8852269279268812
+       ],
+       [
+        0.2509947224711785,
+        0.4877664756488955
+       ],
+       [
+        -0.15488036218569895,
+        -0.060170064162778855
+       ],
+       [
+        -0.23920501077659295,
+        -0.14199839408591192
+       ],
+       [
+        -0.0037399082888149005,
+        0.020561172337443524
+       ]
+      ],
+      "wald": 308.75334384074205,
+      "p": 0.001,
+      "rows": 263448,
+      "aux_R2": 0.010604483905764184,
+      "null_quantile_95": 11.29163204595418
+     },
+     "rule_5": {
+      "coefficients_on_lagged_residuals": [
+       -3.75408804911474,
+       -1.1823221873389482,
+       -0.32907768261800596,
+       -0.05433215041842141,
+       0.01809017844120044
+      ],
+      "ci95": [
+       [
+        -4.3329089825274,
+        -3.194563857170014
+       ],
+       [
+        -1.3783290506033476,
+        -0.9930250430115998
+       ],
+       [
+        -0.39600988672864607,
+        -0.26578218180564067
+       ],
+       [
+        -0.0814841561729928,
+        -0.02962289248116917
+       ],
+       [
+        0.0034076596732677046,
+        0.032139199049063406
+       ]
+      ],
+      "wald": 722.0046174631498,
+      "p": 0.001,
+      "rows": 264048,
+      "aux_R2": 0.05695117067417044,
+      "null_quantile_95": 11.455619405100556
+     },
+     "ar2_2": {
+      "coefficients_on_lagged_residuals": [
+       0.011830527715040838,
+       -0.5058398900546509
+      ],
+      "ci95": [
+       [
+        -0.12411799064589343,
+        0.15331401505308895
+       ],
+       [
+        -0.5935705864694605,
+        -0.42486613837351334
+       ]
+      ],
+      "wald": 311.03313654949045,
+      "p": 0.001,
+      "rows": 267718,
+      "aux_R2": 0.010340689092508848,
+      "null_quantile_95": 5.953330178873371
+     },
+     "unrestricted_2": {
+      "coefficients_on_lagged_residuals": [
+       -0.21649332282621037,
+       -0.29914342134860106
+      ],
+      "ci95": [
+       [
+        -0.3527308763526337,
+        -0.0887255123058226
+       ],
+       [
+        -0.36232366700468127,
+        -0.23631103635355494
+       ]
+      ],
+      "wald": 274.5352640256641,
+      "p": 0.001,
+      "rows": 267718,
+      "aux_R2": 0.007451984324814975,
+      "null_quantile_95": 5.750978155399299
+     },
+     "rule_2": {
+      "coefficients_on_lagged_residuals": [
+       -1.4173183306667618,
+       -0.35810026232055964
+      ],
+      "ci95": [
+       [
+        -1.5534843012246538,
+        -1.2875635686706663
+       ],
+       [
+        -0.39843283071477364,
+        -0.3196575291020805
+       ]
+      ],
+      "wald": 550.0060728585812,
+      "p": 0.001,
+      "rows": 268318,
+      "aux_R2": 0.04612375890814535,
+      "null_quantile_95": 5.764971232554979
+     }
+    }
+   },
+   "block60": {
+    "LR_test": {
+     "LR": 2376.2768140181915,
+     "p": 0.001,
+     "null_quantiles_50_95_99_max": [
+      31.351340327457923,
+      222.20091135721907,
+      345.66477449162335,
+      688.0546359714854
+     ]
+    },
+    "residual_autocorrelation": {
+     "ar2": [
+      {
+       "est": -0.009980473939545393,
+       "ci95": [
+        -0.03410410554488429,
+        0.019012451985430296
+       ],
+       "median": -0.00969291658848248,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.036566389022656055,
+        -0.033048927451524254
+       ],
+       "mc_band_upper_end": [
+        0.01611927313328324,
+        0.022153417849592964
+       ]
+      },
+      {
+       "est": -0.021107543806820023,
+       "ci95": [
+        -0.03386661218991986,
+        -0.008050903953565017
+       ],
+       "median": -0.02098412859500714,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.03462740308867366,
+        -0.033383846239402604
+       ],
+       "mc_band_upper_end": [
+        -0.009174286923688638,
+        -0.0065892945594543725
+       ]
+      },
+      {
+       "est": -0.04322569329483244,
+       "ci95": [
+        -0.055055823057261144,
+        -0.030738725381985032
+       ],
+       "median": -0.043171655763904186,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.056313425272762715,
+        -0.05399599102151302
+       ],
+       "mc_band_upper_end": [
+        -0.03195972796425699,
+        -0.02993627185266113
+       ]
+      },
+      {
+       "est": 0.04025443715767286,
+       "ci95": [
+        0.02826666195424787,
+        0.05240013517385231
+       ],
+       "median": 0.04041803503475558,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.02708769287449091,
+        0.029264285009361665
+       ],
+       "mc_band_upper_end": [
+        0.051652011912297915,
+        0.05321588603547255
+       ]
+      },
+      {
+       "est": 0.03871285797423755,
+       "ci95": [
+        0.028264817274674038,
+        0.0503534493403531
+       ],
+       "median": 0.039220396636632515,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.02705588705777355,
+        0.028915999251874824
+       ],
+       "mc_band_upper_end": [
+        0.049446368659070636,
+        0.05116226061786986
+       ]
+      }
+     ],
+     "unrestricted": [
+      {
+       "est": -0.00858451779203542,
+       "ci95": [
+        -0.03412295127721401,
+        0.021785751436088897
+       ],
+       "median": -0.008203748120094967,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.035725710463432696,
+        -0.03271319441137262
+       ],
+       "mc_band_upper_end": [
+        0.01960819354480159,
+        0.0249934014444235
+       ]
+      },
+      {
+       "est": -0.019332766366632264,
+       "ci95": [
+        -0.03264357568362079,
+        -0.0061088624545159
+       ],
+       "median": -0.019257736226723204,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.03334334175065361,
+        -0.03177765163607638
+       ],
+       "mc_band_upper_end": [
+        -0.006868167346118528,
+        -0.004787536778546339
+       ]
+      },
+      {
+       "est": -0.03832836104662427,
+       "ci95": [
+        -0.05016906744009995,
+        -0.026021958866560693
+       ],
+       "median": -0.038387649482420065,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.0513641275281279,
+        -0.04900330232933723
+       ],
+       "mc_band_upper_end": [
+        -0.0273078287607365,
+        -0.024885364105048848
+       ]
+      },
+      {
+       "est": 0.03882722304117686,
+       "ci95": [
+        0.026792100763077885,
+        0.05116291174717748
+       ],
+       "median": 0.0390420301641015,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.02518650377909231,
+        0.027423500524464402
+       ],
+       "mc_band_upper_end": [
+        0.05028394885389518,
+        0.05232491317263537
+       ]
+      },
+      {
+       "est": 0.0377635027930748,
+       "ci95": [
+        0.027040061073126658,
+        0.04908480762064125
+       ],
+       "median": 0.038225917455778795,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.025874028407988553,
+        0.02807780736104458
+       ],
+       "mc_band_upper_end": [
+        0.04845576177314548,
+        0.05034408575087113
+       ]
+      }
+     ],
+     "rule": [
+      {
+       "est": -0.06070913898422187,
+       "ci95": [
+        -0.08951627838815727,
+        -0.025990848774865204
+       ],
+       "median": -0.060288569159193145,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.09135763936967313,
+        -0.08761054998677766
+       ],
+       "mc_band_upper_end": [
+        -0.028537233495978462,
+        -0.02199149834868442
+       ]
+      },
+      {
+       "est": 0.10943714587047593,
+       "ci95": [
+        0.09429887760077209,
+        0.12432808931771089
+       ],
+       "median": 0.1099738329855216,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.09316150441273556,
+        0.09495556314385523
+       ],
+       "mc_band_upper_end": [
+        0.12371680217558403,
+        0.12698566984887727
+       ]
+      },
+      {
+       "est": 0.10792556289175712,
+       "ci95": [
+        0.09392883396538206,
+        0.12287209585459956
+       ],
+       "median": 0.10757850562749875,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.09305152687383572,
+        0.09502512202719922
+       ],
+       "mc_band_upper_end": [
+        0.12207935523112594,
+        0.12373111364539174
+       ]
+      },
+      {
+       "est": 0.09685507557011054,
+       "ci95": [
+        0.08143222672576567,
+        0.11266887996385205
+       ],
+       "median": 0.0970621402595451,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.07987223093960973,
+        0.08264111783940929
+       ],
+       "mc_band_upper_end": [
+        0.11165133474268758,
+        0.11333232743214722
+       ]
+      },
+      {
+       "est": 0.08394925008351264,
+       "ci95": [
+        0.07058986690924339,
+        0.0977018106156787
+       ],
+       "median": 0.08450884676552653,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.06940771085846104,
+        0.07155599875258775
+       ],
+       "mc_band_upper_end": [
+        0.09686574108401286,
+        0.09877079251724363
+       ]
+      }
+     ]
+    },
+    "breusch_godfrey": {
+     "ar2_5": {
+      "coefficients_on_lagged_residuals": [
+       3.874675185628056,
+       -3.480381927444547,
+       0.2777609682342074,
+       0.1090000811631991,
+       -0.29845721442825374
+      ],
+      "ci95": [
+       [
+        2.325332643998236,
+        5.419690283829745
+       ],
+       [
+        -4.313116694578085,
+        -2.609476341612686
+       ],
+       [
+        0.13898358177292341,
+        0.42254298883920915
+       ],
+       [
+        0.018905743756847417,
+        0.20984546045191974
+       ],
+       [
+        -0.3641014170583413,
+        -0.22576279649438186
+       ]
+      ],
+      "wald": 458.29939274579624,
+      "p": 0.001,
+      "rows": 263448,
+      "aux_R2": 0.015579703907660947,
+      "null_quantile_95": 10.976276935934397
+     },
+     "unrestricted_5": {
+      "coefficients_on_lagged_residuals": [
+       -2.49944559621541,
+       0.3641309697091268,
+       -0.10757461106168861,
+       -0.19143098332613,
+       0.008825067926693702
+      ],
+      "ci95": [
+       [
+        -3.076097484365611,
+        -1.858383528528637
+       ],
+       [
+        0.24022662726111263,
+        0.4826396347562566
+       ],
+       [
+        -0.15700807414812237,
+        -0.06328964796685443
+       ],
+       [
+        -0.23885023181458223,
+        -0.14162307537769012
+       ],
+       [
+        -0.001769518103377988,
+        0.019833931628215576
+       ]
+      ],
+      "wald": 427.9069250493011,
+      "p": 0.001,
+      "rows": 263448,
+      "aux_R2": 0.010604483905764184,
+      "null_quantile_95": 10.986511798780946
+     },
+     "rule_5": {
+      "coefficients_on_lagged_residuals": [
+       -3.75408804911474,
+       -1.1823221873389482,
+       -0.32907768261800596,
+       -0.05433215041842141,
+       0.01809017844120044
+      ],
+      "ci95": [
+       [
+        -4.581765097703138,
+        -2.8498005807772775
+       ],
+       [
+        -1.4608869718322304,
+        -0.8795465866830079
+       ],
+       [
+        -0.41835608178764244,
+        -0.22753473223285542
+       ],
+       [
+        -0.08530143000610928,
+        -0.019421822854848902
+       ],
+       [
+        0.0002701875150121133,
+        0.03599351384082373
+       ]
+      ],
+      "wald": 965.5258762629101,
+      "p": 0.001,
+      "rows": 264048,
+      "aux_R2": 0.05695117067417044,
+      "null_quantile_95": 11.241489164860475
+     },
+     "ar2_2": {
+      "coefficients_on_lagged_residuals": [
+       0.011830527715040838,
+       -0.5058398900546509
+      ],
+      "ci95": [
+       [
+        -0.11529555890626263,
+        0.16017149014856605
+       ],
+       [
+        -0.5799294009695816,
+        -0.4351659824471819
+       ]
+      ],
+      "wald": 415.88174290637926,
+      "p": 0.001,
+      "rows": 267718,
+      "aux_R2": 0.010340689092508848,
+      "null_quantile_95": 6.041034146858065
+     },
+     "unrestricted_2": {
+      "coefficients_on_lagged_residuals": [
+       -0.21649332282621037,
+       -0.29914342134860106
+      ],
+      "ci95": [
+       [
+        -0.3576591423342241,
+        -0.05789486480196991
+       ],
+       [
+        -0.3691271139456577,
+        -0.232897211002227
+       ]
+      ],
+      "wald": 341.13597251621485,
+      "p": 0.001,
+      "rows": 267718,
+      "aux_R2": 0.007451984324814975,
+      "null_quantile_95": 6.161722136608644
+     },
+     "rule_2": {
+      "coefficients_on_lagged_residuals": [
+       -1.4173183306667618,
+       -0.35810026232055964
+      ],
+      "ci95": [
+       [
+        -1.5702249409675981,
+        -1.26720564339864
+       ],
+       [
+        -0.4035072637354472,
+        -0.3154318165170898
+       ]
+      ],
+      "wald": 397.1022904857226,
+      "p": 0.001,
+      "rows": 268318,
+      "aux_R2": 0.04612375890814535,
+      "null_quantile_95": 5.430135844651029
+     }
+    }
+   }
+  },
+  "Trust": {
+   "rows": 270567,
+   "minima": [
+    {
+     "theta": [
+      0.6329621111550868,
+      0.030606250666225857,
+      -0.26130695532595527,
+      -0.09232560387481052
+     ],
+     "ssr_share": 0.8072190416925485
+    },
+    {
+     "theta": [
+      -0.1247312493730925,
+      0.1451442722563745,
+      0.49371597896536046,
+      0.03884234632477718
+     ],
+     "ssr_share": 0.807518995882463
+    }
+   ],
+   "ssr_share": {
+    "rule_white_errors_same_rows": 0.8169562600043093,
+    "rule_ar2_errors": 0.8072190416925485,
+    "unrestricted": 0.800300605890082
+   },
+   "LR": 2328.944445850627,
+   "coefficients_unrestricted": [
+    0.3518006457830628,
+    0.0765246388684327,
+    0.0647518726378389,
+    0.47766350505131633,
+    -0.444041049852826,
+    0.004352482068062212
+   ],
+   "coefficients_implied_by_ar2_rule": [
+    0.37165515582913156,
+    0.07307179822781408,
+    0.05843860914226833,
+    0.030606250666225857,
+    0.00799762617553447,
+    0.002825740575103124
+   ],
+   "unrestricted_autoregressive_roots": {
+    "modulus": [
+     0.6337609717158483,
+     0.31964169202412673,
+     0.31964169202412673
+    ],
+    "real": [
+     0.6337609717158483,
+     -0.1409801629663927,
+     -0.1409801629663927
+    ],
+    "imag": [
+     0.0,
+     0.28687175694030254,
+     -0.28687175694030254
+    ]
+   },
+   "long_run_response": {
+    "unrestricted": 0.07491265744405871,
+    "ar2": 0.08338716954411785,
+    "white": 0.11172849313856284
+   },
+   "block20": {
+    "LR_test": {
+     "LR": 2328.944445850627,
+     "p": 0.001,
+     "null_quantiles_50_95_99_max": [
+      9.104539787192117,
+      65.77180500938675,
+      121.60628111823823,
+      238.58881357394517
+     ]
+    },
+    "residual_autocorrelation": {
+     "ar2": [
+      {
+       "est": -0.0004120038056719929,
+       "ci95": [
+        -0.019225429680091694,
+        0.018657888614987142
+       ],
+       "median": -0.000799585751488752,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.021367114461733505,
+        -0.017802222063372352
+       ],
+       "mc_band_upper_end": [
+        0.017077455055496654,
+        0.019543309418078535
+       ]
+      },
+      {
+       "est": -0.006347138426218302,
+       "ci95": [
+        -0.017269138601489816,
+        0.004599973261144443
+       ],
+       "median": -0.006101422173931218,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.018653370059906693,
+        -0.016314483117668636
+       ],
+       "mc_band_upper_end": [
+        0.004257908188139249,
+        0.00588176062964478
+       ]
+      },
+      {
+       "est": -0.023272820471739095,
+       "ci95": [
+        -0.03425566780848686,
+        -0.013347305366181542
+       ],
+       "median": -0.023130705646967006,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.035395338066285725,
+        -0.03333756915274919
+       ],
+       "mc_band_upper_end": [
+        -0.014420871787801772,
+        -0.01215198127394138
+       ]
+      },
+      {
+       "est": 0.028094204735747124,
+       "ci95": [
+        0.018128230186959384,
+        0.03823295695843039
+       ],
+       "median": 0.02804488834649992,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.017130106765887304,
+        0.01882268799245122
+       ],
+       "mc_band_upper_end": [
+        0.03746980719495406,
+        0.03955490322034802
+       ]
+      },
+      {
+       "est": 0.03250448340394142,
+       "ci95": [
+        0.020877781233705057,
+        0.043558731264345056
+       ],
+       "median": 0.03260410732601548,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.01982566949384035,
+        0.02200986124810766
+       ],
+       "mc_band_upper_end": [
+        0.04218671435475311,
+        0.04543674844322397
+       ]
+      }
+     ],
+     "unrestricted": [
+      {
+       "est": -0.001058646722625798,
+       "ci95": [
+        -0.02051241921251793,
+        0.018239028709756983
+       ],
+       "median": -0.0013616522791473679,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.022880161629568085,
+        -0.019027179414589136
+       ],
+       "mc_band_upper_end": [
+        0.017062146747140426,
+        0.020199420588431497
+       ]
+      },
+      {
+       "est": -0.007271355501280489,
+       "ci95": [
+        -0.01845751822386402,
+        0.004007275705199515
+       ],
+       "median": -0.007075615012593775,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.019719526927491668,
+        -0.01726162942637254
+       ],
+       "mc_band_upper_end": [
+        0.0033993926708927847,
+        0.004838454124662021
+       ]
+      },
+      {
+       "est": -0.02556593369172006,
+       "ci95": [
+        -0.03683324283181077,
+        -0.01546694096677302
+       ],
+       "median": -0.025320981031178868,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.037988180768437324,
+        -0.03620807371745797
+       ],
+       "mc_band_upper_end": [
+        -0.016349192154841825,
+        -0.01426352644327442
+       ]
+      },
+      {
+       "est": 0.028418209077038084,
+       "ci95": [
+        0.018464628737127415,
+        0.03847723986342827
+       ],
+       "median": 0.028345757363152452,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.017750345600609247,
+        0.01920213486206121
+       ],
+       "mc_band_upper_end": [
+        0.03761811778088642,
+        0.039940972121721055
+       ]
+      },
+      {
+       "est": 0.032828186705466604,
+       "ci95": [
+        0.021058332422187933,
+        0.04372792284845794
+       ],
+       "median": 0.03291889870931115,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.019922456913116244,
+        0.022282245490583406
+       ],
+       "mc_band_upper_end": [
+        0.04264455142792744,
+        0.045568764852009294
+       ]
+      }
+     ],
+     "rule": [
+      {
+       "est": -0.0354234174144907,
+       "ci95": [
+        -0.05546191791687201,
+        -0.015414497294619843
+       ],
+       "median": -0.035828559249443455,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.05796663578491611,
+        -0.05387846487511112
+       ],
+       "mc_band_upper_end": [
+        -0.016922027417337986,
+        -0.013378405727399506
+       ]
+      },
+      {
+       "est": 0.056451902303435664,
+       "ci95": [
+        0.044889635202382025,
+        0.06799317402037197
+       ],
+       "median": 0.05661475913271597,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.04427375548379723,
+        0.04569034151403227
+       ],
+       "mc_band_upper_end": [
+        0.06718248382726393,
+        0.0688214869825878
+       ]
+      },
+      {
+       "est": 0.05698882260713872,
+       "ci95": [
+        0.045756385327285994,
+        0.06693508585050771
+       ],
+       "median": 0.057098699704039795,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.044622344060402996,
+        0.04673155660298589
+       ],
+       "mc_band_upper_end": [
+        0.06613082767986014,
+        0.06899006041252713
+       ]
+      },
+      {
+       "est": 0.06195850246802602,
+       "ci95": [
+        0.052186819668927194,
+        0.07205029339257978
+       ],
+       "median": 0.06184638965278201,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.05128553133717595,
+        0.05286451241040216
+       ],
+       "mc_band_upper_end": [
+        0.07075584783498655,
+        0.0727754875857839
+       ]
+      },
+      {
+       "est": 0.053570285843024444,
+       "ci95": [
+        0.04172430403635082,
+        0.06493590335155576
+       ],
+       "median": 0.05355306804985091,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.04072555972760363,
+        0.042731822742436594
+       ],
+       "mc_band_upper_end": [
+        0.06375340984655177,
+        0.06645386674715371
+       ]
+      }
+     ]
+    },
+    "breusch_godfrey": {
+     "ar2_5": {
+      "coefficients_on_lagged_residuals": [
+       -6.010918339775265,
+       1.0967028312231917,
+       0.06035166988944071,
+       -0.21068669772299392,
+       0.01374635685525756
+      ],
+      "ci95": [
+       [
+        -12.566565104331616,
+        0.8148247327146597
+       ],
+       [
+        -3.4337509316008816,
+        5.5623795714594735
+       ],
+       [
+        -0.586565554217281,
+        0.6823091039514524
+       ],
+       [
+        -0.46095488494938114,
+        0.03239119141595324
+       ],
+       [
+        -0.11453241319156669,
+        0.14382981070092357
+       ]
+      ],
+      "wald": 187.3085774066261,
+      "p": 0.001,
+      "rows": 263448,
+      "aux_R2": 0.003552876692998419,
+      "null_quantile_95": 10.855594329022802
+     },
+     "unrestricted_5": {
+      "coefficients_on_lagged_residuals": [
+       -2.509175727891696,
+       -0.09577106297206903,
+       0.008068118622435831,
+       -0.12670500871925713,
+       -0.028043436128783163
+      ],
+      "ci95": [
+       [
+        -3.0139014656956844,
+        -1.9893518342166308
+       ],
+       [
+        -0.15979672968930192,
+        -0.036513974914547956
+       ],
+       [
+        -0.0482909516362579,
+        0.06165048061743117
+       ],
+       [
+        -0.15165874832747264,
+        -0.10117242918932157
+       ],
+       [
+        -0.042236667850707385,
+        -0.014746361899650218
+       ]
+      ],
+      "wald": 326.46630017268404,
+      "p": 0.001,
+      "rows": 263448,
+      "aux_R2": 0.004842333656716269,
+      "null_quantile_95": 11.083696676553762
+     },
+     "rule_5": {
+      "coefficients_on_lagged_residuals": [
+       1.624033016007312,
+       0.738409487274174,
+       0.3484640709438658,
+       0.18689955344062176,
+       0.1014893256751377
+      ],
+      "ci95": [
+       [
+        1.3051096830476405,
+        1.9785781227378398
+       ],
+       [
+        0.6059148439992935,
+        0.8833315293625038
+       ],
+       [
+        0.29128134643345976,
+        0.4121646007322437
+       ],
+       [
+        0.1586704725857201,
+        0.2172174290095989
+       ],
+       [
+        0.0839492631604887,
+        0.11998243369613619
+       ]
+      ],
+      "wald": 441.872282293268,
+      "p": 0.001,
+      "rows": 264048,
+      "aux_R2": 0.016868901945445214,
+      "null_quantile_95": 10.819915009851737
+     },
+     "ar2_2": {
+      "coefficients_on_lagged_residuals": [
+       -0.044744248532375144,
+       -0.49193133494260205
+      ],
+      "ci95": [
+       [
+        -0.339600286723011,
+        0.2288395282572308
+       ],
+       [
+        -0.6635714966052783,
+        -0.3134388577614416
+       ]
+      ],
+      "wald": 104.97378583104272,
+      "p": 0.001,
+      "rows": 267718,
+      "aux_R2": 0.0032699789259789114,
+      "null_quantile_95": 5.637246212137034
+     },
+     "unrestricted_2": {
+      "coefficients_on_lagged_residuals": [
+       -0.5487181923189315,
+       -0.19923407684035327
+      ],
+      "ci95": [
+       [
+        -0.6927693546566032,
+        -0.41111146768834467
+       ],
+       [
+        -0.2851993610313088,
+        -0.11933926126358134
+       ]
+      ],
+      "wald": 117.85902243379564,
+      "p": 0.001,
+      "rows": 267718,
+      "aux_R2": 0.0033840080865227273,
+      "null_quantile_95": 5.6948508797455855
+     },
+     "rule_2": {
+      "coefficients_on_lagged_residuals": [
+       -0.4569763245410013,
+       -0.1167216248710564
+      ],
+      "ci95": [
+       [
+        -0.5135764917829784,
+        -0.3943297019906291
+       ],
+       [
+        -0.14116010530151124,
+        -0.08919854608419918
+       ]
+      ],
+      "wald": 319.50579041262733,
+      "p": 0.001,
+      "rows": 268318,
+      "aux_R2": 0.010534477359896433,
+      "null_quantile_95": 5.941648381091661
+     }
+    }
+   },
+   "block60": {
+    "LR_test": {
+     "LR": 2328.944445850627,
+     "p": 0.001,
+     "null_quantiles_50_95_99_max": [
+      13.814072972592099,
+      111.49033697125132,
+      176.63304122273124,
+      309.01359941953393
+     ]
+    },
+    "residual_autocorrelation": {
+     "ar2": [
+      {
+       "est": -0.0004120038056719929,
+       "ci95": [
+        -0.02239217286492021,
+        0.022172271198200467
+       ],
+       "median": -0.0008544327479015915,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.02367176376303807,
+        -0.020786986941821985
+       ],
+       "mc_band_upper_end": [
+        0.02043454085425465,
+        0.025334763497092416
+       ]
+      },
+      {
+       "est": -0.006347138426218302,
+       "ci95": [
+        -0.016506323685844204,
+        0.0036048967625584047
+       ],
+       "median": -0.005999436240613715,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.017390690324878263,
+        -0.01589236724101867
+       ],
+       "mc_band_upper_end": [
+        0.0027831839541796162,
+        0.004555018439320191
+       ]
+      },
+      {
+       "est": -0.023272820471739095,
+       "ci95": [
+        -0.03335251508669828,
+        -0.01422490190865652
+       ],
+       "median": -0.023146791623992885,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.034952639585382146,
+        -0.03252518090042129
+       ],
+       "mc_band_upper_end": [
+        -0.014803954275480516,
+        -0.013450833283720251
+       ]
+      },
+      {
+       "est": 0.028094204735747124,
+       "ci95": [
+        0.018694584036547245,
+        0.03681123816385911
+       ],
+       "median": 0.02808953200611555,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.017041911258749515,
+        0.01949067469776751
+       ],
+       "mc_band_upper_end": [
+        0.03612295127337833,
+        0.037843195869195996
+       ]
+      },
+      {
+       "est": 0.03250448340394142,
+       "ci95": [
+        0.019247266735263995,
+        0.04479854623664433
+       ],
+       "median": 0.03254955433367358,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.017982351037083903,
+        0.02033367263293334
+       ],
+       "mc_band_upper_end": [
+        0.0440535116148649,
+        0.04585064546475859
+       ]
+      }
+     ],
+     "unrestricted": [
+      {
+       "est": -0.001058646722625798,
+       "ci95": [
+        -0.024067079542333353,
+        0.022296190352258678
+       ],
+       "median": -0.001623842440585723,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.02603609968981663,
+        -0.022497709190186177
+       ],
+       "mc_band_upper_end": [
+        0.020636317627296976,
+        0.025662847400100167
+       ]
+      },
+      {
+       "est": -0.007271355501280489,
+       "ci95": [
+        -0.01772051395270355,
+        0.0030225589350197754
+       ],
+       "median": -0.006978989086674843,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.01863678199175624,
+        -0.016964305439741548
+       ],
+       "mc_band_upper_end": [
+        0.0021147039900211236,
+        0.0039700513629608416
+       ]
+      },
+      {
+       "est": -0.02556593369172006,
+       "ci95": [
+        -0.035942115274857515,
+        -0.016347266907253823
+       ],
+       "median": -0.025472991159922707,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.03740138572346486,
+        -0.03520109741075716
+       ],
+       "mc_band_upper_end": [
+        -0.016861413050327727,
+        -0.015228114505672519
+       ]
+      },
+      {
+       "est": 0.028418209077038084,
+       "ci95": [
+        0.019073868237850684,
+        0.03714077101820556
+       ],
+       "median": 0.02842656776275229,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.01755332887109261,
+        0.01968904908641964
+       ],
+       "mc_band_upper_end": [
+        0.03652969647085197,
+        0.038484150155791784
+       ]
+      },
+      {
+       "est": 0.032828186705466604,
+       "ci95": [
+        0.01942835029980326,
+        0.045328420044216555
+       ],
+       "median": 0.032976425449842084,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.018280368349919085,
+        0.020553040389407844
+       ],
+       "mc_band_upper_end": [
+        0.04418287225141228,
+        0.046330282048437026
+       ]
+      }
+     ],
+     "rule": [
+      {
+       "est": -0.0354234174144907,
+       "ci95": [
+        -0.05863486128731562,
+        -0.011440708598355531
+       ],
+       "median": -0.03599546590191298,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.06053389544121448,
+        -0.05750359168259711
+       ],
+       "mc_band_upper_end": [
+        -0.012915978889538583,
+        -0.00802914488466926
+       ]
+      },
+      {
+       "est": 0.056451902303435664,
+       "ci95": [
+        0.04616448936020385,
+        0.06663659997345404
+       ],
+       "median": 0.05666915753026467,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.04460259367050696,
+        0.04668994037580833
+       ],
+       "mc_band_upper_end": [
+        0.06629110978688298,
+        0.06816258216494306
+       ]
+      },
+      {
+       "est": 0.05698882260713872,
+       "ci95": [
+        0.046072816186185805,
+        0.06706613482387201
+       ],
+       "median": 0.0569459851341776,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.04460977280699484,
+        0.04684048787965384
+       ],
+       "mc_band_upper_end": [
+        0.0664946320043265,
+        0.06819573419397897
+       ]
+      },
+      {
+       "est": 0.06195850246802602,
+       "ci95": [
+        0.052756551123015354,
+        0.07031032624950952
+       ],
+       "median": 0.06198668147649988,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.051030457512382985,
+        0.053411716386261694
+       ],
+       "mc_band_upper_end": [
+        0.0696411049409985,
+        0.07079428891566011
+       ]
+      },
+      {
+       "est": 0.053570285843024444,
+       "ci95": [
+        0.039678954798749784,
+        0.06654601496136645
+       ],
+       "median": 0.0536158719084986,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.03807683469803503,
+        0.04065110661378442
+       ],
+       "mc_band_upper_end": [
+        0.06541843717753468,
+        0.06781317128100084
+       ]
+      }
+     ]
+    },
+    "breusch_godfrey": {
+     "ar2_5": {
+      "coefficients_on_lagged_residuals": [
+       -6.010918339775265,
+       1.0967028312231917,
+       0.06035166988944071,
+       -0.21068669772299392,
+       0.01374635685525756
+      ],
+      "ci95": [
+       [
+        -12.68061860230487,
+        0.049180018860909405
+       ],
+       [
+        -3.3189243225794804,
+        5.524253202613427
+       ],
+       [
+        -0.6177266226020375,
+        0.6594068731559447
+       ],
+       [
+        -0.46101271842040153,
+        0.019630395929954924
+       ],
+       [
+        -0.11446699974764313,
+        0.14722888417965727
+       ]
+      ],
+      "wald": 277.2782015684413,
+      "p": 0.001,
+      "rows": 263448,
+      "aux_R2": 0.003552876692998419,
+      "null_quantile_95": 11.032021150129992
+     },
+     "unrestricted_5": {
+      "coefficients_on_lagged_residuals": [
+       -2.509175727891696,
+       -0.09577106297206903,
+       0.008068118622435831,
+       -0.12670500871925713,
+       -0.028043436128783163
+      ],
+      "ci95": [
+       [
+        -2.9801916835290685,
+        -2.058019800783236
+       ],
+       [
+        -0.16272689197961834,
+        -0.04103613415363225
+       ],
+       [
+        -0.0373883274996488,
+        0.05222147251488666
+       ],
+       [
+        -0.1515663707328205,
+        -0.10487178158254659
+       ],
+       [
+        -0.04175536353157536,
+        -0.015292132022348928
+       ]
+      ],
+      "wald": 517.8719222853299,
+      "p": 0.001,
+      "rows": 263448,
+      "aux_R2": 0.004842333656716269,
+      "null_quantile_95": 11.14692569250251
+     },
+     "rule_5": {
+      "coefficients_on_lagged_residuals": [
+       1.624033016007312,
+       0.738409487274174,
+       0.3484640709438658,
+       0.18689955344062176,
+       0.1014893256751377
+      ],
+      "ci95": [
+       [
+        1.2893242017589226,
+        2.0495028386268825
+       ],
+       [
+        0.6024809591609406,
+        0.9079496887951746
+       ],
+       [
+        0.28869598467782076,
+        0.42085174534796654
+       ],
+       [
+        0.15612454921920316,
+        0.22238027579368383
+       ],
+       [
+        0.08088382761478535,
+        0.12217004608227286
+       ]
+      ],
+      "wald": 622.665868660988,
+      "p": 0.001,
+      "rows": 264048,
+      "aux_R2": 0.016868901945445214,
+      "null_quantile_95": 11.709811619569308
+     },
+     "ar2_2": {
+      "coefficients_on_lagged_residuals": [
+       -0.044744248532375144,
+       -0.49193133494260205
+      ],
+      "ci95": [
+       [
+        -0.28448531752326606,
+        0.19236391912340203
+       ],
+       [
+        -0.6496175658172538,
+        -0.31833481099073346
+       ]
+      ],
+      "wald": 86.8022818024194,
+      "p": 0.001,
+      "rows": 267718,
+      "aux_R2": 0.0032699789259789114,
+      "null_quantile_95": 6.095049044789829
+     },
+     "unrestricted_2": {
+      "coefficients_on_lagged_residuals": [
+       -0.5487181923189315,
+       -0.19923407684035327
+      ],
+      "ci95": [
+       [
+        -0.6532679498966864,
+        -0.43218058204397436
+       ],
+       [
+        -0.2951721686431956,
+        -0.11250608919219955
+       ]
+      ],
+      "wald": 124.39614171468,
+      "p": 0.001,
+      "rows": 267718,
+      "aux_R2": 0.0033840080865227273,
+      "null_quantile_95": 5.65462661283298
+     },
+     "rule_2": {
+      "coefficients_on_lagged_residuals": [
+       -0.4569763245410013,
+       -0.1167216248710564
+      ],
+      "ci95": [
+       [
+        -0.5047305245402967,
+        -0.39757658124682316
+       ],
+       [
+        -0.13703105747963543,
+        -0.09132975762205903
+       ]
+      ],
+      "wald": 482.88167845194613,
+      "p": 0.001,
+      "rows": 268318,
+      "aux_R2": 0.010534477359896433,
+      "null_quantile_95": 5.870300072975856
+     }
+    }
+   }
+  },
+  "Dealers": {
+   "rows": 270567,
+   "minima": [
+    {
+     "theta": [
+      -0.2542320622037021,
+      -0.15953673415018826,
+      0.4764730574443288,
+      0.1895516914507666
+     ],
+     "ssr_share": 0.8202454231246661
+    },
+    {
+     "theta": [
+      0.7382479897966441,
+      -0.01676625199193695,
+      -0.5223719748798187,
+      -0.08937653404192006
+     ],
+     "ssr_share": 0.8212916721153146
+    }
+   ],
+   "ssr_share": {
+    "rule_white_errors_same_rows": 0.9024424520588333,
+    "rule_ar2_errors": 0.8202454231246661,
+    "unrestricted": 0.8171805378881061
+   },
+   "LR": 1012.8797172970292,
+   "coefficients_unrestricted": [
+    0.2232191318035985,
+    0.30425303090840206,
+    0.06174346391533996,
+    -0.3132976491546267,
+    -0.008456012060838713,
+    0.30257711183689806
+   ],
+   "coefficients_implied_by_ar2_rule": [
+    0.22224099524062668,
+    0.31068641942934133,
+    0.048190117411728246,
+    -0.15953673415018826,
+    0.07601495549522326,
+    0.030240457806699466
+   ],
+   "unrestricted_autoregressive_roots": {
+    "modulus": [
+     0.7438405682273721,
+     0.2881081640502528,
+     0.2881081640502528
+    ],
+    "real": [
+     0.7438405682273721,
+     -0.26031071821188645,
+     -0.26031071821188645
+    ],
+    "imag": [
+     0.0,
+     0.1234692033521689,
+     -0.1234692033521689
+    ]
+   },
+   "long_run_response": {
+    "unrestricted": -0.04668276259177613,
+    "ar2": -0.12719873694655845,
+    "white": -0.033790522329146915
+   },
+   "block20": {
+    "LR_test": {
+     "LR": 1012.8797172970292,
+     "p": 0.001,
+     "null_quantiles_50_95_99_max": [
+      64.91726101879469,
+      322.26175962427953,
+      420.78927880080215,
+      523.5946909274438
+     ]
+    },
+    "residual_autocorrelation": {
+     "ar2": [
+      {
+       "est": -0.013785535083495584,
+       "ci95": [
+        -0.07255404913095834,
+        0.05664622429277572
+       ],
+       "median": -0.013589347648004632,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.07754649120069204,
+        -0.0695165588304209
+       ],
+       "mc_band_upper_end": [
+        0.04927202571736455,
+        0.07006194081211366
+       ]
+      },
+      {
+       "est": -0.029691672511608865,
+       "ci95": [
+        -0.14421181209461947,
+        0.10336037752010112
+       ],
+       "median": -0.03598452841128444,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.1498513529149205,
+        -0.1385038058385343
+       ],
+       "mc_band_upper_end": [
+        0.09518963307008715,
+        0.11504645747735544
+       ]
+      },
+      {
+       "est": 0.03440255565968669,
+       "ci95": [
+        0.008523457753803716,
+        0.060558166941961734
+       ],
+       "median": 0.03460400484070256,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.004528686797362261,
+        0.009793345238571031
+       ],
+       "mc_band_upper_end": [
+        0.05802461307856206,
+        0.06271606202804846
+       ]
+      },
+      {
+       "est": 0.04144754933597872,
+       "ci95": [
+        0.009130616656124194,
+        0.07088515346536167
+       ],
+       "median": 0.04121419252824737,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.0067682989156986695,
+        0.012008919891051345
+       ],
+       "mc_band_upper_end": [
+        0.06864147270402557,
+        0.07320813938885867
+       ]
+      },
+      {
+       "est": 0.03551643104750015,
+       "ci95": [
+        0.007861345421008543,
+        0.07272507844490222
+       ],
+       "median": 0.03537748002180199,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.006211984350196005,
+        0.008680851065937705
+       ],
+       "mc_band_upper_end": [
+        0.07080666351621533,
+        0.0773410736885719
+       ]
+      }
+     ],
+     "unrestricted": [
+      {
+       "est": -0.010678493678674487,
+       "ci95": [
+        -0.0698164905060014,
+        0.06022355458026912
+       ],
+       "median": -0.010258626358340054,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.07447957287716107,
+        -0.0668052327767481
+       ],
+       "mc_band_upper_end": [
+        0.052745376739683734,
+        0.07285752840144585
+       ]
+      },
+      {
+       "est": -0.01655784228905406,
+       "ci95": [
+        -0.12903902576638282,
+        0.1157537089397741
+       ],
+       "median": -0.02257044791216978,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.13525595799265844,
+        -0.12495792987263256
+       ],
+       "mc_band_upper_end": [
+        0.10699569643311677,
+        0.12705031287911814
+       ]
+      },
+      {
+       "est": 0.020870076759713165,
+       "ci95": [
+        -0.00582761572445914,
+        0.0469285419707206
+       ],
+       "median": 0.02096338701703352,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.009217069132150453,
+        -0.004239857067527178
+       ],
+       "mc_band_upper_end": [
+        0.044916962258589224,
+        0.04922380294625864
+       ]
+      },
+      {
+       "est": 0.038123671430531234,
+       "ci95": [
+        0.005548331047471585,
+        0.06736066736532274
+       ],
+       "median": 0.037677532716976325,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.0030949234678880498,
+        0.008640006549331322
+       ],
+       "mc_band_upper_end": [
+        0.06583757250860285,
+        0.07034429363549352
+       ]
+      },
+      {
+       "est": 0.03467384467201944,
+       "ci95": [
+        0.006835884071275182,
+        0.07123583851091231
+       ],
+       "median": 0.0344262022430781,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.005071312118350089,
+        0.008218229340648964
+       ],
+       "mc_band_upper_end": [
+        0.0694900329508779,
+        0.07601165374789967
+       ]
+      }
+     ],
+     "rule": [
+      {
+       "est": -0.10017818892206705,
+       "ci95": [
+        -0.18272164030689653,
+        -0.004592147592488206
+       ],
+       "median": -0.09926943378329085,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.1891659707299749,
+        -0.17674551387846857
+       ],
+       "mc_band_upper_end": [
+        -0.012760837064688965,
+        0.007741337739046734
+       ]
+      },
+      {
+       "est": 0.23837032084874216,
+       "ci95": [
+        0.13839932667496227,
+        0.34416806371684466
+       ],
+       "median": 0.23384503512543112,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.13257006261742948,
+        0.1445181069494057
+       ],
+       "mc_band_upper_end": [
+        0.3383779191193704,
+        0.3539360437823502
+       ]
+      },
+      {
+       "est": 0.11696726651809598,
+       "ci95": [
+        0.07377014809011444,
+        0.17189828836649584
+       ],
+       "median": 0.11655435021945681,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.06628264951564257,
+        0.07681197900098445
+       ],
+       "mc_band_upper_end": [
+        0.1661919849132366,
+        0.17779377365598856
+       ]
+      },
+      {
+       "est": 0.1037556228437493,
+       "ci95": [
+        0.06819109262128067,
+        0.14269200060240103
+       ],
+       "median": 0.10401482128661543,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.061917347057474086,
+        0.06933768236533983
+       ],
+       "mc_band_upper_end": [
+        0.14054722674751963,
+        0.15100378821698388
+       ]
+      },
+      {
+       "est": 0.0639637520724308,
+       "ci95": [
+        0.004842397904418023,
+        0.1375536046098298
+       ],
+       "median": 0.06667891484433547,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.0010979377384997776,
+        0.008353270795163759
+       ],
+       "mc_band_upper_end": [
+        0.12999295158094715,
+        0.14387535680223157
+       ]
+      }
+     ]
+    },
+    "breusch_godfrey": {
+     "ar2_5": {
+      "coefficients_on_lagged_residuals": [
+       -23.072801375646485,
+       5.571629185793046,
+       -1.6602438041901564,
+       0.30245309486878463,
+       -0.15208990501625524
+      ],
+      "ci95": [
+       [
+        -51.01615820463228,
+        -0.42863879130202526
+       ],
+       [
+        -0.1185030801807744,
+        12.628900892550046
+       ],
+       [
+        -3.5649405261830824,
+        -0.09878794796654111
+       ],
+       [
+        -0.030315335527957395,
+        0.7023744609906744
+       ],
+       [
+        -0.306899305303152,
+        -0.02115701605387018
+       ]
+      ],
+      "wald": 34.47881684012896,
+      "p": 0.002,
+      "rows": 263448,
+      "aux_R2": 0.011782440713088427,
+      "null_quantile_95": 11.106242244645879
+     },
+     "unrestricted_5": {
+      "coefficients_on_lagged_residuals": [
+       -0.24213345917267048,
+       0.10568803882025683,
+       -0.2892292012040384,
+       0.004540999065343664,
+       -0.053899635381552055
+      ],
+      "ci95": [
+       [
+        -0.6107316655431346,
+        0.16264146098926072
+       ],
+       [
+        -0.20561400905541302,
+        0.39987092327954926
+       ],
+       [
+        -0.5516902016905058,
+        -0.040846733632529
+       ],
+       [
+        -0.018302852311275077,
+        0.02539269676457872
+       ],
+       [
+        -0.09829490898790032,
+        -0.011066171828370577
+       ]
+      ],
+      "wald": 32.445734783367456,
+      "p": 0.001,
+      "rows": 263448,
+      "aux_R2": 0.008630002305068496,
+      "null_quantile_95": 11.068212749930325
+     },
+     "rule_5": {
+      "coefficients_on_lagged_residuals": [
+       2.8732893785205804,
+       1.2523140765920426,
+       0.5306028731407347,
+       0.24067922481255055,
+       0.10463103745723877
+      ],
+      "ci95": [
+       [
+        -0.07868926398859402,
+        5.595710951087541
+       ],
+       [
+        0.18778788846004343,
+        2.2362342721551034
+       ],
+       [
+        0.1910212713905526,
+        0.844242234979376
+       ],
+       [
+        0.12424996659634062,
+        0.34798234622447477
+       ],
+       [
+        0.06858695210255973,
+        0.14238591560222771
+       ]
+      ],
+      "wald": 165.31250187772403,
+      "p": 0.001,
+      "rows": 264048,
+      "aux_R2": 0.10195381153535821,
+      "null_quantile_95": 11.279973213147757
+     },
+     "ar2_2": {
+      "coefficients_on_lagged_residuals": [
+       0.2404662955123064,
+       -0.21666485593941434
+      ],
+      "ci95": [
+       [
+        -0.22797263542433885,
+        0.7192745915282538
+       ],
+       [
+        -0.40123680091694686,
+        -0.03023276199755041
+       ]
+      ],
+      "wald": 6.224630212019749,
+      "p": 0.039,
+      "rows": 267718,
+      "aux_R2": 0.006866164063720537,
+      "null_quantile_95": 5.754826058929093
+     },
+     "unrestricted_2": {
+      "coefficients_on_lagged_residuals": [
+       0.03524008787378427,
+       -0.17590864496356587
+      ],
+      "ci95": [
+       [
+        -0.2401395085318772,
+        0.3507278887342276
+       ],
+       [
+        -0.36906180648234965,
+        0.0019831257817891157
+       ]
+      ],
+      "wald": 15.729802712421952,
+      "p": 0.001,
+      "rows": 267718,
+      "aux_R2": 0.004625659445965602,
+      "null_quantile_95": 6.048382423154094
+     },
+     "rule_2": {
+      "coefficients_on_lagged_residuals": [
+       -1.8960023591244106,
+       -0.3372100457749502
+      ],
+      "ci95": [
+       [
+        -2.1947064046675595,
+        -1.533076195411941
+       ],
+       [
+        -0.4573438449741906,
+        -0.20058512688128902
+       ]
+      ],
+      "wald": 135.92996016906218,
+      "p": 0.001,
+      "rows": 268318,
+      "aux_R2": 0.09465004479461914,
+      "null_quantile_95": 5.8514286196464
+     }
+    }
+   },
+   "block60": {
+    "LR_test": {
+     "LR": 1012.8797172970292,
+     "p": 0.001,
+     "null_quantiles_50_95_99_max": [
+      59.68195501148803,
+      317.91728206525096,
+      468.59937356466463,
+      630.6595465964429
+     ]
+    },
+    "residual_autocorrelation": {
+     "ar2": [
+      {
+       "est": -0.013785535083495584,
+       "ci95": [
+        -0.07485226600065781,
+        0.05911322053366241
+       ],
+       "median": -0.012048950016314768,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.07885626493614947,
+        -0.07156697384926823
+       ],
+       "mc_band_upper_end": [
+        0.053063531242135045,
+        0.06916888197290105
+       ]
+      },
+      {
+       "est": -0.029691672511608865,
+       "ci95": [
+        -0.13552511564353406,
+        0.07190590928319167
+       ],
+       "median": -0.038387919440469646,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.14151589328324915,
+        -0.1286620047487568
+       ],
+       "mc_band_upper_end": [
+        0.0684373466884732,
+        0.08294356521191622
+       ]
+      },
+      {
+       "est": 0.03440255565968669,
+       "ci95": [
+        0.010224193194529725,
+        0.06039684785964134
+       ],
+       "median": 0.03425170747762334,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.008796800848847037,
+        0.01136087693985374
+       ],
+       "mc_band_upper_end": [
+        0.05849700286656032,
+        0.063513062743554
+       ]
+      },
+      {
+       "est": 0.04144754933597872,
+       "ci95": [
+        0.009530381688986617,
+        0.06887891392955485
+       ],
+       "median": 0.04099526897176337,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.006855514418186396,
+        0.01260389582350096
+       ],
+       "mc_band_upper_end": [
+        0.06687784091656351,
+        0.0719981425225233
+       ]
+      },
+      {
+       "est": 0.03551643104750015,
+       "ci95": [
+        0.004238346003038634,
+        0.07655715774200554
+       ],
+       "median": 0.03530640608483724,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.002284857014112898,
+        0.006707827281334762
+       ],
+       "mc_band_upper_end": [
+        0.07273669462897141,
+        0.08259969699442404
+       ]
+      }
+     ],
+     "unrestricted": [
+      {
+       "est": -0.010678493678674487,
+       "ci95": [
+        -0.07196290395636577,
+        0.062143051001677045
+       ],
+       "median": -0.008925382811059035,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.07546972106990753,
+        -0.06877232947556165
+       ],
+       "mc_band_upper_end": [
+        0.05683082447665273,
+        0.07254074984026365
+       ]
+      },
+      {
+       "est": -0.01655784228905406,
+       "ci95": [
+        -0.12189132316317969,
+        0.08442741137735103
+       ],
+       "median": -0.025450429814631515,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.1263600671125738,
+        -0.11458644545881366
+       ],
+       "mc_band_upper_end": [
+        0.08100505399310798,
+        0.09632364653370713
+       ]
+      },
+      {
+       "est": 0.020870076759713165,
+       "ci95": [
+        -0.0030246373261331966,
+        0.04622769253519747
+       ],
+       "median": 0.02063484794028612,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.004913023424287557,
+        -0.0017679754844064876
+       ],
+       "mc_band_upper_end": [
+        0.04448116191263839,
+        0.04956218591171091
+       ]
+      },
+      {
+       "est": 0.038123671430531234,
+       "ci95": [
+        0.006554052981324805,
+        0.06546445254501093
+       ],
+       "median": 0.03764149380047481,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.003561708365651066,
+        0.009338066149503579
+       ],
+       "mc_band_upper_end": [
+        0.06338692997201324,
+        0.0686335644564569
+       ]
+      },
+      {
+       "est": 0.03467384467201944,
+       "ci95": [
+        0.004095535897287475,
+        0.07410570409169454
+       ],
+       "median": 0.034170466684983816,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.0012808585243785258,
+        0.005980697653831608
+       ],
+       "mc_band_upper_end": [
+        0.07106456907930672,
+        0.07874592702442824
+       ]
+      }
+     ],
+     "rule": [
+      {
+       "est": -0.10017818892206705,
+       "ci95": [
+        -0.1918619823307356,
+        0.0014014196174689311
+       ],
+       "median": -0.09771945044855587,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.19667041222877651,
+        -0.1851109516138665
+       ],
+       "mc_band_upper_end": [
+        -0.0032228902595799426,
+        0.015488779654862813
+       ]
+      },
+      {
+       "est": 0.23837032084874216,
+       "ci95": [
+        0.14272848720102616,
+        0.32028618726732905
+       ],
+       "median": 0.23174121598609404,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.13331119295898058,
+        0.1507040572657929
+       ],
+       "mc_band_upper_end": [
+        0.316105169299441,
+        0.33144638251344727
+       ]
+      },
+      {
+       "est": 0.11696726651809598,
+       "ci95": [
+        0.06515545456526764,
+        0.1804830565603618
+       ],
+       "median": 0.11714128421644739,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.06258271501163146,
+        0.06713453951649423
+       ],
+       "mc_band_upper_end": [
+        0.17781670449055356,
+        0.18664913444487555
+       ]
+      },
+      {
+       "est": 0.1037556228437493,
+       "ci95": [
+        0.06002463621245443,
+        0.14967409118099548
+       ],
+       "median": 0.10222894875480484,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        0.057691306808750474,
+        0.06255556341323892
+       ],
+       "mc_band_upper_end": [
+        0.14540668447038166,
+        0.1559347132932237
+       ]
+      },
+      {
+       "est": 0.0639637520724308,
+       "ci95": [
+        0.0029838209002701283,
+        0.15042336997887318
+       ],
+       "median": 0.0645557690660787,
+       "draws": 999,
+       "draws_undefined": 0,
+       "mc_band_lower_end": [
+        -0.0024037886136492755,
+        0.0062430701233949885
+       ],
+       "mc_band_upper_end": [
+        0.1447554206160413,
+        0.15877797769620391
+       ]
+      }
+     ]
+    },
+    "breusch_godfrey": {
+     "ar2_5": {
+      "coefficients_on_lagged_residuals": [
+       -23.072801375646485,
+       5.571629185793046,
+       -1.6602438041901564,
+       0.30245309486878463,
+       -0.15208990501625524
+      ],
+      "ci95": [
+       [
+        -47.24324083744428,
+        -6.120341986447228
+       ],
+       [
+        1.3327280654031515,
+        11.636398775510445
+       ],
+       [
+        -3.3244355244185724,
+        -0.5037486192900934
+       ],
+       [
+        0.05719186869266429,
+        0.6342095740449842
+       ],
+       [
+        -0.2770629659489812,
+        -0.055907060889240204
+       ]
+      ],
+      "wald": 40.3289917827276,
+      "p": 0.001,
+      "rows": 263448,
+      "aux_R2": 0.011782440713088427,
+      "null_quantile_95": 10.85397564886654
+     },
+     "unrestricted_5": {
+      "coefficients_on_lagged_residuals": [
+       -0.24213345917267048,
+       0.10568803882025683,
+       -0.2892292012040384,
+       0.004540999065343664,
+       -0.053899635381552055
+      ],
+      "ci95": [
+       [
+        -0.5688393017166715,
+        0.12485292213190145
+       ],
+       [
+        -0.17487587868594384,
+        0.3557486342051392
+       ],
+       [
+        -0.542654517001025,
+        -0.059499313162675704
+       ],
+       [
+        -0.013538671254576128,
+        0.020515161152835477
+       ],
+       [
+        -0.09402321198614673,
+        -0.021507741007969042
+       ]
+      ],
+      "wald": 40.42033379188278,
+      "p": 0.001,
+      "rows": 263448,
+      "aux_R2": 0.008630002305068496,
+      "null_quantile_95": 10.7986537427438
+     },
+     "rule_5": {
+      "coefficients_on_lagged_residuals": [
+       2.8732893785205804,
+       1.2523140765920426,
+       0.5306028731407347,
+       0.24067922481255055,
+       0.10463103745723877
+      ],
+      "ci95": [
+       [
+        0.21448582172411618,
+        5.429398774903938
+       ],
+       [
+        0.30243898402514763,
+        2.159655964016209
+       ],
+       [
+        0.22594047281295176,
+        0.81492675992855
+       ],
+       [
+        0.14087066701682113,
+        0.3389047502871144
+       ],
+       [
+        0.07052985657053729,
+        0.14054935967064064
+       ]
+      ],
+      "wald": 206.97445448584415,
+      "p": 0.001,
+      "rows": 264048,
+      "aux_R2": 0.10195381153535821,
+      "null_quantile_95": 10.827707613766968
+     },
+     "ar2_2": {
+      "coefficients_on_lagged_residuals": [
+       0.2404662955123064,
+       -0.21666485593941434
+      ],
+      "ci95": [
+       [
+        -0.2681471253534539,
+        0.6685491005413966
+       ],
+       [
+        -0.39388188347630537,
+        -0.04258020361493379
+       ]
+      ],
+      "wald": 7.278751224945531,
+      "p": 0.017,
+      "rows": 267718,
+      "aux_R2": 0.006866164063720537,
+      "null_quantile_95": 5.327609367688863
+     },
+     "unrestricted_2": {
+      "coefficients_on_lagged_residuals": [
+       0.03524008787378427,
+       -0.17590864496356587
+      ],
+      "ci95": [
+       [
+        -0.23658065826993913,
+        0.3526730339866379
+       ],
+       [
+        -0.37366114053526706,
+        -0.003928955254788047
+       ]
+      ],
+      "wald": 23.234854187875502,
+      "p": 0.001,
+      "rows": 267718,
+      "aux_R2": 0.004625659445965602,
+      "null_quantile_95": 5.891437221140937
+     },
+     "rule_2": {
+      "coefficients_on_lagged_residuals": [
+       -1.8960023591244106,
+       -0.3372100457749502
+      ],
+      "ci95": [
+       [
+        -2.176093882319783,
+        -1.5309028075500526
+       ],
+       [
+        -0.46707011011832567,
+        -0.2125334545656063
+       ]
+      ],
+      "wald": 135.1894887707262,
+      "p": 0.001,
+      "rows": 268318,
+      "aux_R2": 0.09465004479461914,
+      "null_quantile_95": 5.797788271318351
+     }
+    }
+   }
+  }
+ },
+ "unrestricted_rule_ratio": {
+  "defined": "against geometric single-memory alternatives and against no feedback; not against an arbitrary common kernel (price rate zero); MEANW and MEANH need class memories and are undefined",
+  "innovation_covariance": [
+   [
+    0.058689036102783136,
+    -4.442008080987245e-05,
+    0.0006207392853649051
+   ],
+   [
+    -4.442008080987245e-05,
+    0.007699363757367931,
+    0.0005206381558862233
+   ],
+   [
+    0.0006207392853649051,
+    0.0005206381558862233,
+    0.012119237869070404
+   ]
+  ],
+  "OWN": {
+   "tag_rate": 0.008435224668043296,
+   "R": [
+    0.9063701541030962,
+    -0.6277985491059977,
+    -0.23485120868753645
+   ],
+   "W": [
+    0.03728315465855747,
+    0.220353354941167,
+    -0.16028607898550173
+   ],
+   "share_of_the_SEP_tag_rate": 0.8228873486634665,
+   "panel_nats_tags": 2277.2322979576443
+  },
+  "common": {
+   "rates": {
+    "SEP": {
+     "price": {
+      "est": 1.0929272726188855e-05,
+      "ci95": [
+       4.743668970058197e-06,
+       2.222551280595015e-05
+      ],
+      "median": 1.0917418670270238e-05,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       4.268042783107299e-06,
+       5.011613924458413e-06
+      ],
+      "mc_band_upper_end": [
+       2.1434799034705587e-05,
+       2.462021901823742e-05
+      ]
+     },
+     "tags": {
+      "est": 0.010250764799998185,
+      "ci95": [
+       0.008760800970658796,
+       0.012233772433874418
+      ],
+      "median": 0.010326465996704514,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.008635232287085877,
+       0.00881994893496773
+      ],
+      "mc_band_upper_end": [
+       0.012079145339768674,
+       0.01248672604295321
+      ]
+     },
+     "ratio": {
+      "est": 937.9182912542002,
+      "ci95": [
+       484.47339038657134,
+       2118.4549808980355
+      ],
+      "median": 944.2212191709796,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       457.74190484247015,
+       505.3640644551885
+      ],
+      "mc_band_upper_end": [
+       1970.4487119164894,
+       2371.286256054498
+      ]
+     },
+     "panel_nats_price": {
+      "est": 2.9505429700710266,
+      "ci95": [
+       1.2806340808397014,
+       6.000155015683945
+      ],
+      "median": 2.9473427661568454,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.1522307060271282,
+       1.3529703763442644
+      ],
+      "mc_band_upper_end": [
+       5.786688391002363,
+       6.646646667696501
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       0.8001981257287789,
+       1.0
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 2767.36822076111,
+      "ci95": [
+       2365.1271556458432,
+       3302.714842655775
+      ],
+      "median": 2787.8050457323275,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       2331.227754847713,
+       2381.095154126433
+      ],
+      "mc_band_upper_end": [
+       3260.9706299413297,
+       3371.0039696379495
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "TAGCLOSE": {
+     "price": {
+      "est": 2.9319883729397608e-05,
+      "ci95": [
+       1.5912934392284144e-05,
+       5.358588460345519e-05
+      ],
+      "median": 2.920595552351817e-05,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.4093454817919694e-05,
+       1.624754203183478e-05
+      ],
+      "mc_band_upper_end": [
+       5.147356542118702e-05,
+       5.622796055038527e-05
+      ]
+     },
+     "tags": {
+      "est": 0.010250764799998185,
+      "ci95": [
+       0.008760800970658796,
+       0.012233772433874418
+      ],
+      "median": 0.010326465996704514,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.008635232287085877,
+       0.00881994893496773
+      ],
+      "mc_band_upper_end": [
+       0.012079145339768674,
+       0.01248672604295321
+      ]
+     },
+     "ratio": {
+      "est": 349.61819407626933,
+      "ci95": [
+       206.9841807346362,
+       645.653710139254
+      ],
+      "median": 350.0517177878695,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       187.89199370360623,
+       216.8496317966247
+      ],
+      "mc_band_upper_end": [
+       607.7431316321921,
+       689.803193300758
+      ]
+     },
+     "panel_nats_price": {
+      "est": 7.9154010507742845,
+      "ci95": [
+       4.295967159081774,
+       14.466420508740987
+      ],
+      "median": 7.88464419481763,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       3.804767716829326,
+       4.38630017970834
+      ],
+      "mc_band_upper_end": [
+       13.896164036061595,
+       15.179693825905861
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 2767.36822076111,
+      "ci95": [
+       2365.1271556458432,
+       3302.714842655775
+      ],
+      "median": 2787.8050457323275,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       2331.227754847713,
+       2381.095154126433
+      ],
+      "mc_band_upper_end": [
+       3260.9706299413297,
+       3371.0039696379495
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "PRICECLOSE": {
+     "price": {
+      "est": 1.0929272726188855e-05,
+      "ci95": [
+       4.743668970058197e-06,
+       2.2225512805950147e-05
+      ],
+      "median": 1.0917418670270238e-05,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       4.268042783107299e-06,
+       5.011613924458413e-06
+      ],
+      "mc_band_upper_end": [
+       2.143479903470558e-05,
+       2.462021901823742e-05
+      ]
+     },
+     "tags": {
+      "est": 0.012533468748415995,
+      "ci95": [
+       0.010675859263952791,
+       0.014919318927547939
+      ],
+      "median": 0.012691606046452104,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.010478420165437687,
+       0.010824514612893526
+      ],
+      "mc_band_upper_end": [
+       0.014732472964854823,
+       0.015146151538339056
+      ]
+     },
+     "ratio": {
+      "est": 1146.7797594970018,
+      "ci95": [
+       593.4743959361408,
+       2667.553819265138
+      ],
+      "median": 1154.3558414130514,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       555.8485928953596,
+       622.1020964873985
+      ],
+      "mc_band_upper_end": [
+       2416.443247425114,
+       3118.9402006394557
+      ]
+     },
+     "panel_nats_price": {
+      "est": 2.9505429700710266,
+      "ci95": [
+       1.2806340808397014,
+       6.000155015683943
+      ],
+      "median": 2.9473427661568454,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.1522307060271282,
+       1.3529703763442644
+      ],
+      "mc_band_upper_end": [
+       5.786688391002361,
+       6.646646667696501
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       0.8001981257287789,
+       1.0
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 3383.6229576036208,
+      "ci95": [
+       2882.129697911543,
+       4027.723772913334
+      ],
+      "median": 3426.314809542535,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       2828.827656802716,
+       2922.2617364990265
+      ],
+      "mc_band_upper_end": [
+       3977.281528902962,
+       4088.96109235078
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "NOFB": {
+     "price": {
+      "est": 2.8965357126510247e-05,
+      "ci95": [
+       1.967625717054336e-05,
+       4.6048145761711664e-05
+      ],
+      "median": 2.903843388965284e-05,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.899455990859249e-05,
+       2.0084884818555755e-05
+      ],
+      "mc_band_upper_end": [
+       4.4827077810157355e-05,
+       4.918059951156312e-05
+      ]
+     },
+     "tags": {
+      "est": 0.014649961513953738,
+      "ci95": [
+       0.012699028824536905,
+       0.01709251052675216
+      ],
+      "median": 0.014836681941078839,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.012538311558912142,
+       0.012849820032673008
+      ],
+      "mc_band_upper_end": [
+       0.016965785557090784,
+       0.01730128779537444
+      ]
+     },
+     "ratio": {
+      "est": 505.77527665093106,
+      "ci95": [
+       335.3794546718748,
+       746.477146217353
+      ],
+      "median": 507.26569649249666,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       315.06422271587377,
+       347.11351993831806
+      ],
+      "mc_band_upper_end": [
+       733.416574494273,
+       764.0433548173577
+      ]
+     },
+     "panel_nats_price": {
+      "est": 7.819690567372592,
+      "ci95": [
+       5.311940119560079,
+       12.431479766852014
+      ],
+      "median": 7.839418881887908,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       5.127904354842989,
+       5.422256099811041
+      ],
+      "mc_band_upper_end": [
+       12.10183171517475,
+       13.277138908338161
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 3955.006160037549,
+      "ci95": [
+       3428.3187146737546,
+       4614.413789375701
+      ],
+      "median": 4005.414513587231,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       3384.930356624834,
+       3469.027364760634
+      ],
+      "mc_band_upper_end": [
+       4580.202229491128,
+       4670.776762253851
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "WORST": {
+     "price": {
+      "est": 0.0017067297257267926,
+      "ci95": [
+       0.0015817172425941393,
+       0.0017601477646367167
+      ],
+      "median": 0.0016847987205692821,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.001575262680345221,
+       0.0015856744240426083
+      ],
+      "mc_band_upper_end": [
+       0.0017537171790936448,
+       0.0017666929988036449
+      ]
+     },
+     "tags": {
+      "est": 0.09064067617290367,
+      "ci95": [
+       0.06589597600405292,
+       0.11870666105724428
+      ],
+      "median": 0.08844330280521562,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.06379424053651221,
+       0.06690789426612018
+      ],
+      "mc_band_upper_end": [
+       0.11438210951070327,
+       0.12229265829343149
+      ]
+     },
+     "ratio": {
+      "est": 53.10780893225804,
+      "ci95": [
+       38.91675798985658,
+       72.39491470375027
+      ],
+      "median": 52.512041879224014,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       37.61948432776965,
+       39.6501905132897
+      ],
+      "mc_band_upper_end": [
+       68.84285393372254,
+       74.95303513844847
+      ]
+     },
+     "panel_nats_price": {
+      "est": 460.760703865285,
+      "ci95": [
+       427.011458831412,
+       475.18181157568046
+      ],
+      "median": 454.8400561959274,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       425.26894002475825,
+       428.0797672355109
+      ],
+      "mc_band_upper_end": [
+       473.445765688374,
+       476.9488088080236
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 24469.991424370284,
+      "ci95": [
+       17789.738953886153,
+       32046.881165641065
+      ],
+      "median": 23876.773128415643,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       17222.33973492059,
+       18062.923491341666
+      ],
+      "mc_band_upper_end": [
+       30879.39495827603,
+       33014.98208150282
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "alternatives": {
+    "SEP": {
+     "R_price": 0.9068622391007158,
+     "R_tags": -0.5519555704735128,
+     "W_tags": [
+      -0.04335366251373809,
+      0.21548125450588498,
+      -0.18111163061849164
+     ]
+    },
+    "WORST": {
+     "R": 0.99
+    }
+   },
+   "H": {
+    "Foreign": {
+     "est": 0.0012491259381076027,
+     "ci95": [
+      0.0010691775643919055,
+      0.0014969212374887201
+     ],
+     "median": 0.001245560128668395,
+     "draws": 999,
+     "draws_undefined": 0,
+     "mc_band_lower_end": [
+      0.0010488766498567405,
+      0.0010778627647760478
+     ],
+     "mc_band_upper_end": [
+      0.001462442817981426,
+      0.00152064001645582
+     ]
+    },
+    "Trust": {
+     "est": 0.00028062821399273493,
+     "ci95": [
+      0.00021428681391017046,
+      0.00037423308494658863
+     ],
+     "median": 0.0002810948418980575,
+     "draws": 999,
+     "draws_undefined": 0,
+     "mc_band_lower_end": [
+      0.00020824908945004666,
+      0.00021630296050044662
+     ],
+     "mc_band_upper_end": [
+      0.00036853052616189487,
+      0.00038123884350922297
+     ]
+    },
+    "Dealers": {
+     "est": -0.0001748769932525733,
+     "ci95": [
+      -0.00024880619152774984,
+      -0.00011671272187819636
+     ],
+     "median": -0.00017548707415385737,
+     "draws": 999,
+     "draws_undefined": 0,
+     "mc_band_lower_end": [
+      -0.00026137402018205436,
+      -0.00024166557065261987
+     ],
+     "mc_band_upper_end": [
+      -0.0001209619218577623,
+      -0.00011380947132728783
+     ]
+    }
+   },
+   "U": {
+    "est": 0.0013548771588477644,
+    "ci95": [
+     0.001121668978433417,
+     0.001650680122238177
+    ],
+    "median": 0.0013505549372147315,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.001102847979675202,
+     0.0011313323642582803
+    ],
+    "mc_band_upper_end": [
+     0.0016322709912533755,
+     0.0016912870390903823
+    ]
+   },
+   "min_root_modulus": 1.02698665954416,
+   "resamples_with_min_root_at_or_below_one": 0
+  },
+  "class": {
+   "rates": {
+    "SEP": {
+     "price": {
+      "est": 6.556550877538126e-07,
+      "ci95": [
+       2.3611785931993132e-08,
+       1.1889299880178765e-06
+      ],
+      "median": 3.7249510439623085e-07,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.9963343690539314e-08,
+       2.7754498170992822e-08
+      ],
+      "mc_band_upper_end": [
+       1.0487528704680903e-06,
+       1.3055621168662719e-06
+      ]
+     },
+     "tags": {
+      "est": 0.010250764799998185,
+      "ci95": [
+       0.008760800970658796,
+       0.012233772433874418
+      ],
+      "median": 0.010326465996704514,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.008635232287085877,
+       0.00881994893496773
+      ],
+      "mc_band_upper_end": [
+       0.012079145339768674,
+       0.01248672604295321
+      ]
+     },
+     "ratio": {
+      "est": 15634.386114681038,
+      "ci95": [
+       8834.734063144899,
+       460454.6920639979
+      ],
+      "median": 26961.993177206623,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       8248.839900616,
+       9988.00299154555
+      ],
+      "mc_band_upper_end": [
+       383092.065938127,
+       515907.5604255507
+      ]
+     },
+     "panel_nats_price": {
+      "est": 0.1770052370756335,
+      "ci95": [
+       0.00637440301270239,
+       0.32097186207522205
+      ],
+      "median": 0.10056138584853726,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.005389444006103827,
+       0.007492798607728419
+      ],
+      "mc_band_upper_end": [
+       0.28312866618165894,
+       0.3524586880040368
+      ],
+      "pinsker_bound_est": 0.2974938966396063,
+      "pinsker_bound_ci95": [
+       0.056455305387104186,
+       0.4006069533066183
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 2767.36822076111,
+      "ci95": [
+       2365.1271556458432,
+       3302.714842655775
+      ],
+      "median": 2787.8050457323275,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       2331.227754847713,
+       2381.095154126433
+      ],
+      "mc_band_upper_end": [
+       3260.9706299413297,
+       3371.0039696379495
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "TAGCLOSE": {
+     "price": {
+      "est": 2.614856799229564e-06,
+      "ci95": [
+       3.4934979199069394e-07,
+       1.4375726574910678e-05
+      ],
+      "median": 2.64096580761412e-06,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       3.00549379921118e-07,
+       3.7006552952805533e-07
+      ],
+      "mc_band_upper_end": [
+       1.3699098464938631e-05,
+       1.803456222565927e-05
+      ]
+     },
+     "tags": {
+      "est": 0.010250764799998185,
+      "ci95": [
+       0.008760800970658796,
+       0.012233772433874418
+      ],
+      "median": 0.010326465996704514,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.008635232287085877,
+       0.00881994893496773
+      ],
+      "mc_band_upper_end": [
+       0.012079145339768674,
+       0.01248672604295321
+      ]
+     },
+     "ratio": {
+      "est": 3920.201214467442,
+      "ci95": [
+       740.4484272154962,
+       28000.74640061559
+      ],
+      "median": 3906.168363860865,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       679.7860756491322,
+       800.9377592923731
+      ],
+      "mc_band_upper_end": [
+       26803.75141459198,
+       33480.35266104748
+      ]
+     },
+     "panel_nats_price": {
+      "est": 0.7059250455176077,
+      "ci95": [
+       0.09431291529435167,
+       3.880971776248911
+      ],
+      "median": 0.7129736161841611,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.08113841444916446,
+       0.09990548081010052
+      ],
+      "mc_band_upper_end": [
+       3.6983045152840877,
+       4.868736660374556
+      ],
+      "pinsker_bound_est": 0.5941064910929722,
+      "pinsker_bound_ci95": [
+       0.21715537674019456,
+       1.0
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 2767.36822076111,
+      "ci95": [
+       2365.1271556458432,
+       3302.714842655775
+      ],
+      "median": 2787.8050457323275,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       2331.227754847713,
+       2381.095154126433
+      ],
+      "mc_band_upper_end": [
+       3260.9706299413297,
+       3371.0039696379495
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "PRICECLOSE": {
+     "price": {
+      "est": 6.556550877538127e-07,
+      "ci95": [
+       2.3611785931993132e-08,
+       1.1889299880178763e-06
+      ],
+      "median": 3.7249510439623085e-07,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       1.9963343690539327e-08,
+       2.7754498170992806e-08
+      ],
+      "mc_band_upper_end": [
+       1.0487528704680898e-06,
+       1.3055621168662719e-06
+      ]
+     },
+     "tags": {
+      "est": 0.012251499070997563,
+      "ci95": [
+       0.009012713585665669,
+       0.014564223730993206
+      ],
+      "median": 0.011661230076341261,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.008802974966000236,
+       0.009131593112863191
+      ],
+      "mc_band_upper_end": [
+       0.01434839026422123,
+       0.01479305749334282
+      ]
+     },
+     "ratio": {
+      "est": 18685.890340559352,
+      "ci95": [
+       10205.16878289283,
+       556101.9331919086
+      ],
+      "median": 29495.78722091145,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       8836.46118000834,
+       10928.84944112905
+      ],
+      "mc_band_upper_end": [
+       475831.5501580712,
+       609383.1117610527
+      ]
+     },
+     "panel_nats_price": {
+      "est": 0.17700523707563354,
+      "ci95": [
+       0.00637440301270239,
+       0.320971862075222
+      ],
+      "median": 0.10056138584853726,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.00538944400610383,
+       0.007492798607728415
+      ],
+      "mc_band_upper_end": [
+       0.28312866618165883,
+       0.3524586880040368
+      ],
+      "pinsker_bound_est": 0.2974938966396063,
+      "pinsker_bound_ci95": [
+       0.056455305387104186,
+       0.4006069533066182
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 3307.500449699999,
+      "ci95": [
+       2433.135248581403,
+       3931.8597879850427
+      ],
+      "median": 3148.147300019621,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       2376.512742646186,
+       2465.228797900337
+      ],
+      "mc_band_upper_end": [
+       3873.591874461013,
+       3993.637352305281
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "NOFB": {
+     "price": {
+      "est": 3.771044360221484e-05,
+      "ci95": [
+       2.779688825740525e-05,
+       5.36705686343358e-05
+      ],
+      "median": 3.803707618120972e-05,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       2.665454045019323e-05,
+       2.8229749282087724e-05
+      ],
+      "mc_band_upper_end": [
+       5.299362865845516e-05,
+       5.583956674445194e-05
+      ]
+     },
+     "tags": {
+      "est": 0.014649961513953738,
+      "ci95": [
+       0.012699028824536905,
+       0.01709251052675216
+      ],
+      "median": 0.014836681941078839,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.012538311558912142,
+       0.012849820032673008
+      ],
+      "mc_band_upper_end": [
+       0.016965785557090784,
+       0.01730128779537444
+      ]
+     },
+     "ratio": {
+      "est": 388.4855258794491,
+      "ci95": [
+       280.1446128486341,
+       532.7871351899215
+      ],
+      "median": 387.0420644161272,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       273.0251750307335,
+       286.03247922600735
+      ],
+      "mc_band_upper_end": [
+       520.1533096685445,
+       553.5082345228357
+      ]
+     },
+     "panel_nats_price": {
+      "est": 10.180575327959133,
+      "ci95": [
+       7.504242532186923,
+       14.489282402505731
+      ],
+      "median": 10.268755345412645,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       7.195846321717316,
+       7.621100724437377
+      ],
+      "mc_band_upper_end": [
+       14.306530948037164,
+       15.074840315299456
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 3955.006160037549,
+      "ci95": [
+       3428.3187146737546,
+       4614.413789375701
+      ],
+      "median": 4005.414513587231,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       3384.930356624834,
+       3469.027364760634
+      ],
+      "mc_band_upper_end": [
+       4580.202229491128,
+       4670.776762253851
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "WORST": {
+     "price": {
+      "est": 0.0017524528610585617,
+      "ci95": [
+       0.0016938754787022864,
+       0.001806329047305749
+      ],
+      "median": 0.0017538495697810733,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.0016885832001495862,
+       0.0016978295562206753
+      ],
+      "mc_band_upper_end": [
+       0.0018015852700402194,
+       0.001812588793739746
+      ]
+     },
+     "tags": {
+      "est": 0.07184941011035051,
+      "ci95": [
+       0.05566806485858583,
+       0.09267252773345239
+      ],
+      "median": 0.07203878648644596,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       0.05349982146770174,
+       0.05683345071023503
+      ],
+      "mc_band_upper_end": [
+       0.09120712901120408,
+       0.0975221148233089
+      ]
+     },
+     "ratio": {
+      "est": 40.999339672366524,
+      "ci95": [
+       32.136451638277876,
+       52.201734707348116
+      ],
+      "median": 41.036433550139996,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       31.296777538072625,
+       32.93099033643986
+      ],
+      "mc_band_upper_end": [
+       51.47726371525102,
+       54.64114695158611
+      ]
+     },
+     "panel_nats_price": {
+      "est": 473.10444154139674,
+      "ci95": [
+       457.29048135882016,
+       487.6492339139911
+      ],
+      "median": 473.481506805087,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       455.8617407947833,
+       458.35795180422707
+      ],
+      "mc_band_upper_end": [
+       486.3685705969479,
+       489.339158879538
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "panel_nats_tags": {
+      "est": 19396.969699260997,
+      "ci95": [
+       15028.540465677841,
+       25018.52429461694
+      ],
+      "median": 19448.095071386357,
+      "draws": 999,
+      "draws_undefined": 0,
+      "mc_band_lower_end": [
+       14443.186302171036,
+       15343.156187890021
+      ],
+      "mc_band_upper_end": [
+       24622.91499776773,
+       26327.752772504235
+      ],
+      "pinsker_bound_est": 1.0,
+      "pinsker_bound_ci95": [
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "alternatives": {
+    "SEP": {
+     "R_price": 0.6022797185422712,
+     "R_tags": -0.5519555704735128,
+     "W_tags": [
+      -0.04335366251373809,
+      0.21548125450588498,
+      -0.18111163061849164
+     ]
+    },
+    "WORST": {
+     "R": 0.99
+    }
+   },
+   "H": {
+    "Foreign": {
+     "est": 0.0011792988861103301,
+     "ci95": [
+      0.0009803868395113458,
+      0.0014178368379446945
+     ],
+     "median": 0.0011750013364838345,
+     "draws": 999,
+     "draws_undefined": 0,
+     "mc_band_lower_end": [
+      0.0009611587803306782,
+      0.0009972708014690723
+     ],
+     "mc_band_upper_end": [
+      0.0014031553285034275,
+      0.0014634630525254579
+     ]
+    },
+    "Trust": {
+     "est": 0.0008929761127097883,
+     "ci95": [
+      0.0006812522478076774,
+      0.0011446508901567462
+     ],
+     "median": 0.0008889630372058924,
+     "draws": 999,
+     "draws_undefined": 0,
+     "mc_band_lower_end": [
+      0.0006687618699333266,
+      0.0006995323206210467
+     ],
+     "mc_band_upper_end": [
+      0.0011297642204544617,
+      0.0011687321870678291
+     ]
+    },
+    "Dealers": {
+     "est": 1.7472862140177007e-05,
+     "ci95": [
+      -1.2634072848139689e-05,
+      4.8114311088681996e-05
+     ],
+     "median": 1.880466890300523e-05,
+     "draws": 999,
+     "draws_undefined": 0,
+     "mc_band_lower_end": [
+      -1.7049410839315922e-05,
+      -1.0823462731964348e-05
+     ],
+     "mc_band_upper_end": [
+      4.576316638977279e-05,
+      5.206900226809541e-05
+     ]
+    }
+   },
+   "U": {
+    "est": 0.0020897478609602956,
+    "ci95": [
+     0.0017779342487305688,
+     0.002482628484407196
+    ],
+    "median": 0.0020853756503257824,
+    "draws": 999,
+    "draws_undefined": 0,
+    "mc_band_lower_end": [
+     0.001767128993761056,
+     0.0018000645149819489
+    ],
+    "mc_band_upper_end": [
+     0.0024494077954238494,
+     0.0025485814033191704
+    ]
+   },
+   "min_root_modulus": 1.0271944137869466,
+   "resamples_with_min_root_at_or_below_one": 0
+  }
+ },
+ "saved_values": {
+  "R2_13_no_feedback_ratio": {
+   "by_run": {
+    "common": {
+     "baseline": 215.83144758429785,
+     "limit_excluded": 221.40111349973864,
+     "first_differenced": 1450.5837017135293,
+     "first_differenced_all_days": 2102.6226772199925,
+     "dealers_own_account": 115.88307840014824,
+     "dealer_total_on_the_own_account_days": 217.9876254882894,
+     "same_day_d0": 159.04129394778343,
+     "one_price_lag": 247.0067095838483,
+     "half_2013_2014": 237.09064155344896,
+     "half_2015_2016": 207.11640646137278,
+     "half_2015_2016_beta_from_2013_2014": 216.24514142978825
+    },
+    "class": {
+     "baseline": 86.95462004271994,
+     "limit_excluded": 106.12622424146828,
+     "first_differenced": 123991.06937997484,
+     "first_differenced_all_days": 19848.63453745233,
+     "dealers_own_account": 77.70469514201322,
+     "dealer_total_on_the_own_account_days": 86.27073727014856,
+     "same_day_d0": 82.81240775976336,
+     "one_price_lag": 97.42382624477307,
+     "half_2013_2014": 93.40994993251138,
+     "half_2015_2016": 79.89452801080778,
+     "half_2015_2016_beta_from_2013_2014": 82.84342689027085
+    }
+   },
+   "source": "p1_dev_robustness_1212.json: ratio_runs.<run>.point.<impact>.NOFB.ratio",
+   "four_table_specifications": {
+    "common": [
+     215.83144758429785,
+     2102.6226772199925
+    ],
+    "class": [
+     86.95462004271994,
+     123991.06937997484
+    ]
+   },
+   "other_least_squares_runs": {
+    "common": [
+     115.88307840014824,
+     247.0067095838483
+    ],
+    "class": [
+     77.70469514201322,
+     97.42382624477307
+    ]
+   },
+   "other_runs": [
+    "dealers_own_account",
+    "dealer_total_on_the_own_account_days",
+    "same_day_d0",
+    "one_price_lag",
+    "half_2013_2014",
+    "half_2015_2016",
+    "half_2015_2016_beta_from_2013_2014"
+   ]
+  },
+  "R2_13_local_search_minimum": {
+   "values": {
+    "common": {
+     "ratio": 84.33439443702567,
+     "R": 0.989999999843123
+    },
+    "class": {
+     "ratio": 48.992923755050946,
+     "R": 0.989999999985828
+    },
+    "common_ar2": {
+     "ratio": 48.5933961689429,
+     "R": 0.9899999999858198
+    },
+    "class_ar2": {
+     "ratio": 33.14065249217778,
+     "R": 0.9899999999880388
+    }
+   },
+   "source": "p1_dev_robustness_1212.json: ratio_runs.baseline.point.<impact>.WORST.ratio"
+  },
+  "R2_4_R2_11_null_panels_N1": {
+   "values": {
+    "common.SEP": {
+     "mean": 1172268.3027397864,
+     "sd": 182921.50997091035,
+     "q05_q50_q95": [
+      966581.0210618287,
+      1154254.596631195,
+      1430640.6741451265
+     ]
+    },
+    "common.TAGCLOSE": {
+     "mean": 234272.10382477473,
+     "sd": 218566.96307235162,
+     "q05_q50_q95": [
+      40161.44225941051,
+      110218.49504206967,
+      616803.4931369139
+     ]
+    },
+    "common.NOFB": {
+     "mean": 392.3246386763182,
+     "sd": 47.164489078237416,
+     "q05_q50_q95": [
+      321.41044549582847,
+      394.9144324400563,
+      432.25232996891924
+     ]
+    },
+    "common.U": {
+     "mean": 0.0004797780737358979,
+     "sd": 3.6822822515263555e-05,
+     "q05_q50_q95": [
+      0.00042183256279560544,
+      0.00047273785830230584,
+      0.000539490556892381
+     ]
+    },
+    "class.SEP": {
+     "mean": 416821.84452838753,
+     "sd": 220745.410434917,
+     "q05_q50_q95": [
+      191063.68767498375,
+      394314.52737925644,
+      688814.1638736217
+     ]
+    },
+    "class.TAGCLOSE": {
+     "mean": 375.56487577418727,
+     "sd": 72.97787111962742,
+     "q05_q50_q95": [
+      290.8125966327017,
+      358.2876107130618,
+      490.80461307474116
+     ]
+    },
+    "class.NOFB": {
+     "mean": 399.45405843701866,
+     "sd": 72.1377303676743,
+     "q05_q50_q95": [
+      327.97735631655326,
+      389.87124629036293,
+      541.5943008095797
+     ]
+    },
+    "class.U": {
+     "mean": 0.00048274119520626095,
+     "sd": 5.254658820120121e-05,
+     "q05_q50_q95": [
+      0.00041631157336401213,
+      0.00047997781173129386,
+      0.000539213443649521
+     ]
+    },
+    "w_Foreign": {
+     "mean": 0.09670064325909025,
+     "sd": 0.008660852203788047,
+     "q05_q50_q95": [
+      0.08481874927367669,
+      0.09606604575599675,
+      0.11024291548227699
+     ]
+    }
+   },
+   "panels": 20,
+   "brackets_are": "5% and 95% quantiles over 20 simulated panels (with the median), not confidence intervals",
+   "source": "p1_dev_robustness_1212.json: null_panels.N1"
+  },
+  "R2_4_separate_ratio_of_the_other_null_designs": {
+   "N0": {
+    "common": {
+     "mean": 16784982034.758076,
+     "sd": 61026048051.288994,
+     "q05_q50_q95": [
+      47318229.01463692,
+      1177707610.5566893,
+      31218548319.27415
+     ]
+    },
+    "class": {
+     "mean": 1996792492.0824711,
+     "sd": 4429615510.05251,
+     "q05_q50_q95": [
+      12910988.14548233,
+      138008651.90423524,
+      11948454130.839468
+     ]
+    }
+   },
+   "N2": {
+    "common": {
+     "mean": 4450520881.432325,
+     "sd": 17280439340.444878,
+     "q05_q50_q95": [
+      6474815.146443855,
+      78662853.85322204,
+      9305407784.679098
+     ]
+    },
+    "class": {
+     "mean": 264956153.29603305,
+     "sd": 739405072.6737311,
+     "q05_q50_q95": [
+      1366850.872577521,
+      34429164.46699129,
+      718331549.7780336
+     ]
+    }
+   }
+  },
+  "R2_4_no_feedback_ratio_of_the_other_null_designs": {
+   "N0": {
+    "common": {
+     "mean": 1022931230.3131962,
+     "sd": 3834164720.4290237,
+     "q05_q50_q95": [
+      156993.90982112533,
+      3247505.038045999,
+      3729012161.1250567
+     ]
+    },
+    "class": {
+     "mean": 9972232.336565048,
+     "sd": 41198929.01564957,
+     "q05_q50_q95": [
+      47720.33354250735,
+      638164.7413589524,
+      13497598.820647541
+     ]
+    }
+   },
+   "N2": {
+    "common": {
+     "mean": 22037081.11343602,
+     "sd": 64945366.37200119,
+     "q05_q50_q95": [
+      28351.78189912481,
+      258402.30963916593,
+      199582190.13621488
+     ]
+    },
+    "class": {
+     "mean": 1094979.3278706255,
+     "sd": 2309769.614465316,
+     "q05_q50_q95": [
+      20404.509883049097,
+      122866.35098568318,
+      7073272.89386525
+     ]
+    }
+   }
+  },
+  "R2_10_sum_a": {
+   "printed_run": {
+    "est": 0.972045090460354,
+    "ci95": [
+     0.9688913423438718,
+     0.9751582058172888
+    ],
+    "se": 0.0015632439491268765,
+    "computed_utc": "2026-11-28T19:40:11.834558+00:00",
+    "seed": 20261128,
+    "source": "p1_dev_checks_results.json: specs.baseline.bootstrap.ci.sum_a"
+   },
+   "calibration_run": {
+    "est": 0.972003958729331,
+    "ci95": [
+     0.9688502951846504,
+     0.9748233028800388
+    ],
+    "se": 0.001538449755444043,
+    "computed_utc": "2026-11-21T20:44:23.945131+00:00",
+    "seed": 20261121,
+    "source": "p1m_results.json: runs.primary.bootstrap.ci.sum_a"
+   },
+   "random_walk_first_order_value": 0.9752066115702479
+  }
+ },
+ "runs": "two full runs with the same seeds; the second added unrestricted_rule_ratio.OWN only",
+ "seconds": 164.45629477500916
+}

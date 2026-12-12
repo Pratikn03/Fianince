@@ -1,16 +1,23 @@
 #!/usr/bin/env python3
 """
-Full 17-Market On-Chain Empirical Audit of Paper 1 Predictions (GMX v2 Arbitrum, May-June 2024)
-Complete universe of pre-existing active GMX v2 Arbitrum perpetual markets:
+Exploratory description of leverage take-up on GMX v2 (Arbitrum, May-June 2024), 17 markets
+
+Unregistered and exploratory. Tests no theorem or prediction of the paper. The paper's wording governs: some key names in
+the saved JSON files predate it and claim more than the study supports (see README.md in this folder).
+
+Markets: the 17 of the 18 downloaded markets that have records before 29 May 2024. "50x", "100x", "75x" and "60x" are the
+largest leverage the web interface offered. The schedule below is a set of constants in this script. It agrees by date,
+market and level with the contract transactions listed in gmx_round15_1212.py; the clock times are later than those
+transactions by 80 seconds (Wave 1) and 10 minutes 46 seconds (Wave 2) and are not used here (windows are whole days).
   - Wave 1 (2024-05-29 14:12 UTC, 50x -> 100x): BTC, ETH, BTC_PLUS, ETH_PLUS (4 markets)
   - Wave 2a (2024-06-07 13:23 UTC, 50x -> 100x): SOL, LINK, DOGE, BNB, XRP, LTC (6 markets)
   - Wave 2b (2024-06-07 13:23 UTC, 50x -> 75x/60x): ARB (75x), AVAX (60x), ATOM (60x), UNI (60x) (4 markets)
-  - Never-Treated Pure Controls (50x throughout): AAVE, NEAR, OP (3 markets)
-  (GMX/USD listed after May 29 has W0=0 and is excluded from balanced panel transparently.)
+  - Comparison markets left at 50x: AAVE, NEAR, OP (3 markets)
+  (GMX/USD was listed on 29 May, has no record in W0 and is excluded.)
 
 Produces:
   - exploratory_dex_shock/results/gmx_v2_full_17market_results.json (strict RFC-8259)
-  - exploratory_dex_shock/results/fig_gmx_v2_event_study.pdf (publication vector figure)
+  - exploratory_dex_shock/results/fig_gmx_v2_event_study.pdf
 """
 
 import datetime
@@ -29,7 +36,7 @@ from scipy import stats
 DATA_DIR = Path(__file__).resolve().parent / "data"
 OUT_DIR = Path(__file__).resolve().parent / "results"
 
-# Exact verified rollout structure across all 17 balanced pre-existing markets
+# Schedule, constants (wave, interface limit after the change, date), for the 17 markets with records before 29 May
 MARKET_META = {
     # Wave 1: 2024-05-29 14:12 UTC (50x -> 100x)
     "BTC":      {"wave": 1, "post_cap": 100.0, "shock_day": "2024-05-29"},
@@ -48,7 +55,7 @@ MARKET_META = {
     "AVAX":     {"wave": 2, "post_cap": 60.0,  "shock_day": "2024-06-07"},
     "ATOM":     {"wave": 2, "post_cap": 60.0,  "shock_day": "2024-06-07"},
     "UNI":      {"wave": 2, "post_cap": 60.0,  "shock_day": "2024-06-07"},
-    # Never-treated pure 50x controls
+    # Left at 50x in the sample window
     "AAVE":     {"wave": 0, "post_cap": 50.0,  "shock_day": None},
     "NEAR":     {"wave": 0, "post_cap": 50.0,  "shock_day": None},
     "OP":       {"wave": 0, "post_cap": 50.0,  "shock_day": None},
@@ -150,7 +157,9 @@ def twfe_did_boot(
     seed: int = 20261210,
 ) -> dict:
     """
-    Exact Two-Way FE (market + hour_bin) WLS with optional covariates & day-cluster bootstrap.
+    Two-way fixed effects (market + hour_bin) weighted least squares, by five rounds of alternating demeaning, with
+    optional covariates and a bootstrap that resamples calendar days. The limit varies by market, so the day bootstrap
+    understates the uncertainty; gmx_robustness_1212.py has the versions by market.
     """
     controls = controls or []
     cols = ["market", "hour_bin", "day_bin", outcome, treat_col] + controls
@@ -261,8 +270,7 @@ def run_event_study_daily(df: pd.DataFrame) -> dict:
             "mean_lev": [round(float(v), 3) if np.isfinite(v) else None for v in sub["mean_lev"]],
         }
 
-    # Dynamic event-study regression on Full 100x markets (Wave 1 + Wave 2a, 10 markets) + Never-Treated Controls (3 markets)
-    # Exclude partial 60x/75x from binary event-study OR weight by dosage (we run BOTH — dosage-scaled across ALL 17 markets!)
+    # Event-study regression on all 17 markets with dosage-scaled event-day indicators (the only version run here)
     es_df = daily.copy()
     shock_day = np.where(es_df["wave"] == 1, DAY_MAY29, np.where(es_df["wave"] == 2, DAY_JUN07, -999999))
     es_df["tau"] = np.where(es_df["wave"] > 0, es_df["day_bin"] - shock_day, -999999)
@@ -271,7 +279,7 @@ def run_event_study_daily(df: pd.DataFrame) -> dict:
     es_results = {}
     for outcome in ["share_gt55x", "p95_lev", "mean_lev", "log_volume", "liq_share", "abs_basis_bps"]:
         sub = es_df[["market", "day_bin", "tau", "dosage", "abs_ret_bps", "hl_range_bps", outcome]].dropna().copy()
-        # Construct dosage-weighted event-time indicators (equals 0 for never-treated controls)
+        # Construct dosage-weighted event-time indicators (equals 0 for the markets left at 50x)
         for t in taus:
             if t == -12:
                 sub[f"d_{t}"] = np.where((sub["tau"] <= -12) & (sub["tau"] > -9999), sub["dosage"], 0.0)
@@ -294,17 +302,17 @@ def run_event_study_daily(df: pd.DataFrame) -> dict:
         y = sub[outcome].to_numpy(dtype=float)
         beta = np.linalg.lstsq(X, y, rcond=None)[0][: len(taus)]
 
-        # Market-cluster / day-cluster bootstrap (500 reps for event study CIs)
+        # Bootstrap by calendar day (500 draws); not by market
         days = np.sort(sub["day_bin"].unique())
         day_codes = pd.Categorical(sub["day_bin"]).codes
         n_days = len(days)
         rng = np.random.default_rng(20261210)
         boots = np.empty((500, len(taus)), dtype=float)
         for b in range(500):
-            # Wild Rademacher cluster bootstrap by calendar day (exact for fixed FEs!)
+            # Empty loop, kept so that the script is unchanged; the bootstrap is the loop below
             # Compute cluster residuals from baseline fit
             pass
-        # Use exact wild cluster bootstrap (Rademacher weights by calendar day) - fast & valid with fixed day FEs!
+        # Wild bootstrap with Rademacher weights by calendar day; it does not reflect dependence within a market over days
         yhat = X @ np.linalg.lstsq(X, y, rcond=None)[0]
         resid = y - yhat
         XtX_pinv_Xt = np.linalg.pinv(X)[: len(taus), :]
@@ -339,11 +347,13 @@ def run_event_study_daily(df: pd.DataFrame) -> dict:
 
 def run_within_wallet_ddd(df: pd.DataFrame) -> dict:
     """
-    Test 2: Within-Wallet Triple-Difference (DDD):
-      (Cohort H - Cohort L) in Treated Markets (Wave 1+2, 14 markets)
+    Within-wallet triple difference, a descriptive contrast:
+      (Cohort H - Cohort L) in the raised markets (Waves 1 and 2, 14 markets)
       MINUS
-      (Cohort H - Cohort L) in Never-Treated Pure 50x Controls (AAVE, NEAR, OP, 3 markets).
-    Eliminates mean reversion completely!
+      (Cohort H - Cohort L) in the markets left at 50x (AAVE, NEAR, OP, 3 markets).
+    H is selected on a high pre-change maximum, so its leverage would tend to fall without any change. The contrast nets
+    that out only if reversion is the same in both sets of markets, which the data cannot show, and if wallets do not
+    move activity between them, which is doubtful. Part of it arises by construction.
     """
     # Classify wallets strictly ex-ante per (wallet, market) in W0 (May 10-28)
     w0 = df[df["window"] == 0]
@@ -358,7 +368,7 @@ def run_within_wallet_ddd(df: pd.DataFrame) -> dict:
         dosage=("dosage", "first"),
     ).reset_index()
 
-    # Post window for each market: W1+W2 for Wave 1; W2 for Wave 2 and Never-Treated Controls (W1+W2 for Controls too)
+    # Post window for each market: W1+W2 for Wave 1; W2 for Wave 2; W1+W2 for the markets left at 50x
     is_post = (
         ((df["wave"] == 1) & (df["window"].isin([1, 2])))
         | ((df["wave"] == 2) & (df["window"] == 2))
@@ -394,7 +404,7 @@ def run_within_wallet_ddd(df: pd.DataFrame) -> dict:
     panel["d_gt55"] = panel["post_gt55"] - panel["pre_gt55"]
     panel["d_liq"] = panel["post_liq"] - panel["pre_liq"]
 
-    # Summary cells: (Treated 100x, Treated All, Never-Treated 50x) x (H, M, L)
+    # Summary cells: (raised to 100x, all raised, left at 50x) x (H, M, L)
     cells = {}
     for gname, mask in [
         ("treated_100x", panel["post_cap"] == 100.0),
@@ -414,8 +424,8 @@ def run_within_wallet_ddd(df: pd.DataFrame) -> dict:
                 "d_liq": round(float(s["d_liq"].mean()), 5) if len(s) else None,
             }
 
-    # Formal DDD OLS on H vs L wallet-markets:
-    # d_Y = b0 + b1*I(H) + b2*I(Treated) + b3*I(H)*I(Treated) + e  (wallet-clustered SEs!)
+    # Triple difference by OLS on the H and L wallet-market pairs:
+    # d_Y = b0 + b1*I(H) + b2*I(Treated) + b3*I(H)*I(Treated) + e  (errors clustered by wallet, not by market)
     hl = panel[panel["cohort"].isin(["H", "L"])].copy()
     hl["I_H"] = (hl["cohort"] == "H").astype(float)
     hl["I_T"] = hl["is_treated_mkt"].astype(float)
@@ -460,7 +470,8 @@ def run_within_wallet_ddd(df: pd.DataFrame) -> dict:
                 "n_wallets": int(n_cl),
             }
 
-    # Global post-shock >55x volume decomposition across ALL 14 treated markets (incl. fresh wallets)
+    # Volume above 55x after the change in the 14 raised markets, by cohort; "NEW_fresh_wallet" = no increase in W0 in any market
+    # (an address new to the window, not necessarily a new trader); its "unique_wallets" counts only those above 55x
     w0_any = w0[w0["valid_lev"].notna()].groupby("account")["valid_lev"].max().map(coh).to_dict()
     post_tr = df[((df["wave"] == 1) & (df["window"].isin([1, 2]))) | ((df["wave"] == 2) & (df["window"] == 2))].copy()
     post_tr["coh_global"] = post_tr["account"].map(w0_any).fillna("NEW_fresh_wallet")
@@ -477,7 +488,7 @@ def run_within_wallet_ddd(df: pd.DataFrame) -> dict:
             "unique_wallets": int(g["account"].nunique()),
         }
 
-    # Compare fresh wallet share of ALL post-shock volume: Treated (14) vs Control (3)
+    # Share of the volume of ALL records (increases and decreases) from such addresses: 14 raised and 3 unchanged markets
     post_ctrl = df[(df["wave"] == 0) & (df["window"].isin([1, 2]))].copy()
     post_ctrl["is_new"] = ~post_ctrl["account"].isin(w0_any)
     post_tr["is_new"] = ~post_tr["account"].isin(w0_any)
@@ -498,11 +509,13 @@ def run_within_wallet_ddd(df: pd.DataFrame) -> dict:
 
 def run_oos_horse_race(df: pd.DataFrame, wallet_panel: pd.DataFrame) -> dict:
     """
-    Test 5: Formal Out-of-Sample Counterfactual Prediction Horse Race
-    (Price-Only / Aggregate-Only vs. Wallet-Tagged Pre-Shock Characteristics)
-      5A: Cross-market LOOCV across all 17 markets (predicting post_gt55x_share, d_p95_lev, d_mean_lev).
-      5B: High-powered within-wallet 5-fold CV across all returning wallet-market observations
-          (predicting post-shock leverage jump d_mean_lev & binary >55x adoption AUROC!).
+    Out-of-sample description: market-level features against the pair's own pre-change leverage.
+      5A: leave-one-market-out fits for 17 markets (post_gt55x_share, d_p95_lev, d_mean_lev).
+      5B: five-fold cross-validation, folds grouped by wallet, over the returning wallet-market pairs
+          (d_mean_lev, d_max_lev, post_gt55 and the indicator of a later increase above 55x).
+    The JSON keys "price_only..." name the MARKET-LEVEL model. It uses the dosage, volume and market statistics besides
+    prices and takes one value per market, so it cannot rank two wallets of one market. The comparison is not a test of
+    whether prices carry the information, and nothing here is counterfactual.
     """
     # --- 5A: Cross-Market LOOCV (N = 17 markets) ---
     w0 = df[df["window"] == 0]
@@ -518,7 +531,7 @@ def run_oos_horse_race(df: pd.DataFrame, wallet_panel: pd.DataFrame) -> dict:
         s0_inc = s0[s0["valid_lev"].notna()].copy()
         s0_inc["is_H"] = s0_inc["account"].map(is_H_map).fillna(False)
         s0_inc["is_45"] = s0_inc["account"].map(is_cap45_map).fillna(False)
-        # Price-only W0 features
+        # Market-level W0 features from execution prices and the gap to the oracle price
         h0 = s0.groupby("hour_bin").agg(px=("exec_price_raw", "last"), basis=("basis_bps", "mean"))
         h0["ret"] = np.log(h0["px"] / h0["px"].shift(1)) * 1e4
         ret_vol = float(h0["ret"].dropna().std()) if h0["ret"].notna().sum() > 2 else 0.0
@@ -565,7 +578,7 @@ def run_oos_horse_race(df: pd.DataFrame, wallet_panel: pd.DataFrame) -> dict:
         r2_oos = 1.0 - float(np.sum((y - preds) ** 2)) / ss_tot if ss_tot > 1e-12 else 0.0
         return {"rmse": round(rmse, 4), "mae": round(mae, 4), "r2_oos": round(r2_oos, 4), "errors": [round(float(e), 5) for e in (y - preds)]}
 
-    # Include interaction dosage * feature since cap relaxation scales proportionally with dosage!
+    # Products of the dosage with the features
     mdf["d_x_H"] = mdf["dosage"] * mdf["w0_H_share"]
     mdf["d_x_45"] = mdf["dosage"] * mdf["w0_45_share"]
     mdf["d_x_retvol"] = mdf["dosage"] * mdf["w0_ret_vol"]
@@ -584,7 +597,7 @@ def run_oos_horse_race(df: pd.DataFrame, wallet_panel: pd.DataFrame) -> dict:
             "wallet_tagged_45x_plus_dosage": {k: v for k, v in m_tag45.items() if k != "errors"},
         }
 
-    # --- 5B: High-Powered Within-Wallet 5-Fold CV across ALL Returning Wallet-Markets (N ~ 1,900) ---
+    # --- 5B: five-fold cross-validation over all returning wallet-market pairs (N = 2,325) ---
     wp = wallet_panel.merge(
         mdf[["market", "w0_ret_vol", "w0_abs_basis", "w0_basis_ar1", "w0_log_vol"]],
         on="market",
@@ -597,7 +610,7 @@ def run_oos_horse_race(df: pd.DataFrame, wallet_panel: pd.DataFrame) -> dict:
     wp["d_x_retvol"] = wp["dosage"] * wp["w0_ret_vol"]
     wp["d_x_basis"] = wp["dosage"] * wp["w0_abs_basis"]
 
-    # Group 5-fold CV by wallet address so the same wallet NEVER appears in both train and test!
+    # Folds are grouped by wallet address: no wallet is in both the training and the test part
     uniq_w = np.sort(wp["account"].unique())
     rng = np.random.default_rng(20261210)
     perm = rng.permutation(len(uniq_w))
@@ -642,8 +655,8 @@ def run_oos_horse_race(df: pd.DataFrame, wallet_panel: pd.DataFrame) -> dict:
         r_px, e_px = cv5_eval(ycol, price_cols, binary=is_bin)
         r_tg, e_tg = cv5_eval(ycol, tag_cols, binary=is_bin)
         r_bt, e_bt = cv5_eval(ycol, both_cols, binary=is_bin)
-        # Paired t-test (Diebold-Mariano on squared errors clustered by wallet)
-        diff_e = e_px - e_tg  # > 0 means wallet-tagged has strictly lower MSE
+        # Paired t statistic on squared-error differences summed by wallet; indicative only (folds share training data)
+        diff_e = e_px - e_tg  # > 0: smaller squared error for the wallet-level model
         w_codes = pd.Categorical(wp["account"]).codes
         n_w = int(w_codes.max()) + 1
         cl_diff = np.bincount(w_codes, weights=diff_e, minlength=n_w)
@@ -667,7 +680,7 @@ def run_oos_horse_race(df: pd.DataFrame, wallet_panel: pd.DataFrame) -> dict:
 
 
 def make_figure(es: dict, ddd: dict, oos: dict, out_pdf: Path) -> None:
-    """Create crisp 2x2 publication-grade vector figure (JEDC typography)."""
+    """Draw the 2x2 figure of the appendix."""
     plt.rcParams.update({
         "font.family": "serif",
         "font.size": 8.5,
@@ -683,7 +696,7 @@ def make_figure(es: dict, ddd: dict, oos: dict, out_pdf: Path) -> None:
     fig, axes = plt.subplots(2, 2, figsize=(10.5, 7.3), dpi=300)
     fig.subplots_adjust(hspace=0.38, wspace=0.28, left=0.07, right=0.98, top=0.91, bottom=0.08)
 
-    # Panel A: Calendar-time staggered rollout (Share >55x across Wave 1, Wave 2, Never-Treated 50x)
+    # Panel A: daily share above 55x (Wave 1, Wave 2, markets left at 50x)
     ax = axes[0, 0]
     cal = es["calendar_series"]
     dates = pd.to_datetime(cal["wave1_100x"]["dates"])
@@ -704,7 +717,7 @@ def make_figure(es: dict, ddd: dict, oos: dict, out_pdf: Path) -> None:
     ax.tick_params(axis="x", rotation=25)
     ax.grid(alpha=0.2)
 
-    # Panel B: Volatility-controlled dynamic event study (Share >55x, dosage-weighted, tau in [-12, +12])
+    # Panel B: daily event study with volatility controls (Share >55x, dosage-weighted, tau in [-12, +12])
     ax = axes[0, 1]
     e_gt = es["event_study_dosage_vol_controlled"]["share_gt55x"]
     taus = np.array(e_gt["taus"])
@@ -720,16 +733,16 @@ def make_figure(es: dict, ddd: dict, oos: dict, out_pdf: Path) -> None:
     ax.axvline(-0.5, color="#888888", lw=0.9, ls="--")
     ax.fill_between(taus_full, lo_full, hi_full, color="#1f4e79", alpha=0.18)
     ax.plot(taus_full, b_full, color="#1f4e79", lw=1.6, marker="o", ms=3)
-    ax.set_title("B. Event-study coefficients, share above 55x\n(outcome ruled out before the change)")
-    ax.set_xlabel("Days Relative to Market Cap Increase (τ = −1 ref.)")
+    ax.set_title("B. Event-study coefficients, share above 55x\n(leverage the interface did not offer before)")
+    ax.set_xlabel("Days from the market's leverage increase (τ = −1 reference)")
     ax.set_ylabel("Coefficient per unit of dosage (pp)")
     ax.set_xlim(-12.5, 12.5)
     ax.grid(alpha=0.2)
 
-    # Panel C: Within-wallet DDD (Treated 100x vs Never-Treated 50x Controls by ex-ante cohort H/M/L)
+    # Panel C: change in within-wallet mean leverage (raised to 100x, left at 50x) by pre-change cohort H/M/L
     ax = axes[1, 0]
     cohs = ["H", "M", "L"]
-    labels = ["H: Cap-Bound\n(≥35x in W0)", "M: Mid\n(15–35x)", "L: Unconstrained\n(<15x in W0)"]
+    labels = ["H\n(≥35x in W0)", "M\n(15–35x in W0)", "L\n(<15x in W0)"]
     tr_d = [ddd["cells_by_group_cohort"]["treated_100x"][c]["d_mean_lev"] for c in cohs]
     ct_d = [ddd["cells_by_group_cohort"]["never_treated_50x_3mkts"][c]["d_mean_lev"] for c in cohs]
     x = np.arange(len(cohs))
@@ -748,7 +761,7 @@ def make_figure(es: dict, ddd: dict, oos: dict, out_pdf: Path) -> None:
     ax.legend(frameon=False, loc="upper right")
     ax.grid(axis="y", alpha=0.2)
 
-    # Panel D: Out-of-Sample 5-Fold Wallet CV Horse Race (Price-Only vs Wallet-Tagged)
+    # Panel D: out-of-sample fit, market-level and wallet-level predictors
     ax = axes[1, 1]
     cv = oos["within_wallet_5fold_cv"]
     metrics = ["Δ Mean Lev\n(OOS R²)", "Post >55x Share\n(OOS R²)", ">55x Adoption\n(OOS AUROC)"]
@@ -778,7 +791,7 @@ def make_figure(es: dict, ddd: dict, oos: dict, out_pdf: Path) -> None:
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    print("Loading all 17 balanced GMX v2 markets...", flush=True)
+    print("Loading the 17 GMX v2 markets with records before 29 May...", flush=True)
     df = load_17_markets()
     print(f"Loaded {len(df):,} trades across {df['account'].nunique():,} unique wallets and {df['market'].nunique()} markets.", flush=True)
 
@@ -788,36 +801,37 @@ def main() -> None:
     vol_ctrls = ["abs_idx_ret_bps", "rv24h_bps", "hl_range_bps"]
     outcomes = ["share_gt55x", "share_gt75x", "p95_lev", "mean_lev", "log_volume", "log_abs_net_flow", "liq_share", "abs_basis_bps"]
 
-    print("Running Test 1: Volatility-Controlled Staggered & Dose-Response DiD...", flush=True)
+    print("Hourly difference-in-differences...", flush=True)
     # 1a. Pooled continuous-dosage TWFE (ALL 17 markets, WITH & WITHOUT volatility controls)
     did_dosage_raw = {y: twfe_did_boot(clean_hr, y, "dosage_active", controls=[]) for y in outcomes}
     did_dosage_vol = {y: twfe_did_boot(clean_hr, y, "dosage_active", controls=vol_ctrls) for y in outcomes}
-    # 1b. Clean Wave 1 vs Never-Treated + Not-Yet-Treated (W0 vs W1, ALL 17 markets, vol-controlled)
+    # 1b. Wave 1 against the unchanged and not-yet-raised markets (W0 vs W1, ALL 17 markets, vol-controlled)
     p_w01 = clean_hr[clean_hr["window"].isin([0, 1])].copy()
     did_wave1_vol = {y: twfe_did_boot(p_w01, y, "dosage_active", controls=vol_ctrls) for y in outcomes}
-    # 1c. Clean Wave 2 vs PURE Never-Treated Controls ONLY (AAVE, NEAR, OP; W0+W1 vs W2, vol-controlled)
+    # 1c. Wave 2 against the three unchanged markets only (AAVE, NEAR, OP; W0+W1 vs W2, vol-controlled)
     p_w2_pure = clean_hr[clean_hr["wave"].isin([0, 2])].copy()
     did_wave2_vs_never_vol = {y: twfe_did_boot(p_w2_pure, y, "dosage_active", controls=vol_ctrls) for y in outcomes}
-    # 1d. Pre-trend placebo inside W0 (May 10-19 vs May 20-28, treated dosage vs never-treated)
+    # 1d. Split check inside W0 (May 10-19 vs May 20-28)
     p_pre = clean_hr[clean_hr["window"] == 0].copy()
     mid_hr = int(datetime.datetime(2024, 5, 20, 0, 0, tzinfo=datetime.UTC).timestamp()) // 3600
     p_pre["placebo_dosage"] = np.where(p_pre["hour_bin"] >= mid_hr, p_pre["dosage"], 0.0)
     pretrend_vol = {y: twfe_did_boot(p_pre, y, "placebo_dosage", controls=vol_ctrls) for y in outcomes}
 
-    print("Running Daily Volatility-Controlled Event Study...", flush=True)
+    print("Daily event study...", flush=True)
     es = run_event_study_daily(df)
 
-    print("Running Test 2 & 3: Within-Wallet Triple-Difference (DDD) & Fresh-Wallet Churn...", flush=True)
+    print("Within-wallet contrasts and addresses without a W0 increase...", flush=True)
     ddd = run_within_wallet_ddd(df)
     wallet_panel = ddd.pop("panel_df")
 
-    print("Running Test 5: Out-of-Sample Counterfactual Horse Race (N=17 LOOCV + 5-Fold Wallet CV)...", flush=True)
+    print("Out-of-sample description (17 markets; five folds by wallet)...", flush=True)
     oos = run_oos_horse_race(df, wallet_panel)
 
     fig_path = OUT_DIR / "fig_gmx_v2_event_study.pdf"
     make_figure(es, ddd, oos, fig_path)
-    print(f"Saved publication vector figure to {fig_path}", flush=True)
+    print(f"Saved figure to {fig_path}", flush=True)
 
+    # Key names and label values below are kept as first saved; README.md says what they mean.
     out = {
         "metadata": {
             "dataset": "GMX v2 Arbitrum Complete 17-Market Pre-Existing Universe (May 10 - June 25, 2024)",
@@ -849,22 +863,22 @@ def main() -> None:
     print(f"Saved full 17-market JSON to {out_path}\n", flush=True)
 
     # Concise console summary
-    print("=== 1. POOLED DOSAGE DiD (ALL 17 MKTS, VOLATILITY-CONTROLLED, per 50x->100x) ===")
+    print("=== 1. Hourly regression, pooled, per unit of dosage (17 markets; p by resampled days, understated) ===")
     for k in outcomes:
         v = did_dosage_vol[k]
         p_pre_v = pretrend_vol[k]["p_two_sided"]
-        print(f"  {k:18s}: beta={v['beta']:+9.4f}  se={v['se_day_boot']:.4f}  p={v['p_two_sided']:.4f}  | W0 placebo p={p_pre_v:.3f}")
+        print(f"  {k:18s}: beta={v['beta']:+9.4f}  se={v['se_day_boot']:.4f}  p={v['p_two_sided']:.4f}  | W0 split check p={p_pre_v:.3f}")
 
-    print("\n=== 1b. WAVE 2 vs PURE NEVER-TREATED CONTROLS ONLY (AAVE, NEAR, OP; VOL-CONTROLLED) ===")
+    print("\n=== 1b. Wave 2 against the three unchanged markets (AAVE, NEAR, OP) ===")
     for k in ["share_gt55x", "p95_lev", "mean_lev", "log_volume", "liq_share", "abs_basis_bps"]:
         v = did_wave2_vs_never_vol[k]
         print(f"  {k:18s}: beta={v['beta']:+9.4f}  se={v['se_day_boot']:.4f}  p={v['p_two_sided']:.4f}")
 
-    print("\n=== 1c. EVENT STUDY PRE-TREND JOINT WALD P-VALUES (tau in [-10..-2]) ===")
+    print("\n=== 1c. Event study, pre-trend statistic over tau in [-10..-2] (uninformative for share_gt55x) ===")
     for k, v in es["event_study_dosage_vol_controlled"].items():
         print(f"  {k:18s}: Wald={v['pretrend_joint_wald_stat']:6.2f}  p={v['pretrend_joint_wald_p']:.4f}")
 
-    print("\n=== 2. WITHIN-WALLET TRIPLE-DIFFERENCE (H vs L, Treated vs Never-Treated 50x) ===")
+    print("\n=== 2. Within-wallet contrasts (H and L; raised to 100x and left at 50x; errors by wallet, not by market) ===")
     for gname in ["treated_100x", "never_treated_50x_3mkts"]:
         print(f"  [{gname}]")
         for c in ["H", "M", "L"]:
@@ -875,21 +889,21 @@ def main() -> None:
     for ycol, st in ddd["ddd_wallet_clustered"]["dosage_DDD_H_x_Dosage"].items():
         print(f"  Dosage DDD {ycol:10s}: beta={st['beta_interaction']:+7.3f} (se={st['se_wallet_cluster']:.3f}, t={st['t_stat']:+.2f}, p={st['p_val']:.2e})")
 
-    print("\n=== 3. FRESH WALLET & COHORT >55x DECOMPOSITION (ALL 14 TREATED MKTS) ===")
+    print("\n=== 3. Volume above 55x after the change by W0 cohort (14 raised markets) ===")
     for c, st in ddd["post_gt55x_decomposition_all_14_treated"].items():
         print(f"  {c:18s}: trades={st['trades']:5d} ({100*st['share_trades']:5.1f}%) vol_share={100*st['share_volume']:5.1f}% wallets={st['unique_wallets']}")
-    print("  Fresh-wallet share of ALL post vol:", ddd["fresh_wallet_all_volume_share"])
+    print("  Share of the volume of all records from addresses without a W0 increase:", ddd["fresh_wallet_all_volume_share"])
 
-    print("\n=== 5A. CROSS-MARKET LOOCV (N = 17 MARKETS) ===")
+    print("\n=== 5A. Leave-one-market-out fits (17 markets) ===")
     for ycol, res in oos["cross_market_loocv_N17"].items():
-        print(f"  {ycol:12s}: Dosage R2={res['dosage_only']['r2_oos']:+.3f} | Price+Dos R2={res['price_only_plus_dosage']['r2_oos']:+.3f} | Tagged(H)+Dos R2={res['wallet_tagged_H_plus_dosage']['r2_oos']:+.3f} | Tagged(45x)+Dos R2={res['wallet_tagged_45x_plus_dosage']['r2_oos']:+.3f}")
+        print(f"  {ycol:12s}: Dosage R2={res['dosage_only']['r2_oos']:+.3f} | Market+Dos R2={res['price_only_plus_dosage']['r2_oos']:+.3f} | Tagged(H)+Dos R2={res['wallet_tagged_H_plus_dosage']['r2_oos']:+.3f} | Tagged(45x)+Dos R2={res['wallet_tagged_45x_plus_dosage']['r2_oos']:+.3f}")
 
-    print("\n=== 5B. WITHIN-WALLET 5-FOLD CV HORSE RACE (Price-Only vs Wallet-Tagged) ===")
+    print("\n=== 5B. Five folds by wallet: market-level and wallet-level predictors (not a test of prices) ===")
     for ycol, res in oos["within_wallet_5fold_cv"].items():
         px = res["price_only_market"]
         tg = res["wallet_tagged_only"]
-        extra = f" | AUROC: Price={px['auroc']:.3f} vs Tagged={tg['auroc']:.3f}" if "auroc" in px else ""
-        print(f"  {ycol:18s}: Price R2={px['r2_oos']:+.3f} (RMSE={px['rmse']:.3f}) vs Tagged R2={tg['r2_oos']:+.3f} (RMSE={tg['rmse']:.3f}) | MSE cut={res['mse_reduction_pct']:+.1f}% (DM t={res['dm_wallet_clustered_t']:+.2f}, p={res['dm_p']:.2e}){extra}")
+        extra = f" | AUROC: Market={px['auroc']:.3f} vs Wallet={tg['auroc']:.3f}" if "auroc" in px else ""
+        print(f"  {ycol:18s}: Market R2={px['r2_oos']:+.3f} (RMSE={px['rmse']:.3f}) vs Wallet R2={tg['r2_oos']:+.3f} (RMSE={tg['rmse']:.3f}) | MSE cut={res['mse_reduction_pct']:+.1f}% (paired t={res['dm_wallet_clustered_t']:+.2f}, p={res['dm_p']:.2e}){extra}")
 
 
 if __name__ == "__main__":

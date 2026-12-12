@@ -4,13 +4,14 @@
   "F": "exploratory_dex_shock/results/gmx_v2_full_17market_results.json",
   "P": "exploratory_dex_shock/results/gmx_v2_empirical_pilot_results.json",
   "D": "exploratory_dex_shock/data/DOWNLOAD_MANIFEST.json",
-  "R": "exploratory_dex_shock/results/gmx_robustness_1212.json"
+  "R": "exploratory_dex_shock/results/gmx_robustness_1212.json",
+  "G": "exploratory_dex_shock/results/gmx_round15_1212.json"
  },
  "scope": [
   [
-   "main",
-   "\\label{sec:gmx_natural_exp}",
-   "\\section{Machine-checked verification}"
+   "evid",
+   "An exploratory on-chain description.",
+   "% evidence moved"
   ],
   [
    "tech",
@@ -20,14 +21,14 @@
  ],
  "claims": [
   {
-   "doc": "main",
+   "doc": "evid",
    "text": "run in December~2026",
    "values": [
     "#calendar year in which the study was run"
    ]
   },
   {
-   "doc": "main",
+   "doc": "evid",
    "text": "describes $130{,}072$ position changes by $12{,}369$ addresses in the $17$ GMX~v2 perpetual markets on Arbitrum",
    "values": [
     "F:metadata/total_trades",
@@ -36,7 +37,7 @@
    ]
   },
   {
-   "doc": "main",
+   "doc": "evid",
    "text": "a staggered increase of the maximum leverage from $50\\times$ in $14$ of them (29~May and 7~June~2024)",
    "values": [
     "#design constant: leverage cap 50x before the change",
@@ -47,36 +48,19 @@
    ]
   },
   {
-   "doc": "main",
+   "doc": "evid",
    "text": "comparisons with the three markets left at $50\\times$",
    "values": [
     "F:test5_oos_horse_race/market_summary_table[14]/post_cap && F:test5_oos_horse_race/market_summary_table[15]/post_cap && F:test5_oos_horse_race/market_summary_table[16]/post_cap"
    ]
   },
   {
-   "doc": "main",
+   "doc": "evid",
    "text": "between $10.6\\%$ and $34.1\\%$ of position increases, depending on the market, use leverage above $55\\times$",
    "values": [
     "=100*min(r['post_gt55x'] for r in raw('F:test5_oos_horse_race/market_summary_table') if r['post_cap'] > 50)",
     "=100*max(r['post_gt55x'] for r in raw('F:test5_oos_horse_race/market_summary_table') if r['post_cap'] > 50)",
     "#design constant: leverage threshold 55x that defines the above-old-cap outcome"
-   ]
-  },
-  {
-   "doc": "main",
-   "text": "those that had used at least $35\\times$ account for $95.2\\%$ of the later volume above $55\\times$",
-   "values": [
-    "#design constant: cohort threshold 35x (cohort H; run_full_gmx_study.py:385)",
-    "=100*v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/H/volume_usd')/(v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/H/volume_usd') + v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/M/volume_usd') + v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/L/volume_usd'))",
-    "#design constant: leverage threshold 55x that defines the above-old-cap outcome"
-   ]
-  },
-  {
-   "doc": "main",
-   "text": "account for $40.6\\%$ of all such volume, against $25.8\\%$ of total volume in the raised markets",
-   "values": [
-    "=100*v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/NEW_fresh_wallet/share_volume')",
-    "=100*v('F:test2_within_wallet_ddd/fresh_wallet_all_volume_share/treated_14_mkts')"
    ]
   },
   {
@@ -635,13 +619,6 @@
   },
   {
    "doc": "tech",
-   "text": "Leverage above $55\\times$ exceeds the cap in force before",
-   "values": [
-    "#design constant: leverage threshold 55x that defines the above-old-cap outcome"
-   ]
-  },
-  {
-   "doc": "tech",
    "text": "When Wave~2 is compared only with the three markets left at $50\\times$, the leverage and liquidation coefficients are similar ($+20.8\\text{ pp}$ above $55\\times$, $+23.5\\times$ $p_{95}$, $+14.3\\times$ mean, $+2.16\\text{ pp}$ liquidations; day-resampled $p \\le 0.004$), the volume coefficient is $+0.467$ (day-resampled $p = 0.014$, but $p = 0.105$ with a wild bootstrap by market), and the one for log $|\\text{net signed flow}|$ is not distinguishable from zero ($+0.278$, $p = 0.102$)",
    "values": [
     "#label of the rollout wave (Wave 1 / Wave 2)",
@@ -657,20 +634,6 @@
     "R:3_hourly/W2_NEVER/with_controls/log_volume/p_wild_market",
     "F:test1_staggered_did_vol_controlled/wave2_vs_never_treated_only_vol_controlled/log_abs_net_flow/beta",
     "F:test1_staggered_did_vol_controlled/wave2_vs_never_treated_only_vol_controlled/log_abs_net_flow/p_two_sided"
-   ]
-  },
-  {
-   "doc": "tech",
-   "text": "Split checks within $W_0$ (10--19~May against 20--28~May) give $p \\in [0.517, 0.879]$ for the leverage outcomes, $p=0.084$ for volume and $p=0.050$ for liquidations",
-   "values": [
-    "#calendar date of the sample window or rollout (not a result)",
-    "#calendar date of the sample window or rollout (not a result)",
-    "#calendar date of the sample window or rollout (not a result)",
-    "#calendar date of the sample window or rollout (not a result)",
-    "=min(v('F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/share_gt55x/p_two_sided'), v('F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/share_gt75x/p_two_sided'), v('F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/p95_lev/p_two_sided'), v('F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/mean_lev/p_two_sided'))",
-    "=max(v('F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/share_gt55x/p_two_sided'), v('F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/share_gt75x/p_two_sided'), v('F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/p95_lev/p_two_sided'), v('F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/mean_lev/p_two_sided'))",
-    "F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/log_volume/p_two_sided",
-    "F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/liq_share/p_two_sided"
    ]
   },
   {
@@ -712,17 +675,6 @@
     "F:event_study_daily/event_study_dosage_vol_controlled/p95_lev/pretrend_joint_wald_p",
     "F:event_study_daily/event_study_dosage_vol_controlled/mean_lev/pretrend_joint_wald_p",
     "=(lambda p: 0.001 if p < 0.001 else p)(max(v('F:event_study_daily/event_study_dosage_vol_controlled/log_volume/pretrend_joint_wald_p'), v('F:event_study_daily/event_study_dosage_vol_controlled/liq_share/pretrend_joint_wald_p'), v('F:event_study_daily/event_study_dosage_vol_controlled/abs_basis_bps/pretrend_joint_wald_p')))"
-   ]
-  },
-  {
-   "doc": "tech",
-   "text": "The pooled coefficient for the absolute basis is null with and without the volatility controls ($-0.84\\text{ bps}$, $p = 0.394$; $-0.88\\text{ bps}$, $p = 0.350$; split check $p = 0.212$)",
-   "values": [
-    "F:test1_staggered_did_vol_controlled/pooled_dosage_vol_controlled/abs_basis_bps/beta",
-    "F:test1_staggered_did_vol_controlled/pooled_dosage_vol_controlled/abs_basis_bps/p_two_sided",
-    "F:test1_staggered_did_vol_controlled/pooled_dosage_raw/abs_basis_bps/beta",
-    "F:test1_staggered_did_vol_controlled/pooled_dosage_raw/abs_basis_bps/p_two_sided",
-    "F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/abs_basis_bps/p_two_sided"
    ]
   },
   {
@@ -822,13 +774,6 @@
   },
   {
    "doc": "tech",
-   "text": "For the $>55\\times$ share the unchanged markets contribute zero",
-   "values": [
-    "#design constant: leverage threshold 55x that defines the above-old-cap outcome"
-   ]
-  },
-  {
-   "doc": "tech",
    "text": "$H$ wallets account for $95.2\\%$ of the post-change volume above $55\\times$ that comes from wallets with a $W_0$ record in the $14$ raised markets ($56.6\\%$ of all such volume, against $2.8\\%$ from $M$ and $L$)",
    "values": [
     "=100*v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/H/volume_usd')/(v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/H/volume_usd') + v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/M/volume_usd') + v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/L/volume_usd'))",
@@ -836,26 +781,6 @@
     "=len(raw('F:metadata/market_groups/wave1_100x_May29')) + len(raw('F:metadata/market_groups/wave2_100x_Jun07')) + len(raw('F:metadata/market_groups/wave2_partial_75x_60x_Jun07')) && =sum(1 for r in raw('F:test5_oos_horse_race/market_summary_table') if r['post_cap'] > 50)",
     "=100*v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/H/share_volume')",
     "=100*(v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/M/share_volume') + v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/L/share_volume'))"
-   ]
-  },
-  {
-   "doc": "tech",
-   "text": "The $407$ addresses with no position increase in any of the $17$ markets during $W_0$ account for $40.6\\%$; the data begin on 10~May",
-   "values": [
-    "F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/NEW_fresh_wallet/unique_wallets",
-    "F:metadata/n_markets && F:test5_oos_horse_race/n_markets",
-    "=100*v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/NEW_fresh_wallet/share_volume')",
-    "#calendar date of the sample window or rollout (not a result)"
-   ]
-  },
-  {
-   "doc": "tech",
-   "text": "Such addresses supply $25.8\\%$ of all post-change volume in the raised markets and $22.6\\%$ in the unchanged ones (post-change window: $W_1$ and $W_2$ for Wave~1 and the unchanged markets, $W_2$ for Wave~2)",
-   "values": [
-    "=100*v('F:test2_within_wallet_ddd/fresh_wallet_all_volume_share/treated_14_mkts')",
-    "=100*v('F:test2_within_wallet_ddd/fresh_wallet_all_volume_share/control_3_mkts')",
-    "#label of the rollout wave (Wave 1 / Wave 2)",
-    "#label of the rollout wave (Wave 1 / Wave 2)"
    ]
   },
   {
@@ -1088,18 +1013,6 @@
   },
   {
    "doc": "tech",
-   "text": "Post-change volume above $55\\times$ & $H$ wallets $56.6\\%$ ($95.2\\%$ of the volume from wallets with a $W_0$ record); $M$ and $L$ $2.8\\%$; no $W_0$ record $40.6\\%$ & $407$ addresses with no increase in $W_0$",
-   "values": [
-    "#design constant: leverage threshold 55x that defines the above-old-cap outcome",
-    "=100*v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/H/share_volume')",
-    "=100*v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/H/volume_usd')/(v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/H/volume_usd') + v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/M/volume_usd') + v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/L/volume_usd'))",
-    "=100*(v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/M/share_volume') + v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/L/share_volume'))",
-    "=100*v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/NEW_fresh_wallet/share_volume')",
-    "F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/NEW_fresh_wallet/unique_wallets"
-   ]
-  },
-  {
-   "doc": "tech",
    "text": "High-frequency fits, $5$ and $15$ minutes (\\texttt{BTC}, \\texttt{ETH}) & gap autoregression $a \\in [0.88, 0.94]$, $\\kappa$ $t \\in [3.4, 7.0]$; $|r_H - r_L| \\in [0.003, 0.103]$",
    "values": [
     "#design constant: 5-minute bar length",
@@ -1197,18 +1110,6 @@
   },
   {
    "doc": "tech",
-   "text": "of $37{,}361$ position increases made under a $50\\times$ cap, $282$ exceed $50\\times$ and $43$, by ten addresses, exceed $55\\times$",
-   "values": [
-    "R:1_support/increases_under_50x_cap",
-    "#design constant: leverage cap 50x before the change",
-    "R:1_support/above/50",
-    "#design constant: leverage cap 50x before the change",
-    "R:1_support/above/55",
-    "#design constant: leverage threshold 55x that defines the above-old-cap outcome"
-   ]
-  },
-  {
-   "doc": "tech",
    "text": "the share above $45\\times$ would not have moved",
    "values": [
     "#design constant: leverage threshold 45x that defines the outcome (gmx_robustness_1212.py)"
@@ -1300,15 +1201,6 @@
     "=100*min(d['d55']['beta'] for d in raw('R:8_addresses/thresholds').values())",
     "=100*max(d['d55']['beta'] for d in raw('R:8_addresses/thresholds').values())",
     "#design constant: leverage threshold 55x that defines the above-old-cap outcome"
-   ]
-  },
-  {
-   "doc": "tech",
-   "text": "a permutation gives $p=0.019$ and $p=0.0015$, a wild bootstrap by market $p=0.13$ for both",
-   "values": [
-    "R:8_addresses/triple_difference_samples/baseline/d_mean/p_randomization",
-    "R:8_addresses/triple_difference_samples/baseline/d55/p_randomization",
-    "R:8_addresses/triple_difference_samples/baseline/d_mean/p_wild_market && R:8_addresses/triple_difference_samples/baseline/d55/p_wild_market"
    ]
   },
   {
@@ -1644,6 +1536,312 @@
     "R:5_group_time/mean_lev/daily_mean/all14_vs_unchanged/att",
     "R:5_group_time/mean_lev/daily_mean/all14_vs_unchanged/p_randomization",
     "R:6_pretrends/mean_lev/paper_wald_p"
+   ]
+  },
+  {
+   "doc": "evid",
+   "text": "those that had used at least $35\\times$ (a threshold chosen during the study; $93\\%$ to $98\\%$ for thresholds of $25$ to $45\\times$) account for $95.2\\%$ of the later volume above $55\\times$, against $55.8\\%$ of all their later increase volume",
+   "values": [
+    "#design constant or label",
+    "=100*raw('R:8_addresses/volume_above_T_share_of_addresses_at_or_above_H/T55/H45')[0]",
+    "=100*raw('R:8_addresses/volume_above_T_share_of_addresses_at_or_above_H/T55/H25')[0]",
+    "#design constant or label",
+    "#design constant or label",
+    "=100*v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/H/volume_usd')/(v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/H/volume_usd')+v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/M/volume_usd')+v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/L/volume_usd'))",
+    "#leverage threshold 55x",
+    "=100*v('R:8_addresses/all_post_increase_volume_raised/H35_share_among_addresses_with_record')"
+   ]
+  },
+  {
+   "doc": "evid",
+   "text": "account for $40.6\\%$ of all such volume (five addresses supply $70\\%$ of it), against $27.1\\%$ of all increase volume",
+   "values": [
+    "=100*v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/NEW_fresh_wallet/share_volume')",
+    "=100*v('G:A_new_addresses_and_concentration/five_largest_new_share_of_new_volume_above_55x')~2",
+    "=100*v('G:B_like_for_like_raised_markets_after_change/increase_volume/share_by_cohort/new')"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "As of 12~December 2026 the two registered prospective designs",
+   "values": [
+    "#calendar date",
+    "#calendar date"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "a governance proposal of 21~May",
+   "values": [
+    "#calendar date"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "the contract itself allowed up to about $100\\times$ before the change and $200\\times$, $150\\times$ or $120\\times$ after it",
+   "values": [
+    "=raw('G:E_change_times/by_market/BTC/contract_maximum_leverage')[0]",
+    "=raw('G:E_change_times/by_market/BTC/contract_maximum_leverage')[1]",
+    "=raw('G:E_change_times/by_market/ARB/contract_maximum_leverage')[1]",
+    "=raw('G:E_change_times/by_market/AVAX/contract_maximum_leverage')[1]"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "The times in the scripts ($14{:}12$ and $13{:}23$) are the minutes of the first increases above $75\\times$ after each change",
+   "values": [
+    "#time written in the scripts",
+    "#time written in the scripts",
+    "#time written in the scripts",
+    "#time written in the scripts",
+    "#design constant or label"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "Clustered by market, the standard error of the first coefficient is $1.95\\text{ pp}$, and a wild cluster bootstrap by market gives $p = 0.017$ for volume and $p = 0.057$ for $|\\text{net signed flow}|$ ($p < 0.001$ for the share above $55\\times$, $p_{95}$, mean leverage and liquidations; no by-market value was computed for the share above $75\\times$). With equal weight per market the volume and flow contrasts of the $14$ raised markets have permutation $p = 0.059$ and $p = 0.28$",
+   "values": [
+    "=100*v('R:3_hourly/POOLED/with_controls/sh55/se_market')",
+    "R:3_hourly/POOLED/with_controls/log_volume/p_wild_market",
+    "R:3_hourly/POOLED/with_controls/log_abs_net_flow/p_wild_market",
+    "=0.001 if max(v('R:3_hourly/POOLED/with_controls/'+k+'/p_wild_market') for k in ('sh55','p95_lev','mean_lev','liq_share')) < 0.001 else 1",
+    "#leverage threshold 55x",
+    "#design constant or label",
+    "R:5_group_time/log_volume/daily_mean/all14_vs_unchanged/markets_raised",
+    "R:5_group_time/log_volume/daily_mean/all14_vs_unchanged/p_randomization",
+    "R:5_group_time/log_abs_net_flow/daily_mean/all14_vs_unchanged/p_randomization"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "Leverage above $55\\times$ exceeds the interface limit",
+   "values": [
+    "#leverage threshold 55x"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "The transaction of 7~June also changed",
+   "values": [
+    "#calendar date"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "the pooled coefficient for the absolute basis was $+5.56\\text{ bps}$ with a day-resampled interval of $[3.1, 7.9]$",
+   "values": [
+    "P:test1_staggered_did/did_pooled_staggered/abs_basis_bps/beta",
+    "P:test1_staggered_did/did_pooled_staggered/abs_basis_bps/ci95[0]",
+    "P:test1_staggered_did/did_pooled_staggered/abs_basis_bps/ci95[1]"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "With $17$ markets the pooled coefficient for the absolute basis is null with and without the volatility controls ($-0.84\\text{ bps}$, $p = 0.394$; $-0.88\\text{ bps}$, $p = 0.350$; split check $p = 0.212$)",
+   "values": [
+    "F:metadata/n_markets",
+    "F:test1_staggered_did_vol_controlled/pooled_dosage_vol_controlled/abs_basis_bps/beta",
+    "F:test1_staggered_did_vol_controlled/pooled_dosage_vol_controlled/abs_basis_bps/p_two_sided",
+    "F:test1_staggered_did_vol_controlled/pooled_dosage_raw/abs_basis_bps/beta",
+    "F:test1_staggered_did_vol_controlled/pooled_dosage_raw/abs_basis_bps/p_two_sided",
+    "F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/abs_basis_bps/p_two_sided"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "For the $>55\\times$ share the unchanged markets contribute almost zero, since their interface limit stayed at $50\\times$",
+   "values": [
+    "#leverage threshold 55x",
+    "#design constant or label"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "Addresses with no position increase in any of the $17$ markets during $W_0$ account for $40.6\\%$: $407$ of the $3{,}727$ such addresses that increase a position in a raised market after its change do so above $55\\times$. The data begin on 10~May",
+   "values": [
+    "F:metadata/n_markets",
+    "=100*v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/NEW_fresh_wallet/share_volume')",
+    "F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/NEW_fresh_wallet/unique_wallets && G:A_new_addresses_and_concentration/new_addresses_with_increase_above_55x",
+    "G:A_new_addresses_and_concentration/new_addresses_with_increase_in_raised_market",
+    "#leverage threshold 55x",
+    "#calendar date"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "five of the $407$ supply $70.3\\%$ of that volume, and the ten largest addresses of any kind supply $62.9\\%$ of all volume above $55\\times$. Without those ten, $H$ wallets supply $56.4\\%$ and new addresses $36.0\\%$, and $H$ supplies $88.1\\%$ among addresses with a $W_0$ record; without the five largest new addresses the share of new addresses is $16.9\\%$",
+   "values": [
+    "G:A_new_addresses_and_concentration/new_addresses_with_increase_above_55x",
+    "=100*v('G:A_new_addresses_and_concentration/five_largest_new_share_of_new_volume_above_55x')",
+    "=100*v('G:A_new_addresses_and_concentration/ten_largest_addresses_share_of_all_volume_above_55x')",
+    "#leverage threshold 55x",
+    "=100*v('G:A_new_addresses_and_concentration/cohort_shares_without_ten_largest/H')",
+    "=100*v('G:A_new_addresses_and_concentration/cohort_shares_without_ten_largest/new')",
+    "=100*v('G:A_new_addresses_and_concentration/H_share_among_addresses_with_record_without_ten_largest')",
+    "=100*v('G:A_new_addresses_and_concentration/cohort_shares_without_five_largest_new/new')"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "Addresses without a $W_0$ increase supply $27.1\\%$ of post-change increase volume in the raised markets, and $25.8\\%$ of the volume of all records there and $22.6\\%$ in the unchanged ones (post-change window: $W_1$ and $W_2$ for Wave~1 and the unchanged markets, $W_2$ for Wave~2)",
+   "values": [
+    "=100*v('G:B_like_for_like_raised_markets_after_change/increase_volume/share_by_cohort/new')",
+    "=100*v('F:test2_within_wallet_ddd/fresh_wallet_all_volume_share/treated_14_mkts')",
+    "=100*v('F:test2_within_wallet_ddd/fresh_wallet_all_volume_share/control_3_mkts')",
+    "#design constant or label",
+    "#design constant or label"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "does not improve these fits ($0.975$ and $0.452$; for the later share above $55\\times$, $0.392$ against $0.394$ for the dosage alone, and $0.408$ with the share of addresses at $45\\times$ or more), and the market-level features lower them ($0.972$, $0.455$ and $0.331$)",
+   "values": [
+    "F:test5_oos_horse_race/cross_market_loocv_N17/d_p95_lev/wallet_tagged_H_plus_dosage/r2_oos",
+    "F:test5_oos_horse_race/cross_market_loocv_N17/d_mean_lev/wallet_tagged_H_plus_dosage/r2_oos",
+    "#leverage threshold 55x",
+    "F:test5_oos_horse_race/cross_market_loocv_N17/post_gt55x/wallet_tagged_H_plus_dosage/r2_oos",
+    "F:test5_oos_horse_race/cross_market_loocv_N17/post_gt55x/dosage_only/r2_oos",
+    "F:test5_oos_horse_race/cross_market_loocv_N17/post_gt55x/wallet_tagged_45x_plus_dosage/r2_oos",
+    "#design constant or label",
+    "F:test5_oos_horse_race/cross_market_loocv_N17/d_p95_lev/price_only_plus_dosage/r2_oos",
+    "F:test5_oos_horse_race/cross_market_loocv_N17/d_mean_lev/price_only_plus_dosage/r2_oos",
+    "F:test5_oos_horse_race/cross_market_loocv_N17/post_gt55x/price_only_plus_dosage/r2_oos"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "its AUROC of $0.551$ falls to $0.517$ in the $14$ raised markets alone and to $0.476$",
+   "values": [
+    "R:7_prediction/five_fold_wallet/market_level/all_17/auroc",
+    "R:7_prediction/five_fold_wallet/market_level/raised_14/auroc",
+    "#design constant or label",
+    "R:7_prediction/leave_one_market_out/market_level/plain/all_17/auroc"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "Post-change volume above $55\\times$ & $H$ wallets $56.6\\%$ ($95.2\\%$ of the volume from wallets with a $W_0$ record); $M$ and $L$ $2.8\\%$; no $W_0$ record $40.6\\%$ & $407$ addresses above $55\\times$ with no increase in $W_0$, five of which supply $70\\%$ of their volume; not a measure of relabeling",
+   "values": [
+    "#leverage threshold 55x",
+    "=100*v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/H/share_volume')",
+    "=100*v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/H/volume_usd')/(v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/H/volume_usd')+v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/M/volume_usd')+v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/L/volume_usd'))",
+    "=100*(v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/M/share_volume')+v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/L/share_volume'))",
+    "=100*v('F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/NEW_fresh_wallet/share_volume')",
+    "F:test2_within_wallet_ddd/post_gt55x_decomposition_all_14_treated/NEW_fresh_wallet/unique_wallets",
+    "#leverage threshold 55x",
+    "=100*v('G:A_new_addresses_and_concentration/five_largest_new_share_of_new_volume_above_55x')~2"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "The $50\\times$ limit was the interface's, and the contract allowed more: of $37{,}361$ position increases made under it, $282$ exceed $50\\times$ and $43$, by ten addresses, exceed $55\\times$",
+   "values": [
+    "#design constant or label",
+    "R:1_support/increases_under_50x_cap",
+    "R:1_support/above/50",
+    "#design constant or label",
+    "R:1_support/above/55",
+    "#leverage threshold 55x"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "After the change $221$ increases exceed the new interface limit by more than $2\\%$, $59$ of them in \\texttt{ARB} (up to $99.75\\times$ against $75\\times$, $57$ by one address)",
+   "values": [
+    "G:C_above_scripted_limit/all_recorded_leverage/more_than_2pct_above/total",
+    "#design constant or label",
+    "G:C_above_scripted_limit/all_recorded_leverage/more_than_2pct_above/by_market/ARB",
+    "G:C_above_scripted_limit/ARB/max_leverage",
+    "G:E_change_times/by_market/ARB/interface_limit_after",
+    "G:C_above_scripted_limit/ARB/by_largest_address"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "Of all increases, $35$ with recorded leverage outside $[0.1, 150]$",
+   "values": [
+    "G:D_dropped_increases/total",
+    "#design constant or label",
+    "#design constant or label"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "a permutation gives $p=0.019$ and $p=0.0015$ (the smallest value that $680$ permutations allow), a wild bootstrap by market $p=0.13$ for both and $0.08$ for maximum leverage",
+   "values": [
+    "R:8_addresses/triple_difference_samples/baseline/d_mean/p_randomization",
+    "R:8_addresses/triple_difference_samples/baseline/d55/p_randomization",
+    "R:8_addresses/triple_difference_samples/baseline/d55/n_assignments",
+    "R:8_addresses/triple_difference_samples/baseline/d_mean/p_wild_market && R:8_addresses/triple_difference_samples/baseline/d55/p_wild_market",
+    "R:8_addresses/triple_difference_samples/baseline/d_max/p_wild_market"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "Split checks within $W_0$ (10--19~May against 20--28~May) give $p \\in [0.517, 0.879]$ for the leverage outcomes, $p=0.084$ for volume, $p=0.054$ for $|\\text{net signed flow}|$ and $p=0.050$ for liquidations",
+   "values": [
+    "#calendar date of the sample window or rollout (not a result)",
+    "#calendar date of the sample window or rollout (not a result)",
+    "#calendar date of the sample window or rollout (not a result)",
+    "#calendar date of the sample window or rollout (not a result)",
+    "=min(v('F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/share_gt55x/p_two_sided'), v('F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/share_gt75x/p_two_sided'), v('F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/p95_lev/p_two_sided'), v('F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/mean_lev/p_two_sided'))",
+    "=max(v('F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/share_gt55x/p_two_sided'), v('F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/share_gt75x/p_two_sided'), v('F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/p95_lev/p_two_sided'), v('F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/mean_lev/p_two_sided'))",
+    "F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/log_volume/p_two_sided",
+    "F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/log_abs_net_flow/p_two_sided",
+    "F:test1_staggered_did_vol_controlled/pretrend_placebo_W0_vol_controlled/liq_share/p_two_sided"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": " and on $5$-minute bars ($+0.290$, $t = +2.3$), and has an absolute $t$ below $1.9$ in the other six fits at these frequencies; at $1$-hour bars it is negative for \\texttt{BTC} before the change ($-2.08$, $t = -2.4$) and has an absolute $t$ below $1.5$",
+   "values": [
+    "#design constant or label",
+    "P:test3_highfreq_rules/markets/ETH/5min/W12_post/cohort_fits/Aggregate/ret_rule/w",
+    "P:test3_highfreq_rules/markets/ETH/5min/W12_post/cohort_fits/Aggregate/ret_rule/w_t",
+    "=1.9 if max(abs(raw('P:test3_highfreq_rules/markets')[m][b][w]['cohort_fits']['Aggregate']['ret_rule']['w_t']) for m in ('BTC','ETH') for b in ('5min','15min') for w in ('W0_pre','W12_post') if not (m=='ETH' and w=='W12_post')) < 1.9 else 0",
+    "#design constant or label",
+    "P:test3_highfreq_rules/markets/BTC/1hour/W0_pre/cohort_fits/Aggregate/ret_rule/w",
+    "P:test3_highfreq_rules/markets/BTC/1hour/W0_pre/cohort_fits/Aggregate/ret_rule/w_t",
+    "=1.5 if max(abs(raw('P:test3_highfreq_rules/markets')[m]['1hour'][w]['cohort_fits']['Aggregate']['ret_rule']['w_t']) for m in ('BTC','ETH') for w in ('W0_pre','W12_post') if not (m=='BTC' and w=='W0_pre')) < 1.5 else 0"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "its within-market AUROC is $0.458$, below one half only because the score changes across folds, and it is $0.5$ when",
+   "values": [
+    "R:7_prediction/five_fold_wallet/market_level/all_17/auroc_within_market",
+    "R:7_prediction/leave_one_market_out/market_level/plain/all_17/auroc_within_market"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "changed on 20~May, and the open-interest term of the collateral rule changed in \\texttt{NEAR} and \\texttt{OP} on 7~June",
+   "values": [
+    "#calendar date",
+    "#calendar date"
+   ]
+  },
+  {
+   "doc": "tech",
+   "text": "(29~May, 14:10:40~UTC, block $216{,}272{,}343$: four markets from $1\\%$ to $0.5\\%$; 7~June, 13:12:14~UTC, block $219{,}359{,}444$: ten markets from $1\\%$ to $0.5\\%$, $0.667\\%$ or $0.833\\%$); \\texttt{AAVE}, \\texttt{NEAR} and \\texttt{OP} stayed at $1\\%$",
+   "values": [
+    "=int(raw('G:E_change_times/contract_transactions/wave1/utc')[8:10])",
+    "=int(raw('G:E_change_times/contract_transactions/wave1/utc')[11:13])",
+    "=int(raw('G:E_change_times/contract_transactions/wave1/utc')[14:16])",
+    "=int(raw('G:E_change_times/contract_transactions/wave1/utc')[17:19])",
+    "G:E_change_times/contract_transactions/wave1/block",
+    "=100*raw('G:E_change_times/by_market/BTC/min_collateral_factor')[0]",
+    "=100*raw('G:E_change_times/by_market/BTC/min_collateral_factor')[1]",
+    "#calendar date",
+    "=int(raw('G:E_change_times/contract_transactions/wave2/utc')[11:13])",
+    "=int(raw('G:E_change_times/contract_transactions/wave2/utc')[14:16])",
+    "=int(raw('G:E_change_times/contract_transactions/wave2/utc')[17:19])",
+    "G:E_change_times/contract_transactions/wave2/block",
+    "=100*raw('G:E_change_times/by_market/SOL/min_collateral_factor')[0]",
+    "=100*raw('G:E_change_times/by_market/SOL/min_collateral_factor')[1]",
+    "=100*raw('G:E_change_times/by_market/ARB/min_collateral_factor')[1]",
+    "=100*raw('G:E_change_times/by_market/AVAX/min_collateral_factor')[1]",
+    "=100*raw('G:E_change_times/by_market/AAVE/min_collateral_factor')[0]"
    ]
   }
  ]

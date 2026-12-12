@@ -26,6 +26,12 @@ CI_MODE = os.environ.get('PLAN_TESTS_CI') == '1'
 LEAN_ELSEWHERE = 'left to the Lean job of the CI workflow'
 
 
+def _main_tex():
+    """The main text, with the text that round 15 moved to Supplement Section sec:evidence read in its old place."""
+    import round15_1212
+    return round15_1212.main_for_checks()
+
+
 def _same_numbers(fresh, saved, rel=1e-6):
     """Number by number locally; in the CI workflow, floats to a relative tolerance and everything else exactly.
     Keys that describe the machine (versions, timings) are not compared in the CI workflow."""
@@ -199,7 +205,7 @@ def t3_2():
     declaration states the scope of the audit."""
     import thm74_audit_1204 as audit
     c = audit.counts()
-    main = (HERE / 'Paper1_JEDC_main.tex').read_text()
+    main = _main_tex()
     i = main.index(r'\label{n:exactrate}')
     after = main[main.index(r'\end{theorem}', i):][:60]
     follows = after.replace('\n', '').startswith(r'\end{theorem}\textbf{Verification note.}')
@@ -290,7 +296,7 @@ def t4_2():
     wording that read as validation is gone, the sentences that say what the exercise is not are present, the
     registered quotes are unchanged, and the information ratio is stated with the two rates. The number of sentences
     with a causal or confirmatory word is reported for the reading that the log records."""
-    main = (HERE / 'Paper1_JEDC_main.tex').read_text()
+    main = _main_tex()
 
     def part(a, b):
         i = main.index(a)
@@ -453,7 +459,7 @@ def t5_2():
 
 def t5_3():
     """The post hoc section and its numbers (runs 1 to 4) are in the delivered Technical Appendix and
-    Paper1_SSRN.pdf, and the registered Table S2 is unchanged (its three slopes and the registered wording are still printed)."""
+    Paper1_SSRN.pdf, and the registered noise-injection table is unchanged (its three slopes and the registered wording are still printed)."""
     n, _ = _posthoc()
     f = n.facts()
     norm = lambda t: re.sub(r'\s+', ' ', t.replace('\u2212', '-'))
@@ -533,7 +539,7 @@ def t6_2():
     introduction."""
     import returns_table_1204 as r
     supp = (HERE / 'Paper1_JEDC_online_supplement.tex').read_text()
-    main = (HERE / 'Paper1_JEDC_main.tex').read_text()
+    main = _main_tex()
     a, b = main.find('\\begin{abstract}'), main.find('\\end{abstract}')
     ok = (r.old_d() not in supp and r.new_d() in supp and 'thousands of times less information' in main[a:b]
           and r.intro_sentence() in main and r.OLD_PARAGRAPH not in main)
@@ -549,7 +555,7 @@ def t7_1():
     unresolved reference appear nowhere in the delivered PDFs."""
     import re
     import instruments_1204 as m
-    main = (HERE / 'Paper1_JEDC_main.tex').read_text()
+    main = _main_tex()
     supp = (HERE / 'Paper1_JEDC_online_supplement.tex').read_text()
     tech = (HERE / 'Paper1_Technical_Appendix.tex').read_text()
     a, b = main.find(r'\section{What supervisors need}'), main.find(r'\section{Magnitudes}')
@@ -644,7 +650,7 @@ def _lucas_in_paper():
     """The section, the proposition, the table and the pointers are in the built documents."""
     import lucas_1204 as m
     tech = (HERE / 'Paper1_Technical_Appendix.tex').read_text()
-    main = (HERE / 'Paper1_JEDC_main.tex').read_text()
+    main = _main_tex()
     supp = (HERE / 'Paper1_JEDC_online_supplement.tex').read_text()
     aux = (HERE / 'Paper1_Technical_Appendix.aux').read_text()
     number = re.search(r'\\newlabel\{prop:lucas\}\{\{([^}]*)\}', aux)
@@ -734,7 +740,7 @@ def _het_fresh():
 def _het_in_paper():
     import hetimpact_1204 as m
     tech = (HERE / 'Paper1_Technical_Appendix.tex').read_text()
-    main = (HERE / 'Paper1_JEDC_main.tex').read_text()
+    main = _main_tex()
     supp = (HERE / 'Paper1_JEDC_online_supplement.tex').read_text()
     number = re.search(r'\\newlabel\{prop:hetimpact\}\{\{([^}]*)\}', (HERE / 'Paper1_Technical_Appendix.aux').read_text())
     number = number.group(1) if number else None
@@ -786,7 +792,7 @@ def t9_2():
     if 'error' in got:
         return False, got['error']
     c = got['fresh']['T9_2']
-    main = (HERE / 'Paper1_JEDC_main.tex').read_text()
+    main = _main_tex()
     supp = (HERE / 'Paper1_JEDC_online_supplement.tex').read_text()
     printed = (all(x in main for x in m.PRINTED_MAIN) and m.PRINTED_SUPP in supp and m.PRINTED_WALD in supp
                and {k: c['designs']['C1'][k] for k in m.PRINTED_C1} == m.PRINTED_C1)
@@ -833,7 +839,7 @@ def _agg_fresh():
 def _agg_in_paper():
     import aggregation_1204 as m
     tech = (HERE / 'Paper1_Technical_Appendix.tex').read_text()
-    main = (HERE / 'Paper1_JEDC_main.tex').read_text()
+    main = _main_tex()
     supp = (HERE / 'Paper1_JEDC_online_supplement.tex').read_text()
     number = re.search(r'\\newlabel\{prop:aggregation\}\{\{([^}]*)\}',
                        (HERE / 'Paper1_Technical_Appendix.aux').read_text())
@@ -956,7 +962,7 @@ def t11_1():
     same = _same_strings(m.strings(got['local'], got['horizon']), m.strings())
     tech = (HERE / 'Paper1_Technical_Appendix.tex').read_text()
     section = m.tex_section() in tech
-    pointers = (m.MAIN_NEW in (HERE / 'Paper1_JEDC_main.tex').read_text()
+    pointers = (m.MAIN_NEW in _main_tex()
                 and m.SUPP_NEW in (HERE / 'Paper1_JEDC_online_supplement.tex').read_text())
     title = 'Thetrailing-meanfilterandthesignoftheforeignresponse'
     in_pdf = title in ''.join(' '.join(pages(DELIVERED / 'Paper1_Technical_Appendix.pdf')).split())
@@ -1111,8 +1117,8 @@ def t12_2():
     """Path B of Fix 12: no holdout hypothesis test with power below 80% left in Paper1_SSRN.pdf. The authors'
     decision (second instruction of 4 December 2026) is that the registered holdout table stays word for word.
     The plan's first rule is therefore not met and the test never reports PASS. It reports INTENTIONAL
-    TRANSPARENCY EXCEPTION when the table is in the supplement, its power is printed in Section 8.3 and beside the
-    table, Section 8.3 calls the holdout underpowered, and Table T3 labels the holdout Inconclusive /
+    TRANSPARENCY EXCEPTION when the table is in the supplement, its power is printed in the main text and beside the
+    table, the account of the holdout calls it underpowered, and Table T3 labels the holdout Inconclusive /
     Underpowered; FAIL otherwise."""
     import status_1204
     n_main = len(pypdf.PdfReader(str(DELIVERED / 'Paper1_JEDC_main.pdf')).pages)
@@ -1121,10 +1127,13 @@ def t12_2():
     main, supp = ''.join(text[:n_main]), ''.join(text[n_main:n_main + n_supp])
     table = 'EveryregisteredoutcomeoftheTaiwanholdout' in supp
     # R4-012 (panel15_1206.py) added 'one-sided 5%' matching P1T_taiwan_spec alpha_one_sided=0.05.
-    power_main = 'theirone-sided5%powerwasthereforeabout10%and4%' in main
+    # 12 December 2026 (round 15): the main text prints the power of the registered statistic, and the sentence with
+    # both figures stands with the full account of the holdout in the supplement
+    power_main = ('Itspoweragainstfeedbackoftheestimatedsizewasabout10%' in main
+                  and 'theirone-sided5%powerwasthereforeabout10%and4%' in supp)
     # 6 December: the sentence may straddle a page break in the PDF, so the source is read as well
-    under = ('Theholdoutisunderpoweredagainstfeedbackofthissize' in main
-             or 'The holdout is underpowered against feedback of this size' in (HERE / 'Paper1_JEDC_main.tex').read_text())
+    under = ('Theholdoutisunderpoweredagainstfeedbackofthissize' in supp
+             or 'The holdout is underpowered against feedback of this size' in _main_tex())
     power_supp = 'power of 0.10 and 0.04'.replace(' ', '') in supp
     rows = dict(status_1204.facts((HERE / 'Paper1_Technical_Appendix.tex').read_text()))
     label = rows.get('Taiwan holdout') == status_1204.INCONCLUSIVE
@@ -1132,8 +1141,8 @@ def t12_2():
     return ('INTENTIONAL TRANSPARENCY EXCEPTION' if ok else False,
             f'holdout tests with power below 80% left in the file: 2 (the registered statistic and the '
             f'reverse-causality check; power 0.10 and 0.04 by the post hoc simulation), kept word for word by '
-            f'the authors\' decision: table in the supplement {table}; power printed in Section 8.3 {power_main} '
-            f'and beside the table {power_supp}; Section 8.3 calls the holdout underpowered {under}; Table T3 '
+            f'the authors\' decision: table in the supplement {table}; power printed in the main text {power_main} '
+            f'and beside the table {power_supp}; its account calls the holdout underpowered {under}; Table T3 '
             f'labels it "{rows.get("Taiwan holdout")}" {label}')
 
 
@@ -1163,7 +1172,7 @@ def _enf_fresh():
 def _enf_in_paper():
     import enforcement_1204 as m
     tech = (HERE / 'Paper1_Technical_Appendix.tex').read_text()
-    main = (HERE / 'Paper1_JEDC_main.tex').read_text()
+    main = _main_tex()
     supp = (HERE / 'Paper1_JEDC_online_supplement.tex').read_text()
     aux = (HERE / 'Paper1_Technical_Appendix.aux').read_text()
     num = {}

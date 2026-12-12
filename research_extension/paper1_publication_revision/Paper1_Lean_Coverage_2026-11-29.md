@@ -1,6 +1,6 @@
 # Paper 1 Lean verification and open obligations
 
-This pass audits the five-phase SSRN revision of *Prices Reveal How Much, Not Who*. The table records where each formal proof begins and ends.
+This pass audits the five-phase SSRN revision of *Prices Reveal How Much, Not Who* (retitled *When Can Prices Guide Trading Restrictions?* on 12 December 2026). The table records where each formal proof begins and ends.
 
 | Phase | Result | Checked coverage and work in this pass | Remaining proof obligation |
 | --- | --- | --- | --- |

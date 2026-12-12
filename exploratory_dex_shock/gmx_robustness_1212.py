@@ -55,6 +55,14 @@ DESIGN
    with records of wallets seen in W0 only, of pairs seen on both sides only, and without thin markets (< 1,500
    records). Thresholds H in {25,30,35,40} x L in {10,15,20}.
 
+WORDING. "Change", "cap" and "wave" refer to the schedule written into run_full_gmx_study.py (largest leverage offered by
+the web interface; README.md and gmx_round15_1212.py give the contract transactions). The change times T_CHANGE are the
+minutes of the first increase above 75x after the change in ETH (Wave 1) and LINK (Wave 2); the transactions came 80
+seconds and 10 minutes 46 seconds earlier. The study tests no theorem or prediction of the paper. "price_only_market" in
+block 0 is the archived key of the market-level model, which is not a price-only model. "no_W0_record" means no increase in
+W0 in any market, not a new trader. "Exact" and "randomization" refer to enumeration of market labels; the protocol did not
+assign them at random. This paragraph was added after the last run; no computation and no key was changed.
+
 CHANGES AFTER THE FIRST RUN. Three descriptive blocks were added after the first full run; no earlier specification was
 changed or removed: "5_levels" (the change in each group's own level, so that a contrast can be read as a rise in raised
 markets or a fall in unchanged ones), "8 unchanged_benchmark_overlap" (how many pairs in unchanged markets belong to
@@ -379,7 +387,7 @@ def combos(pool, k):
 
 
 def diffmeans_ri(x, treated, pool):
-    """Exact randomization test of mean(x[treated]) - mean(x[rest of pool]); returns estimate, p, number of assignments."""
+    """Permutation p-value, all assignments, for mean(x[treated]) - mean(x[rest of pool]); returns estimate, p, number of assignments."""
     pool = list(pool)
     k = len(treated)
     tot = x[pool].sum()

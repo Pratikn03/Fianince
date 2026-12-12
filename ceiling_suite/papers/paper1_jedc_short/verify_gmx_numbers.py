@@ -1,6 +1,6 @@
 """Check every number in the GMX v2 evidence of Paper 1 against the saved result files.
 
-Scope: the GMX paragraph of main Section 8.3 (from \\label{sec:gmx_natural_exp} to the start of Section 9) and
+Scope: the GMX paragraph of Supplement Section sec:evidence (on-chain description) (from \\label{sec:gmx_natural_exp} to the start of Section 9) and
 Technical Appendix Section T20 (from \\label{app:gmx_natural_exp} to the reference list), which since blind panel
 round 14 holds the figure caption, the four exercises and the summary table.
 
@@ -65,6 +65,8 @@ def main():
 
     import blind_1204  # the named sources carry a blind-review switch around commit identifiers
     texts = {k: blind_1204.named_reading(p.read_text()) for k, p in DOCS.items()}
+    import round15_1212
+    texts['evid'] = round15_1212.evidence_text()  # text that round 15 moved from the main text to the supplement
     covered = {k: set() for k in texts}
     report = {'claims': [], 'uncovered': [], 'all_ok': True}
     ok = True
