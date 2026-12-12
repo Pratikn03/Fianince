@@ -580,6 +580,9 @@ def main():
     import round15_1212  # blind panel, round 15 (12 December 2026)
     for stem in (MAIN, SUPP, TECH):
         round15_1212.apply(stem)
+    import plan16_1212  # revision plan of 12 December 2026, tasks A1 to L4
+    for stem in (MAIN, SUPP, TECH):
+        plan16_1212.apply(stem)
     print(f'supplement: {n} references to the main text rewritten; {len(dropped)} uncited references dropped')
     companion_aux()
     for _ in range(3):
@@ -590,9 +593,11 @@ def main():
     # companion document: the exact Lean statements of the claims register
     aux = (HERE / (SUPP + '.aux')).read_text()
     claims_no = re.search(r'\\newlabel\{tab:claims\}\{\{([^}]*)\}', aux).group(1)
-    claims_start = tech_doc.index(r'\label{tab:claims_full}')
-    claims_end = tech_doc.index(r'\end{longtable}', claims_start)
-    claims_tex = tech_doc[claims_start:claims_end]
+    # the register as delivered: the last passes (round 15, revision plan) add rows after tech_doc is built
+    tech_final = (HERE / (TECH + '.tex')).read_text()
+    claims_start = tech_final.index(r'\label{tab:claims_full}')
+    claims_end = tech_final.index(r'\end{longtable}', claims_start)
+    claims_tex = tech_final[claims_start:claims_end]
     raw_claim_names = [
         raw.replace('\\_', '_')
         for raw in re.findall(r'\\(?:texttt|nolinkurl)\{([^}]*)\}', claims_tex.replace('\\allowbreak{}', ''))
@@ -666,6 +671,8 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
         decision_revision.apply(stem + '_anon')
     for stem in (MAIN, SUPP, TECH):
         round15_1212.apply(stem + '_anon')
+    for stem in (MAIN, SUPP, TECH):
+        plan16_1212.apply(stem + '_anon')
     for _ in range(2):
         pdflatex(MAIN + '_anon')
         pdflatex(SUPP + '_anon')

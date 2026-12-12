@@ -35,7 +35,7 @@ def _closure_theorem_count():
             m = re.search(r'theorems(?:\s+audited)?:\s*(\d+)', audit_txt.read_text())
             if m:
                 return int(m.group(1))
-    return 2021  # verified Phase 5 PublicationRevisionClosureAudit count across Revisions 35-80
+    return 2057  # PublicationRevisionClosureAudit count across Revisions 35-81 (receipts/closure_audit_output_20261212_rev81.txt)
 
 
 # --------------------------------------------------------------------------------------------- Main text -------

@@ -7,7 +7,7 @@ Dear Editors,
 We submit "When Can Prices Guide Trading Restrictions?" for
 consideration as a research article.
 
-An exchange considering a uniform cut or a targeted halt needs to know which decision can be supported by its price record. We show how the answer depends on the observed signal, the separation of trading rules and dealer repricing. Verified class records remove the cost of learning who trades, at a common price impact, and they are worth a fee only when they can change the preferred action.
+An exchange considering a uniform cut or a targeted halt needs to know which decision can be supported by its price record. We show how the answer depends on the observed signal, the separation of trading rules and dealer repricing. Verified class flows remove the cost of learning class weights at fixed accuracy and a common price impact, though not the cost of sorting traders at a memory cutoff. A verified report is worth a fee only when it can change the preferred action, and by what it adds to the prices the supervisor already has.
 
 The results are theoretical. Two data exercises show magnitudes and do not test the theorems: a calibration to Taiwan
 Stock Exchange flows, whose common-impact assumption the data reject, and an unregistered description of a change in

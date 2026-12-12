@@ -10,6 +10,7 @@ ROOT = HERE.parents[2]
 
 
 def check_taiwan():
+    """History: the first run with 199 resamples. The paper prints the 999-resample run (verify_taiwan_numbers.py)."""
     f = ROOT / "ceiling_suite/p1_empirics/results/p1_dev_robustness_1212.json"
     d = json.loads(f.read_text())["ratio_runs"]["baseline"]
     for model, targets in [("common", [216, 161, 300, 154, 288]), ("class", [87, 65, 119, 63, 113])]:

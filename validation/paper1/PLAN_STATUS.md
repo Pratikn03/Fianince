@@ -1,6 +1,6 @@
 # Historical status of the research and revision plan (Paper 1), 12 December 2026
 
-For the subsequent decision-cost revision see [the updated findings](decision_revision/README.md). Counts below refer to the earlier snapshot. Statuses are those of the plan. `VERIFIED_PASS` means run or checked in this repository; `PARTIAL` means that a part
+For the revision plan of 12 December 2026 see [its change register](revision_plan_1212/README.md). For the decision-cost revision see [the updated findings](decision_revision/README.md). Counts below refer to the earlier snapshot. Statuses are those of the plan. `VERIFIED_PASS` means run or checked in this repository; `PARTIAL` means that a part
 named in the row is missing. Work was done with AI tools; none of it is independent human review.
 
 | Phase | Status | Done, with evidence | Missing |
@@ -9,7 +9,7 @@ named in the row is missing. Work was done with AI tools; none of it is independ
 | 1 Literature | PARTIAL | 188 references checked against databases, no confirmed error; 21 closest papers compared; prior work credited (`ceiling_suite/papers/paper1_jedc_short/literature_1212/`) | Full reading of the closest papers and their proofs; 200-work screening; EconLit, Google Scholar; the plan's two CSV files were not found |
 | 2 Model and claims | PARTIAL | `CLAIM_REGISTER.csv`, `TEST_REGISTRY.csv`; observation contracts and timing in the supplement; checks in `proof_falsification_1212.py` | Author review of the framing |
 | 3 Mathematics | PARTIAL | 50 falsification checks: 49 pass, 1 found a wrong printed range (corrected); no counterexample to a theorem | Line-by-line reading by a person (MATH-30); constants of Lemma B; the starting length of Theorem 7.4 is not quantified |
-| 4 Lean | PARTIAL | Full build, closure audit of 2,021 theorems, 21-row audit of Theorem 7.4 | The two-stage estimator and the step from the recursion to the law of the record are proved on paper only |
+| 4 Lean | PARTIAL | Full build, closure audit of 2,057 theorems, 21-row audit of Theorem 7.4 | The two-stage estimator and the step from the recursion to the law of the record are proved on paper only |
 | 5 Numerics | PARTIAL | Certified intervals; Table 3 from archived runs; slope over five lag depths | The plan's new simulation design; new runs of the 8 and 32 million record cells |
 | 6 Data | PARTIAL | Taiwan development data rebuilt from hashed raw files; ratio under common alternatives; AR(2) range reproduced; GMX checks by market | Causal study: NOT_RUN (needs a design the authors approve and register). H1, P1H: BLOCKED_EXTERNAL, not opened. Holdout not rerun |
 | 7 Robustness | PARTIAL | `research_extension/paper1_uplift_1212/EXTENSIONS.md`, questions A and B | Rates with estimated primitives |

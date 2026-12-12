@@ -2667,3 +2667,28 @@ Online Supplement Section "The market evidence in full"; the number checks read 
 Left to the authors: approvals and the record of each validation check; reading the material of this date; AI tool
 versions; the archive deposit; whether Sections 7.6 to 7.8 leave the main text; one numbering across the documents.
 
+## 12 December 2026, third pass: the authors' revision plan, tasks A1 to L4 (plan16_1212.py)
+
+Task by task in validation/paper1/revision_plan_1212/CHANGE_REGISTER.csv. Applied after round15_1212.py to both editions.
+
+- Corrected, Proposition T21.1(iii): the printed range of dealer primitives contained pairs for which the observed root is not
+  the largest one (1,707 of 2,319 random candidates). The statement now requires a nonnegative slope there; the proof shows
+  that this holds exactly for the largest root and survives larger pairs, so the upper bound stands.
+- Corrected, value of a report (now Proposition 7.6): the buyer keeps the price record. The earlier fee curve compared
+  mutually exclusive records; it stays as a separate column. The fee does not fall to zero at a finite length.
+- New: two reports on one history are worth at least 0.0034 at noise 0.01, and nothing without the prices. Tags do not settle
+  a memory cutoff at a cost free of the spacing (Proposition S5.4).
+- Unfavorable, new: with a lag depth computed from declared bounds the returns estimator finds a root in 38% and 10% of the
+  32-million runs (77% with the true radius); the screened decision with estimated persistence loses to the better fixed
+  action at every ceiling tried (it wins on average over the three ceilings at the default costs, in 13 of 108 settings).
+- Moved: main Sections 7.7 and 7.8 to supplement Section S22, proofs unchanged; a short Section 7.7 summarizes them.
+- Literature: five works compared at the level of their theorems. Two sentences claimed too much for Batenkov et al. (2021),
+  and one was unfair to Beraja (2023); corrected. The Annals version of Polyanskiy and Wu is cited beside the working paper.
+- Lean: PublicationRevision81.lean, 36 theorems; closure audit 2,057 theorems over Revisions 35-81.
+- Checks: check_print.py reads the printed tables of both editions; test_corruption.py damages copies in 31 ways and every
+  one is caught. Plan tests T6.1, T7.1, T8.1, T12.2 and T13.1 were adapted to the moved text; what they require is unchanged
+  except that the calendar-year extrapolations are no longer printed in the table.
+
+Open, for the authors: approvals and records of their own checks, the archive deposit, the journal's guide, AI tool versions.
+- Also corrected: the Lean companion document is said to print every declaration of the full claims register, but its list was
+  taken before the last passes ran, so the rows added on 12 December were missing. It now reads the delivered register.

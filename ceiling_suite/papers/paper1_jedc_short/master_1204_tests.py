@@ -520,8 +520,12 @@ def t6_1():
     s = r.strings()
     s.update(r.as_defined_strings())  # blind panel round 4: Table 3 from the 200-record as-defined run
     plain = lambda v: re.sub(r' \\times 10\^\{(\d+)\}', r' x 10\1', v.replace('{,}', ','))
-    want = [plain(s[k]) for k in ('fisher_lo', 'fisher_hi', 'x500', 'r500_root', 'r8m', 'r32m', 'x1k',
-                                  'years_32m', 'years_lo', 'years_hi', 'x_days', 'x_years_daily')]
+    want = [plain(s[k]) for k in ('fisher_lo', 'fisher_hi', 'x500', 'r500_root', 'r8m', 'r32m', 'x1k')]
+    # 12 December 2026 (task F4 of the revision plan): the calendar-year extrapolations left the table, and a row gives the
+    # two lag depths that can be computed from declared bounds
+    lag = json.loads((HERE.parents[1] / 'p1_theory/feasible_lag_choice_1212_results.json').read_text())
+    arms = next(x for x in lag['rows'] if x['T'] == 32000000)['arms']
+    want += [f"{arms['sharp']['Lprime']}", f"{arms['simple']['Lprime']:,}", f"{arms['sharp']['n_no_fallback'] / 2:g}%"]
     title = 'Observable returns and unobservable pricing errors'
     i = main.find('Learning the uniform cut from pricing errors and from returns')
     block = main[i:i + 3500]
@@ -549,9 +553,10 @@ def t6_2():
 
 
 def t7_1():
-    """Proposition S20.1 is stated and discussed in Section 7 as a theorem; every stylized policy is mapped to an
-    instrument in force (or the paper says that none has that form); Section 7 and Section 1 name the venues without
-    verified tags; no reference or citation is undefined in any of the five LaTeX logs; the question marks of an
+    """Proposition S20.1 is stated and discussed as a theorem (in main Section 7 until 12 December 2026; since then, by
+    task I2 of the revision plan of that day, in the supplement section on responses and instruments, which main Section
+    7.7 summarizes); every stylized policy is mapped to an instrument in force (or the paper says that none has that
+    form); that text, main Section 7.7 and Section 1 name the venues without verified tags; no reference or citation is undefined in any of the five LaTeX logs; the question marks of an
     unresolved reference appear nowhere in the delivered PDFs."""
     import re
     import instruments_1204 as m
@@ -566,11 +571,16 @@ def t7_1():
               and all(x in sec7 for x in (r'\emph{Smooth charge.}', r'\emph{Exit.}', r'\emph{Cap.}', r'$O_P(T_{\mathrm{rec}}^{-1/2})$',
                                           r'(\Delta\eta)^{-(4K-2)}', r'Proposition~\ref{S-thm:instruments}(i), (iii)')))
     kept = (r'\label{thm:instruments}' in supp and r'Proof of Proposition~\ref{prop:instrument_bound}' in supp
-            and r'Thm.~\ref{M-n:instruments} (Prop.\ \ref{thm:instruments})' in supp)
-    numbers = re.findall(r'\\newlabel\{n:(separation|target|eqcut|exactrate|pilot|relabelmain|crowding|instruments)\}'
-                         r'\{\{([0-9.]+)\}', (HERE / 'Paper1_JEDC_main.aux').read_text())
+            and r'Thm.~\ref{n:instruments} (Prop.\ \ref{thm:instruments})' in supp)
+    numbers = [x for f in ('main', 'online_supplement') for x in
+               re.findall(r'\\newlabel\{n:(separation|target|eqcut|exactrate|pilot|fee|relabelmain|crowding|instruments)\}'
+                          r'\{\{([S0-9.]+)\}', (HERE / f'Paper1_JEDC_{f}.aux').read_text())]
     numbering = dict(numbers) == {'separation': '7.1', 'target': '7.2', 'eqcut': '7.3', 'exactrate': '7.4',
-                                  'pilot': '7.5', 'relabelmain': '7.6', 'crowding': '7.7', 'instruments': '7.8'}
+                                  'pilot': '7.5', 'fee': '7.6', 'relabelmain': 'S22.1', 'crowding': 'S22.2', 'instruments': 'S22.3'}
+    short = (HERE / 'Paper1_JEDC_main.tex').read_text()
+    k = short.index(r'\label{sec:respond}')
+    summary = all(v in short[k:short.index(r'\subsection', k)] for v in ('decentralized exchanges', 'off-exchange pools', 'omnibus accounts',
+                                                                        r'Theorem~\ref{S-n:instruments}'))
     x, y = tech.find(r'\label{tab:instrumentmap}'), tech.find(r'\end{longtable}', tech.find(r'\label{tab:instrumentmap}'))
     rows = {r.split('&')[0].strip().split('\n')[-1].strip(): [c.strip() for c in r.split('&')[1:]]
             for r in tech[x:y].split(r'\\') if r.count('&') == 3}
@@ -583,16 +593,16 @@ def t7_1():
     undefined = {n: len(re.findall(r'(Reference|Citation) `[^\']*\' on page \d+ undefined|undefined references',
                                    (HERE / (n + '.log')).read_text(errors='replace'))) for n in logs}
     marks = sum(t.count('??') for pdf in (SSRN, ANON, DELIVERED / 'Paper1_Technical_Appendix.pdf') for t in pages(pdf))
-    pdf = ''.join(' '.join(pages(DELIVERED / 'Paper1_JEDC_main.pdf')).split())      # PDF text, spaces removed
-    in_pdf = 'Theorem7.8(Charges,taxesandcaps)' in pdf and 'Institutionalmapping' in pdf
-    ok = (stated and kept and numbering and mapped and venues7 and venues1 and not any(undefined.values())
+    pdf = ''.join(' '.join(pages(DELIVERED / 'Paper1_JEDC_online_supplement.pdf')).split())      # PDF text, spaces removed
+    in_pdf = 'TheoremS22.3(Charges,taxesandcaps)' in pdf and 'Institutionalmapping' in pdf
+    ok = (summary and stated and kept and numbering and mapped and venues7 and venues1 and not any(undefined.values())
           and marks == 0 and in_pdf)
-    return ok, (f'theorem stated in Section 7 with its three parts: {stated}; proposition and proof kept in the '
+    return ok, (f'theorem stated with its three parts: {stated}; main Section 7.7 summarizes it and names the venues: {summary}; proposition and proof kept in the '
                 f'supplement, claims-register row present: {kept}; Section 7 numbering {dict(numbers)}: {numbering}; '
                 f'policies mapped in Table tab:instrumentmap: {sorted(rows)} -> {mapped}; Section 7 names '
                 f'{list(m.UNTAGGED)}: {venues7}; Section 1 names them: {venues1}; undefined references or citations '
-                f'per log: {undefined}; "??" in the delivered PDFs: {marks}; "Theorem 7.8 (Charges, taxes and caps)" '
-                f'and the mapping paragraph in Paper1_JEDC_main.pdf: {in_pdf}')
+                f'per log: {undefined}; "??" in the delivered PDFs: {marks}; "Theorem S22.3 (Charges, taxes and caps)" '
+                f'and the mapping paragraph in Paper1_JEDC_online_supplement.pdf: {in_pdf}')
 
 
 _LUCAS = {}
@@ -646,6 +656,11 @@ def _lean_revision(rev, names):
     return ok, f'exit {run.returncode}, {len(clean)} of {len(names)} receipts with the standard axioms only'
 
 
+def _moved_refs(text, doc='tech'):
+    import plan16_1212
+    return plan16_1212.moved_refs(text, doc)
+
+
 def _lucas_in_paper():
     """The section, the proposition, the table and the pointers are in the built documents."""
     import lucas_1204 as m
@@ -655,7 +670,8 @@ def _lucas_in_paper():
     aux = (HERE / 'Paper1_Technical_Appendix.aux').read_text()
     number = re.search(r'\\newlabel\{prop:lucas\}\{\{([^}]*)\}', aux)
     number = number.group(1) if number else None
-    section = m.tex_section() in tech and m.newlean_row() in tech
+    ref = _moved_refs  # statements moved to the supplement on 12 December 2026: only their reference changes
+    section = ref(m.tex_section()) in tech and ref(m.newlean_row()) in tech
     pointers = m.MAIN_NEW_PAPER in main and m.MAIN_NEW_HOLD in main and m.SUPP_NEW in supp
     mapping = m.MAPPING_ROW_74 in (HERE / 'lean_mapping_table.tex').read_text() and f'Proposition {number},' in m.MAPPING_ROW_74
     pdf = ''.join(' '.join(pages(DELIVERED / 'Paper1_Technical_Appendix.pdf')).split())
@@ -1179,8 +1195,9 @@ def _enf_in_paper():
     for lab in ('prop:auditfine', 'prop:repeated'):
         hit = re.search(r'\\newlabel\{' + lab + r'\}\{\{([^}]*)\}', aux)
         num[lab] = hit.group(1) if hit else None
-    section = m.tex_section() in tech and m.newlean_row() in tech and m.SCOPE_NEW in tech
-    pointers = m.MAIN_NEW in main and m.SUPP_NEW in supp
+    ref = _moved_refs
+    section = ref(m.tex_section()) in tech and ref(m.newlean_row()) in tech and ref(m.SCOPE_NEW) in tech
+    pointers = m.MAIN_NEW in main and ref(m.SUPP_NEW, 'supp') in supp
     mapping = (m.MAPPING_ROW_77 in (HERE / 'lean_mapping_table.tex').read_text()
                and f"Propositions {num['prop:auditfine']} (" in m.MAPPING_ROW_77
                and f"and {num['prop:repeated']} (" in m.MAPPING_ROW_77)

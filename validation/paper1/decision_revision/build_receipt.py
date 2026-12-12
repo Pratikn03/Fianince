@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SHORT = ROOT / 'ceiling_suite/papers/paper1_jedc_short'
 RECEIPT = ROOT / 'final_scientific_closure/FINAL_BUILD_RECEIPT.json'
-BASE = 'b6138238dc43e5d70d1a50111d1bfc79bbce9fc5'
+BASE = 'cc6f838d4c9032973682ab202589ba932153c9c6'
 
 
 def fingerprint(path):
@@ -33,8 +33,9 @@ def generate():
     assert pages['JEDC_main_and_supplement'] == pages['JEDC_main'] + pages['JEDC_online_supplement']
     assert pdfs['pdf_delivered/Paper1_JEDC_anonymous_submission.pdf']['author'] == ''
     src = [SHORT / ('Paper1_'+name+suffix+'.tex') for name in names[:3] for suffix in ('', '_anon')]
-    src.extend([SHORT / 'Paper1_Lean_Statements.tex', SHORT / 'build_short.py', SHORT / 'decision_revision.py', SHORT / 'round15_1212.py',
-                ROOT / 'research_extension/paper1_publication_revision/Paper1Decision.lean'])
+    src.extend([SHORT / 'Paper1_Lean_Statements.tex', SHORT / 'build_short.py', SHORT / 'decision_revision.py', SHORT / 'round15_1212.py', SHORT / 'plan16_1212.py',
+                ROOT / 'research_extension/paper1_publication_revision/Paper1Decision.lean',
+                ROOT / 'research_extension/paper1_publication_revision/PublicationRevision81.lean'])
     main = src[0].read_text()
     abstract = main.split(r'\begin{abstract}')[1].split(r'\end{abstract}')[0].strip()
     assert len(re.findall(r'\\begin\{abstract\}', main)) == 1
@@ -69,7 +70,7 @@ if __name__ == '__main__':
     if '--check' in sys.argv:
         if RECEIPT.read_text() != content:
             raise SystemExit('Receipt differs from the delivered files')
-        print('Receipt matches all seven delivered PDFs and eleven source files')
+        print('Receipt matches all seven delivered PDFs and thirteen source files')
     else:
         RECEIPT.parent.mkdir(parents=True, exist_ok=True)
         RECEIPT.write_text(content)

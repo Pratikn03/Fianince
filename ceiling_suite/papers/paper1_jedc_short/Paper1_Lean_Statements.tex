@@ -14,7 +14,7 @@
 Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] \paperdate\end{center}
 \section*{Lean statements of the claims register}
 
-This document prints, for every declaration cited in the full claims register referenced by Online Supplement Table S12, the statement Lean elaborates, as Lean prints it, with the file and the axioms it depends on. A reader can compare each statement with the prose result it is cited for; the register records where they differ. Declarations of the Lean project are read from its receipt (\nolinkurl{checked_theorem_types.json}); declarations in the standalone files \nolinkurl{PublicationRevision*.lean}, which CI compiles against the same pinned Mathlib, were elaborated again with \texttt{\#check} and \texttt{\#print axioms} by \nolinkurl{ceiling_suite/papers/paper1_jedc_short/lean_statements.py}. The same script records all 546 Lean declarations cited in the main text, this supplement, and the full claims register (441 of them in the standalone files) in \nolinkurl{lean_statements_all.md}; every one depends only on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Binders in braces, such as $\{x : \mathbb{R}\}$, are implicit arguments; a statement holds for all values of its arguments satisfying its hypotheses.
+This document prints, for every declaration cited in the full claims register referenced by Online Supplement Table S16, the statement Lean elaborates, as Lean prints it, with the file and the axioms it depends on. A reader can compare each statement with the prose result it is cited for; the register records where they differ. Declarations of the Lean project are read from its receipt (\nolinkurl{checked_theorem_types.json}); declarations in the standalone files \nolinkurl{PublicationRevision*.lean}, which CI compiles against the same pinned Mathlib, were elaborated again with \texttt{\#check} and \texttt{\#print axioms} by \nolinkurl{ceiling_suite/papers/paper1_jedc_short/lean_statements.py}. The same script records all 559 Lean declarations cited in the main text, this supplement, and the full claims register (454 of them in the standalone files) in \nolinkurl{lean_statements_all.md}; every one depends only on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Binders in braces, such as $\{x : \mathbb{R}\}$, are implicit arguments; a statement holds for all values of its arguments satisfying its hypotheses.
 
 \lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,aboveskip=2pt,belowskip=8pt,xleftmargin=1em,frame=none,upquote=true,escapeinside={(*@}{@*)}}
 \needspace{3\baselineskip}\noindent\texttt{CurrentMM.p1\_eqAggFlow\_kernel}\\*{\scriptsize\color{black!60} \nolinkurl{CurrentProofs/Paper1EquilibriumInvariance.lean}; axioms: propext, Classical.choice, Quot.sound}
@@ -6130,6 +6130,142 @@ This document prints, for every declaration cited in the full claims register re
 \begin{lstlisting}
 (*@$\forall$@*) (t : (*@$\mathbb{R}$@*)),
   0 (*@$\le$@*) t (*@$\to$@*) (ProbabilityTheory.gaussianReal 0 1).real {x | t (*@$\le$@*) x} (*@$\le$@*) Real.exp (-t ^ 2 / 2) / 2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision81.risk\_is\_least\_loss}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision81.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\Omega$@*) : Type u_1} [inst : MeasurableSpace (*@$\Omega$@*)] {(*@$\mu$@*) : MeasureTheory.Measure (*@$\Omega$@*)}
+  {f0 f1 : (*@$\Omega$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)} (b0 b1 : (*@$\mathbb{R}$@*)),
+  Measurable f0 (*@$\to$@*)
+    Measurable f1 (*@$\to$@*)
+      MeasureTheory.Integrable f0 (*@$\mu$@*) (*@$\to$@*)
+        MeasureTheory.Integrable f1 (*@$\mu$@*) (*@$\to$@*)
+          IsLeast
+            {L | (*@$\exists$@*) (*@$\delta$@*), Measurable (*@$\delta$@*) (*@$\wedge$@*) ((*@$\forall$@*) (x : (*@$\Omega$@*)), (*@$\delta$@*) x (*@$\in$@*) Set.Icc 0 1) (*@$\wedge$@*) L = Paper1Revision81.ruleLoss (*@$\mu$@*) b0 b1 f0 f1 (*@$\delta$@*)}
+            (Paper1Revision81.recordRisk (*@$\mu$@*) b0 b1 f0 f1)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision81.joint\_value\_bounds\_first}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision81.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {P : Type u_1} {V : Type u_2} [inst : MeasurableSpace P]
+  [inst_1 : MeasurableSpace V] {(*@$\mu$@*) : MeasureTheory.Measure P} {(*@$\nu$@*) : MeasureTheory.Measure V} [MeasureTheory.SFinite (*@$\mu$@*)]
+  [MeasureTheory.SFinite (*@$\nu$@*)] {b0 b1 : (*@$\mathbb{R}$@*)} {f0 f1 : P (*@$\times$@*) V (*@$\to$@*) (*@$\mathbb{R}$@*)},
+  0 (*@$\le$@*) b0 (*@$\to$@*)
+    0 (*@$\le$@*) b1 (*@$\to$@*)
+      0 (*@$\le$@*)(*@$^{m}$@*)[(*@$\mu$@*).prod (*@$\nu$@*)] f0 (*@$\to$@*)
+        0 (*@$\le$@*)(*@$^{m}$@*)[(*@$\mu$@*).prod (*@$\nu$@*)] f1 (*@$\to$@*)
+          MeasureTheory.Integrable f0 ((*@$\mu$@*).prod (*@$\nu$@*)) (*@$\to$@*)
+            MeasureTheory.Integrable f1 ((*@$\mu$@*).prod (*@$\nu$@*)) (*@$\to$@*)
+              (*@$\int$@*) (x : P (*@$\times$@*) V), f0 x (*@$\partial$@*)(*@$\mu$@*).prod (*@$\nu$@*) = 1 (*@$\to$@*)
+                (*@$\int$@*) (x : P (*@$\times$@*) V), f1 x (*@$\partial$@*)(*@$\mu$@*).prod (*@$\nu$@*) = 1 (*@$\to$@*)
+                  0 (*@$\le$@*)
+                      Paper1Revision81.recordRisk (*@$\mu$@*) b0 b1 (Paper1Revision81.marginalFst (*@$\nu$@*) f0)
+                          (Paper1Revision81.marginalFst (*@$\nu$@*) f1) -
+                        Paper1Revision81.recordRisk ((*@$\mu$@*).prod (*@$\nu$@*)) b0 b1 f0 f1 (*@$\wedge$@*)
+                    Paper1Revision81.recordRisk (*@$\mu$@*) b0 b1 (Paper1Revision81.marginalFst (*@$\nu$@*) f0)
+                            (Paper1Revision81.marginalFst (*@$\nu$@*) f1) -
+                          Paper1Revision81.recordRisk ((*@$\mu$@*).prod (*@$\nu$@*)) b0 b1 f0 f1 (*@$\le$@*)
+                        Paper1Revision81.recordRisk (*@$\mu$@*) b0 b1 (Paper1Revision81.marginalFst (*@$\nu$@*) f0)
+                          (Paper1Revision81.marginalFst (*@$\nu$@*) f1) (*@$\wedge$@*)
+                      Paper1Revision81.recordRisk (*@$\mu$@*) b0 b1 (Paper1Revision81.marginalFst (*@$\nu$@*) f0)
+                          (Paper1Revision81.marginalFst (*@$\nu$@*) f1) (*@$\le$@*)
+                        min b0 b1 / 2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision81.record\_risk\_le\_affinity}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision81.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\Omega$@*) : Type u_1} [inst : MeasurableSpace (*@$\Omega$@*)] {(*@$\mu$@*) : MeasureTheory.Measure (*@$\Omega$@*)}
+  {b0 b1 : (*@$\mathbb{R}$@*)} {f0 f1 : (*@$\Omega$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)},
+  0 (*@$\le$@*) b0 (*@$\to$@*)
+    0 (*@$\le$@*) b1 (*@$\to$@*)
+      0 (*@$\le$@*)(*@$^{m}$@*)[(*@$\mu$@*)] f0 (*@$\to$@*)
+        0 (*@$\le$@*)(*@$^{m}$@*)[(*@$\mu$@*)] f1 (*@$\to$@*)
+          MeasureTheory.Integrable f0 (*@$\mu$@*) (*@$\to$@*)
+            MeasureTheory.Integrable f1 (*@$\mu$@*) (*@$\to$@*)
+              Paper1Revision81.recordRisk (*@$\mu$@*) b0 b1 f0 f1 (*@$\le$@*) 1 / 2 * ((*@$\surd$@*)(b0 * b1) * (*@$\int$@*) (x : (*@$\Omega$@*)), (*@$\surd$@*)(f0 x * f1 x) (*@$\partial$@*)(*@$\mu$@*))
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision81.conditional\_value\_nonneg}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision81.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {P : Type u_1} {V : Type u_2} [inst : MeasurableSpace V]
+  {(*@$\nu$@*) : MeasureTheory.Measure V} {f0 f1 : P (*@$\times$@*) V (*@$\to$@*) (*@$\mathbb{R}$@*)} (b0 b1 : (*@$\mathbb{R}$@*)) {p : P},
+  MeasureTheory.Integrable (fun v => f0 (p, v)) (*@$\nu$@*) (*@$\to$@*)
+    MeasureTheory.Integrable (fun v => f1 (p, v)) (*@$\nu$@*) (*@$\to$@*) 0 (*@$\le$@*) Paper1Revision81.conditionalValue (*@$\nu$@*) b0 b1 f0 f1 p
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision81.integral\_conditional\_value}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision81.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {P : Type u_1} {V : Type u_2} [inst : MeasurableSpace P]
+  [inst_1 : MeasurableSpace V] {(*@$\mu$@*) : MeasureTheory.Measure P} {(*@$\nu$@*) : MeasureTheory.Measure V} [MeasureTheory.SFinite (*@$\mu$@*)]
+  [MeasureTheory.SFinite (*@$\nu$@*)] {f0 f1 : P (*@$\times$@*) V (*@$\to$@*) (*@$\mathbb{R}$@*)} (b0 b1 : (*@$\mathbb{R}$@*)),
+  MeasureTheory.Integrable f0 ((*@$\mu$@*).prod (*@$\nu$@*)) (*@$\to$@*)
+    MeasureTheory.Integrable f1 ((*@$\mu$@*).prod (*@$\nu$@*)) (*@$\to$@*)
+      1 / 2 * (*@$\int$@*) (p : P), Paper1Revision81.conditionalValue (*@$\nu$@*) b0 b1 f0 f1 p (*@$\partial$@*)(*@$\mu$@*) =
+        Paper1Revision81.recordRisk (*@$\mu$@*) b0 b1 (Paper1Revision81.marginalFst (*@$\nu$@*) f0) (Paper1Revision81.marginalFst (*@$\nu$@*) f1) -
+          Paper1Revision81.recordRisk ((*@$\mu$@*).prod (*@$\nu$@*)) b0 b1 f0 f1
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision81.conditional\_purchase\_record}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision81.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {P : Type u_1} {V : Type u_2} [inst : MeasurableSpace P]
+  [inst_1 : MeasurableSpace V] {(*@$\mu$@*) : MeasureTheory.Measure P} {(*@$\nu$@*) : MeasureTheory.Measure V} [MeasureTheory.SFinite (*@$\mu$@*)]
+  [MeasureTheory.SFinite (*@$\nu$@*)] {f0 f1 : P (*@$\times$@*) V (*@$\to$@*) (*@$\mathbb{R}$@*)} (b0 b1 (*@$\psi$@*) : (*@$\mathbb{R}$@*)),
+  MeasureTheory.Integrable f0 ((*@$\mu$@*).prod (*@$\nu$@*)) (*@$\to$@*)
+    MeasureTheory.Integrable f1 ((*@$\mu$@*).prod (*@$\nu$@*)) (*@$\to$@*)
+      (*@$\int$@*) (x : P (*@$\times$@*) V), f0 x (*@$\partial$@*)(*@$\mu$@*).prod (*@$\nu$@*) = 1 (*@$\to$@*)
+        (*@$\int$@*) (x : P (*@$\times$@*) V), f1 x (*@$\partial$@*)(*@$\mu$@*).prod (*@$\nu$@*) = 1 (*@$\to$@*)
+          max
+              (Paper1Revision81.recordRisk (*@$\mu$@*) b0 b1 (Paper1Revision81.marginalFst (*@$\nu$@*) f0)
+                    (Paper1Revision81.marginalFst (*@$\nu$@*) f1) -
+                  Paper1Revision81.recordRisk ((*@$\mu$@*).prod (*@$\nu$@*)) b0 b1 f0 f1 -
+                (*@$\psi$@*))
+              0 (*@$\le$@*)
+            (*@$\int$@*) (p : P),
+              max
+                (1 / 2 * Paper1Revision81.conditionalValue (*@$\nu$@*) b0 b1 f0 f1 p -
+                  (*@$\psi$@*) * (1 / 2 * (Paper1Revision81.marginalFst (*@$\nu$@*) f0 p + Paper1Revision81.marginalFst (*@$\nu$@*) f1 p)))
+                0 (*@$\partial$@*)(*@$\mu$@*)
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision81.risk\_zero\_of\_common\_action}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision81.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {(*@$\Omega$@*) : Type u_1} [inst : MeasurableSpace (*@$\Omega$@*)] {(*@$\mu$@*) : MeasureTheory.Measure (*@$\Omega$@*)}
+  {U0 U1 H0 H1 : (*@$\mathbb{R}$@*)} {f0 f1 : (*@$\Omega$@*) (*@$\to$@*) (*@$\mathbb{R}$@*)},
+  0 (*@$\le$@*)(*@$^{m}$@*)[(*@$\mu$@*)] f0 (*@$\to$@*)
+    0 (*@$\le$@*)(*@$^{m}$@*)[(*@$\mu$@*)] f1 (*@$\to$@*)
+      U0 (*@$\le$@*) H0 (*@$\wedge$@*) U1 (*@$\le$@*) H1 (*@$\vee$@*) H0 (*@$\le$@*) U0 (*@$\wedge$@*) H1 (*@$\le$@*) U1 (*@$\to$@*)
+        Paper1Revision81.recordRisk (*@$\mu$@*) (max (H0 - U0) 0) (max (U1 - H1) 0) f0 f1 = 0
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision81.throttle\_loss\_le\_breaching\_halt}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision81.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {cU cH (*@$\pi$@*) SU SH sbar : (*@$\mathbb{R}$@*)},
+  SU (*@$\le$@*) sbar (*@$\to$@*)
+    sbar < SH (*@$\to$@*)
+      max 0 (cU - cH) (*@$\le$@*) (*@$\pi$@*) (*@$\to$@*) Paper1Revision81.actionLoss cU (*@$\pi$@*) SU sbar (*@$\le$@*) Paper1Revision81.actionLoss cH (*@$\pi$@*) SH sbar
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Revision81.throttle\_loss\_le\_complying\_halt}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision81.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {cU cH (*@$\pi$@*) SU SH sbar : (*@$\mathbb{R}$@*)},
+  SU (*@$\le$@*) sbar (*@$\to$@*) SH (*@$\le$@*) sbar (*@$\to$@*) cU (*@$\le$@*) cH (*@$\to$@*) Paper1Revision81.actionLoss cU (*@$\pi$@*) SU sbar (*@$\le$@*) Paper1Revision81.actionLoss cH (*@$\pi$@*) SH sbar
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Decision.price\_floor}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/Paper1Decision.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {b c u v t : (*@$\mathbb{R}$@*)},
+  0 (*@$\le$@*) b (*@$\to$@*) 0 (*@$\le$@*) c (*@$\to$@*) 0 (*@$\le$@*) u (*@$\to$@*) 0 (*@$\le$@*) v (*@$\to$@*) 1 - t (*@$\le$@*) u + v (*@$\to$@*) min b c * (1 - t) / 2 (*@$\le$@*) (b * u + c * v) / 2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Decision.buy\_signal}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/Paper1Decision.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {b c u v t s f : (*@$\mathbb{R}$@*)},
+  0 (*@$\le$@*) b (*@$\to$@*) 0 (*@$\le$@*) c (*@$\to$@*) 0 (*@$\le$@*) u (*@$\to$@*) 0 (*@$\le$@*) v (*@$\to$@*) 1 - t (*@$\le$@*) u + v (*@$\to$@*) f < min b c * (1 - t) / 2 - s (*@$\to$@*) s + f < (b * u + c * v) / 2
+\end{lstlisting}
+
+\needspace{3\baselineskip}\noindent\texttt{Paper1Decision.no\_purchase}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/Paper1Decision.lean}; axioms: propext, Classical.choice, Quot.sound}
+\begin{lstlisting}
+(*@$\forall$@*) {b c s f : (*@$\mathbb{R}$@*)}, 0 (*@$\le$@*) s (*@$\to$@*) min b c / 2 (*@$\le$@*) f (*@$\to$@*) min b c / 2 (*@$\le$@*) s + f
 \end{lstlisting}
 
 \needspace{3\baselineskip}\noindent\texttt{Paper1Revision12.minimax\_uniform\_strict}\\*{\scriptsize\color{black!60} \nolinkurl{paper1_publication_revision/PublicationRevision12.lean}; axioms: propext, Classical.choice, Quot.sound}

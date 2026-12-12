@@ -39,7 +39,7 @@ texlive-fonts-recommended lmodern poppler-utils`.
 (cd lean_proofs && lake build && lake env lean AxiomAudit.lean)
 ```
 
-The revision files (`PublicationRevision27` to `80`), their axiom receipts, the closure audit and the audit of
+The revision files (`PublicationRevision27` to `81`), their axiom receipts, the closure audit and the audit of
 Theorem 7.4 are compiled in dependency order by the first job of the workflow. A successful build shows that the formal
 statements are proved, not that they say what the paper says; `PublicationRevisionTheorem74Audit_CORRESPONDENCE.md` lists
 the differences for Theorem 7.4.
@@ -88,7 +88,15 @@ python ceiling_suite/p1_empirics/p1_ar2_ratio_1211.py --check
 python validation/paper1/decision_revision/check_revision.py
 python validation/paper1/decision_revision/fee_curve.py --check
 python validation/paper1/decision_revision/check_print.py
+cd validation/paper1/decision_revision
+python purchase.py --check && python same_history.py --check && python targets_and_roots.py --check
+OPENBLAS_NUM_THREADS=1 python deferral.py --check --replay 3
+python test_corruption.py
 ```
+
+`deferral.py` without options simulates all 4,800 records again (about a minute). The returns estimator with a computable lag
+depth is `ceiling_suite/p1_theory/feasible_lag_choice_1212.py`: `--depths` prints the depths at once, the full run takes about
+half an hour and must reproduce the saved oracle estimates exactly.
 
 ## 8. GMX checks of 12 December 2026
 

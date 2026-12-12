@@ -275,7 +275,7 @@ def _lit(chars):
          'ϕ': r'$\phi$', 'ℚ': r'$\mathbb{Q}$', 'ᵒ': r'$^{o}$', 'ᵈ': r'$^{d}$', '⨆': r'$\bigsqcup$', '⨅': r'$\sqcap$',
          '⁅': '[', '⁆': ']', 'ℍ': r'$\mathbb{H}$', '𝓝': r'$\mathcal{N}$', '≪': r'$\ll$', '≫': r'$\gg$', 'ℙ': r'$\mathbb{P}$',
          '𝔼': r'$\mathbb{E}$', '∠': r'$\angle$', '⌜': '', '⌝': '', '⇒': r'$\Rightarrow$', '♯': r'$\sharp$', '−': '-',
-         '₃': r'$_3$', '₄': r'$_4$', '₅': r'$_5$', 'ᴴ': r'$^{H}$', '†': r'$\dagger$', '⋆': r'$\star$', '⬝': r'$\cdot$', 'ᵥ': r'$_v$', '⁺': r'$^{+}$', '₊': r'$_{+}$', 'ᶠ': r'$^{f}$', '⨯': r'$\times$', '↦': r'$\mapsto$', '∆': r'$\Delta$', 'ᴬ': r'$^{A}$', 'ᵣ': r'$_r$', '⋃': r'$\bigcup$', '⋂': r'$\bigcap$', 'ˢ': r'$^{s}$', '⊓': r'$\sqcap$', '⊔': r'$\sqcup$', '⊕': r'$\oplus$', '±': r'$\pm$', '⁴': r'$^{4}$', '←': r'$\leftarrow$', '↓': r'$\downarrow$', '∮': r'$\oint$', '⊂': r'$\subset$', '▸': r'$\triangleright$'}
+         '₃': r'$_3$', '₄': r'$_4$', '₅': r'$_5$', 'ᴴ': r'$^{H}$', '†': r'$\dagger$', '⋆': r'$\star$', '⬝': r'$\cdot$', 'ᵥ': r'$_v$', '⁺': r'$^{+}$', '₊': r'$_{+}$', 'ᶠ': r'$^{f}$', 'ᵐ': r'$^{m}$', '⨯': r'$\times$', '↦': r'$\mapsto$', '∆': r'$\Delta$', 'ᴬ': r'$^{A}$', 'ᵣ': r'$_r$', '⋃': r'$\bigcup$', '⋂': r'$\bigcap$', 'ˢ': r'$^{s}$', '⊓': r'$\sqcap$', '⊔': r'$\sqcup$', '⊕': r'$\oplus$', '±': r'$\pm$', '⁴': r'$^{4}$', '←': r'$\leftarrow$', '↓': r'$\downarrow$', '∮': r'$\oint$', '⊂': r'$\subset$', '▸': r'$\triangleright$'}
     unknown = sorted(c for c in chars if c not in m)
     assert not unknown, ('unmapped characters in Lean statements', unknown)
     UNI.update(m)

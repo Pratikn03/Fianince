@@ -522,7 +522,11 @@ def main_for_checks(anon=False):
     """The main text with the moved text in its old place (round 15), for checks written for the old layout."""
     tail = '_anon' if anon else ''
     s = (HERE / f'Paper1_JEDC_main{tail}.tex').read_text()
-    a, b = evidence((HERE / f'Paper1_JEDC_online_supplement{tail}.tex').read_text())
+    supp = (HERE / f'Paper1_JEDC_online_supplement{tail}.tex').read_text()
+    a, b = evidence(supp)
+    import plan16_1212
+    if plan16_1212.STRATEGY_START in supp:  # main Sections 7.7 and 7.8 until 12 December 2026
+        s = plan16_1212.with_moved(s, supp)
     i = s.index(r'\paragraph{Economic takeaway.}', s.index(r'\label{sec:taiwan}'))
     j = s.index(r'\section{Machine-checked verification}')
     return s[:i] + a + '\n\n' + s[i:j] + b + '\n\n' + s[j:]
