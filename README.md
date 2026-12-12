@@ -17,10 +17,10 @@ The paper compares what prices, verified trader records and policy pilots reveal
 
 | Reading path | Contents | Pages |
 | --- | --- | ---: |
-| [Main manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Model, results and empirical applications | 37 |
-| [Online supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) | Supporting proofs and extensions | 100 |
-| [Technical appendix](pdf_delivered/Paper1_Technical_Appendix.pdf) | Additional derivations and empirical details | 89 |
-| [Full working paper](pdf_delivered/Paper1_SSRN.pdf) | Main manuscript, supplement and appendix | 226 |
+| [Main manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Model, results and empirical applications | 36 |
+| [Online supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) | Supporting proofs and extensions | 103 |
+| [Technical appendix](pdf_delivered/Paper1_Technical_Appendix.pdf) | Additional derivations and empirical details | 95 |
+| [Full working paper](pdf_delivered/Paper1_SSRN.pdf) | Main manuscript, supplement and appendix | 234 |
 | [Lean statements](pdf_delivered/Paper1_Lean_Statements.pdf) | Formal statements for comparison with the paper | 154 |
 
 Physical page counts follow the [build receipt](final_scientific_closure/FINAL_BUILD_RECEIPT.json). The [combined manuscript and supplement](pdf_delivered/Paper1_JEDC_main_and_supplement.pdf) omits the technical appendix. The [anonymous version](pdf_delivered/Paper1_JEDC_anonymous_submission.pdf) includes it.
@@ -28,7 +28,7 @@ Physical page counts follow the [build receipt](final_scientific_closure/FINAL_B
 ### Empirical evidence
 
 - **Taiwan Stock Exchange.** The institutional-flow calibration examines the information available from reported investor classes. See the [empirical code](ceiling_suite/p1_empirics/) and [replication notes](ceiling_suite/REPLICATION_README.md).
-- **GMX v2.** In an exploratory, unregistered study of 130,072 trades across 17 markets, wallet records predicted adoption of higher leverage better than price features (AUROC 0.893 versus 0.551). Several outcomes failed pre-trend tests, limiting causal interpretation. See Section 8.4 and Appendix T20. The [numerical audit](ceiling_suite/papers/paper1_jedc_short/gmx_numbers_verified.json) checks reported numbers against saved results. It does not independently reconstruct trades or establish causality.
+- **GMX v2.** In an exploratory, unregistered study of 130,072 trades across 17 markets, wallets that already used high leverage took up most of the newly allowed leverage. A wallet's own history predicted take-up (AUROC 0.893); a model with one value per market could not rank wallets within a market (0.551). Several outcomes failed pre-trend tests, and the study tests no theorem. See Section 8.3 and Appendix T20. The [numerical audit](ceiling_suite/papers/paper1_jedc_short/gmx_numbers_verified.json) checks reported numbers against saved results. It does not independently reconstruct trades or establish causality.
 
 ### Formal verification
 
