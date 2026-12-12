@@ -1,108 +1,140 @@
-# Observationally Equivalent Algorithms & Machine Markets
+# Machine Markets
 
-[![CI](https://github.com/Pratikn03/Fianince/actions/workflows/ci.yml/badge.svg)](https://github.com/Pratikn03/Fianince/actions/workflows/ci.yml)
-[![Lean 4.34.1](https://img.shields.io/badge/Lean_4.34.1-1%2C454_theorems_(0_sorry)-blue.svg)](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json)
+[![CI](https://github.com/Pratikn03/Fianince/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Pratikn03/Fianince/actions/workflows/ci.yml)
+[![Lean 4.34.1](https://img.shields.io/badge/Lean-4.34.1-315b84)](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
 
-Public replication archive, LaTeX manuscript sources, pre-registered empirical pipelines, and Lean 4 formalizations for the **Machine Markets** research program by **Pratik Niroula**, **Prashant Niroula**, and coauthors.
+**What can a supervisor learn from prices alone?** Two groups of algorithms can generate the same market response while contributing very different shares of the feedback. A supervisor may therefore have enough information to evaluate a market-wide restriction while still lacking the evidence to target a particular group.
 
----
+[Read Paper 1](pdf_delivered/Paper1_JEDC_main.pdf) · [Read Paper 2](ceiling_suite/paper2/paper2.pdf) · [Explore the evidence](#empirical-evidence) · [Reproduce the checks](#replication) · [Cite the project](CITATION.cff)
 
-## Primary Manuscripts (`pdf_delivered/`)
+## Paper 1 · Prices Reveal How Much, Not Who
 
-### 1. Paper 1 (*JEDC* Submission) — *Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision*
-**Authors:** Pratik Niroula, Prashant Niroula and Sujan Khatiwada (December 2026)
+*Trading Algorithms and the Limits of Price-Based Supervision*  
+Pratik Niroula, Prashant Niroula and Sujan Khatiwada
 
-- **Main Manuscript (33 pp. / 32 numbered):** [`pdf_delivered/Paper1_JEDC_main.pdf`](pdf_delivered/Paper1_JEDC_main.pdf)
-- **Online Supplement (100 pp.):** [`pdf_delivered/Paper1_JEDC_online_supplement.pdf`](pdf_delivered/Paper1_JEDC_online_supplement.pdf)
-- **Combined Main + Supplement (133 pp.):** [`pdf_delivered/Paper1_JEDC_main_and_supplement.pdf`](pdf_delivered/Paper1_JEDC_main_and_supplement.pdf)
-- **Full Working Paper / Main + Supplement + Appendix (221 pp.):** [`pdf_delivered/Paper1_SSRN.pdf`](pdf_delivered/Paper1_SSRN.pdf)
-- **Anonymous submission copy (221 pp.):** [`pdf_delivered/Paper1_JEDC_anonymous_submission.pdf`](pdf_delivered/Paper1_JEDC_anonymous_submission.pdf)
-- **Technical Appendix (88 pp.):** [`pdf_delivered/Paper1_Technical_Appendix.pdf`](pdf_delivered/Paper1_Technical_Appendix.pdf)
-- **Lean Statements Companion (154 pp.):** [`pdf_delivered/Paper1_Lean_Statements.pdf`](pdf_delivered/Paper1_Lean_Statements.pdf)
-- **Companion Working Papers:**
-  - Earlier journal version, superseded (kept as a CI rebuild baseline): [`research_extension/paper1_publication_revision/pdfs/`](research_extension/paper1_publication_revision/pdfs/)
-  - Companion Note (Breach Cascades & Nonlinear Rules): [`pdf_delivered/paper1b_companion.pdf`](pdf_delivered/paper1b_companion.pdf)
+The paper compares what prices, verified trader records and policy pilots reveal about heterogeneous trading algorithms. Under the model assumptions, distinguishing groups becomes harder as their trading memories converge. The paper studies how that loss of information affects policy choices.
 
-**Summary:** Characterizes the exact statistical and decision-theoretic boundary between what public market prices reveal about heterogeneous feedback-trading populations and what requires class-tagged or beneficial-owner-linked supervisory reporting. Establishes kernel sufficiency in both reduced-form and endogenous CARA-normal overlapping-generations inventory-dealer equilibria, proves the $(\Delta\eta)^{-(4K-2)}$ minimax sample-complexity barrier for separating colliding trader types alongside $O(\sigma^2\epsilon^{-2})$ parametric estimation of smooth market-wide functionals, proves Hunt–Stein minimax optimality of uniform cuts over unknown labelings, solves the strategic account-relabeling and surveillance-paradox games, and calibrates the identification gap to daily class-tagged institutional flows on the Taiwan Stock Exchange (TWSE).
+| Reading path | Contents | Pages |
+| --- | --- | ---: |
+| [Main manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Model, results and empirical applications | 37 |
+| [Online supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) | Supporting proofs and extensions | 100 |
+| [Technical appendix](pdf_delivered/Paper1_Technical_Appendix.pdf) | Additional derivations and empirical details | 89 |
+| [Full working paper](pdf_delivered/Paper1_SSRN.pdf) | Main manuscript, supplement and appendix | 226 |
+| [Lean statements](pdf_delivered/Paper1_Lean_Statements.pdf) | Formal statements for comparison with the paper | 154 |
 
----
+Physical page counts follow the [build receipt](final_scientific_closure/FINAL_BUILD_RECEIPT.json). The [combined manuscript and supplement](pdf_delivered/Paper1_JEDC_main_and_supplement.pdf) omits the technical appendix. The [anonymous version](pdf_delivered/Paper1_JEDC_anonymous_submission.pdf) includes it.
 
-### 2. Paper 2 — *From Human Markets to Machine Markets: Transient Amplification, an Exact Depth Condition, and a Maximal Pre-Trade Guard*
-**Authors:** Pratik Niroula, S. Alkhushayni, Y. Chen, M. Bhavsar, and Prashant Niroula
+### Empirical evidence
 
-- **Working Paper:** [`ceiling_suite/paper2/paper2.pdf`](ceiling_suite/paper2/paper2.pdf) | [`ceiling_suite/papers/versions/Paper2_JF.pdf`](ceiling_suite/papers/versions/Paper2_JF.pdf)
-- **Summary:** Connects non-normal transient amplification and partial identification in closed-loop limit order books to pre-trade solvency guards, proving Kreiss/overshoot bounds, parametric safety certification $N = O(\sigma^2\epsilon^{-2}\log(1/\epsilon))$, and maximal uncertainty-aware admission rules.
+- **Taiwan Stock Exchange.** The institutional-flow calibration examines the information available from reported investor classes. See the [empirical code](ceiling_suite/p1_empirics/) and [replication notes](ceiling_suite/REPLICATION_README.md).
+- **GMX v2.** In an exploratory, unregistered study of 130,072 trades across 17 markets, wallet records predicted adoption of higher leverage better than price features (AUROC 0.893 versus 0.551). Several outcomes failed pre-trend tests, limiting causal interpretation. See Section 8.4 and Appendix T20. The [numerical audit](ceiling_suite/papers/paper1_jedc_short/gmx_numbers_verified.json) checks reported numbers against saved results. It does not independently reconstruct trades or establish causality.
 
----
+### Formal verification
 
-### 3. Doctoral Thesis & Standalone Software Package
+The [Lean 4 audit](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json) records 1,454 named theorems and 3,763 project constants scanned. The count measures Lean declarations. A single paper result can use many lemmas, and some arguments remain on paper. Consult the [coverage matrix](COVERAGE.md) and Online Supplement Table S2 for assumptions and scope.
 
-- **Consolidated Thesis:** [`thesis/thesis.pdf`](thesis/thesis.pdf) (source: [`thesis/thesis.tex`](thesis/thesis.tex); readiness & scope: [`thesis/READINESS.md`](thesis/READINESS.md))
-- **Python Package (`margin_monitor`):** [`margin_monitor/`](margin_monitor/README.md) — standalone conditional margin-sign diagnostic library with unit tests.
+## Paper 2 · From Human Markets to Machine Markets
 
----
+*Transient Amplification, an Exact Depth Condition, and a Maximal Pre-Trade Guard*  
+Pratik Niroula, S. Alkhushayni, Y. Chen, M. Bhavsar and Prashant Niroula
 
-## Lean 4 Formal Verification Scope
+The [working paper](ceiling_suite/paper2/paper2.pdf) studies how feedback can temporarily amplify disturbances in a limit order book and how a pre-trade rule can account for uncertainty about market depth.
 
-Deterministic algebraic, combinatorial, game-theoretic, and spectral-approximation steps are machine-checked in **Lean 4.34.1** against pinned Mathlib (`d13f23b723b8a846827a245b89c10fc7d3f11612`), recorded in [`formal_verification_receipt.json`](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json):
+## Repository guide
 
-- **Audited Proof Inventory:** `1454 named theorems` across `CurrentProofs/` (`156` modules) and `19` `PublicationRevision*.lean` modules (`3,763` project constants scanned; zero `sorry`; standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound` only).
-- **Explicit Coverage Boundary:** [`COVERAGE.md`](COVERAGE.md) classifies 76 environments across the baseline suite (30 `full`, 27 `conditional`, 19 `arithmetic`), and Paper 1 Online Supplement Table S2 documents the exact division between machine-checked deterministic lemmas and paper-proved probabilistic steps (Gaussian KL chain rule, Whittle asymptotics, Pinsker's inequality, and central limit theorems).
+| Resource | Where to start |
+| --- | --- |
+| Current Paper 1 | [PDFs and notebook](pdf_delivered/) · [LaTeX, builders and audits](ceiling_suite/papers/paper1_jedc_short/) |
+| Proofs | [Lean project](research_extension/current_manuscript_lean_20261008/) · [Revision lemmas and numerical checks](research_extension/paper1_publication_revision/) · [Rational arithmetic](lean_proofs/) |
+| Related work | [Breach cascades and nonlinear rules](pdf_delivered/paper1b_companion.pdf) · [Independent research monograph (working draft)](thesis/thesis.pdf) · [Draft status](thesis/READINESS.md) |
+| Software | [Margin monitor](margin_monitor/README.md) · [Regression tests](tests/) · [CI workflow](.github/workflows/ci.yml) |
+| Historical material | [Earlier Paper 1 PDFs](research_extension/paper1_publication_revision/pdfs/) retained for regression checks |
 
----
+## Replication
 
-## Repository Layout
-
-```text
-.
-├── pdf_delivered/                                  # Canonical compiled PDFs & Colab replication notebook
-│   ├── Paper1_JEDC_main.pdf                        # Paper 1 JEDC main manuscript (33 pp. / 32 numbered)
-│   ├── Paper1_JEDC_online_supplement.pdf           # Paper 1 JEDC Online Supplement (100 pp.)
-│   ├── Paper1_JEDC_main_and_supplement.pdf         # Combined main + supplement (133 pp.)
-│   ├── Paper1_SSRN.pdf                             # Combined main + supplement + technical appendix (221 pp.)
-│   ├── Paper1_Technical_Appendix.pdf               # Paper 1 Technical Appendix (88 pp.)
-│   ├── Paper1_Lean_Statements.pdf                  # Elaborated Lean statements companion (154 pp.)
-│   └── P1_Round3_Referee_Sensitivity_Colab.ipynb   # Self-contained TWSE sensitivity & regime-split notebook
-├── ceiling_suite/
-│   ├── papers/paper1_jedc_short/                   # Paper 1 JEDC builders (make_short.py, build_short.py) & 76-check audit
-│   ├── p1_empirics/                                # TWSE T86/MI_INDEX executors, pre-registered specs, & unit tests
-│   ├── paper1/ & paper2/                           # Modular working-paper LaTeX sources
-│   └── REPLICATION_README.md                       # Guide to empirical notebooks and archived outputs
-├── research_extension/
-│   ├── current_manuscript_lean_20261008/           # Primary Lean 4.34.1 + Mathlib project & strict axiom auditor
-│   └── paper1_publication_revision/                # PublicationRevision1–19.lean & passive/paradox numerical suites
-├── lean_proofs/                                    # Plain-Lean exact rational arithmetic verification suite
-├── margin_monitor/                                 # Standalone Python package & pytest suite
-├── thesis/                                         # Thesis LaTeX sources & provenance verification scripts
-└── tests/                                          # Repository-wide automated pytest suite
-```
-
----
-
-## Quick-Start Reproduction Commands
+Use a fresh checkout for builds because some checks regenerate tracked files. Record the commit so another reader can reproduce the same revision. The commands below use Bash and assume Git and the indicated Python versions with virtual environment support.
 
 ```bash
-# 1. Build Paper 1 JEDC Main (33 pp.) + Online Supplement (100 pp.) + Tech Appendix (88 pp.) and run all 83 audit checks:
-.venv/bin/python ceiling_suite/papers/paper1_jedc_short/build_short.py
-.venv/bin/python ceiling_suite/papers/paper1_jedc_short/test_jedc_audit_runner.py
-
-# 2. Run Paper 1 empirical & numerical verification suites (TWSE synthetic panels, passive incidence, paradox):
-.venv/bin/python ceiling_suite/p1_empirics/test_round2_fixes.py
-.venv/bin/python research_extension/paper1_publication_revision/paradox/endogenous_supervisor_check.py
-(cd research_extension/paper1_publication_revision/passive_tax_followup && ../../../.venv/bin/python -m unittest test_passive_incidence)
-(cd ceiling_suite/p1_empirics && ../../.venv/bin/python test_p1m_core.py && ../../.venv/bin/python test_p1m_a1_core.py)
-
-# 3. Build all Lean 4.34.1 + Mathlib proofs and regenerate formal_verification_receipt.json:
-(cd research_extension/current_manuscript_lean_20261008 && python3 verify_formalization.py)
-
-# 4. Run repository pytest & thesis verification gates:
-.venv/bin/python scripts/verify_thesis_release.py
-.venv/bin/pytest tests/ -q
+git clone --depth 1 https://github.com/Pratikn03/Fianince.git machine-markets
+cd machine-markets
+git rev-parse HEAD
 ```
 
----
+Run each section from the repository root. Keep the two Python environments separate because the validation suite pins pandas 3 while the general runtime requires pandas below 3.
 
-## Citation & License
+<details>
+<summary><strong>Paper 1 · Run validation tests and check reported numbers</strong></summary>
 
-Licensed under the [Apache License 2.0](LICENSE). See [`CITATION.cff`](CITATION.cff) for BibTeX/CFF citation metadata.
+```bash
+python3.13 -m venv .venv-paper1
+source .venv-paper1/bin/activate
+revision=research_extension/paper1_publication_revision
+python -m pip install -r "$revision/requirements-validation.txt"
+python -m pytest -q "$revision/validation/test_revision.py" \
+  "$revision/validation/test_incoming.py" "$revision/validation/test_notebook_candidate.py"
+python ceiling_suite/p1_theory/test_four_proof_gaps.py -v
+(cd ceiling_suite/papers/paper1_jedc_short && python verify_taiwan_numbers.py && python verify_gmx_numbers.py)
+deactivate
+```
+
+Check the test summary for failures. The GMX checker writes `gmx_numbers_verified.json` and reports whether all checks passed. The [checker source](ceiling_suite/papers/paper1_jedc_short/verify_gmx_numbers.py) explains which sections it covers.
+
+</details>
+
+<details>
+<summary><strong>Paper 1 · Rebuild the PDFs on Ubuntu</strong></summary>
+
+Create the Paper 1 environment above first. The build uses TeX Live and Poppler.
+
+```bash
+sudo apt-get update
+sudo apt-get install -y texlive-latex-base texlive-latex-recommended \
+  texlive-latex-extra texlive-fonts-recommended lmodern poppler-utils
+source .venv-paper1/bin/activate
+(cd ceiling_suite/papers/paper1_jedc_short && python make_short.py && python build_short.py && python test_jedc_audit_runner.py)
+git status --short
+deactivate
+```
+
+The workflow compares extracted text tokens from the rebuilt and committed working papers. PDF metadata and binary hashes can vary between builds.
+
+</details>
+
+<details>
+<summary><strong>Software · Run the margin monitor regression tests</strong></summary>
+
+```bash
+python3.11 -m venv .venv-software
+source .venv-software/bin/activate
+python -m pip install -r requirements-runtime.txt -r requirements-artifacts.txt pypdf
+python -m pip install --no-deps ./margin_monitor
+python -m pytest margin_monitor/tests -q
+deactivate
+```
+
+These tests exercise the standalone package. The full repository test suite also uses artifacts from the Lean job in CI.
+
+</details>
+
+<details>
+<summary><strong>Lean · Build and audit the named proofs</strong></summary>
+
+Install [Elan](https://github.com/leanprover/elan) and Python 3. The first build needs network access for the pinned dependencies and Mathlib cache.
+
+```bash
+cd research_extension/current_manuscript_lean_20261008
+elan toolchain install leanprover/lean4:v4.34.1
+lake exe cache get
+lake build
+python3 verify_formalization.py
+cd ../..
+```
+
+Inspect `formal_verification_receipt.json` for the toolchain, theorem inventory and observed axioms. The [workflow](.github/workflows/ci.yml) also checks revision modules and additional proof projects.
+
+</details>
+
+## Citation and license
+
+Cite the specific paper and authors listed above. For reproducibility, include the commit SHA and the relevant section or theorem number. [Citation metadata](CITATION.cff) · [Apache License 2.0](LICENSE)
