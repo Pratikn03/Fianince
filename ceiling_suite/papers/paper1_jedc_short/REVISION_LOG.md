@@ -2712,4 +2712,6 @@ Rows F01 to F28 of validation/paper1/revision_plan_1212/CHANGE_REGISTER.csv.
 - Corrected: make_archive_1129.py walked the folders and would have packed the private review reports. It now packs tracked files only.
 - Approvals: author_signoff.py lets each author approve the exact text. None is recorded. The first author asked for an automatic sign-off
   for all authors; it was not entered, because nobody else can state that an author has read and approved the paper.
+- Checked: the seven PDFs rebuilt in a second checkout have the same text in both extraction modes (compare_builds_1212.json), and all seven
+  also rebuild from the unpacked archive alone. Two inputs that the first archive lacked were found that way and added.
 
