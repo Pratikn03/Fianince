@@ -280,7 +280,10 @@ jobs:
           # Revision plan of 12 December 2026: purchase by contract, reports on one history, class targets and the largest
           # root, the cost of deferral; the printed tables in both editions; damaged copies must fail
           (cd validation/paper1/decision_revision && export OPENBLAS_NUM_THREADS=1 && python purchase.py --check && python same_history.py --check \
-            && python targets_and_roots.py --check && python deferral.py --check --replay 3 && python check_print.py && python test_corruption.py)
+            && python targets_and_roots.py --check && python deferral.py --check --replay 3 && python deferral_designs.py --check \
+            && python check_print.py && python test_corruption.py)
+          # the approval sentences of the paper must be the ones that the authors' own records support
+          python ceiling_suite/papers/paper1_jedc_short/author_signoff.py status
           (cd ceiling_suite/p1_theory && python feasible_lag_choice_1212.py --depths > /dev/null)
       - name: Master revision plan tests and the double-blind scanner (statuses must equal the recorded ones)
         run: |

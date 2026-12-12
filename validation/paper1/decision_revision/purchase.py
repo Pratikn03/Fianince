@@ -163,8 +163,31 @@ def tests(r):
     v = row['keep_P_add_V']                                                    # at a fee equal to the value, indifference
     assert max(v - v, 0) == 0 and optional(b0, b1, 1.0, dv, 1.0)['net_gain'] == 0.0  # a prohibitive fee: never buy
     assert optional(b0, b1, 1.0, dv, 1.0)['posterior_band'] is None
+    signs = {tuple(c['gaps']): (c['weakly_best_in_both'], c['value_of_perfect_information']) for c in sign_cases()}
+    assert signs == {(-1, 1): (['H'], 0), (0, 1): (['H'], 0), (1, -1): (['U'], 0), (1, 0): (['U'], 0), (0, 0): (['H', 'U'], 0),
+                     (1, 1): ([], 0.5), (-1, -1): ([], 0.5)}
+    # the integral of the smaller signed weighted density is not the regret when a gap is negative: with both densities
+    # one on the unit interval and gaps (-1, 1) it is -1/2, while the halt has zero regret in both markets
+    assert min(-1 * 1.0, 1 * 1.0) / 2 == -0.5 and signs[-1, 1][1] == 0
     pen = r['penalty_example']
     assert abs(pen['value_of_perfect_information'] - 0.0025) < 1e-15 and abs(pen['penalty_for_zero_value'] - 0.015) < 1e-15
+
+
+def sign_cases():
+    """Every sign pattern of the gaps (b0, b1) = (l0(H) - l0(U), l1(U) - l1(H)), with the losses written out.
+
+    The regret of a rule is measured from the better action in each market, so the gaps that enter it are max(b, 0) for the
+    orientation "U better in market 0, H better in market 1" and max(-b, 0) for the opposite one. If one action is weakly
+    best in both markets the constant rule has zero regret and perfect information is worth nothing.
+    """
+    out = []
+    for b0, b1 in ((-1, 1), (0, 1), (1, -1), (1, 0), (0, 0), (1, 1), (-1, -1)):
+        loss = {'U': (0.0, float(b1)), 'H': (float(b0), 0.0)}            # l0(H) - l0(U) = b0, l1(U) - l1(H) = b1
+        best = [min(loss['U'][i], loss['H'][i]) for i in (0, 1)]
+        constant = {a: sum(v[i] - best[i] for i in (0, 1)) / 2 for a, v in loss.items()}
+        common = [a for a in ('H', 'U') if constant[a] == 0]
+        out.append(dict(gaps=[b0, b1], weakly_best_in_both=common, value_of_perfect_information=min(constant.values())))
+    return out
 
 
 def same(x, y, path='', rel=1e-8):

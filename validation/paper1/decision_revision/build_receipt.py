@@ -35,7 +35,13 @@ def generate():
     src = [SHORT / ('Paper1_'+name+suffix+'.tex') for name in names[:3] for suffix in ('', '_anon')]
     src.extend([SHORT / 'Paper1_Lean_Statements.tex', SHORT / 'build_short.py', SHORT / 'decision_revision.py', SHORT / 'round15_1212.py', SHORT / 'plan16_1212.py',
                 ROOT / 'research_extension/paper1_publication_revision/Paper1Decision.lean',
-                ROOT / 'research_extension/paper1_publication_revision/PublicationRevision81.lean'])
+                ROOT / 'research_extension/paper1_publication_revision/PublicationRevision81.lean',
+                SHORT / 'author_signoff.py', SHORT / 'literature_plan16_1212.json',
+                *(HERE / x for x in ('purchase.py', 'purchase.json', 'same_history.py', 'same_history.json', 'targets_and_roots.py',
+                                     'targets_and_roots.json', 'deferral.py', 'deferral.json', 'deferral_draws.csv', 'deferral_designs.py',
+                                     'deferral_designs.json', 'deferral_designs.csv', 'check_print.py', 'test_corruption.py')),
+                ROOT / 'ceiling_suite/p1_theory/feasible_lag_choice_1212.py',
+                ROOT / 'ceiling_suite/p1_theory/feasible_lag_choice_1212_results.json'])
     main = src[0].read_text()
     abstract = main.split(r'\begin{abstract}')[1].split(r'\end{abstract}')[0].strip()
     assert len(re.findall(r'\\begin\{abstract\}', main)) == 1
@@ -70,7 +76,7 @@ if __name__ == '__main__':
     if '--check' in sys.argv:
         if RECEIPT.read_text() != content:
             raise SystemExit('Receipt differs from the delivered files')
-        print('Receipt matches all seven delivered PDFs and thirteen source files')
+        print('Receipt matches all seven delivered PDFs and the listed source files')
     else:
         RECEIPT.parent.mkdir(parents=True, exist_ok=True)
         RECEIPT.write_text(content)

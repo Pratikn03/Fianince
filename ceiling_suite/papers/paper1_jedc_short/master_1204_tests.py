@@ -217,7 +217,8 @@ def t3_2():
     squeezed = re.sub(r'\s+', ' ', text)
     in_pdf = ('Audit of the Lean statements of Main' in squeezed
               and 'What the audit does not cover' in squeezed and 'Verification note.' in squeezed)
-    declared = 'matched every hypothesis and conclusion of the printed statement to a Lean one' in main
+    # reworded on 12 December 2026: the old sentence said that every part was matched, although four rows differ
+    declared = 'compared each hypothesis and conclusion of the printed statement with the Lean one that stands for it. The two differ in places' in main
     ok = follows and printed and counts_ok and note_ok and in_pdf and declared
     return ok, (f'rows {len(audit.ROWS)}: same {c["same"]}, Lean wider {c["wider"]}, Lean narrower {c["narrower"]}, '
                 f'reading {c["reading"]}, other estimator {c["other"]}; counts match the printed note: '

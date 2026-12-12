@@ -98,6 +98,13 @@ def check_main(t):
         rows_equal(row[1:], 5, 'deferral columns')
         for c, v in zip(row[1:], values):
             close(c, v, what='mean loss')
+    # part (v) of the proposition is a statement about a common best action, not about the signed densities
+    assert 'weighted density is then zero' not in t, 'the withdrawn argument for part (v) is back'
+    once(t, r'In either case the constant rule attains the smaller loss in each market.', 'proof of part (v)')
+    s2 = load('deferral_designs.json')['samples']
+    once(t, f"on every deferral: ${s2['archived']['by_ceiling'][1]['saving_without_delay']:.4f}$ on average", 'saving without the wait')
+    once(t, f"uses no record at all and costs ${s2['second']['mean']['ceiling_only']:.3f}$", 'ceiling-only rule')
+    once(t, f"against ${s2['second']['mean']['S12_fitted_a']:.3f}$ for the rule with estimated $a$ and ${s2['second']['mean']['immediate']:.3f}$ without its wait", 'fitted rule')
     counts = [x['resets_for_5_percent'] for x in roots['cutoff']]
     once(t, ', '.join(f'${c}$' for c in counts[:-1]) + f" and ${counts[-1]:,}$".replace(',', '{,}') + ' tagged resets', 'cutoff counts')
 
@@ -143,7 +150,31 @@ def check_appendix(t):
         close(row[9][row[9].index('('):], f['against']['always_half']['se'], what='standard error')
 
 
+    D = load('deferral_designs.json')
+    c, s2 = D['counts'], D['samples']
+    rows = table(t, 'tab:simplerules')
+    rows_equal(rows, 5, 'simple rules')
+    for row, k in zip(rows, ('always_half', 'always_third', 'S12_fitted_a', 'immediate', 'ceiling_only')):
+        values = [x[k] for x in s2['second']['by_ceiling']] + [s2['second']['mean'][k], s2['archived']['mean'][k]]
+        rows_equal(row[1:], 5, 'simple rule columns')
+        for cell, v in zip(row[1:], values):
+            close(cell, v, what=k)
+    once(t, r'$\bar s = \bar s_0 + (a - 0.20)/2$ for each base ceiling', 'the shift')
+    once(t, f"mean loss changes in ${c['fitted_mean_loss_changed_in']}$ of ${c['shifted']['cells']}$ cells, by up to ${c['largest_change']:.2f}$", 'changed cells')
+    for d in ('shifted', 'fixed'):
+        assert c[d]['persistence_in_winning_cells'] == [0.2] and c[d]['averaged_wins_that_also_beat_ceiling_only'] == 0
+        once(t, f"beats both fixed actions in ${c[d]['beats_both_fixed']['S12_fitted_a']}$ cells and in ${c[d]['averaged_beats_both_fixed']['S12_fitted_a']}$ of the ${c[d]['groups']}$ groups", d)
+    a, b = s2['archived'], s2['second']
+    assert a['fitted_minus_ceiling_only'] > 0 < b['fitted_minus_ceiling_only']
+    once(t, f"the fitted rule costs ${a['fitted_minus_ceiling_only']:.5f}$ (paired standard error ${a['se']:.5f}$) more than the rule that reads only the ceiling "
+            f"in the first sample and ${b['fitted_minus_ceiling_only']:.5f}$ (${b['se']:.5f}$) more in the second", 'difference from the ceiling-only rule')
+    x = a['by_ceiling'][1]
+    once(t, rf"$0.01 \times {x['deferred']}/{x['draws']} = {1000 * x['saving_without_delay']:.4f} \times 10^{{-3}}$", 'saving')
+
+
 def check_supplement(t):
+    once(t, r'At a tie the largest contribution does not define a unique target', 'tie rule')
+    assert 'exchanging the names changes nothing' not in t
     arms = load('feasible_lag_choice_1212_results.json', ROOT / 'ceiling_suite/p1_theory')['rows']
     rows = table(t, 'tab:lagdepth')
     rows_equal(rows, 4, 'lag depths')

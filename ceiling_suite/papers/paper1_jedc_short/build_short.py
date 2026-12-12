@@ -583,6 +583,7 @@ def main():
     import plan16_1212  # revision plan of 12 December 2026, tasks A1 to L4
     for stem in (MAIN, SUPP, TECH):
         plan16_1212.apply(stem)
+    plan16_1212.approvals((MAIN,))
     print(f'supplement: {n} references to the main text rewritten; {len(dropped)} uncited references dropped')
     companion_aux()
     for _ in range(3):
@@ -673,6 +674,7 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
         round15_1212.apply(stem + '_anon')
     for stem in (MAIN, SUPP, TECH):
         plan16_1212.apply(stem + '_anon')
+    plan16_1212.approvals((MAIN + '_anon',))
     for _ in range(2):
         pdflatex(MAIN + '_anon')
         pdflatex(SUPP + '_anon')

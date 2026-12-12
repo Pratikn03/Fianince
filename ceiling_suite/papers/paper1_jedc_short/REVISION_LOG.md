@@ -2694,3 +2694,22 @@ Open, for the authors: approvals and records of their own checks, the archive de
   taken before the last passes ran, so the rows added on 12 December were missing. It now reads the delivered register.
 - Build: jedc_revision_v2.py no longer reads audit files from /tmp. A build could differ between machines because of it;
   the first CI run of this pass failed for that reason.
+
+## 12 December 2026, fourth pass: the final revision plan, items 01 to 28 (plan16_1212.py edited in place)
+
+Rows F01 to F28 of validation/paper1/revision_plan_1212/CHANGE_REGISTER.csv.
+
+- Corrected: the proof of Proposition 7.6(v). It used the smaller signed density, which is not the regret when a gap is negative. The
+  common-action argument replaces it; the statement is unchanged.
+- Narrowed: Proposition S5.4(ii) no longer says that a near tie may stay open at any record length. At a tie a rule is needed.
+- Corrected: deferral.decide() acted on an estimate exactly at the edge of the band, against the text. No saved decision changes, and
+  deferral.json is byte for byte the same.
+- Disclosed: the sensitivity grid moved the ceiling with the true persistence. The same draws at fixed ceilings change 180 of 324 cells
+  and none of the counts.
+- Unfavorable, new: a rule that reads only the announced ceiling costs 0.029 and 0.030 less than the screened rule in the two samples. It
+  was chosen after the results were seen.
+- Corrected: the AI declaration said that the audit of Theorem 7.4 matched every hypothesis and conclusion; four of 21 rows differ.
+- Corrected: make_archive_1129.py walked the folders and would have packed the private review reports. It now packs tracked files only.
+- Approvals: author_signoff.py lets each author approve the exact text. None is recorded. The first author asked for an automatic sign-off
+  for all authors; it was not entered, because nobody else can state that an author has read and approved the paper.
+

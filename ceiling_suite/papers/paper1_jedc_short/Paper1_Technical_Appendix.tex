@@ -384,7 +384,7 @@ Section & Scripts\\
 \raggedright Main Section~\ref{M-sec:fee}; Section~\ref{app:primitives} & \raggedright \nolinkurl{decision_revision/check_revision.py}, \nolinkurl{decision_revision/fee_curve.py}, \nolinkurl{extensions_check_1212.py}\tabularnewline
 \raggedright Taiwan checks of 12~December 2026 & \raggedright \nolinkurl{p1_dev_robustness_1212.py}, \nolinkurl{p1_dev_robustness_r15_1212.py}\tabularnewline
 \raggedright GMX checks of 12~December 2026 & \raggedright \nolinkurl{gmx_robustness_1212.py}, \nolinkurl{gmx_round15_1212.py}\tabularnewline
-\raggedright Revision of 12~December 2026: purchase, one history, targets, roots, waiting, lag depth & \raggedright \nolinkurl{purchase.py}, \nolinkurl{same_history.py}, \nolinkurl{targets_and_roots.py}, \nolinkurl{deferral.py}, \nolinkurl{feasible_lag_choice_1212.py}\tabularnewline
+\raggedright Revision of 12~December 2026: purchase, one history, targets, roots, waiting, lag depth & \raggedright \nolinkurl{purchase.py}, \nolinkurl{same_history.py}, \nolinkurl{targets_and_roots.py}, \nolinkurl{deferral.py}, \nolinkurl{deferral_designs.py}, \nolinkurl{feasible_lag_choice_1212.py}\tabularnewline
 \bottomrule
 \end{longtable}
 }
@@ -1608,7 +1608,29 @@ $1{,}600$ & $0.53$ & 0 & 8 & 478 & 1122 & $0.34385$ & $0.30890$ & $0.41187$ & $+
 \caption{The rule with fitted $a$ at fixed ceilings, two runs.}\label{tab:deferraldetail}
 \end{table}
 
-\emph{Sensitivity.} The grid was written in the script before its run (\nolinkurl{deferral.py}): true $a \in \{0.1, 0.2, 0.3\}$, delay cost $0$, $0.01$ or $0.05$, penalty $0.10$, $0.25$ or $0.50$, band $0$, $0.01$, $0.02$ or $0.04$, and the three ceilings, with $2{,}400$ further records. The primary comparison is the one in Table~\ref{tab:deferraldetail} at $0.51$. In $324$ cells the rule with fitted $a$ has a lower mean loss than both fixed actions in $13$, the joint fit in $9$ and the rule with the true $a$ in $9$. The cells reuse draws and are not independent. The comparison favors the fixed actions, because the better of the two is picked knowing the ceiling's side. Averaged over the three ceilings (a comparison added after the first run was read), the fitted rule beats both fixed actions in $13$ of $108$ combinations. If the value of $a$ used as known is wrong by $0.05$, the rule at $0.51$ makes $175$ false breaches in $800$ records when it is too high and, at $0.49$, $26$ false clearances when it is too low. All fits converged. Forced failures (coefficients that are not finite, a singular regression, a fit that does not converge) defer and pay the delay, and a rate of wrong decisions among none issued is left undefined. Every draw is saved.
+\emph{Sensitivity.} The grid was written in the script before its run (\nolinkurl{deferral.py}): true $a \in \{0.1, 0.2, 0.3\}$, delay cost $0$, $0.01$ or $0.05$, penalty $0.10$, $0.25$ or $0.50$, band $0$, $0.01$, $0.02$ or $0.04$, and the three ceilings, with $2{,}400$ further records. The primary comparison is the one in Table~\ref{tab:deferraldetail} at $0.51$. In $324$ cells the rule with fitted $a$ has a lower mean loss than both fixed actions in $13$, the joint fit in $9$ and the rule with the true $a$ in $9$. The cells reuse draws and are not independent. The comparison favors the fixed actions, because the better of the two is picked knowing the ceiling's side. Averaged over the three ceilings (a comparison added after the first run was read), the fitted rule beats both fixed actions in $13$ of $108$ combinations.
+
+\emph{Two ceiling designs.} In that grid the ceiling moves with the true persistence: $\bar s = \bar s_0 + (a - 0.20)/2$ for each base ceiling $\bar s_0 \in \{0.49, 0.51, 0.53\}$. The supervisor sees the applied ceiling; the true $a$ only sets the scenario. As a post hoc check we applied $\bar s = \bar s_0$ to the same records (\nolinkurl{deferral_designs.py}). The two designs agree at $a = 0.20$, so Table~\ref{tab:deferraldetail} is unaffected. The fitted rule's mean loss changes in $180$ of $324$ cells, by up to $0.50$. The counts do not: in each design it beats both fixed actions in $13$ cells and in $13$ of the $108$ groups averaged over ceilings, and every one of the $13$ cells has $a = 0.20$. All $648$ cells are saved.
+
+\emph{Simpler rules.} Two comparison rules were chosen after the results above had been read. On a deferred path, keeping one third at once has the same terminal action and saves the delay cost, so the difference in mean loss is the delay cost times the share of deferrals: at $0.51$, $0.01 \times 423/800 = 5.2875 \times 10^{-3}$ in the first sample. The second rule keeps one third if the ceiling is below $0.50$ and one half otherwise. Table~\ref{tab:simplerules} compares them. Averaged over the ceilings, the fitted rule costs $0.02856$ (paired standard error $0.00079$) more than the rule that reads only the ceiling in the first sample and $0.03047$ ($0.00056$) more in the second. For these errors the difference is first averaged over the ceilings within each record. They leave out that the rule was selected after seeing the outcomes, so the comparison is exploratory and says nothing about its performance elsewhere. Of the $13$ groups in which the fitted rule beats both fixed actions, it beats the ceiling-only rule in none, in either design.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Mean loss of the screened rule, the same rule without the wait, and a rule that reads only the ceiling. The columns by ceiling use the $1{,}600$ new records; the last two average over the ceilings in the new and in the original records. Lower is better.}\label{tab:simplerules}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Rule & $0.49$ & $0.51$ & $0.53$ & Mean, new & Mean, original\\
+\midrule
+Always one half & $0.55890$ & $0.37140$ & $0.30890$ & $0.41307$ & $0.41307$ \\
+Always one third & $0.41187$ & $0.41187$ & $0.41187$ & $0.41187$ & $0.41187$ \\
+Fitted $a$, with the wait & $0.44680$ & $0.39295$ & $0.34385$ & $0.39453$ & $0.39262$ \\
+Fitted $a$, acting at once & $0.44186$ & $0.38765$ & $0.34087$ & $0.39013$ & $0.38815$ \\
+Ceiling only & $0.41187$ & $0.37140$ & $0.30890$ & $0.36406$ & $0.36406$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Edges and failures.} An estimate exactly at an edge of the band, inside it, or not available defers. Differences within eight machine epsilons of an edge count as the edge, because the subtraction $0.49 - 0.51$ is not exactly $-0.02$ on a computer; this convention changes no saved decision. If the value of $a$ used as known is wrong by $0.05$, the rule at $0.51$ makes $175$ false breaches in $800$ records when it is too high and, at $0.49$, $26$ false clearances when it is too low. All fits converged. Forced failures (coefficients that are not finite, a singular regression, a fit that does not converge) defer and pay the delay, and a rate of wrong decisions among none issued is left undefined. Every draw is saved.
 
 \paragraph{A certificate for a computed principal root.}
 For a given intervention let $F$ be the continuous equilibrium equation on its admissible domain, oriented to increase at the largest root. Suppose an event of probability at least $1-\alpha$ guarantees $\|\widehat F-F\|_\infty\le e$ on that domain, including every admissible point above a proposed bracket $[l,u]$. Require $\widehat F(l)<-e$, $\widehat F(u)>e$, $\widehat F>e$ everywhere above $u$, and a certified lower bound $F'\ge m>0$ throughout the bracket. Assume the whole bracket is admissible. The endpoint signs imply existence, the derivative implies uniqueness there, and the tail condition excludes any larger root. A numerical solution $\widehat D\in[l,u]$ with $|\widehat F(\widehat D)|\le\tau$ therefore satisfies

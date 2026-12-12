@@ -16,10 +16,10 @@ The paper compares what prices, verified trader records and policy pilots reveal
 
 | Reading path | Contents | Pages |
 | --- | --- | ---: |
-| [Main manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Model, results and empirical applications | 34 |
+| [Main manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Model, results and empirical applications | 35 |
 | [Online supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) | Supporting proofs and extensions | 124 |
-| [Technical appendix](pdf_delivered/Paper1_Technical_Appendix.pdf) | Additional derivations and empirical details | 105 |
-| [Full working paper](pdf_delivered/Paper1_SSRN.pdf) | Main manuscript, supplement and appendix | 263 |
+| [Technical appendix](pdf_delivered/Paper1_Technical_Appendix.pdf) | Additional derivations and empirical details | 106 |
+| [Full working paper](pdf_delivered/Paper1_SSRN.pdf) | Main manuscript, supplement and appendix | 265 |
 | [Lean statements](pdf_delivered/Paper1_Lean_Statements.pdf) | Formal statements for comparison with the paper | 156 |
 
 Physical page counts follow the [build receipt](final_scientific_closure/FINAL_BUILD_RECEIPT.json). The [combined manuscript and supplement](pdf_delivered/Paper1_JEDC_main_and_supplement.pdf) omits the technical appendix. The [anonymous version](pdf_delivered/Paper1_JEDC_anonymous_submission.pdf) includes it.

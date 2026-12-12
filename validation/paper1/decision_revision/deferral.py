@@ -108,10 +108,20 @@ def loss(theta, S, a, ceiling, breach):
 
 
 def decide(est, ceiling, band):
-    """1/2, 1/3 or NaN (defer). A missing estimate defers; so does an estimate exactly at the edge of the band."""
+    """1/2, 1/3 or NaN (defer). Half only strictly below ceiling - band, one third only strictly above ceiling + band.
+
+    An estimate inside the closed band, at its edge, or missing (NaN, infinite) defers. Differences within eight machine
+    epsilons of an edge, at unit scale, count as the edge: 0.49 and 0.53 are on the edges of 0.51 -/+ 0.02, and the plain
+    subtraction puts both just outside. The multiplier is a convention. It applies to estimates only, not to the breach
+    of the true budget in loss(). No archived decision changes with it (deferral_designs.py checks this).
+    """
+    tol = 8 * np.finfo(float).eps * np.maximum(np.maximum(1.0, np.abs(ceiling)), abs(band))
+    est = np.asarray(est, float)
+    valid = np.isfinite(est)
+    gap = np.where(valid, est, 0.0) - ceiling
     act = np.full(est.shape, np.nan)
-    act[est - ceiling < -band] = 1 / 2
-    act[est - ceiling > band] = 1 / 3
+    act[valid & (gap < -band - tol)] = 1 / 2
+    act[valid & (gap > band + tol)] = 1 / 3
     return act
 
 
@@ -215,7 +225,9 @@ def failure_cases():
     S, a, _ = world(rows)
     assert t['S12_fitted_a']['deferred'] == 8 and t['S12_fitted_a']['wrong_share_of_issued'] is None
     assert math.isclose(t['S12_fitted_a']['mean_loss'], float(np.mean(loss(1 / 3, S, a, .49, BREACH))) + DELAY)
-    assert np.isnan(decide(np.array([0.51 - BAND, math.nan]), 0.51 - BAND + BAND, BAND)[1])
+    edge = np.array([.48999, .49, .51, .53, .53001, np.nan, np.inf, -np.inf])
+    np.testing.assert_allclose(decide(edge, .51, .02), [.5, np.nan, np.nan, np.nan, 1 / 3, np.nan, np.nan, np.nan], equal_nan=True)
+    assert np.isnan(decide(np.array([.51]), .51, 0.0)[0])               # equality defers without a band as well
     return 'non-finite coefficients, singular regression and failed fits defer and pay the delay'
 
 

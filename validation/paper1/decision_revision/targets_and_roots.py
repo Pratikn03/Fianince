@@ -204,6 +204,15 @@ def result():
     perm = [[(0.45, 0.1), (0.5375, 0.1)], [(0.5375, 0.1), (0.45, 0.1)]]
     assert np.allclose(record(perm[0])[0], record(perm[1])[0], atol=1e-16) and largest(perm[0]) == 1 and largest(perm[1]) == 0
     assert largest([(0.5, 0.1), (0.5, 0.1)]) is None
+    tied = [(0.50, 0.10), (0.75, 0.05)]                      # equal contributions, different weights and memories
+    assert largest(tied) is None and abs(KAPPA * .10 / .50 - KAPPA * .05 / .25) < 1e-15
+    f = record(tied)[1]
+    assert abs(f[0] - f[2]) > 1e-3 and abs(f[1] - f[3]) > 1e-3    # the tags tell the two classes apart all the same
+    rng = np.random.default_rng(17)                          # the class picked from estimates within eps loses at most 2 eps
+    for _ in range(2000):
+        g = rng.uniform(0, 1, 4)
+        eps = rng.uniform(0, .3)
+        assert g.max() - g[np.argmax(g + rng.uniform(-eps, eps, 4))] <= 2 * eps + 1e-12
     try:
         halted_budget([(0.5, 0.1)])
         raise AssertionError('a memory at the cutoff must be refused')

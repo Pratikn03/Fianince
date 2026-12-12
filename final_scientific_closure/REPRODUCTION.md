@@ -91,6 +91,7 @@ python validation/paper1/decision_revision/check_print.py
 cd validation/paper1/decision_revision
 python purchase.py --check && python same_history.py --check && python targets_and_roots.py --check
 OPENBLAS_NUM_THREADS=1 python deferral.py --check --replay 3
+python deferral_designs.py --check
 python test_corruption.py
 ```
 
@@ -117,6 +118,17 @@ P1T_RAW_DIR=<folder> python ceiling_suite/p1_empirics/p1_dev_robustness_r15_1212
 ```
 
 Both read the development period 2013-2016 only and stop if a later file is in the list.
+
+## 10. Second checkout and archive
+
+```bash
+git clone . ../paper1-second && (cd ../paper1-second/ceiling_suite/papers/paper1_jedc_short && python make_short.py && python build_short.py)
+python validation/paper1/compare_builds.py ../paper1-second
+python ceiling_suite/papers/paper1_jedc_short/make_archive_1129.py paper1_archive.zip
+python ceiling_suite/papers/paper1_jedc_short/make_archive_1129.py --verify paper1_archive.zip
+```
+
+The comparison needs `pypdf` and Poppler. Two builds of the same commit have different bytes (build times) and must have the same text.
 
 ## Environments
 
