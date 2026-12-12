@@ -91,6 +91,8 @@ The price and tag information minima below use different alternatives. With the 
 
 
 def supplement(s):
+    # Keep the first word clear of the summation glyph on the next line.
+    s = once(s, r"(Theorem~\ref{thm:merged}). Since $r_i\ge\varepsilon", r"(Theorem~\ref{thm:merged}).\linebreak Since $r_i\ge\varepsilon")
     s = once(s, r'\centering\footnotesize'+'\n'+r'\caption{Closest known', r'\singlespacing\centering\footnotesize'+'\n'+r'\caption{Closest known')
     start = s.index(r'\begin{tabular}', s.index(r'\caption{Closest known'))
     header = s[start:s.index(r'\midrule', start) + len(r'\midrule')]

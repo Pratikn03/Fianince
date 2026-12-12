@@ -34,7 +34,7 @@ def generate():
     assert pdfs['pdf_delivered/Paper1_JEDC_anonymous_submission.pdf']['author'] == ''
     src = [SHORT / ('Paper1_'+name+suffix+'.tex') for name in names[:3] for suffix in ('', '_anon')]
     src.extend([SHORT / 'Paper1_Lean_Statements.tex', SHORT / 'build_short.py', SHORT / 'decision_revision.py',
-                ROOT / 'research_extension/paper1_publication_revision/PublicationRevision.lean'])
+                ROOT / 'research_extension/paper1_publication_revision/Paper1Decision.lean'])
     main = src[0].read_text()
     abstract = main.split(r'\begin{abstract}')[1].split(r'\end{abstract}')[0].strip()
     assert len(re.findall(r'\\begin\{abstract\}', main)) == 1
