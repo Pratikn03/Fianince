@@ -574,6 +574,9 @@ def main():
     (HERE / (MAIN + '.tex')).write_text(authors_1211.named(blind_1204.switch_named(main_tex, 'main'), 'main'))
     (HERE / (TECH + '.tex')).write_text(authors_1211.named(blind_1204.switch_named(tech_doc, 'appendix'), 'appendix'))
     (HERE / (SUPP + '.tex')).write_text(authors_1211.named(blind_1204.switch_named(doc, 'supplement'), 'supplement'))
+    import decision_revision
+    for stem in (MAIN, SUPP, TECH):
+        decision_revision.apply(stem)
     print(f'supplement: {n} references to the main text rewritten; {len(dropped)} uncited references dropped')
     companion_aux()
     for _ in range(3):
@@ -611,6 +614,7 @@ def main():
 Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{center}
 ''' + lean_body.replace('__CLAIMSNO__', claims_no) + '\n\\end{document}\n')
     (HERE / (LEAN + '.tex')).write_text(authors_1211.named(master_1204.lean_companion(lean_doc), 'lean'))
+    decision_revision.apply(LEAN)
     pdflatex(LEAN)
     pdflatex(LEAN)
     bad = {s: check(s) for s in (MAIN, SUPP, TECH, LEAN)}
@@ -627,7 +631,7 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
     combined = HERE / 'Paper1_JEDC_main_and_supplement.pdf'
     ssrn = HERE / 'Paper1_SSRN.pdf'
     meta = {
-        '/Title': 'Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision',
+        '/Title': decision_revision.TITLE,
         '/Author': authors_1211.PDF_AUTHOR,
         '/Subject': 'Main text and Online Supplement',
         '/Keywords': 'algorithmic trading; feedback trading; aggregate response; observational equivalence; market supervision; disclosure',  # R7-035: JEL codes are not keywords
@@ -654,6 +658,8 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
     (HERE / (MAIN + '_anon.tex')).write_text(blind_1204.main_text(panel_1205.anon_main(anonymize_1129.main_text(main_tex))))
     (HERE / (SUPP + '_anon.tex')).write_text(blind_1204.supplement(panel_1205.anon_supplement(improve_1203.anon_supplement(anonymize_1129.supplement(master_1204.anon_supplement_pre(doc))))))
     (HERE / (TECH + '_anon.tex')).write_text(panel_1205.anon_technical(tech_doc))
+    for stem in (MAIN, SUPP, TECH):
+        decision_revision.apply(stem + '_anon')
     for _ in range(2):
         pdflatex(MAIN + '_anon')
         pdflatex(SUPP + '_anon')
@@ -663,7 +669,7 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
         raise SystemExit(f'anonymous copies failed validation: {anon_bad}')
     anon = HERE / 'Paper1_JEDC_anonymous_submission.pdf'
     join_review_pdfs(MAIN + '_anon.pdf', SUPP + '_anon.pdf', anon, {
-        '/Title': 'Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision',
+        '/Title': decision_revision.TITLE,
         '/Author': '',
     }, extra=((TECH + '_anon.pdf', 'Technical Appendix'),), lenient=True)
     for dest in (ROOT / 'pdf_delivered',):  # the one tracked copy

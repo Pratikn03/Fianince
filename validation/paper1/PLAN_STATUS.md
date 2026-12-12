@@ -1,6 +1,6 @@
-# Status of the research and revision plan (Paper 1), 12 December 2026
+# Historical status of the research and revision plan (Paper 1), 12 December 2026
 
-Statuses are those of the plan. `VERIFIED_PASS` means run or checked in this repository; `PARTIAL` means that a part
+For the subsequent decision-cost revision see [the updated findings](decision_revision/README.md). Counts below refer to the earlier snapshot. Statuses are those of the plan. `VERIFIED_PASS` means run or checked in this repository; `PARTIAL` means that a part
 named in the row is missing. Work was done with AI tools; none of it is independent human review.
 
 | Phase | Status | Done, with evidence | Missing |

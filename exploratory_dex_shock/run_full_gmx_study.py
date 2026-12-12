@@ -620,7 +620,9 @@ def run_oos_horse_race(df: pd.DataFrame, wallet_panel: pd.DataFrame) -> dict:
             tr = (wp["fold"] != f).to_numpy()
             te = ~tr
             b = np.linalg.lstsq(X[tr], y[tr], rcond=None)[0]
-            preds[te] = X[te] @ b
+            # Identical features in a given fold imply exact ties for rank metrics.
+            rows, inv = np.unique(X[te], axis=0, return_inverse=True)
+            preds[te] = (rows @ b)[inv.ravel()]
         sq_err = (y - preds) ** 2
         rmse = float(np.sqrt(np.mean(sq_err)))
         mae = float(np.mean(np.abs(y - preds)))
