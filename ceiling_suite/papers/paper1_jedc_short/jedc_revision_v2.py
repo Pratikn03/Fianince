@@ -27,15 +27,12 @@ def _sub(text, old, new, tag):
 
 
 def _closure_theorem_count():
-    for audit_txt in (
-        Path('/tmp/proof_build_final_p2/PublicationRevisionClosureAudit.txt'),
-        Path('/tmp/proof_build_p5/closure-audit.txt'),
-    ):
-        if audit_txt.exists():
-            m = re.search(r'theorems(?:\s+audited)?:\s*(\d+)', audit_txt.read_text())
-            if m:
-                return int(m.group(1))
-    return 2057  # PublicationRevisionClosureAudit count across Revisions 35-81 (receipts/closure_audit_output_20261212_rev81.txt)
+    """The count printed in the paragraph that panel16_1211_edits.json later replaces; it must stay as written there.
+
+    Until 12 December 2026 this read audit files in /tmp when they were present, so a build could depend on the machine.
+    The current count is in research_extension/paper1_publication_revision/receipts/ and is not printed in the paper.
+    """
+    return 2021
 
 
 # --------------------------------------------------------------------------------------------- Main text -------

@@ -309,7 +309,8 @@ def main_edits():
         ('H4', r"Registered tests that pair an exogenous class restriction with high-frequency owner-linked audit trails remain open.",
          r"The market data here cannot show that feedback of the model's form exists or which way causality runs. That would take linked owners, executed flows by class, an independent fundamental and an exogenous change of policy, in one registered design."),
         ('G', r"\subsection{What market data show}\label{sec:taiwan}", deferral_block() + r"\subsection{What market data show}\label{sec:taiwan}"),
-        ('G3', r"declare a breach if its lower end exceeds", r"declare a breach if its lower end exceeds"),
+        ('L3', r"Proposition~\ref{n:fee}, the guard conditions of Theorem~\ref{n:separation}(ii) and Section~\ref{sec:taiwan}; in the Online Supplement Section~\ref{S-sec:evidence}, Table~\ref{S-tab:commonpair} with the text on it, and the changes to Lemma~\ref{S-lem:nongauss}, Theorem~\ref{S-n:minimax} and Proposition~\ref{S-prop:tagged};",
+         r"the paragraph on what tags settle, the guard conditions of Theorem~\ref{n:separation}(ii), and Sections~\ref{sec:respond}, \ref{sec:fee} with Proposition~\ref{n:fee}, \ref{sec:deferral} and~\ref{sec:taiwan}; in the Online Supplement Proposition~\ref{S-prop:tagtargets}, the derivations for Section~\ref{sec:fee} in Section~\ref{S-app:revisiondecision}, the computable lag depth in Section~\ref{S-sec:exactrate}, Sections~\ref{S-sec:responses} and~\ref{S-sec:evidence}, Tables~\ref{S-tab:needs}, \ref{S-tab:fiveworks} and~\ref{S-tab:commonpair} with the text on them, and the changes to Lemma~\ref{S-lem:nongauss}, Theorem~\ref{S-n:minimax} and Proposition~\ref{S-prop:tagged};"),
     ] + literature('main')
 
 

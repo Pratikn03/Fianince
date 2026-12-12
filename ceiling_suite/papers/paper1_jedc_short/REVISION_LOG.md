@@ -2692,3 +2692,5 @@ Task by task in validation/paper1/revision_plan_1212/CHANGE_REGISTER.csv. Applie
 Open, for the authors: approvals and records of their own checks, the archive deposit, the journal's guide, AI tool versions.
 - Also corrected: the Lean companion document is said to print every declaration of the full claims register, but its list was
   taken before the last passes ran, so the rows added on 12 December were missing. It now reads the delivered register.
+- Build: jedc_revision_v2.py no longer reads audit files from /tmp. A build could differ between machines because of it;
+  the first CI run of this pass failed for that reason.
