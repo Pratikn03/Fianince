@@ -32,7 +32,7 @@ Physical page counts follow the [build receipt](final_scientific_closure/FINAL_B
 
 ### Formal verification
 
-The [Lean 4 audit](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json) records 1,454 named theorems and 3,763 project constants scanned. The count measures Lean declarations. A single paper result can use many lemmas, and some arguments remain on paper. Consult the [coverage matrix](COVERAGE.md) and Online Supplement Table S2 for assumptions and scope.
+The [Lean 4 audit](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json) records 1454 named theorems and 3,763 project constants scanned. The count measures Lean declarations. A single paper result can use many lemmas, and some arguments remain on paper. The [coverage matrix](COVERAGE.md) classifies 76 environments in the baseline suite. Of these, 30 are tagged `full`, 27 `conditional` and 19 `arithmetic`. See Online Supplement Table S2 for assumptions and scope.
 
 ## Paper 2 · From Human Markets to Machine Markets
 
