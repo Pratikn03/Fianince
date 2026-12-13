@@ -18,11 +18,11 @@ Nothing in this checklist authorizes journal submission.
 - [x] Reproducible final source pass added for named and anonymous documents.
 - [x] Statement ledger passes after regeneration of `.aux` files.
 - [x] Release consistency and 42 damaged-artifact tests pass.
-- [ ] Full clean build of every named, anonymous, SSRN, and companion PDF completed on the final source.
-- [ ] Every final PDF page rendered and visually inspected; low-content pages explained.
-- [ ] Available numerical and manuscript audit suites run on the final source, with failures and skips retained.
-- [ ] Fresh pinned Lean build either completed with logs or explicitly marked `NOT_RUN`.
-- [ ] Final build receipt records commit, environment, commands, results, and file hashes.
+- [x] Full clean build of every named, anonymous, SSRN, and companion PDF completed on the final source with the idempotent Tectonic fallback.
+- [x] Every final PDF page rendered and visually inspected; low-content pages explained (1,117 rendered pages; no document or page warnings).
+- [x] Available numerical and manuscript audit suites run on the final source, with failures and skips retained; all 27 master-plan statuses match the recorded expectations.
+- [x] Fresh pinned Lean installation/cache and build attempt assessed; result explicitly recorded as `STARTED_NOT_COMPLETED`, not `VERIFIED_PASS`.
+- [x] Final build receipt records the scientific-source commit, environment, commands, results, exceptions, and delivered-file hashes.
 
 ## External review and archive
 

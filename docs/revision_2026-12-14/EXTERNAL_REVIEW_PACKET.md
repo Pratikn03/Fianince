@@ -8,7 +8,7 @@
 2. `THEOREM_DEPENDENCY_MAP.md`, `CURRENT_STATUS.md`, and `EMPIRICAL_BOUNDARIES.md` from this directory.
 3. `validation/paper1/lean_full/` for the statement ledger and release checks.
 4. `final_scientific_closure/REPRODUCTION.md` plus the current build instructions in this directory.
-5. A version identifier and file hashes so the review applies to one exact text.
+5. `FINAL_BUILD_RECEIPT.json`, including the scientific-source commit and delivered-file hashes, so the review applies to one exact text.
 
 Reviewers should be told which claims are open or conditional before they begin. They should not be sent a narrative that presupposes novelty, correctness, empirical causality, or publicationworthiness.
 
