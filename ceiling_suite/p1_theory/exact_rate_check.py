@@ -249,7 +249,7 @@ def main():
         best = None
         for init in (np.r_[0.3, np.zeros(L - 1), np.log(0.05)], np.r_[0.15, 0.1, np.zeros(L - 2), np.log(0.04)]):
             r = minimize(nll, init, method='L-BFGS-B', options=dict(maxiter=5000))
-            best = r if best is None or r.fun < best.fun else r
+            best = r if best is None or r.fun < best.fun else best
         return best.x[:L]
 
     rng = np.random.default_rng(20261129)
