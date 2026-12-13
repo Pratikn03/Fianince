@@ -11,4 +11,11 @@ The empirical data are public.
 
 Raw exchange files are not redistributed; the archive holds their SHA-256 manifests and the scripts that rebuild the panels.
 Code, Lean 4 files, protocols, result files and the dated commit history are in the authors' public repository
-(Apache License 2.0). `final_scientific_closure/REPRODUCTION.md` lists the commands.
+(Apache License 2.0). `final_scientific_closure/REPRODUCTION.md` lists the historical commands, and
+`docs/revision_2026-12-14/REPRODUCTION.md` gives the current manuscript-build and verification entry points.
+A persistent-identifier deposit remains pending.
+
+Public Binance candles do not identify accounts, beneficial owners, leverage, or liquidation ownership. Hyperliquid and
+GMX addresses are not beneficial owners. Address-level associations are not participant-level causal or welfare effects.
+Locked H1/P1H outcome files are not part of general reproduction commands; only permitted coverage monitoring may run before
+the registered unlock.

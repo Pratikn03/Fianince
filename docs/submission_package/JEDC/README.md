@@ -2,12 +2,12 @@
 
 | File | Status |
 |---|---|
-| `cover_letter.md`, `highlights.txt`, `data_availability.md` | Drafts that match the current paper |
-| `author_approval_register.md` | What has been confirmed, by whom, and how |
-| `author_confirmation_reported.json` | The first author's report of 12 December 2026 that all three authors read, reviewed and approved the text |
+| `cover_letter.md`, `highlights.txt`, `data_availability.md` | Drafts; the cover letter is not sendable while exact-text approval is pending |
+| `author_approval_register.md` | Historical confirmation and current approval boundary |
+| `author_confirmation_reported.json` | The first author's report of 12 December 2026 concerning the earlier exact text; not approval of the 14 December revision |
 | `approvals.json` | Individual records; appears when the first author records an approval; every entry is typed by the author it names |
 
-The paper's approval sentence rests on the first author's report. An author who also wants an individual record makes it from a checkout of the repository:
+The earlier approval sentence rested on the first author's report; the current revision prints the open approval wording until approval is renewed. An author who wants an individual record makes it from a checkout of the repository:
 
 ```bash
 python3 ceiling_suite/papers/paper1_jedc_short/author_signoff.py sign "Pratik Niroula"
