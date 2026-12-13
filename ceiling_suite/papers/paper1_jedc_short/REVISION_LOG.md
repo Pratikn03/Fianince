@@ -2749,3 +2749,10 @@ Rows F01 to F28 of validation/paper1/revision_plan_1212/CHANGE_REGISTER.csv.
 - `targets_and_roots.py`: one certificate test used a slope bound of 0.5 where the smallest slope is 0.394; now 0.39, with a guard. The stored
   radius changes from 0.0020 to 0.0026; the root does not, and no printed number uses it.
 - Compared with the print with AI tools; not independent human review.
+
+## Ten statements corrected, 13 December 2026 (`true1213.py`)
+
+- False as printed, now corrected: S2.3(ii), the aside in S7.1, S8.1(i) at lambda = 0, S8.4(ii), the fold sentence of T21.1(iii).
+- A condition or a word added: 5.1(iii) and S3.1(iii), S2.1(ii), S4.4, S20.1, T21.1(iii). Proofs of S2.1(ii) and S8.4(ii) extended.
+- The authors' confirmation of 12 December covers the earlier text. It does not cover this one, and the declarations say so again.
+- Open when this was committed: the Lean proof of the last clause of T21.1(iii) with a carry share of zero; the plan tests had not finished.

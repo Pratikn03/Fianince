@@ -586,6 +586,9 @@ def main():
     import lean17_1212  # Lean revisions 82 to 85: law of the records and two-stage estimator
     for stem in (MAIN, SUPP, TECH):
         lean17_1212.apply(stem)
+    import true1213  # corrections from the comparison with Lean (13 December 2026)
+    for stem in (MAIN, SUPP, TECH):
+        true1213.apply(stem)
     plan16_1212.approvals((MAIN,))
     print(f'supplement: {n} references to the main text rewritten; {len(dropped)} uncited references dropped')
     companion_aux()
@@ -679,6 +682,8 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
         plan16_1212.apply(stem + '_anon')
     for stem in (MAIN, SUPP, TECH):
         lean17_1212.apply(stem + '_anon')
+    for stem in (MAIN, SUPP, TECH):
+        true1213.apply(stem + '_anon')
     plan16_1212.approvals((MAIN + '_anon',))
     for _ in range(2):
         pdflatex(MAIN + '_anon')
