@@ -1,0 +1,18 @@
+import PublicationRevision93b
+
+#print axioms Paper1Revision93.main_6_2_measure
+#print axioms Paper1Revision93.error_rate_gaussian_measure
+#print axioms Paper1Revision93.error_rate_on_equilibrium_measure
+#print axioms Paper1Revision93.post_cut_root_largest
+#print axioms Paper1Revision93.post_cut_budget_measure
+#print axioms Paper1Revision93.lowImpact_eq_dealerImpact
+#print axioms Paper1Revision93.printedClass_iff
+#print axioms Paper1Revision93.main_7_3_iv_measure
+#print axioms Paper1Revision93.scaled_population
+#print axioms Paper1Revision93.integral_scaled
+#print axioms Paper1Revision93.stieltjes_scaled
+#print axioms Paper1Revision93.mass_scaled
+#print axioms Paper1Revision93.small_population_in_class
+#print axioms Paper1Revision93.uniformPopulation_spec
+#print axioms Paper1Revision93.cut_class_witness
+#print axioms Paper1Revision93.passive_class_witness

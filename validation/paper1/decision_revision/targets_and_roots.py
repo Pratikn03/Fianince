@@ -185,8 +185,10 @@ def certificate_cases():
         F = lambda z: equation(z - 0.8, 0.2, rho, phi0, atoms) + shift  # noqa: E731
         s = 4 * (1 - phi0) ** 2 * rho ** 2 / (1 + rho ** 2) ** 2
         r = certify(bracket, (F, 12.0), error, floor, (0.2 + math.sqrt(s) + 1e-9, 1.0))  # low-impact domain
+        z = np.linspace(*bracket, 401)
+        assert r[0] == 'deferred' or min(np.diff([F(x) for x in z]) / np.diff(z)) >= floor, f'{name}: slope bound {floor} is false'
         out[name] = list(r[:2]) if r[0] == 'deferred' else [r[0], round(r[1], 9), r[2]]
-    case('two roots, bracket at the larger one', 1.1, (0.85, 0.89), 1e-3, 0.5)
+    case('two roots, bracket at the larger one', 1.1, (0.85, 0.89), 1e-3, 0.39)  # the smallest slope there is 0.3944
     case('two roots, bracket at the smaller one', 1.1, (0.798, 0.81), 1e-4, 0.5)
     case('bracket between the two roots', 1.1, (0.81, 0.83), 1e-3, 0.5)
     case('regular single root', 3.0, (0.77, 0.83), 1e-3, 0.3)

@@ -1,0 +1,14 @@
+import PublicationRevision94
+
+#print axioms Paper1Revision94.price_rate_gaussian_measure
+#print axioms Paper1Revision94.price_rate_on_equilibrium_measure
+#print axioms Paper1Revision94.error_record_two_stage_measure
+#print axioms Paper1Revision94.price_record_two_stage_measure
+#print axioms Paper1Revision94.priceIncrements_eq
+#print axioms Paper1Revision94.full_cut_budget_measure
+#print axioms Paper1Revision94.post_cut_root_mem
+#print axioms Paper1Revision94.rate_shift
+#print axioms Paper1Revision94.main_7_4_i_measure
+#print axioms Paper1Revision94.main_7_4_iii_measure_errors
+#print axioms Paper1Revision94.main_7_4_iii_measure_prices
+#print axioms Paper1Revision94.theorem_7_4_witness

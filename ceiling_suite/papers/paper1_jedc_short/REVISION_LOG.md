@@ -2738,3 +2738,14 @@ Rows F01 to F28 of validation/paper1/revision_plan_1212/CHANGE_REGISTER.csv.
 - The contribution statement now ends with "All authors have read and approved the final version." The AI declaration no longer lists
   material as still being checked; it says that all authors have since read and reviewed it.
 - Nothing else in the papers changed. There are no individual approval records, signatures or approval dates, and none were made up.
+
+## Revisions 86 to 96, 12 and 13 December 2026: every numbered result against Lean
+
+- 180 new Lean modules with 3,714 theorems, all on propext, Classical.choice and Quot.sound. `validation/paper1/lean_full` compares each printed
+  clause of the 83 numbered results with them: 72 results proved in full (11 of 12, 35 of 43, 26 of 28).
+- Of the other 11, ten need a small change of the text, five of them because a clause is false as printed (S2.3(ii), S7.1, S8.1(i), S8.4(ii),
+  T21.1(iii)); one (T8.2) rests on a cited theorem that is not formalized. Conjecture T7.2 stays a conjecture.
+- The papers' text is unchanged. The authors' confirmation covers the present text, so the corrections wait for their decision.
+- `targets_and_roots.py`: one certificate test used a slope bound of 0.5 where the smallest slope is 0.394; now 0.39, with a guard. The stored
+  radius changes from 0.0020 to 0.0026; the root does not, and no printed number uses it.
+- Compared with the print with AI tools; not independent human review.

@@ -1,0 +1,7 @@
+import PublicationRevision95c11
+
+#print axioms Paper1Revision95C.supp_S11_1_iv_along
+#print axioms Paper1Revision95C.supp_S11_1_iv_lengths
+#print axioms Paper1Revision95C.discrete_growth
+#print axioms Paper1Revision95C.conv_bound
+#print axioms Paper1Revision95C.supp_S8_4_ii_order

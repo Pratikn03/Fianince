@@ -1,0 +1,7 @@
+import PublicationRevision94b
+
+#print axioms Paper1Revision94.price_rate_at
+#print axioms Paper1Revision94.price_rate_variance_at
+#print axioms Paper1Revision94.price_rate_gaussian_measure_at
+#print axioms Paper1Revision94.price_rate_on_equilibrium_measure_at
+#print axioms Paper1Revision94.main_7_4_i_measure_lag

@@ -1,0 +1,11 @@
+import PublicationRevision86f
+
+#print axioms Paper1Revision86.main_7_5_ii_passive_rate
+#print axioms Paper1Revision86.stationary_matched_length_of_kl
+#print axioms Paper1Revision86.reset_matched_count_of_kl
+#print axioms Paper1Revision86.tap_record_lower_of_kl
+#print axioms Paper1Revision86.kl_of_randomized
+#print axioms Paper1Revision86.passive_record_stationary_law
+#print axioms Paper1Revision86.matched_pair_randomized
+#print axioms Paper1Revision86.main_7_2_ii_randomized
+#print axioms Paper1Revision86.main_7_2_iii_randomized

@@ -1,0 +1,15 @@
+import PublicationRevision90g
+
+#print axioms Paper1Revision90.equilibriumLaw_of_process
+#print axioms Paper1Revision90.equilibrium_of_merged
+#print axioms Paper1Revision90.main_5_3_iii_sentence
+#print axioms Paper1Revision90.hardPair_parameters
+#print axioms Paper1Revision90.hardPair_form_window
+#print axioms Paper1Revision90.hardPairs_end_close
+#print axioms Paper1Revision90.threshold_set
+#print axioms Paper1Revision90.reset_randomized_bound
+#print axioms Paper1Revision90.reset_randomized_sample
+#print axioms Paper1Revision90.main_5_3_iv_uniform_randomized
+#print axioms Paper1Revision90.main_5_3_iv_randomized
+#print axioms Paper1Revision90.supp_S16_1_randomized
+#print axioms Paper1Revision90.supp_S16_1_finite_randomized

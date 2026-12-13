@@ -1,0 +1,18 @@
+import PublicationRevision90h
+
+#print axioms Paper1Revision90.root_ne_carry
+#print axioms Paper1Revision90.effective_measure_iff_any
+#print axioms Paper1Revision90.supp_S3_2_iii_record
+#print axioms Paper1Revision90.stationaryLaw_of_process
+#print axioms Paper1Revision90.equilibrium_of_merged_any
+#print axioms Paper1Revision90.supp_S3_2_iii_identify
+#print axioms Paper1Revision90.supp_S3_2_iii_positive
+#print axioms Paper1Revision90.nodePoly_sign
+#print axioms Paper1Revision90.nodePoly_alternates
+#print axioms Paper1Revision90.radau_lt_gauss
+#print axioms Paper1Revision90.true_weight_gap
+#print axioms Paper1Revision90.resetPrice_response
+#print axioms Paper1Revision90.trueWeight_eq
+#print axioms Paper1Revision90.supp_S3_2_iv_recover
+#print axioms Paper1Revision90.InClass.root_gt
+#print axioms Paper1Revision90.supp_S3_2_iv_minimax

@@ -1,0 +1,35 @@
+import PublicationRevision95e8
+
+#print axioms Paper1Revision95E.quad_sum
+#print axioms Paper1Revision95E.gram_succ
+#print axioms Paper1Revision95E.gram_mono
+#print axioms Paper1Revision95E.gram_zero
+#print axioms Paper1Revision95E.gram_two
+#print axioms Paper1Revision95E.ivDet_eq
+#print axioms Paper1Revision95E.gram_of_coeff
+#print axioms Paper1Revision95E.coeff_of_gram
+#print axioms Paper1Revision95E.ivDet_of_gram_zero
+#print axioms Paper1Revision95E.gram_of_dbar
+#print axioms Paper1Revision95E.ae_slice
+#print axioms Paper1Revision95E.slope_zero
+#print axioms Paper1Revision95E.indep_rest
+#print axioms Paper1Revision95E.linear_stat_zero
+#print axioms Paper1Revision95E.linear_stat_ne_zero
+#print axioms Paper1Revision95E.iv_drop_last
+#print axioms Paper1Revision95E.iv_numerator
+#print axioms Paper1Revision95E.iv_not_constant
+#print axioms Paper1Revision95E.nonconst_of_atomless
+#print axioms Paper1Revision95E.iv_not_constant_of_atomless
+#print axioms Paper1Revision95E.gaussian_atomless
+#print axioms Paper1Revision95E.accDet_measurable
+#print axioms Paper1Revision95E.sumEst_measurable
+#print axioms Paper1Revision95E.iv_measurable
+#print axioms Paper1Revision95E.iv_indep
+#print axioms Paper1Revision95E.appendix_T3_2_i_sampling_error_of_path
+#print axioms Paper1Revision95E.appendix_T3_2_i_sampling_error
+#print axioms Paper1Revision95E.appendix_T3_2_i_sampling_error_gaussian
+#print axioms Paper1Revision95E.gram_relevant
+#print axioms Paper1Revision95E.appendix_T3_2_i_sampling_error_model
+#print axioms Paper1Revision95E.past_indep
+#print axioms Paper1Revision95E.nonconst_of_variance
+#print axioms Paper1Revision95E.appendix_T3_2_i_sampling_error_printed

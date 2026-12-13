@@ -1,0 +1,5 @@
+import PublicationRevision95d18
+
+#print axioms Paper1Revision95D.modulus_depth_zero
+#print axioms Paper1Revision95D.parametric_of_cost
+#print axioms Paper1Revision95D.main_7_3_iv_not_parametric

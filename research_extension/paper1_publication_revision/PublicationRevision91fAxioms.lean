@@ -1,0 +1,7 @@
+import PublicationRevision91f
+
+#print axioms Paper1Revision91.last_lag_pair
+#print axioms Paper1Revision91.onlyIf_iff_first_signal
+#print axioms Paper1Revision91.onlyIf_iff_some_signal
+#print axioms Paper1Revision91.noisyRecord_coord_le
+#print axioms Paper1Revision91.unequal_merged_split_fails
