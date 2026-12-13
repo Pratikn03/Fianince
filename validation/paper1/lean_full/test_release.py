@@ -145,8 +145,8 @@ def claims():
     run('M01', 'a printed result disappears', lambda i, o: i.pop(0), 'expected')
     run('M18', 'the conjecture becomes a theorem', lambda i, o:
         next(r for r in i if r['kind'] == 'conjecture').update(kind='theorem'), 'expected')
-    run('M18', 'a refuted claim counts as proved', lambda i, o:
-        next(r for r in o if r['status'] == 'REFUTED').update(status='PROVED'), 'nothing open')
+    run('M18', 'an open claim counts as proved', lambda i, o:
+        next(r for r in o if r['status'] in ('REFUTED', 'OPEN', 'PARTIAL')).update(status='PROVED'), 'nothing open')
     run('M20', 'a clause listed twice', lambda i, o: o.append(dict(o[0])), 'listed twice')
     run('M20', 'a clause of no result', lambda i, o: o[0].update(id='main/n:none/i'), 'no such result')
 
