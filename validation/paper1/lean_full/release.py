@@ -261,10 +261,13 @@ def check_receipts(directory, rev=REV):
     for k in sorted(set(want) & set(have)):
         text = have[k].read_text()
         listed = set(re.findall(r'#print axioms (\S+)', want[k].read_text()))
-        got = {n.strip("'") for n in re.findall(r"'([^']+(?:'[^' ]*)*)' (?:depends on axioms|does not depend on any axioms)", text)}
+        got = set(re.findall(r"^'(\S+)' (?:depends on axioms|does not depend on any axioms)", text, re.M))
         used = {a.strip() for g in re.findall(r'axioms:\s*\[([^\]]*)\]', text) for a in g.split(',') if a.strip()}
-        if not got or len(got) != len(listed):
-            bad.append(f'receipt {k}: {len(got)} results for {len(listed)} lines')
+        # an axiom file that opens its namespace lists short names; the receipt always has the full ones
+        open_names = {n for n in listed if n not in got and sum(g.endswith('.' + n) for g in got) == 1}
+        full = (listed - open_names) | {g for g in got for n in open_names if g.endswith('.' + n)}
+        if not got or got != full or len(got) != len(listed):
+            bad.append(f'receipt {k}: {len(got)} results for {len(listed)} lines; differ in {sorted(got ^ full)[:5]}')
         if not used <= STANDARD or 'sorryAx' in text:
             bad.append(f'receipt {k}: axioms {sorted(used - STANDARD)}')
     a = directory / 'new-closure-audit.txt'

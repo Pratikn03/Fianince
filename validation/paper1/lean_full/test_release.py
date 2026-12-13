@@ -127,6 +127,7 @@ def receipts():
     run('M08', 'a receipt is empty', lambda p, d: p.write_text(''), 'results for')
     run('M08', 'a receipt is cut', lambda p, d: p.write_text(''.join(p.read_text().splitlines(True)[:-1])), 'results for')
     run('M08', 'a receipt too many', lambda p, d: shutil.copy(p, d / 'revision99-axioms.txt'), 'receipts and axiom files differ')
+    run('M08', "a name that differs by a prime", lambda p, d: p.write_text(p.read_text().replace("' depends", "'' depends", 1)), 'results for')
     run('M05', 'sorryAx in a receipt', lambda p, d: p.write_text(p.read_text().replace('propext', 'sorryAx', 1)), 'axioms')
     run('M07', 'the audit left a module out', lambda p, d: (d / 'new-closure-audit.txt').write_text('modules audited: 1; nonstandard axioms: #[]'), 'closure audit')
     run('M08', 'the statements were not printed', lambda p, d: (d / 'claims-statements.txt').unlink(), 'missing')
