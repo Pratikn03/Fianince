@@ -6,7 +6,7 @@ generated: change the pass that writes the passage, never the `.tex`.
 | File | Role |
 |---|---|
 | `make_short.py`, `build_short.py` | The pass chain; the order is in `build_short.py` |
-| `decision_revision.py`, `round15_1212.py`, `plan16_1212.py` | The last three passes, applied to the named and the anonymous sources |
+| `decision_revision.py`, `round15_1212.py`, `plan16_1212.py`, `lean17_1212.py` | The last four passes, applied to the named and the anonymous sources |
 | `author_signoff.py` | Approval of the exact version by each author |
 | `test_jedc_audit_runner.py` | 83 consistency checks |
 | `master_1204_tests.py` | Plan tests; `--expect master_1204_expected.json` compares with the recorded statuses, failures included |

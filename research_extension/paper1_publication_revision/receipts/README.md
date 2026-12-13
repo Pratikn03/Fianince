@@ -2,10 +2,10 @@
 
 Current outputs (12 December 2026; Lean 4.34.1, the pinned Mathlib, warnings as errors):
 
-* `closure_audit_output_20261212_rev81.txt`: output of compiling `PublicationRevisionClosureAudit.lean` (every theorem of
-  the modules of Revisions 35-81, private lemmas aside: 2,057 theorems; it fails unless each depends only on `propext`,
-  `Classical.choice` and `Quot.sound`).
-* `theorem74_audit_output_20261212.txt`: output of compiling `PublicationRevisionTheorem74Audit.lean` (the 36
+* `closure_audit_output_20261212_rev85.txt`: output of compiling `PublicationRevisionClosureAudit.lean` (every theorem of
+  the modules of Revisions 35-85, private lemmas aside: 2,168 theorems, fields of structures included; it fails unless each
+  depends only on `propext`, `Classical.choice` and `Quot.sound`).
+* `theorem74_audit_output_20261212_rev85.txt`: output of compiling `PublicationRevisionTheorem74Audit.lean` (the 46
   declarations cited for Main Theorem 7.4).
 * `decision_axioms_output_20261212.txt`: output of compiling `Paper1DecisionAxioms.lean` (the five theorems of
   `Paper1Decision.lean`).
@@ -13,10 +13,13 @@ Current outputs (12 December 2026; Lean 4.34.1, the pinned Mathlib, warnings as 
 The two audits were run against compiled copies of Revisions 35-77 made on 4 December 2026, whose sources have not
 changed since, and of Revisions 78-80, which were compiled again on 12 December and came out byte-identical. Revision
 81 (36 theorems) was added and compiled on 12 December, after which the closure audit was run again. CI compiles every
-module from source and runs the same three files.
+module from source and runs the same three files. Revisions 82-85 (69 theorems) were added later on 12 December and both
+audits were run again.
 
 Earlier outputs, kept as a record and superseded where a file above covers the same audit:
 
+* `closure_audit_output_20261212_rev81.txt`: the closure audit when it covered Revisions 35-81 (2,057 theorems).
+* `theorem74_audit_output_20261212.txt`: the Theorem 7.4 audit when 36 declarations were cited for it.
 * `closure_audit_output_20261212.txt`: the closure audit when it covered Revisions 35-80 (2,021 theorems).
 * `closure_audit_output_20261205.txt`: the closure audit when it covered Revisions 35-79 (1,995 theorems).
 * `theorem74_audit_output_20261205.txt`: the Theorem 7.4 audit when 32 declarations were cited for it.

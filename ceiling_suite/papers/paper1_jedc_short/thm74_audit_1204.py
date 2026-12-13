@@ -19,11 +19,12 @@ AUDIT_LEAN = LEAN_DIR / 'PublicationRevisionTheorem74Audit.lean'
 NOTE = LEAN_DIR / 'PublicationRevisionTheorem74Audit_CORRESPONDENCE.md'
 
 # The four statements the table is read against, by part of the theorem.
-STATEMENTS = (('(i)', 'Paper1Revision34.uniform_finite_population_price_rate', 'PublicationRevision34.lean'),
-              ('(ii)', 'Paper1Revision80.main_theorem_7_4_ii_harmonic_band', 'PublicationRevision80.lean'),
-              ('(iii), price record', 'Paper1Revision50.price_record_exact_rate_harmonic', 'PublicationRevision50.lean'),
-              ('(iii), pricing-error record', 'Paper1Revision50.error_record_exact_rate_harmonic',
-               'PublicationRevision50.lean'))
+STATEMENTS = (('(i)', 'Paper1Revision84.price_rate_on_equilibrium', 'PublicationRevision84.lean'),
+              ('(ii)', 'Paper1Revision84.lower_bound_on_equilibrium', 'PublicationRevision84.lean'),
+              ('(iii), price record', 'Paper1Revision84.price_record_two_stage_on_equilibrium',
+               'PublicationRevision84.lean'),
+              ('(iii), pricing-error record', 'Paper1Revision84.error_record_two_stage_on_equilibrium',
+               'PublicationRevision84.lean'))
 
 REFS = {  # key: (LaTeX in the Technical Appendix, aux file, label, Markdown prefix)
     'T73': (r'Main Theorem~\ref{M-n:eqcut}', 'Paper1_JEDC_main.aux', 'n:eqcut', 'Theorem '),
@@ -55,7 +56,8 @@ ROWS = (
      r'The same function, with $a = \bar a$, $t = 2A\sigma_F\sigma_\xi$ and $c = 2A\sigma_F^2$ (multiply and divide '
      r'by the conjugate; `dealer_impact_rationalization`). $\Lambda_0 > 0$ is $a + t < 1$. In Lean $t$ and $c$ are '
      r'any positive numbers; every such pair arises from some primitives ($\sigma_F = 1$, $A = c/2$, '
-     r'$\sigma_\xi = t/c$), so the two classes are the same.'),
+     r'$\sigma_\xi = t/c$), so the two classes are the same. `dealer_condition` proves that this impact solves the '
+     r"dealers' condition of the equilibrium, $\kappa(D - \bar a) = A V D$."),
     ('S', 2, 'narrower',
      r'A positive population ($w_i > 0$) with memory rates at most $\bar r \in (0, 1)$.',
      r'A finite family: an index set `s`, weights `w` and memories `r` with $w_i \ge 0$ and $r_i \in [0, b]$ for '
@@ -64,16 +66,19 @@ ROWS = (
      r'If the printed statement is read for a merged measure $M$ that is not finitely supported, '
      r'Lean does not cover that case, and the paper does not claim part~(ii) for it ([[SEC]]). Lean is wider in one respect: (i) and (iii) allow zero '
      r'weights and zero memories.'),
-    ('S', 3, 'narrower',
+    ('S', 3, 'wider',
      r'One stationary record of the pricing error of the pre-cut principal equilibrium, with Gaussian news.',
-     r'The record $y \in \mathbb{R}^n$ has the centered Gaussian law whose covariance is the $n \times n$ section of '
-     r'`innovationCovariance`: innovation variance $\sigma$ and moving-average coefficients $\psi_0 = 1$, '
-     r'$\psi_{j+1} = \sum_{k \le j} \phi_k \psi_{j-k}$. Here $\phi$ (`populationTap`) are the autoregressive '
-     r'coefficients of the reduced form at the pre-cut root $D$, and $D - 1 + \kappa_-(D) S_M(D) = 0$ with '
-     r'$S_M(z) = \sum_{i \in s} w_i/(z - r_i)$ (`finiteStieltjes`).',
-     r'The same law, given the reduced form of the equilibrium ([[T54]](i)). Lean is narrower: its statements start '
-     r'from the law of the record, and the step from the recursion to that law is argued on paper. Lean is wider in '
-     r'one respect: in (i) and (iii) it does not ask that $D$ be the largest pre-cut root.'),
+     r'`StationaryPath`: processes on the whole time line for the inventory, the pricing error and the flow of each '
+     r'group that satisfy inventory accounting, the equilibrium price and the group recursions almost surely at every '
+     r'date, with second moments that stay bounded; the flow shocks are independent $N(0, \sigma_\xi^2)$ '
+     r'(`GaussianShocks`); and $D - 1 + \kappa_-(D) S_M(D) = 0$ with $S_M(z) = \sum_{i \in s} w_i/(z - r_i)$ '
+     r'(`finiteStieltjes`). `errorRecord_law`: any $n$ consecutive pricing errors are then centered Gaussian with '
+     r'covariance the $n \times n$ section of `innovationCovariance`, with innovation variance '
+     r'$\{\kappa_-(D)/D\}^2\sigma_\xi^2$ and coefficients $\psi_0 = 1$, $\psi_{j+1} = \sum_{k \le j} \phi_k \psi_{j-k}$, '
+     r'where $\phi$ (`populationTap`) are the autoregressive coefficients of the reduced form ([[T54]](i)).',
+     r'The law is derived, not assumed, and `equilibrium_process_exists` proves that such a process exists. Lean is '
+     r'wider in two respects: bounded second moments replace stationarity, and (i) and (iii) do not ask that $D$ be the '
+     r'largest pre-cut root.'),
     ('S', 4, 'same',
      r'Effective budget at most $1 - \mathfrak{m}$.',
      r'$a/D + \{\kappa_-(D)/D\}\sum_{i \in s} \tilde w_i/(1 - r_i) \le 1 - m$ with $m > 0$ (`hm`) and '
@@ -95,24 +100,21 @@ ROWS = (
      r'$(R - \delta_1, 1)$; $\delta_1 > 0$ and $\nu > 0$.',
      r'The same, with $R = D_\theta$. The slope bound makes $R$ the largest root, which is the principal one. Lean '
      r'asks for the bound on the open interval only.'),
-    ('S', 8, 'narrower',
+    ('S', 8, 'wider',
      r'$0 < \beta < 1$ and $\theta \in [0, 1)$; at $\theta = 0$ the known budget is $\bar a$.',
-     r'$0 < \beta < 1$. In (i) and (iii), $\theta > 0$. In (ii), $0 < \theta < 1$.',
-     r'The declarations of (i) and (iii) exclude $\theta = 0$ (and allow $\theta \ge 1$). At $\theta = 0$ the Lean '
-     r'estimator of (i) returns $a$ (`full_cut_budget`, true by construction); that the target there is $\bar a$, '
-     r'the budget of [[T73]](i) at $D_\theta = 1$, is argued on paper.'),
+     r'$0 < \beta < 1$. In (i) and (iii), $\theta \ge 0$. In (ii), $0 < \theta < 1$.',
+     r'In (i) and (iii) Lean also allows $\theta \ge 1$. At $\theta = 0$ the post-cut root is one, the target, the budget of '
+     r'[[T73]](i), is $\bar a$ (`full_cut_target`), and the estimators return $\bar a$.'),
     ('I', 9, 'same',
      r'The supervisor sees only the prices $p_0, \dots, p_T$; the fundamental is unobserved.',
-     r'The record is the vector of $n$ returns. Its law is centered Gaussian with covariance the section of '
-     r'`observedReturnCovariance`: the variance $\sigma_F^2 > 0$ of fundamental news (written $\sigma_F$ in Lean) at lag $0$, minus the second '
-     r'difference of the autocovariance of the pricing error. The innovation variance lies in a band, '
-     r'$\sigma \in [\sigma_{Lo}, \sigma_{Hi}]$ with $0 < \sigma_{Lo} \le \sigma_{Hi}$.',
-     r'The same law of the record. The declaration cited in [[REG]] takes a band for $\sigma$ as a hypothesis; '
-     r'it enters the constants only, and the estimator does not take the band as an input. For an innovation variance of the form '
-     r'$\{\kappa_-(D)/D\}^2\xi$, `population_innovation_variance_band` proves the band '
-     r'$[(c/2)^2\xi, (c/t)^2\xi]$ for every $D \in [f, 1]$, and `price_rate_equilibrium_variance` composes the two: '
-     r'with $\sigma$ the equilibrium value, the band is derived, not assumed (for part~(iii), '
-     r'`price_record_exact_rate_equilibrium_variance`).'),
+     r'The record is the vector of $n$ returns (`returnRecord`): news about the fundamental, independent '
+     r'$N(0, \sigma_F^2)$ with $\sigma_F^2 > 0$ and independent of the flow shocks, plus the change of the pricing error. '
+     r'`errorRecord_law` proves that it is centered Gaussian with covariance the section of `observedReturnCovariance`: '
+     r'$\sigma_F^2$ at lag $0$, minus the second difference of the autocovariance of the pricing error.',
+     r'The same record. The earlier statement under the law of the record (`uniform_finite_population_price_rate`) takes a '
+     r'band for the innovation variance as a hypothesis; here the variance is the equilibrium value '
+     r'$\{\kappa_-(D)/D\}^2\sigma_\xi^2$, and its band is derived (`population_innovation_variance_band`, '
+     r'`price_rate_equilibrium_variance`).'),
     ('I', 10, 'same',
      r"The estimator of [[T73]](iv) built from the return-based $\hat\phi$: $\hat d_i$ for $1 \le i \le L'$, "
      r"$\hat c_u = -\sum_{i=u+1}^{L'} (i - u)\hat d_i$, the Yule--Walker equations of order $L$, and the largest "
@@ -128,7 +130,7 @@ ROWS = (
     ('I', 11, 'wider',
      r'With probability at least $1 - \beta$ and for $T \ge T_0$, '
      r'$\lvert\hat S^*_\theta - S^*_\theta\rvert \le C(\log T)^4 T^{-\gamma(\bar r + \mu)/2}$.',
-     r'`uniform_finite_population_price_rate`: there are $\rho \in (b, 1)$ and $J > 0$ such that, for all large $n$ '
+     r'`price_rate_on_equilibrium`: there are $\rho \in (b, 1)$ and $J > 0$ such that, for all large $n$ '
      r'and every population of rows 2--7, the probability that the estimator has no value or errs by more than '
      r'$J(\log n)^4 n^{-\gamma/2}$ is at most $\beta$. Here $\gamma = \log(f/b)/\log(1/b)$, and the target is '
      r'$1 - (1 - a/R)S_M(1)/S_M(R)$ (`priceCutBudget`).',
@@ -138,7 +140,7 @@ ROWS = (
     ('II', 12, 'same',
      r'$0 < \theta < 1$, and the population $M_0$ meets the hypotheses of [[T73]](iv) with positive margins '
      r'$\mu, \nu, \delta_1, \mathfrak{m} > 0$.',
-     r'`main_theorem_7_4_ii_harmonic_band`: $0 < \theta < 1$; and `InCutClassBand` '
+     r'`lower_bound_on_equilibrium`: $0 < \theta < 1$; and `InCutClassBand` '
      r'(`hcls`) with weight band $[W_{\min}, W_{\max}]$, strictly positive weights on $(0, b]$, and margins '
      r'$\delta_1, \nu, \kappa_p, m > 0$. `InCutClassBand` holds rows 2, 4, 5, 6 and 7 for $M_0$ and adds '
      r'$F(x; \theta) > 0$ for $x \in (z_0, 1]$, where $z_0 = D_\theta(M_0)$.',
@@ -165,7 +167,7 @@ ROWS = (
      r'groups is not restricted.',
      r'For every $T \ge T_0$ there is a finite support `Uset` containing `s0.image r0` with subsets `TP`, `TM` and '
      r'weights $w_P, w_M$ on `(0, b]` (zero outside `TP`, `TM`) matching `refPush s0 w0 r0` in total variation up to '
-     r'$C_{tv}/(\log T)^4$ (`main_theorem_7_4_ii_harmonic_band` via `band_pair_alternatives`). Both `(TP, wP)` and '
+     r'$C_{tv}/(\log T)^4$ (`lower_bound_on_equilibrium`, from `main_theorem_7_4_ii_harmonic_band` and `band_pair_alternatives`). Both `(TP, wP)` and '
      r'`(TM, wM)` satisfy `InCutClassBand` with the weight band $[W_{\min}, W_{\max}]$, margins halved, and the same pre-cut root $D$.',
      r'The alternatives are built by `shift_and_balance_measure` and `effective_pair_two_moment` on `(0, b]` with '
      r'strictly positive weights on their supports `TP` and `TM`, genuine total variation to `refPush s0 w0 r0` '
@@ -174,30 +176,29 @@ ROWS = (
      r'Every measurable estimator $\hat S$ computed from the pricing-error record $x_0, \dots, x_T$ or the price '
      r'record $p_0, \dots, p_T$ has $\max_\pm P_{M_\pm}(\lvert\hat S - S^*_\theta(M_\pm)\rvert \ge '
      r'c\,T^{-h(D_\theta)/2}(\log T)^{-5}) \ge 1/12$, where $D_\theta = D_\theta(M_0)$.',
-     r'For every measurable function of the record in $\mathbb{R}^{T+1}$, the larger of the two probabilities of an '
-     r"error of at least $c' T^{-h(z_0)/2}/(\log T)^5$ is at least $1/12$, with $c' > 0$. The same holds for every "
-     r'measurable function of any measurable observation of the pair formed by the pricing-error record and an '
-     r'independent variable with any law.',
-     r'The price record $p_t = F_t + x_t$ is one such observation. Estimators are measurable in both statements. '
-     r'Lean quantifies over every common innovation variance '
-     r'$\sigma > 0$; the model gives the two populations a common one because they share the pre-cut root.'),
-    ('III', 18, 'other',
+     r'Take any two equilibrium processes driven by the two populations, with the same shock variance, and in each economy a '
+     r'variable independent of the flow shocks whose law is the same in both. For every measurable function of the '
+     r'pricing-error record of $T + 1$ dates and this variable, the larger of the two probabilities of an '
+     r"error of at least $c' T^{-h(z_0)/2}/(\log T)^5$ is at least $1/12$, with $c' > 0$.",
+     r'With a constant variable this is the pricing-error record; with the path of the fundamental, $p_t = F_t + x_t$ is such '
+     r'a function. That the fundamental is independent of the flow shocks and has the same law in both economies is the '
+     r'model. Estimators are measurable in both statements. Lean is wider: the variable may have any law.'),
+    ('III', 18, 'same',
      r'An estimator computed from either record, using $\theta$, $\beta$, the dealer primitives and the class bounds '
      r'$\mu$, $\nu$, $\delta_1$, $W_{\min}$, $\bar W$, $\mathfrak{m}$ and $\bar r$, has '
      r'$\lvert\hat S^*_\theta - S^*_\theta\rvert \le C(\log T)^5 T^{-h(D_\theta)/2}$ with probability at least '
      r'$1 - \beta$ for $T \ge T_0$.',
-     r'`error_record_exact_rate_harmonic` (pricing-error record, any $\sigma > 0$) and '
-     r'`price_record_exact_rate_harmonic` (price record, $\sigma$ in a band as in row 9, $\sigma_F > 0$): there '
-     r'are coefficients and $J > 0$, fixed before $n$ and the population, such that for all large $n$ and every '
+     r'`error_record_two_stage_on_equilibrium` and `price_record_two_stage_on_equilibrium`: there are coefficients, a window '
+     r'constant $C_\tau > 0$ and $J > 0$, fixed before $n$ and the population, such that for all large $n$ and every '
      r'population of rows 2--7 the probability that the estimator has no value or errs by more than '
      r'$J(\log n)^5 n^{-h(R)/2}$ is at most $\beta$.',
-     r'The printed claim is that some estimator attains the bound, and Lean proves it with a different estimator: '
-     r'one search on a grid of $n$ cells (`adaptiveCutFromErrors`, `adaptivePriceCutFromReturns`), not the '
-     r"two-stage estimator constructed in [[SEC]]. The paper's construction is not formalized, and the Lean table of "
-     r'coefficients is chosen non-constructively (an existence statement of Lemma~B). For the price record the '
-     r'first-named Lean statement lets the table depend also on the band for $\sigma$; in the composed statement '
-     r'`price_record_exact_rate_equilibrium_variance` the band is derived from the dealer primitives (row 9), so the '
-     r'table depends on them alone.'),
+     r'The estimator is the one constructed in [[SEC]] (`twoStageCut`): the pilot root, the window of half-width '
+     r'$C_\tau(\log n)^4n^{-\gamma/2}$ tested for inclusion in the search interval, a grid of mesh at most $1/n$, linear '
+     r"interpolation (`gridInterp_cell`), the largest root on the window, and the output $1 - \theta\hat S_M(1)Q(\hat D_\theta)$. "
+     r'The division by $\hat\kappa^*$ cancels, and Lean leaves it out. The coefficients come from Lemma~B, which proves that '
+     r'they exist, in Lean and on paper. Lean returns no value where the paper uses a fallback and counts that event as an '
+     r'error. The earlier statements with a one-stage estimator (`error_record_exact_rate_harmonic`, '
+     r'`price_record_exact_rate_harmonic`) are kept.'),
     ('III', 19, 'same',
      r'$\gamma(z) < h(z)$ for every $z \in (\bar r, 1)$.',
      r'`slitHarmonicMeasure_gt_gamma`: $\log(z/b)/\log(1/b) < h(z)$ for $z \in (b, 1)$ and $0 < b < 1$.',
@@ -220,16 +221,10 @@ ROWS = (
 
 NOT_COVERED = (
     r'Populations that are not finitely supported (row 2); the paper does not claim part~(ii) for them.',
-    r'The two-stage estimator of [[SEC]] (row 18).',
     r'Two steps of the proof in [[SEC]] that the Lean proof does not use: the duality equality [[EQ]] and Lemma~B '
     r'at non-real points.',
     r"Kakutani's theorem (row 20).",
-    r'The step from the model to the law of the record (row 3): Lean proves the pathwise reduced form of [[T54]](i); '
-    r'the step from the recursion to the stationary Gaussian law of the record is argued on paper; so is the fact, '
-    r'used for the price record in part~(ii), that the fundamental path is independent of the pricing-error record '
-    r'and has the same law under both alternatives (row 17; Lean proves the bound for any independent variable '
-    r'whose law is the same under both).',
-    r'The target at $\theta = 0$ (row 8).',
+    r'The numerical implementation of the estimators (row 10), which is tested, not formalized.',
     r'The match itself. It was made by reading the printed statement and the Lean statements side by side. Lean '
     r'checks each Lean statement, not this table. The correspondence note archived with the Lean files is generated '
     r'from this table; it is a copy, not a second check.',
@@ -274,18 +269,18 @@ def _md(text):
 def summary_tex():
     c = counts()
     w = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten',
-         11: 'eleven', 12: 'twelve', 13: 'thirteen', 21: 'twenty-one'}
+         11: 'eleven', 12: 'twelve', 13: 'thirteen', 14: 'fourteen', 21: 'twenty-one'}
+    assert c['reading'] == c['other'] == 0 and c['narrower'] == 1
     return (r'Each of the %s printed items has a Lean counterpart. %s agree as stated. In %s the Lean statement is '
-            r'wider: it assumes less or proves more. In %s it is narrower: it assumes more or covers less. In %s Lean '
-            r'proves the printed claim with a different estimator. A row counts as agreeing when the Lean statement adds '
-            r'only a hypothesis that the model implies (row 13).'
-            % (w[len(ROWS)], w[c['same']].capitalize(), w[c['wider']], w[c['narrower']], w[c['other']]))
+            r'wider: it assumes less or proves more. In one, row~2, it is narrower: it covers populations with finitely many '
+            r'groups only. A row counts as agreeing when the Lean statement adds only a hypothesis that the model implies '
+            r'(row 13).' % (w[len(ROWS)], w[c['same']].capitalize(), w[c['wider']]))
 
 
 def tex_section():
     """The section of the Technical Appendix (placed before its reference list)."""
     names = audited_names()
-    assert len(names) == 36, len(names)
+    assert len(names) == 46, len(names)
     rows = []
     for prefix, title in GROUPS:
         rows.append(r'\multicolumn{4}{l}{\emph{' + _tex(title) + r'}}\\')
@@ -301,32 +296,25 @@ def tex_section():
         '',
         r'\noindent Main Theorem~\ref{M-n:exactrate} and its proof were first drafted with an AI tool. This section '
         r'records an audit, made on 4~December 2026 and extended on 5 and 6~December 2026, of the Lean~4 declarations that Table~\ref{tab:claims_full} cites '
-        r'for that theorem. Rows 12--17 of Table~\ref{tab:thm74audit} were matched again after those dates, against '
-        r'the present Lean statement of part~(ii) (' + _tt('main_theorem_7_4_ii_harmonic_band') + r'), which was '
-        r'added later. The audit was run with an AI tool; it is not independent review. It has two parts.',
+        r'for that theorem. On 12~December 2026 every row of Table~\ref{tab:thm74audit} was matched again, against '
+        r'statements added on that date, which start from the equilibrium process and use the two-stage estimator of the paper '
+        r'(\nolinkurl{PublicationRevision82.lean} to \nolinkurl{PublicationRevision84.lean}). The audit was run with an AI tool; it is not independent review. It has two parts.',
         '',
         r'\paragraph{Axioms.} The file \nolinkurl{PublicationRevisionTheorem74Audit.lean} names the ' + str(len(names)) + r' declarations of '
         r'that row and prints the axioms each one depends on, through everything it uses. Each depends only on '
         r'\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and none uses \texttt{sorry}. The file '
         r'does not compile if a name is missing or if any declaration depends on another axiom. It is compiled with '
-        r'the other revision files. Table~\ref{tab:thm74audit} also cites seven supporting theorems and two estimators '
-        r'that are not in that row (the other names it cites are definitions that the statements of the row use, and '
-        r'their axioms are printed with those statements): ' + _tt('dealer_impact_rationalization') + r', ' + _tt('full_cut_budget') + r', ' + _tt('population_innovation_variance_band') + r' and '
-        r'' + _tt('search_floor_exponent_mono') + r' (theorems); ' + _tt('shift_and_balance_measure') + r', '
-        + _tt('effective_pair_two_moment') + r' and ' + _tt('band_pair_alternatives') + r' (theorems, cited in row 16); '
-        r'and the estimators ' + _tt('adaptiveCutFromErrors') + r' and '
-        r'' + _tt('adaptivePriceCutFromReturns') + r' (definitions). A separate run of \texttt{\#print axioms} on 5~December 2026 '
-        r'found that each of the first four theorems and each estimator depends only on the same three axioms; its '
-        r'output is archived beside the audit file. The three theorems of row 16 are used in the proof of '
-        + _tt('main_theorem_7_4_ii_band') + r', from which ' + _tt('main_theorem_7_4_ii_harmonic_band') + r' follows, '
-        r'so the axiom lists of those two declarations cover them; \nolinkurl{PublicationRevision80Axioms.lean} also '
-        r'prints their axioms one by one.',
+        r'the other revision files. Table~\ref{tab:thm74audit} also cites seven supporting theorems that are not in that '
+        r'row: ' + ', '.join(_tt(x) for x in ('dealer_impact_rationalization', 'population_innovation_variance_band',
+                                               'search_floor_exponent_mono', 'gridInterp_cell', 'shift_and_balance_measure',
+                                               'effective_pair_two_moment')) + r' and ' + _tt('band_pair_alternatives')
+        + r'; a check of every theorem of the revision modules covers their axioms '
+        r'(\nolinkurl{PublicationRevisionClosureAudit.lean}; one by one in the files \nolinkurl{PublicationRevision80Axioms.lean} '
+        r'and \nolinkurl{PublicationRevision83Axioms.lean} for the last four). The other names the table cites are definitions '
+        r'that the statements use.',
         '',
         r'\paragraph{Hypotheses.} Table~\ref{tab:thm74audit} matches each hypothesis and each conclusion of the printed '
         r'statement to the Lean hypothesis or conclusion that stands for it. The Lean statements are: ' + stmts + '. '
-        r'For (i) and for the price record of (iii), ' + _tt('price_rate_equilibrium_variance') + r' and '
-        + _tt('price_record_exact_rate_equilibrium_variance') + r' compose these with the derivation of the band '
-        r'for $\sigma$ (row 9). '
         r'In the Lean column, $b$ is $\bar r$, $n$ is the record length, $R$ and $z_0$ are post-cut roots, and $f$ is '
         r'the floor of the search interval. ' + summary_tex(),
         '',
@@ -368,13 +356,13 @@ def note_text(receipt):
     return '\n'.join([
         '# Theorem 7.4 audit: correspondence note',
         '',
-        'File: `PublicationRevisionTheorem74Audit.lean`. It states and proves no theorem. It names the 36 Lean',
+        'File: `PublicationRevisionTheorem74Audit.lean`. It states and proves no theorem. It names the 46 Lean',
         'declarations that the claims register (Technical Appendix, %s, row of Theorem 7.4) cites, prints the' % _number('REG'),
         'axioms each one depends on, and fails to compile if a name is missing or if any of them depends on an axiom',
         'other than `propext`, `Classical.choice` and `Quot.sound`. The audit was made on 4 December 2026 with an AI',
-        'tool and extended on 5 and 6 December 2026. Rows 12–17 were matched again after those dates, against the',
-        'present Lean statement of part (ii), `main_theorem_7_4_ii_harmonic_band`, which was added later. It is not',
-        'independent review.',
+        'tool and extended on 5 and 6 December 2026. On 12 December 2026 every row was matched again, against statements',
+        'added on that date, which start from the equilibrium process and use the two-stage estimator of the paper. It is',
+        'not independent review.',
         '',
         'This note is generated by `ceiling_suite/papers/paper1_jedc_short/thm74_audit_1204.py`; the same table is',
         'printed in the Technical Appendix (section "Audit of the Lean statements of Main Theorem 7.4").',
@@ -395,10 +383,10 @@ def note_text(receipt):
         '| --- | --- | --- |',
         stmts,
         '',
-        'The Lean statements are in `PublicationRevision80.lean` (part (ii)), `PublicationRevision50.lean` (part (iii)) and `PublicationRevision34.lean`',
-        '(part (i)); `PublicationRevision50_CORRESPONDENCE.md` quotes the wording of the paper at Revision 50, which is',
-        'superseded. The printed statement is Theorem 7.4 of the main text, which keeps the',
-        'setting of Theorem 7.3(iv).',
+        'The four statements are in `PublicationRevision84.lean`. They rest on the laws of the records',
+        '(`PublicationRevision82.lean`), the two-stage estimator (`PublicationRevision83.lean`), the price rate',
+        '(`PublicationRevision34.lean`, `PublicationRevision79.lean`) and the lower bound (`PublicationRevision80.lean`).',
+        'The printed statement is Theorem 7.4 of the main text, which keeps the setting of Theorem 7.3(iv).',
         '',
         '## 3. Hypothesis table',
         '',

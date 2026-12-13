@@ -2715,3 +2715,17 @@ Rows F01 to F28 of validation/paper1/revision_plan_1212/CHANGE_REGISTER.csv.
 - Checked: the seven PDFs rebuilt in a second checkout have the same text in both extraction modes (compare_builds_1212.json), and all seven
   also rebuild from the unpacked archive alone. Two inputs that the first archive lacked were found that way and added.
 
+## Fifth pass of 12 December 2026: two steps of Main Theorem 7.4 moved from paper to Lean
+
+- `PublicationRevision82.lean` (27 theorems): the law of the pricing-error record and of the price record is derived from the three equilibrium
+  equations on the whole time line. Every solution with bounded second moments is the causal filter of the shocks; such a solution exists.
+- `PublicationRevision83.lean` (24): the two-stage estimator of Section S17 (pilot root, window, grid, linear interpolation, largest root) and
+  its rate for both records, with the full cut included.
+- `PublicationRevision84.lean` (10): the three parts of Theorem 7.4 on records of the equilibrium process.
+- `PublicationRevision85.lean` (8): the same step for the fixed-impact recursion; Theorems 6.2 and 7.3(iv) on records of the process.
+- Closure audit: 2,168 theorems over Revisions 35-85, no nonstandard axiom. Theorem 7.4 audit: 46 declarations; of 21 rows 14 agree,
+  in 6 Lean is wider, in 1 (finitely many groups) narrower. Before: 13, 4, 3 and 1 with another estimator.
+- The printed proof of part (iii) now states its tuning as Lean checks it: one event for both stages and the noise level
+  C (log T)^theta T^(-1/2). The rate is unchanged. This text is on the list of material the authors still have to check.
+- Still on paper only: populations that are not finitely supported, and the other steps in the claims registers.
+- Text pass: `lean17_1212.py`, after `plan16_1212.py`.

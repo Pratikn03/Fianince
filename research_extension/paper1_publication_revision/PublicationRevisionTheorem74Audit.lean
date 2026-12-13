@@ -12,11 +12,12 @@ import PublicationRevision46
 import PublicationRevision50
 import PublicationRevision79
 import PublicationRevision80
+import PublicationRevision84
 
 /-!
 # Paper 1: audit of the Lean declarations cited for main Theorem 7.4 (`n:exactrate`)
 
-The claims register of the paper (Technical Appendix, Table `tab:claims_full`, row of Theorem 7.4) cites 36 Lean
+The claims register of the paper (Technical Appendix, Table `tab:claims_full`, row of Theorem 7.4) cites 46 Lean
 declarations. This file prints the foundations each one depends on and fails to compile if any of them depends on
 anything other than `propext`, `Classical.choice` and `Quot.sound`. A name in the list that does not resolve to a
 declaration is a compile error, so the list cannot drift from the files.
@@ -63,6 +64,16 @@ No theorem is stated or proved here. The correspondence between these statements
 #print axioms Paper1Revision80.main_theorem_7_4_ii_band_unconditional
 #print axioms Paper1Revision80.main_theorem_7_4_ii_harmonic_band
 #print axioms Paper1Revision80.main_theorem_7_4_ii_band_example
+#print axioms Paper1Revision83.full_cut_target
+#print axioms Paper1Revision83.error_record_two_stage_rate
+#print axioms Paper1Revision83.price_record_two_stage_rate
+#print axioms Paper1Revision84.dealer_condition
+#print axioms Paper1Revision84.errorRecord_law
+#print axioms Paper1Revision84.equilibrium_process_exists
+#print axioms Paper1Revision84.price_rate_on_equilibrium
+#print axioms Paper1Revision84.lower_bound_on_equilibrium
+#print axioms Paper1Revision84.error_record_two_stage_on_equilibrium
+#print axioms Paper1Revision84.price_record_two_stage_on_equilibrium
 
 open Lean Elab Command in
 #eval show CommandElabM Unit from do
@@ -102,13 +113,23 @@ open Lean Elab Command in
     ``Paper1Revision80.main_theorem_7_4_ii_band,
     ``Paper1Revision80.main_theorem_7_4_ii_band_unconditional,
     ``Paper1Revision80.main_theorem_7_4_ii_harmonic_band,
-    ``Paper1Revision80.main_theorem_7_4_ii_band_example]
+    ``Paper1Revision80.main_theorem_7_4_ii_band_example,
+    ``Paper1Revision83.full_cut_target,
+    ``Paper1Revision83.error_record_two_stage_rate,
+    ``Paper1Revision83.price_record_two_stage_rate,
+    ``Paper1Revision84.dealer_condition,
+    ``Paper1Revision84.errorRecord_law,
+    ``Paper1Revision84.equilibrium_process_exists,
+    ``Paper1Revision84.price_rate_on_equilibrium,
+    ``Paper1Revision84.lower_bound_on_equilibrium,
+    ``Paper1Revision84.error_record_two_stage_on_equilibrium,
+    ``Paper1Revision84.price_record_two_stage_on_equilibrium]
   let mut bad : Array String := #[]
   for c in targets do
     let axs ← liftCoreM (Lean.collectAxioms c)
     for a in axs do
       if !([`propext, `Classical.choice, `Quot.sound].contains a) then
         bad := bad.push s!"{c}: {a}"
-  if !bad.isEmpty || targets.length != 36 then
+  if !bad.isEmpty || targets.length != 46 then
     throwError s!"Theorem 7.4 audit failed: {targets.length} declarations, nonstandard {bad}"
   logInfo s!"Theorem 7.4 declarations audited: {targets.length}; nonstandard axioms: {bad}"

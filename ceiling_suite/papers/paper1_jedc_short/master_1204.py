@@ -201,9 +201,9 @@ def fix3_audit(main, supp, tech):
     the section with the hypothesis table."""
     who = 'fix3'
     c = thm74_audit_1204.counts()
-    assert (len(thm74_audit_1204.ROWS), c['same'], c['wider']) == (21, 13, 4), c
-    assert c['narrower'] + c['reading'] + c['other'] == 4, c
-    assert len(thm74_audit_1204.audited_names()) == 36
+    assert (len(thm74_audit_1204.ROWS), c['same'], c['wider']) == (21, 14, 6), c
+    assert c['narrower'] + c['reading'] + c['other'] == 1, c
+    assert len(thm74_audit_1204.audited_names()) == 46
     main = _sub(main, "\n\n" + OLD_NOTE_74, "", 1, who)
     anchor = (r"The constants in~(i) and~(iii) depend on $\theta$ and the bounds and primitives listed in "
               r"Theorem~\ref{n:eqcut}(iv). The constants in~(ii) may also depend on $M_0$." + "\n" + r"\end{theorem}")

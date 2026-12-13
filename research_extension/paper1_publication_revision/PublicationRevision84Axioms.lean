@@ -1,0 +1,12 @@
+import PublicationRevision84
+
+#print axioms Paper1Revision84.causalInverse_step
+#print axioms Paper1Revision84.record_bound
+#print axioms Paper1Revision84.errorRecord_aemeasurable
+#print axioms Paper1Revision84.errorRecord_law
+#print axioms Paper1Revision84.dealer_condition
+#print axioms Paper1Revision84.price_rate_on_equilibrium
+#print axioms Paper1Revision84.error_record_two_stage_on_equilibrium
+#print axioms Paper1Revision84.price_record_two_stage_on_equilibrium
+#print axioms Paper1Revision84.lower_bound_on_equilibrium
+#print axioms Paper1Revision84.equilibrium_process_exists

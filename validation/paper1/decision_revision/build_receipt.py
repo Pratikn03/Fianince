@@ -33,9 +33,9 @@ def generate():
     assert pages['JEDC_main_and_supplement'] == pages['JEDC_main'] + pages['JEDC_online_supplement']
     assert pdfs['pdf_delivered/Paper1_JEDC_anonymous_submission.pdf']['author'] == ''
     src = [SHORT / ('Paper1_'+name+suffix+'.tex') for name in names[:3] for suffix in ('', '_anon')]
-    src.extend([SHORT / 'Paper1_Lean_Statements.tex', SHORT / 'build_short.py', SHORT / 'decision_revision.py', SHORT / 'round15_1212.py', SHORT / 'plan16_1212.py',
+    src.extend([SHORT / 'Paper1_Lean_Statements.tex', SHORT / 'build_short.py', SHORT / 'decision_revision.py', SHORT / 'round15_1212.py', SHORT / 'plan16_1212.py', SHORT / 'lean17_1212.py',
                 ROOT / 'research_extension/paper1_publication_revision/Paper1Decision.lean',
-                ROOT / 'research_extension/paper1_publication_revision/PublicationRevision81.lean',
+                *(ROOT / f'research_extension/paper1_publication_revision/PublicationRevision{n}.lean' for n in range(81, 86)),
                 SHORT / 'author_signoff.py', SHORT / 'literature_plan16_1212.json',
                 *(HERE / x for x in ('purchase.py', 'purchase.json', 'same_history.py', 'same_history.json', 'targets_and_roots.py',
                                      'targets_and_roots.json', 'deferral.py', 'deferral.json', 'deferral_draws.csv', 'deferral_designs.py',

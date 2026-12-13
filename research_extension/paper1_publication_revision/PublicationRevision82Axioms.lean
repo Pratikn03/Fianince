@@ -1,0 +1,29 @@
+import PublicationRevision82
+
+#print axioms Paper1Revision82.bounded_homogeneous_zero
+#print axioms Paper1Revision82.filter_term_bound
+#print axioms Paper1Revision82.filter_summable
+#print axioms Paper1Revision82.filter_bounded
+#print axioms Paper1Revision82.filter_solves_ar
+#print axioms Paper1Revision82.bounded_ar_unique
+#print axioms Paper1Revision82.bounded_flow_unique
+#print axioms Paper1Revision82.price_next
+#print axioms Paper1Revision82.EqPath.reduced
+#print axioms Paper1Revision82.feedback_taps
+#print axioms Paper1Revision82.EqPath.eq_filter
+#print axioms Paper1Revision82.eqPath_exists
+#print axioms Paper1Revision82.toLp_norm_le
+#print axioms Paper1Revision82.StationaryPath.toEqPath
+#print axioms Paper1Revision82.innovationCovariance_scale
+#print axioms Paper1Revision82.StationaryPath.eq_filter
+#print axioms Paper1Revision82.stationaryPath_exists
+#print axioms Paper1Revision82.shock_memLp
+#print axioms Paper1Revision82.shock_norm
+#print axioms Paper1Revision82.lp_shock_law
+#print axioms Paper1Revision82.lp_shock_indep
+#print axioms Paper1Revision82.StationaryPath.error_record_law
+#print axioms Paper1Revision82.filter_factor
+#print axioms Paper1Revision82.StationaryPath.indep_of_shocks
+#print axioms Paper1Revision82.StationaryPath.record_pair_law
+#print axioms Paper1Revision82.StationaryPath.price_record_law
+#print axioms Paper1Revision82.stableTaps_of_class
