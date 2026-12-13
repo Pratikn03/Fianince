@@ -64,3 +64,8 @@ The strict convexity of Theorem S8.1 is not used there; part 4 uses the convexit
 Witness: `example_pairs`, the example printed after the proposition: `(0.20, 3)` is compatible, `(0.20, 1.1)` is a candidate and is not.
 
 Not here: parts (i) and (ii) (Revision 95d), the simulations and numerical values of the remarks.
+
+## Part 5, 13 December 2026: the corrected text
+
+The text now lets a candidate have a carry share of zero and says that equality is a fold of `F(.;1)`. `PublicationRevision95g5.lean` proves every
+clause of part (iii) with that definition (`corrected_iii_reduction` to `corrected_iii_bound`, `corrected_zero_max`), without exception.

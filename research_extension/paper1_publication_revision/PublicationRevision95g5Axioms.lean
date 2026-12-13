@@ -1,0 +1,13 @@
+import PublicationRevision95g5
+
+#print axioms Paper1Revision95G.isCandidate_iff
+#print axioms Paper1Revision95G.corrected_iii_reduction
+#print axioms Paper1Revision95G.corrected_iii_candidate
+#print axioms Paper1Revision95G.corrected_iii_compatible
+#print axioms Paper1Revision95G.corrected_iii_fold
+#print axioms Paper1Revision95G.corrected_iii_upwards
+#print axioms Paper1Revision95G.corrected_iii_increasing
+#print axioms Paper1Revision95G.corrected_true_pair
+#print axioms Paper1Revision95G.corrected_iii_bound
+#print axioms Paper1Revision95G.corrected_zero_max
+#print axioms Paper1Revision95G.corrected_zero_carry_example

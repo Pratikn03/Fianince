@@ -146,6 +146,7 @@ import PublicationRevision95f9
 import PublicationRevision95g2
 import PublicationRevision95g3
 import PublicationRevision95g4
+import PublicationRevision95g5
 import PublicationRevision95h12
 import PublicationRevision95h13
 import PublicationRevision95h9
@@ -858,6 +859,15 @@ def citedInLedger : List Name := [
   `Paper1Revision95G.appendix_T21_1_iii_reduction,
   `Paper1Revision95G.appendix_T21_1_iii_upwards,
   `Paper1Revision95G.compatible_exists_iff,
+  `Paper1Revision95G.corrected_iii_bound,
+  `Paper1Revision95G.corrected_iii_candidate,
+  `Paper1Revision95G.corrected_iii_compatible,
+  `Paper1Revision95G.corrected_iii_fold,
+  `Paper1Revision95G.corrected_iii_increasing,
+  `Paper1Revision95G.corrected_iii_reduction,
+  `Paper1Revision95G.corrected_iii_upwards,
+  `Paper1Revision95G.corrected_true_pair,
+  `Paper1Revision95G.corrected_zero_max,
   `Paper1Revision95G.example_pairs,
   `Paper1Revision95G.fold_counterexample,
   `Paper1Revision95G.fold_in_class,
