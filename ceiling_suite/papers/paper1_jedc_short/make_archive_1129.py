@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 INCLUDE = (
-    'LICENSE', 'CITATION.cff',
+    'LICENSE', 'CITATION.cff', 'docs/submission_package/JEDC/author_confirmation_reported.json',
     'pdf_delivered/Paper1_JEDC_main.pdf', 'pdf_delivered/Paper1_JEDC_online_supplement.pdf', 'pdf_delivered/Paper1_Technical_Appendix.pdf',
     'pdf_delivered/Paper1_JEDC_main_and_supplement.pdf', 'pdf_delivered/Paper1_SSRN.pdf', 'pdf_delivered/Paper1_Lean_Statements.pdf',
     'ceiling_suite/papers/paper1_jedc_short', 'ceiling_suite/papers/paper1_note', 'ceiling_suite/papers/paper1_core',
