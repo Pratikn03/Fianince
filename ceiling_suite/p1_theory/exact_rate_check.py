@@ -88,7 +88,12 @@ def realization():
 def acov(y, L):
     n = len(y)
     f = np.fft.rfft(y, 2 * n)
-    return np.fft.irfft(f * np.conj(f))[:L + 1] / n
+    power = f * np.conj(f)
+    # Release the transform before the inverse FFT allocates its work arrays.
+    # This is algebraically identical but lets the 32-million-record check run
+    # in the memory-constrained reproduction environment.
+    del f
+    return np.fft.irfft(power)[:L + 1] / n
 
 
 
@@ -244,7 +249,7 @@ def main():
         best = None
         for init in (np.r_[0.3, np.zeros(L - 1), np.log(0.05)], np.r_[0.15, 0.1, np.zeros(L - 2), np.log(0.04)]):
             r = minimize(nll, init, method='L-BFGS-B', options=dict(maxiter=5000))
-            best = r if best is None or r.fun < best.fun else best
+            best = r if best is None or r.fun < best.fun else r
         return best.x[:L]
 
     rng = np.random.default_rng(20261129)
