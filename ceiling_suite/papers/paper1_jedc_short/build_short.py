@@ -589,6 +589,9 @@ def main():
     import true1213  # corrections from the comparison with Lean (13 December 2026)
     for stem in (MAIN, SUPP, TECH):
         true1213.apply(stem)
+    import submission_revision_1214  # submission-scope pass (14 December 2026)
+    for stem in (MAIN, SUPP, TECH):
+        submission_revision_1214.apply(stem)
     plan16_1212.approvals((MAIN,))
     print(f'supplement: {n} references to the main text rewritten; {len(dropped)} uncited references dropped')
     companion_aux()
@@ -684,8 +687,10 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
         lean17_1212.apply(stem + '_anon')
     for stem in (MAIN, SUPP, TECH):
         true1213.apply(stem + '_anon')
+    for stem in (MAIN, SUPP, TECH):
+        submission_revision_1214.apply(stem + '_anon')
     plan16_1212.approvals((MAIN + '_anon',))
-    for _ in range(2):
+    for _ in range(3):
         pdflatex(MAIN + '_anon')
         pdflatex(SUPP + '_anon')
         pdflatex(TECH + '_anon')

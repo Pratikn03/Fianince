@@ -3,9 +3,9 @@
 Run from the repository root:
     python ceiling_suite/papers/paper1_jedc_short/build_submission_revision.py
 
-The historical build remains intact.  This entry point composes its final
-true1213 pass with submission_revision_1214 for named and anonymous documents,
-and supplies a Tectonic fallback when pdflatex is unavailable.
+`build_short.py` now applies `submission_revision_1214` directly after
+`true1213` for named and anonymous documents; this entry point supplies a
+Tectonic fallback when pdflatex is unavailable.
 """
 from pathlib import Path
 import shutil
@@ -16,8 +16,6 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import build_short  # noqa: E402
-import submission_revision_1214  # noqa: E402
-import true1213  # noqa: E402
 
 
 def compile_tex(cwd, filename):
@@ -52,14 +50,6 @@ def revised_companion_aux():
         return
     for _ in range(2):
         compile_tex(note, 'paper1b_companion.tex')
-
-
-_original_apply = true1213.apply
-
-
-def apply_true1213_then_submission(stem):
-    _original_apply(stem)
-    submission_revision_1214.apply(stem)
 
 
 _original_join = build_short.join_review_pdfs
@@ -117,9 +107,9 @@ def ensure_tectonic_test_compatibility():
 build_short.pdflatex = revised_pdflatex
 build_short.companion_aux = revised_companion_aux
 build_short.join_review_pdfs = join_with_tectonic_compatibility
-true1213.apply = apply_true1213_then_submission
 
 
 if __name__ == '__main__':
-    ensure_tectonic_test_compatibility()
+    if not shutil.which('pdflatex'):
+        ensure_tectonic_test_compatibility()
     build_short.main()
