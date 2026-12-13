@@ -36,7 +36,7 @@ def generate():
     src.extend([SHORT / 'Paper1_Lean_Statements.tex', SHORT / 'build_short.py', SHORT / 'decision_revision.py', SHORT / 'round15_1212.py', SHORT / 'plan16_1212.py', SHORT / 'lean17_1212.py',
                 ROOT / 'research_extension/paper1_publication_revision/Paper1Decision.lean',
                 *(ROOT / f'research_extension/paper1_publication_revision/PublicationRevision{n}.lean' for n in range(81, 86)),
-                SHORT / 'author_signoff.py', SHORT / 'literature_plan16_1212.json',
+                SHORT / 'author_signoff.py', ROOT / 'docs/submission_package/JEDC/author_confirmation_reported.json', SHORT / 'literature_plan16_1212.json',
                 *(HERE / x for x in ('purchase.py', 'purchase.json', 'same_history.py', 'same_history.json', 'targets_and_roots.py',
                                      'targets_and_roots.json', 'deferral.py', 'deferral.json', 'deferral_draws.csv', 'deferral_designs.py',
                                      'deferral_designs.json', 'deferral_designs.csv', 'check_print.py', 'test_corruption.py')),

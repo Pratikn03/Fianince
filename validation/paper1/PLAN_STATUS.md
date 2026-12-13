@@ -18,7 +18,7 @@ named in the row is missing. Work was done with AI tools; none of it is independ
 | 10 Tests | PARTIAL | 112 existing tests and the new checks run; recorded scientific failures kept (T5.1, T11.3) | Property-test folder and CI tiers of the plan |
 | 11 Human review | BLOCKED_EXTERNAL | A co-author's review of the 226-page version was worked through | Any review by a person outside the author list |
 | 12 Manuscript | PARTIAL | Section-by-section fixes; main text 34 pages, with the market evidence in the supplement | The plan's five-figure set |
-| 13 Authorship, journal | REQUIRES_AUTHOR_APPROVAL | `docs/submission_package/JEDC/` (register, highlights, letter draft) | Each author's approval; the journal's guide (the page refuses automated access); AI tool versions |
+| 13 Authorship, journal | PARTIAL | `docs/submission_package/JEDC/` (register, highlights, letter draft); the first author reported on 12 December 2026 that all three authors read, reviewed and approved the text | Individual approval records (optional); the journal's guide (the page refuses automated access); AI tool versions |
 | 14 Release | NOT_STARTED | | Waits for phase 13 |
 | 15 Referees | NOT_APPLICABLE | | Only after an editorial decision |
 

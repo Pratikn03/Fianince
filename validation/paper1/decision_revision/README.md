@@ -24,7 +24,7 @@ Base revision [c80d10a](https://github.com/Pratikn03/Fianince/commit/c80d10a9fc2
 | 9. Literature | Added a theorem-level comparison to the main text and separated the two parts of Supplement Table S2. | The prior comparison file covers 18 partial reads and three abstracts. Priority is unresolved. |
 | 10. Writing | Revised title, abstract, introduction, decision section, qualifications, conclusion, highlights and draft letter. | The authors should decide whether the breadth of extensions warrants a shorter paper. |
 | 11. Reproduction | Rebuilt all seven PDFs locally from the tracked source snapshot and the new final pass. Regenerated the claim register, checksums and build receipt. | A clean full upstream generation and CI run remain separate checks. |
-| 12. Referee review | The leading objections and residual risks are listed below. | Each author must check the final version and declare their own approval. No external review or submission is implied. |
+| 12. Referee review | The leading objections and residual risks are listed below. | The first author reported on 12 December 2026 that all three authors read, reviewed and approved the text (`docs/submission_package/JEDC/`); there are no individual records. No external review or submission is implied. |
 
 ## What the new theorem establishes
 

@@ -1,20 +1,29 @@
 # Author approval register (Paper 1)
 
-Filled in by each author for themself. An entry made by anyone else, or by an AI tool, is not an approval.
-The paper prints "Each author's approval of the final version is to be recorded before submission" until every row
-of the first table is complete.
+Two kinds of evidence are kept apart.
 
-Approvals are recorded with `ceiling_suite/papers/paper1_jedc_short/author_signoff.py` (see the README of this folder), which writes
-`approvals.json`. The approval covers the text of the main paper, the supplement and the appendix; any change of the text makes it out of date.
+## Author-reported confirmation (current)
 
-Status on 12 December 2026: no author has recorded an approval of the current version. The first author asked that day for an automatic
-sign-off in all three names. It was not entered, because an approval and the statement "read in full" can only come from the author named.
+On 12 December 2026 the first author, Pratik Niroula, reported in writing that all three authors have personally read, reviewed and approved
+the manuscript, the Online Supplement and the Technical Appendix, confirm their contributions, acknowledge the use of AI tools, accept
+responsibility for the research and approve submission to the Journal of Economic Dynamics and Control. The words of the report are in
+[author_confirmation_reported.json](author_confirmation_reported.json), with the version it applies to. The paper's approval sentence and
+AI declaration rest on this report.
+
+The report is the first author's statement for all three. It does not give the date on which each author read or approved the text or the
+items each author checked, and it is not a signature. If the text changes, the report no longer applies and the paper prints the open wording again.
+
+## Individual approval records (none so far)
+
+Filled in by each author for themself with `ceiling_suite/papers/paper1_jedc_short/author_signoff.py` (see the README of this folder), which
+writes `approvals.json`. An entry made by anyone else, or by an AI tool, is not an approval. Earlier on 12 December 2026 an automatic sign-off
+in all three names was requested; it was not entered, and the report above does not replace it.
 
 ## Checks that the contribution statement credits
 
 The paper credits Prashant Niroula and Sujan Khatiwada with validation of proofs, Lean formalizations and empirical
-calculations. Each check below is recorded by the person who did it. A role with no completed check should come out of
-the statement.
+calculations. The first author's report confirms these contributions. A log of the single checks is optional; each row is filled in by the
+person who did the check. No row has been filled in.
 
 | Author | Item (theorem, table or script) | Version checked | What was done | Result | Date |
 |---|---|---|---|---|---|

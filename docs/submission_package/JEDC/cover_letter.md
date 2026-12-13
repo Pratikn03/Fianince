@@ -15,7 +15,7 @@ leverage caps on an on-chain venue. Registered tests that failed or were not run
 
 Formal versions of most finite-population statements are checked in Lean 4; the paper lists what rests on paper proofs.
 AI tools were used in writing, coding, proofs and formalization, as the declaration in the paper describes. Checks by
-AI tools are not independent review.
+AI tools are not independent review. All authors have read and approved the manuscript and its submission to the journal.
 
 Earlier working-paper versions, which this article supersedes, and the replication files are in a public repository that
 names the authors; an anonymous file is therefore not anonymous against a search. The article is not under consideration

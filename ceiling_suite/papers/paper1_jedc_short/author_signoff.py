@@ -2,16 +2,19 @@
 
   python author_signoff.py status                      who has approved the version now in this folder
   python author_signoff.py sign "Pratik Niroula"       the named author answers four questions at the keyboard
-  python author_signoff.py check                       exit 0 only if all three approvals are complete and current
+  python author_signoff.py check                       exit 0 only if all three individual approvals are complete and current
 
-An approval is for one content digest: the LaTeX of the main text, the supplement and the appendix with the two sentences
-that depend on approval taken out. Any other change of the text makes every approval out of date. When the three
-approvals are complete and current, the next build (plan16_1212.py) replaces
+Two kinds of evidence are kept apart.
+  * An individual approval (docs/submission_package/JEDC/approvals.json) is typed by the author it names: `sign` needs a terminal and the
+    author's own answers. An AI tool, a script or a co-author must not run it in another person's name.
+  * An author-reported confirmation (author_confirmation_reported.json) is a statement by the first author that all three authors have read,
+    reviewed and approved the text. It says who reported it and when the report was received. It is not a signature and not an individual record.
+
+Both are for one content digest: the LaTeX of the main text, the supplement and the appendix with the sentences that depend on approval taken
+out. Any other change of the text makes them out of date, and the next build prints the open wording again. With a current confirmation of
+either kind for all three authors the build (plan16_1212.approvals) replaces
   * "Each author's approval of the final version ... to be recorded before submission."  by PRINTED, and
-  * the list of material "still being checked by the authors" by CHECKED.
-
-The tool cannot sign for anybody: `sign` needs a terminal and the author's own typed answers. An AI tool, a script or a
-co-author must not run it in another person's name. The records are in docs/submission_package/JEDC/approvals.json.
+  * the list of material "still being checked by the authors" by CHECKED (individual records) or REVIEWED (reported confirmation).
 """
 import datetime
 import hashlib
@@ -24,6 +27,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 RECORDS = ROOT / 'docs/submission_package/JEDC/approvals.json'
+REPORTED = ROOT / 'docs/submission_package/JEDC/author_confirmation_reported.json'
 AUTHORS = ('Pratik Niroula', 'Prashant Niroula', 'Sujan Khatiwada')
 DOCS = ('Paper1_JEDC_main.tex', 'Paper1_JEDC_online_supplement.tex', 'Paper1_Technical_Appendix.tex')
 PENDING = (r"Each author's approval of the final version, and the validation checks credited above, are to be recorded "
@@ -33,6 +37,8 @@ CHECKING = re.compile(r" Material added or changed on and after 12~December 2026
                       r"checked by the authors:.*?and the checks of that date\.", re.S)
 CHECKED = (r" Material added or changed on and after 12~December 2026 was drafted with an AI tool; each author has since "
            r"checked the parts recorded in the approval register.")
+REVIEWED = (r" Material added or changed on and after 12~December 2026 was drafted with an AI tool; all authors have since read "
+            r"and reviewed it.")
 QUESTIONS = (
     ('read', 'Have you yourself read the main text, the Online Supplement and the Technical Appendix of this version?'),
     ('checked', 'Have you checked the material that the AI declaration lists as still being checked?'),
@@ -41,7 +47,7 @@ QUESTIONS = (
 
 
 def neutral(text):
-    for a in (PENDING, PRINTED, CHECKED):
+    for a in (PENDING, PRINTED, CHECKED, REVIEWED):
         text = text.replace(a, '')
     return CHECKING.sub('', text)
 
@@ -69,12 +75,29 @@ def state(recs=None, now=None):
     return out
 
 
-def printed_text(main_tex, recs=None, now=None):
+def reported():
+    return json.loads(REPORTED.read_text()) if REPORTED.exists() else None
+
+
+def reported_state(rep=None, now=None):
+    """'current' | 'out of date' | 'none' for the author-reported confirmation."""
+    rep = reported() if rep is None else rep
+    if not rep:
+        return 'none'
+    covers = set(rep['reported_for']) == set(AUTHORS) and rep['kind'] == 'author-reported confirmation'
+    return 'current' if covers and rep['applies_to']['content_digest'] == (now or digest()) else 'out of date'
+
+
+def printed_text(main_tex, recs=None, now=None, rep=None):
     """The main text with the approval sentences that the records support."""
-    if set(state(recs, now).values()) != {'approved'}:
+    if set(state(recs, now).values()) == {'approved'}:
+        new = CHECKED
+    elif reported_state(rep, now) == 'current':
+        new = REVIEWED
+    else:
         return main_tex
-    assert main_tex.count(PENDING) <= 1 == len(CHECKING.findall(main_tex))   # the anonymous text has no author statement
-    return CHECKING.sub(lambda m: CHECKED, main_tex.replace(PENDING, PRINTED))
+    assert main_tex.count(PENDING) <= 1 and len(CHECKING.findall(main_tex)) <= 1   # the anonymous text has no author statement
+    return CHECKING.sub(lambda m: new, main_tex.replace(PENDING, PRINTED))
 
 
 def sign(author):
@@ -99,20 +122,27 @@ def sign(author):
 
 
 def test():
-    """The sentences change only when all three approvals are complete and current."""
-    main = (HERE / DOCS[0]).read_text()
-    now = digest()
+    """The sentences change only with three complete and current approvals or a current reported confirmation for all three."""
+    open_text = ('A. ' + PENDING + '\nB. Material added or changed on and after 12~December 2026 was drafted with an AI tool and is still being '
+                 'checked by the authors: in the main text x; and the checks of that date.\n')
+    now = 'digest'
+    no = stale = dict(kind='author-reported confirmation', reported_for=list(AUTHORS), applies_to=dict(content_digest='0'))
     full = {a: dict(answers={k: True for k, _ in QUESTIONS}, content_digest=now) for a in AUTHORS}
-    assert printed_text(main, {}, now) == main
+    assert printed_text(open_text, {}, now, no) == open_text
     for a in AUTHORS:
-        assert printed_text(main, {k: v for k, v in full.items() if k != a}, now) == main
+        assert printed_text(open_text, {k: v for k, v in full.items() if k != a}, now, no) == open_text
         for k, _ in QUESTIONS:
             one = {**full, a: dict(full[a], answers={**full[a]['answers'], k: False})}
-            assert printed_text(main, one, now) == main and state(one, now)[a] == 'incomplete'
+            assert printed_text(open_text, one, now, no) == open_text and state(one, now)[a] == 'incomplete'
         assert state({**full, a: dict(full[a], content_digest='0')}, now)[a] == 'out of date'
-    done = printed_text(main, full, now)
-    assert PRINTED in done and PENDING not in done and 'still being checked by the authors' not in done
-    assert neutral(done) == neutral(main)      # so recording an approval does not make it out of date
+        partial = dict(stale, applies_to=dict(content_digest=now), reported_for=[x for x in AUTHORS if x != a])
+        assert printed_text(open_text, {}, now, partial) == open_text
+    current = dict(stale, applies_to=dict(content_digest=now))
+    for done, new in ((printed_text(open_text, full, now, no), CHECKED), (printed_text(open_text, {}, now, current), REVIEWED)):
+        assert PRINTED in done and new in done and PENDING not in done and 'still being checked by the authors' not in done
+        assert neutral(done) == neutral(open_text)      # so recording an approval does not make it out of date
+        assert printed_text(done, {}, now, current) == done
+    assert set(state({}, now).values()) == {'none'}     # a reported confirmation never fills an individual record
 
 
 def main():
@@ -123,8 +153,11 @@ def main():
         test()
         s = state()
         print(f'content digest {digest()}')
+        print('individual approvals (approvals.json):')
         for a, v in s.items():
             print(f'  {a}: {v}')
+        rep = reported()
+        print(f'author-reported confirmation: {reported_state(rep)}' + (f", reported by {rep['reported_by']}, received {rep['report_received']}" if rep else ''))
         if cmd == 'check':
             raise SystemExit(0 if set(s.values()) == {'approved'} else 1)
     else:

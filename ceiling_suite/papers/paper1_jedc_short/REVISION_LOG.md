@@ -2729,3 +2729,12 @@ Rows F01 to F28 of validation/paper1/revision_plan_1212/CHANGE_REGISTER.csv.
   C (log T)^theta T^(-1/2). The rate is unchanged. This text is on the list of material the authors still have to check.
 - Still on paper only: populations that are not finitely supported, and the other steps in the claims registers.
 - Text pass: `lean17_1212.py`, after `plan16_1212.py`.
+
+## Author-reported confirmation, 12 December 2026
+
+- The first author reported in writing that all three authors have read, reviewed and approved the main text, the supplement and the appendix,
+  confirm their contributions and approve submission to JEDC. Recorded in `docs/submission_package/JEDC/author_confirmation_reported.json` with the
+  words of the report and the text it applies to (commit 38bec6ad).
+- The contribution statement now ends with "All authors have read and approved the final version." The AI declaration no longer lists
+  material as still being checked; it says that all authors have since read and reviewed it.
+- Nothing else in the papers changed. There are no individual approval records, signatures or approval dates, and none were made up.
