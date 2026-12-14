@@ -126,6 +126,24 @@ def build_referee_tex(anon: bool) -> tuple[str, dict[str, str]]:
     return out_tex, archived_by_label
 
 
+def build_referee_main_tex(anon: bool) -> str:
+    src_stem = "Paper1_JEDC_main_anon" if anon else "Paper1_JEDC_main"
+    tex = (HERE / f"{src_stem}.tex").read_text()
+    old_note = (
+        r"\noindent\textbf{Online Supplement:} Items numbered S are in the Online Supplement (proofs and companion theory); items numbered T are in the Technical Appendix, which follows the supplement here. Lean~4 formalizations check formal versions of most parts of the main theorems for finite populations, probability bounds included (Table~\ref{S-tab:claims}). Replication files are available to the editor and referees on request."
+        if anon
+        else r"\noindent\textbf{Online Supplement:} Items numbered S are in the Online Supplement (proofs and companion theory); items numbered T are in the Technical Appendix (bound after the supplement in the working-paper PDF). Lean~4 formalizations check formal versions of most parts of the main theorems for finite populations, probability bounds included (Table~\ref{S-tab:claims}). Replication files are in the authors' public repository (Data availability)."
+    )
+    new_note = (
+        r"\noindent\textbf{Concise Referee Package:} Core proof sections S7--S10, S14, S16--S17, and companion sections S24--S25 follow immediately in the Concise Referee Online Supplement under exact 1-to-1 numbering; archived S-sections and Technical Appendix items numbered T are preserved in the replication archive"
+        + (" (available to the editor and referees on request)." if anon else r" (\texttt{archive/paper1\_legacy\_appendices/} and the full working-paper bundle).")
+        + r" Lean~4 checks finite-population formal versions of the main theorems (Table~\ref{S-tab:claims})."
+    )
+    if tex.count(old_note) != 1:
+        raise SystemExit(f"build_referee_main_tex(anon={anon}): Online Supplement note mismatch")
+    return tex.replace(old_note, new_note, 1)
+
+
 def compile_pdflatex(stem: str) -> None:
     pdflatex = shutil.which("pdflatex")
     assert pdflatex, "pdflatex not found on PATH"
@@ -177,6 +195,13 @@ def main() -> None:
     import decision_revision  # noqa: E402
     import authors_1211  # noqa: E402
 
+    named_main_tex = build_referee_main_tex(anon=False)
+    anon_main_tex = build_referee_main_tex(anon=True)
+    named_main_stem = "Paper1_JEDC_main_referee"
+    anon_main_stem = "Paper1_JEDC_main_referee_anon"
+    (HERE / f"{named_main_stem}.tex").write_text(named_main_tex)
+    (HERE / f"{anon_main_stem}.tex").write_text(anon_main_tex)
+
     named_tex, archived_named = build_referee_tex(anon=False)
     anon_tex, _ = build_referee_tex(anon=True)
     export_archive(archived_named)
@@ -186,6 +211,8 @@ def main() -> None:
     (HERE / f"{named_stem}.tex").write_text(named_tex)
     (HERE / f"{anon_stem}.tex").write_text(anon_tex)
 
+    compile_pdflatex(named_main_stem)
+    compile_pdflatex(anon_main_stem)
     compile_pdflatex(named_stem)
     compile_pdflatex(anon_stem)
 
@@ -201,7 +228,7 @@ def main() -> None:
 
     anon_bundle = HERE / "Paper1_JEDC_anonymous_referee_submission.pdf"
     build_short.join_review_pdfs(
-        "Paper1_JEDC_main_anon.pdf",
+        f"{anon_main_stem}.pdf",
         f"{anon_stem}.pdf",
         anon_bundle,
         {"/Title": decision_revision.TITLE, "/Author": ""},
@@ -211,7 +238,7 @@ def main() -> None:
 
     named_bundle = HERE / "Paper1_JEDC_main_and_referee_supplement.pdf"
     build_short.join_review_pdfs(
-        "Paper1_JEDC_main.pdf",
+        f"{named_main_stem}.pdf",
         f"{named_stem}.pdf",
         named_bundle,
         {
@@ -223,7 +250,7 @@ def main() -> None:
     )
     shutil.copy2(named_bundle, DELIVERED / named_bundle.name)
 
-    r_main = pypdf.PdfReader(str(DELIVERED / "Paper1_JEDC_main.pdf"))
+    r_main = pypdf.PdfReader(str(HERE / f"{named_main_stem}.pdf"))
     r_ref = pypdf.PdfReader(str(DELIVERED / f"{named_stem}.pdf"))
     r_anon = pypdf.PdfReader(str(DELIVERED / anon_bundle.name))
     r_full = pypdf.PdfReader(str(DELIVERED / "Paper1_SSRN.pdf"))

@@ -595,6 +595,9 @@ def main():
     import upgrade_t1_t4_1214  # Part I (T1-T4) witnesses, global frontier, relaxations & polish
     for stem in (MAIN, SUPP, TECH):
         upgrade_t1_t4_1214.apply(stem)
+    import clarity_pass_1214  # JEDC referee clarity, simplicity, and exposition pass
+    for stem in (MAIN, SUPP, TECH):
+        clarity_pass_1214.apply(stem)
     plan16_1212.approvals((MAIN,))
     print(f'supplement: {n} references to the main text rewritten; {len(dropped)} uncited references dropped')
     companion_aux()
@@ -694,6 +697,8 @@ Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{ce
         submission_revision_1214.apply(stem + '_anon')
     for stem in (MAIN, SUPP, TECH):
         upgrade_t1_t4_1214.apply(stem + '_anon')
+    for stem in (MAIN, SUPP, TECH):
+        clarity_pass_1214.apply(stem + '_anon')
     plan16_1212.approvals((MAIN + '_anon',))
     for _ in range(3):
         pdflatex(MAIN + '_anon')
