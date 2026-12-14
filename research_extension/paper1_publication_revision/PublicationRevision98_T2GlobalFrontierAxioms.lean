@@ -1,0 +1,35 @@
+import PublicationRevision98_T2GlobalFrontier
+
+/-! Axioms of every theorem in `PublicationRevision98_T2GlobalFrontier.lean`. -/
+
+#print axioms Paper1Revision98.kappaLow_eq_rat
+#print axioms Paper1Revision98.kappaLow_pos_and_le
+#print axioms Paper1Revision98.global_two_stage_root_localization
+#print axioms Paper1Revision98.global_stage2_budget_lipschitz
+#print axioms Paper1Revision98.global_risk_l1_expectation_assembly
+#print axioms Paper1Revision98.stieltjes_newton_telescope
+#print axioms Paper1Revision98.prod_linear_l1_coeff_bound
+#print axioms Paper1Revision98.fixed_K_stieltjes_moment_bound
+#print axioms Paper1Revision98.fixed_K_cancellation_scaling
+#print axioms Paper1Revision98.growing_K_sublog_rate
+#print axioms Paper1Revision98.growing_K_crossover_threshold
+#print axioms Paper1Revision98.vanishing_weight_away_vs_pole
+#print axioms Paper1Revision98.truncGamma_collapse_bounds
+#print axioms Paper1Revision98.elliptic_param_identities
+#print axioms Paper1Revision98.ellipticX_gap_linear_bounds
+#print axioms Paper1Revision98.integral_inv_sqrt_sub
+#print axioms Paper1Revision98.integral_inv_sqrt_sub_eq_sqrt
+#print axioms Paper1Revision98.near_critical_elliptic_sqrt_collapse
+#print axioms Paper1Revision98.stieltjes_pole_blowup
+#print axioms Paper1Revision98.vanishing_root_gap_no_polynomial_rate
+#print axioms Paper1Revision98.fold_kappa_exact_values
+#print axioms Paper1Revision98.fold_witness_eq_zero
+#print axioms Paper1Revision98.hasDerivAt_kappaLow
+#print axioms Paper1Revision98.hasDerivAt_stieltjesSum
+#print axioms Paper1Revision98.fold_witness_deriv_zero
+#print axioms Paper1Revision98.kappaLow_decreasing_and_deriv_increasing
+#print axioms Paper1Revision98.hasDerivAt_foldF
+#print axioms Paper1Revision98.foldFDeriv_at_Dc
+#print axioms Paper1Revision98.fold_witness_nonneg_above_r2
+#print axioms Paper1Revision98.fold_perturbation_omega1_jump
+#print axioms Paper1Revision98.two_point_l1_minimax_lower_bound

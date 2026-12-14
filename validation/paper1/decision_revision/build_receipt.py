@@ -33,7 +33,7 @@ def generate():
     assert pages['JEDC_main_and_supplement'] == pages['JEDC_main'] + pages['JEDC_online_supplement']
     assert pdfs['pdf_delivered/Paper1_JEDC_anonymous_submission.pdf']['author'] == ''
     src = [SHORT / ('Paper1_'+name+suffix+'.tex') for name in names[:3] for suffix in ('', '_anon')]
-    src.extend([SHORT / 'Paper1_Lean_Statements.tex', SHORT / 'build_short.py', SHORT / 'decision_revision.py', SHORT / 'round15_1212.py', SHORT / 'plan16_1212.py', SHORT / 'lean17_1212.py', SHORT / 'true1213.py', SHORT / 'submission_revision_1214.py',
+    src.extend([SHORT / 'Paper1_Lean_Statements.tex', SHORT / 'build_short.py', SHORT / 'decision_revision.py', SHORT / 'round15_1212.py', SHORT / 'plan16_1212.py', SHORT / 'lean17_1212.py', SHORT / 'true1213.py', SHORT / 'submission_revision_1214.py', SHORT / 'upgrade_t1_t4_1214.py',
                 ROOT / 'research_extension/paper1_publication_revision/Paper1Decision.lean',
                 *(ROOT / f'research_extension/paper1_publication_revision/PublicationRevision{n}.lean' for n in range(81, 86)),
                 SHORT / 'author_signoff.py', ROOT / 'docs/submission_package/JEDC/author_confirmation_reported.json', SHORT / 'literature_plan16_1212.json',
