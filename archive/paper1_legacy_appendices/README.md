@@ -1,8 +1,8 @@
 # Archived Legacy Appendices, Raw Audit Tables, and Empirical Logs
 
-To reduce the JEDC referee submission from 264 pages to a focused ~115-page package,
-the following non-essential sections are archived here rather than bound into the
-`Paper1_JEDC_anonymous_referee_submission.pdf` bundle:
+To reduce the JEDC referee submission from 268 pages to a focused ~100-page package
+while preserving 1-to-1 section numbering (S7–S10, S14, S16–S17, S24–S25) with the Main Paper,
+the following non-essential sections are archived here:
 
 | Archive File | Contents |
 |---|---|

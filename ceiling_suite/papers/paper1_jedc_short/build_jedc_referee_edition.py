@@ -1,14 +1,11 @@
-"""Build the trimmed JEDC Referee Edition (~55-60% shorter than the 264-page bundle)
-and archive raw historical audits, Lean declaration dumps, and verbose empirical logs
-into archive/paper1_legacy_appendices/.
+"""Build the trimmed JEDC Referee Edition (~62% shorter than the 268-page bundle)
+with 1-to-1 preserved original section numbers (S7, S8, S9, S10, S14, S16, S17, S24, S25)
+so every cross-reference from the Main Paper matches identically, and archive raw
+historical audits, Lean declaration dumps, and verbose empirical logs into
+archive/paper1_legacy_appendices/.
 
 Run after build_short.py:
     python ceiling_suite/papers/paper1_jedc_short/build_jedc_referee_edition.py
-
-Outputs:
-- pdf_delivered/Paper1_JEDC_referee_supplement.pdf
-- pdf_delivered/Paper1_JEDC_anonymous_referee_submission.pdf
-- archive/paper1_legacy_appendices/README.md (+ archived raw TeX excerpts)
 """
 from __future__ import annotations
 
@@ -25,20 +22,18 @@ ROOT = HERE.parents[2]
 DELIVERED = ROOT / "pdf_delivered"
 ARCHIVE = ROOT / "archive" / "paper1_legacy_appendices"
 
-# Core proof & companion sections retained in the JEDC Referee Supplement.
-# Everything else (S1-S6 narrative restatements, S12/S15/S18/S23 verbose empirical dumps,
-# S13/S20-S22 secondary extensions, S19 raw Lean tables, and Technical Appendix T1-T21)
-# is archived cleanly in archive/paper1_legacy_appendices/.
-KEEP_LABELS = (
-    "app:proofs",           # Core proofs of Main Theorems 4.1-7.5
-    "app:eqinv",            # Dealer equilibrium proofs
-    "app:strategic",        # Minimax & strategic proofs
-    "app:questions",        # Parametric vs nonparametric linear questions
-    "app:revisiondecision", # Intervention loss & two-class fee construction
-    "sec:eqcut",            # Uniform cut & pilot in equilibrium
-    "sec:exactrate",        # Exact harmonic-measure rate & Lemma A / Lemma B
-    "sec:t1_t3_companion",  # T1 witnesses, T2 6-regime global frontier, T3 relaxations
-)
+# Core proof & companion sections retained in the JEDC Referee Supplement,
+# paired with their exact original section numbers from the full Online Supplement.
+KEEP_SECTIONS = {
+    "app:proofs": 7,            # S7: Core proofs of Main Theorems 4.1-7.5
+    "app:eqinv": 8,             # S8: Dealer equilibrium proofs
+    "app:strategic": 9,         # S9: Minimax & strategic proofs
+    "app:questions": 10,        # S10: Parametric vs nonparametric linear questions
+    "app:revisiondecision": 14, # S14: Intervention loss & two-class fee construction
+    "sec:eqcut": 16,            # S16: Uniform cut & pilot in equilibrium
+    "sec:exactrate": 17,        # S17: Exact harmonic-measure rate & Lemma A / Lemma B
+    "sec:t1_t3_companion": 24,  # S24: T1 witnesses, T2 6-regime global frontier, T3 relaxations
+}
 
 ARCHIVE_GROUPS = {
     "narrative_restatements_S1_S6.tex": ("sec:model", "sec:suff", "sec:equilibrium", "sec:cost", "sec:supervision", "sec:scope"),
@@ -47,7 +42,19 @@ ARCHIVE_GROUPS = {
     "lean_declaration_tables_S19.tex": ("app:verification",),
 }
 
+CONCISE_ROADMAP_BODY = r"""
+\noindent\textbf{Guide to this Concise Referee Online Supplement.}
+To keep the referee package focused on verifying the main results, this supplement retains the core proofs and companion theory sections under their exact original section numbers so that every cross-reference from the main paper matches 1-to-1:
+\begin{itemize}
+  \item \textbf{Sections~S7--S10, S14, S16--S17:} Proofs of Main Theorems~4.1--7.5 and Proposition~7.6, dealer-equilibrium derivations, minimax and strategic-trader bounds, linear-question classification, and the harmonic-measure exact rate (Lemmas~A and~B).
+  \item \textbf{Section~S24:} Self-contained statements, explicit rational witnesses, and proofs for the analytic non-vacuity of Main Theorems~7.3(iii) and~7.5(iv) (Results~S24.1--S24.2), the six-regime global minimax frontier and fold-impossibility boundary (Result~S24.3), and five priority economic relaxations (Result~S24.4).
+  \item \textbf{Section~S25:} Concise empirical calibration note and replication-archive index.
+\end{itemize}
+Extended narrative restatements (Sections~S1--S6), verbose empirical and post hoc logs (Sections~S12, S15, S18, S23), secondary extensions (Sections~S11, S13, S20--S22), raw Lean~4 declaration tables (Section~S19), and the full Technical Appendix (Sections~T1--T21) are preserved verbatim in the replication archive (\texttt{archive/paper1\_legacy\_appendices/} and the full working-paper bundle).
+"""
+
 CONCISE_EMPIRICAL_AND_ARCHIVE_SECTION = r"""
+\setcounter{section}{24}
 \section{Concise empirical illustration note and replication archive index}\label{sec:referee_archive_index}
 
 To keep the referee supplement focused on the proofs of the main results, raw historical empirical logs, post hoc sensitivity tables, and full Lean~4 declaration tables have been moved to the replication archive (\texttt{archive/paper1\_legacy\_appendices/} and the full working-paper bundle). In brief:
@@ -59,7 +66,6 @@ To keep the referee supplement focused on the proofs of the main results, raw hi
 
 
 def split_sections(tex: str):
-    """Split a supplement .tex file into (preamble_and_front, [(label, body), ...], bib_and_end)."""
     bib_pos = tex.index(r"\pdfbookmark[1]{References}{supprefs}\begin{thebibliography}")
     body_all = tex[:bib_pos]
     bib_and_end = tex[bib_pos:]
@@ -80,33 +86,25 @@ def build_referee_tex(anon: bool) -> tuple[str, dict[str, str]]:
     tex = (HERE / f"{src_stem}.tex").read_text()
     front, sections, bib_and_end = split_sections(tex)
 
-    # Link against the full supplement .aux (with no prefix) for any cross-ref to archived S-sections,
-    # while keeping M- for main and T- for technical appendix.
-    ext_hook = r"\externaldocument[T-]{Paper1_Technical_Appendix" + ("_anon" if anon else "") + "}"
-    if ext_hook in front:
-        # Also allow unresolved archived S-refs to resolve cleanly via the full supplement aux with a distinct prefix?
-        # Even simpler: keep all labels from archived sections resolved by linking the full supplement aux as fallback
-        # ONLY for labels not defined in the kept sections (handled via \externaldocument after).
-        pass
-
     kept_chunks = []
     archived_by_label = {}
     for lab, chunk in sections:
-        if lab in KEEP_LABELS:
-            kept_chunks.append(chunk)
+        if lab in KEEP_SECTIONS:
+            orig_num = KEEP_SECTIONS[lab]
+            kept_chunks.append(f"\\setcounter{{section}}{{{orig_num - 1}}}\n" + chunk)
         else:
             archived_by_label[lab] = chunk
 
-    # Update subtitle to identify the concise referee supplement
-    front_out = front.replace(
+    # Replace stale front-matter roadmap (everything after \end{center} up to first \section)
+    end_center = front.index(r"\end{center}") + len(r"\end{center}")
+    front_header = front[:end_center].replace(
         "Online Supplement",
         "Concise Referee Online Supplement",
         2,
     )
-    # Remove Table of Contents or keep it? Keeping it is great (it auto-updates to the trimmed sections!).
-    # Add \externaldocument[ARCH-]{...} not needed; instead resolve any cross-ref to archived S-labels
-    # by mapping \ref{archived_lab} -> \ref{ARCH-archived_lab} so there are ZERO undefined references!
-    archived_labels = set()
+    front_out = front_header + "\n\n" + CONCISE_ROADMAP_BODY + "\n\\newpage\n"
+
+    archived_labels = set(re.findall(r"\\label\{([^}]+)\}", front[end_center:]))
     for chunk in archived_by_label.values():
         archived_labels.update(re.findall(r"\\label\{([^}]+)\}", chunk))
     kept_body = "\n".join(kept_chunks) + "\n" + CONCISE_EMPIRICAL_AND_ARCHIVE_SECTION
@@ -156,13 +154,12 @@ def export_archive(archived_by_label: dict[str, str]) -> None:
             if lab in archived_by_label:
                 parts.append(archived_by_label[lab])
         (ARCHIVE / fname).write_text("\n".join(parts))
-    # Archive full Technical Appendix TeX snapshot (raw Lean tables T5/T10/T11/T12, empirical dumps T6/T13/T18/T20, etc.)
     shutil.copy2(HERE / "Paper1_Technical_Appendix.tex", ARCHIVE / "Paper1_Technical_Appendix_full_archive.tex")
     (ARCHIVE / "README.md").write_text(
         "# Archived Legacy Appendices, Raw Audit Tables, and Empirical Logs\n\n"
-        "To reduce the JEDC referee submission from 264 pages to a focused ~115-page package,\n"
-        "the following non-essential sections are archived here rather than bound into the\n"
-        "`Paper1_JEDC_anonymous_referee_submission.pdf` bundle:\n\n"
+        "To reduce the JEDC referee submission from 268 pages to a focused ~100-page package\n"
+        "while preserving 1-to-1 section numbering (S7–S10, S14, S16–S17, S24–S25) with the Main Paper,\n"
+        "the following non-essential sections are archived here:\n\n"
         "| Archive File | Contents |\n"
         "|---|---|\n"
         "| `narrative_restatements_S1_S6.tex` | Extended narrative restatements of main-text sections (S1–S6) |\n"
@@ -180,7 +177,6 @@ def main() -> None:
     import decision_revision  # noqa: E402
     import authors_1211  # noqa: E402
 
-    # 1. Build named & anonymous trimmed referee supplements
     named_tex, archived_named = build_referee_tex(anon=False)
     anon_tex, _ = build_referee_tex(anon=True)
     export_archive(archived_named)
@@ -193,11 +189,16 @@ def main() -> None:
     compile_pdflatex(named_stem)
     compile_pdflatex(anon_stem)
 
-    # 2. Deliver standalone named referee supplement (strip external links)
+    # Verify exact 1-to-1 section numbering in .aux matches Main Paper references!
+    for stem in (named_stem, anon_stem):
+        aux = (HERE / f"{stem}.aux").read_text()
+        for lab, expected_num in KEEP_SECTIONS.items():
+            m = re.search(rf"\\newlabel\{{{re.escape(lab)}\}}\{{\{{([^}}]*)\}}", aux)
+            assert m and m.group(1) == f"S{expected_num}", f"{stem}: {lab} got {m.group(1) if m else None}, expected S{expected_num}"
+
     shutil.copy2(HERE / f"{named_stem}.pdf", DELIVERED / f"{named_stem}.pdf")
     build_short.strip_external_links(DELIVERED / f"{named_stem}.pdf")
 
-    # 3. Join sleek anonymous JEDC referee submission (Main_anon + Referee_Supplement_anon)
     anon_bundle = HERE / "Paper1_JEDC_anonymous_referee_submission.pdf"
     build_short.join_review_pdfs(
         "Paper1_JEDC_main_anon.pdf",
@@ -208,7 +209,6 @@ def main() -> None:
     )
     shutil.copy2(anon_bundle, DELIVERED / anon_bundle.name)
 
-    # 4. Also join named Main + Referee Supplement for convenient reading
     named_bundle = HERE / "Paper1_JEDC_main_and_referee_supplement.pdf"
     build_short.join_review_pdfs(
         "Paper1_JEDC_main.pdf",
@@ -223,7 +223,6 @@ def main() -> None:
     )
     shutil.copy2(named_bundle, DELIVERED / named_bundle.name)
 
-    # 5. Verify page counts, zero "??", and zero anonymity leaks in the anonymous referee bundle
     r_main = pypdf.PdfReader(str(DELIVERED / "Paper1_JEDC_main.pdf"))
     r_ref = pypdf.PdfReader(str(DELIVERED / f"{named_stem}.pdf"))
     r_anon = pypdf.PdfReader(str(DELIVERED / anon_bundle.name))
@@ -231,15 +230,16 @@ def main() -> None:
 
     anon_text = "\n".join((p.extract_text() or "") for p in r_anon.pages)
     assert "??" not in anon_text, "Found '??' in anonymous referee bundle!"
+    assert "two interior atoms" not in anon_text, "Stale 'two interior atoms' typo still present!"
     leaks = re.findall(r"niroula|pratik|prashant|khatiwada|sujan|mnsu|fianince|minnesota|tribhuvan|github\.com", anon_text, re.I)
     assert not leaks, f"Anonymity leak in referee bundle: {set(leaks)}"
     assert (r_anon.metadata or {}).get("/Author", "") == "", "Non-empty Author metadata in anonymous referee bundle!"
 
     pct_cut = 100.0 * (1.0 - len(r_anon.pages) / len(r_full.pages))
     print(f"Full working-paper bundle (Paper1_SSRN.pdf): {len(r_full.pages)} pages")
-    print(f"Concise Referee Supplement:                  {len(r_ref.pages)} pages (vs 229 pages full Supp+Tech)")
+    print(f"Concise Referee Supplement:                  {len(r_ref.pages)} pages (1-to-1 S7-S10, S14, S16-S17, S24-S25)")
     print(f"Anonymous JEDC Referee Submission:           {len(r_anon.pages)} pages ({len(r_main.pages)} main + {len(r_anon.pages)-len(r_main.pages)} supp) -> {pct_cut:.1f}% reduction!")
-    print("Anonymity scan: 0 leaks | Undefined '??': 0")
+    print("Section numbering 1-to-1: VERIFIED | Anonymity scan: 0 leaks | Undefined '??': 0")
 
 
 if __name__ == "__main__":

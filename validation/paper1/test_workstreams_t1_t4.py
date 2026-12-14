@@ -75,15 +75,13 @@ def check_lean_modules() -> None:
                 ["lake", "env", "lean", "-DwarningAsError=true", "--root=../paper1_publication_revision", str(ax_src)],
                 cwd=LEAN_DIR, env=ax_env,
             )
-            lines = [ln for ln in out.splitlines() if "depends on axioms:" in ln]
-            assert lines, f"No axiom output for {mod}"
-            for ln in lines:
-                m = re.search(r"\[([^\]]*)\]", ln)
-                assert m, f"Unparseable axiom line: {ln}"
-                axioms = {x.strip() for x in m.group(1).split(",") if x.strip()}
-                assert axioms <= ALLOWED_AXIOMS, f"Nonstandard axiom in {ln}"
-            total_theorems += len(lines)
-            print(f"[PASS] Lean 4 {mod}: {len(lines)} theorems compiled (-DwarningAsError=true), standard axioms only")
+            matches = list(re.finditer(r"'([^']+)'\s+depends on axioms:\s*\[([^\]]*)\]", out, re.S))
+            assert matches, f"No axiom output for {mod}"
+            for m in matches:
+                axioms = {x.strip() for x in m.group(2).split(",") if x.strip()}
+                assert axioms <= ALLOWED_AXIOMS, f"Nonstandard axiom in {m.group(1)}: {axioms}"
+            total_theorems += len(matches)
+            print(f"[PASS] Lean 4 {mod}: {len(matches)} theorems compiled (-DwarningAsError=true), standard axioms only")
         print(f"[PASS] Total new Lean 4 theorems audited: {total_theorems}")
 
 
