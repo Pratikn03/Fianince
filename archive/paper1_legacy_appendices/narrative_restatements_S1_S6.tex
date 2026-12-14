@@ -1,0 +1,451 @@
+% Archived from Paper1_JEDC_online_supplement.tex (sec:model, sec:suff, sec:equilibrium, sec:cost, sec:supervision, sec:scope)
+
+\section{Model and motivating examples}\label{sec:model}
+
+Time is discrete. Let $p_t$ be the price, $F_t$ the fundamental value (written $p^*$ where it is held fixed, as in a reset experiment) and $x_t=p_t-F_t$ the pricing error. A reduced-form dealer sector absorbs net order flow with price impact $\kappa>0$, an imposed primitive rather than an equilibrium quote, and arbitrage pulls the error toward zero with persistence $a\in[0,1)$:
+\begin{equation}\label{eq:price}
+x_t = a x_{t-1} + \kappa \sum_{i=1}^K q_i y_{i,t-1} + \kappa v_t + \varepsilon_t,
+\end{equation}
+where $v_t$ is an executed probe quantity and $\varepsilon_t$ a price innovation (news). Group $i$ holds a state $y_{i,t}$ with exponential memory and trades $q_i y_{i,t}$:
+\begin{equation}\label{eq:cohort}
+y_{i,t} = (1-\eta_i)\,y_{i,t-1} + \eta_i x_t,\qquad \eta_i\in(0,1).
+\end{equation}
+The ordering is \emph{price first}: the price responds to the probe, then groups update. The value $\eta_i = 1$ (memory rate $0$) is admitted only as a limiting case, in Theorem~\ref{thm:merged} and in the example after Main Theorem~\ref{M-n:eqcut}, where such a group acts as part of the anchor. Write $r_i=1-\eta_i$ for the memory rate and $w_i=q_i\eta_i$ for the merged weight. The feedback kernel and its transform are
+\begin{equation}\label{eq:kernel}
+k_m=\sum_i w_i r_i^{\,m},\qquad G(z)=\sum_i \frac{w_i z}{z-r_i},
+\end{equation}
+and the transfer function from probes to prices, $H(z)=\sum_{j\ge0}\upsilon_jz^{-j}$, is
+\begin{equation}\label{eq:H}
+H(z)=\frac{\kappa z}{z-a-\kappa G(z)}=\frac{\kappa z\Pi(z)}{(z-a)\Pi(z)-\kappa N(z)},\qquad G=\frac N\Pi,\quad \Pi(z)=\prod_{i}(z-r_i),
+\end{equation}
+with impulse response $\upsilon_0=H(\infty)=\kappa,\upsilon_1,\upsilon_2,\ldots$; in particular $H(1)=\sum_j\upsilon_j=\kappa/(1-S)$, where $S=a+\kappa\sum_iq_i$ is the feedback budget. Stacking $z_t=(x_t,y_{1,t},\ldots,y_{K,t})^\top$ gives $z_t=Jz_{t-1}+bv_t+(b/\kappa)\varepsilon_t$, where, because groups update on the same period's price, the probe enters every state on impact through
+\begin{equation}\label{eq:b}
+b=\kappa\,(1,\eta_1,\ldots,\eta_K)^\top ,
+\end{equation}
+and
+\begin{equation}\label{eq:J}
+J=\begin{pmatrix} a & \kappa q_1 & \cdots & \kappa q_K\\ \eta_1 a & 1-\eta_1+\eta_1\kappa q_1 & \cdots & \eta_1\kappa q_K\\ \vdots & & \ddots & \vdots\\ \eta_K a & \eta_K\kappa q_1 & \cdots & 1-\eta_K+\eta_K\kappa q_K\end{pmatrix},\qquad S\equiv a+\kappa\sum_i q_i .
+\end{equation}
+In the \emph{positive economy} ($q_i\ge0$), $J$ is entrywise nonnegative, its price row sums to $S$, and the economy is Schur stable iff $S<1$.
+
+\paragraph{Timing within a period.} (1)~The feedback flow $\sum_iq_iy_{i,t-1}$, set by pricing errors up to $t-1$, reaches the market with the probe $v_t$ and the news $\varepsilon_t$. (2)~The price moves and $x_t$ is observed. (3)~Each state is updated to $y_{i,t}$, which sets the flow of $t+1$. The activity $q_i$ scales the flow, the memory rate $r_i$ sets how long an error stays in the state, and the merged weight $w_i=q_i\eta_i$ is what one unit of $x_t$ adds to the next period's flow. From $x_{-1}=0$ and zero states, with $v\equiv0$, the first updates are $x_0=\varepsilon_0$, $x_1=(a+\kappa k_0)x_0+\varepsilon_1$ and $x_2=ax_1+\kappa(k_0x_1+k_1x_0)+\varepsilon_2$: the tap $k_m$ multiplies $x_{t-1-m}$.
+
+\begin{lemma}[Two motivating examples: filtering and learning]\label{lem:micro}
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Kalman memory.} A desk that tracks a latent random-walk trend $v_{t+1}=v_t+\zeta_{t+1}$, $\zeta\sim N(0,\sigma_\zeta^2)$, from signals $r_t=v_t+\nu_t$, $\nu\sim N(0,\sigma_\nu^2)$, using the steady-state Kalman filter, updates as $\hat v_{t+1}=(1-\eta)\hat v_t+\eta r_t$ with
+\begin{equation}\label{eq:kgain}
+\eta=\frac{-\sigma_\zeta^2+\sqrt{\sigma_\zeta^4+4\sigma_\zeta^2\sigma_\nu^2}}{2\sigma_\nu^2}\in(0,1).
+\end{equation}
+\item \emph{Gradient memory.} Online gradient descent with weight decay $\gamma\in(0,1)$, step size $\alpha>0$ and loss $\tfrac12H(x_t-\theta_t)^2$ gives $\theta_{t+1}=(1-\eta)\theta_t+\eta q x_t$ with $\eta=\gamma+\alpha H$, in $(0,1)$ when $\gamma+\alpha H<1$, and $q=\alpha H/\eta$. A tabular value update with learning rate $\eta$ at a fixed state has the same form; general reinforcement-learning policies need not.
+\end{enumerate}
+\end{lemma}
+
+\paragraph{Why exponential memory, and what is assumed.} Exponential memory is the oldest model of expectations in economics: adaptive expectations \citep{cagan1956,nerlove1958} and geometric distributed lags \citep{koyck1954}, and \citet{muth1960} showed that exponentially weighted forecasts are optimal for a random walk observed with noise, which is Lemma~\ref{lem:micro}(i). Lemma~\ref{lem:micro} shows that two different design philosophies, Bayesian filtering and regularized online learning, produce the same reduced-form state. A third example is a desk that each period trades the amount that maximizes $\hat v_tu-\tfrac12(\kappa+\lambda)u^2$, a one-period trade-off between its trend forecast $\hat v_t$ and quadratic impact and holding costs. Its trade is $u_t=\hat v_t/(\kappa+\lambda)$. If the forecast is updated exponentially, $\hat v_{t+1}=(1-\eta)\hat v_t+\eta x_t$, the trade follows the same recursion, $u_{t+1}=(1-\eta)u_t+wx_t$ with $w=\eta/(\kappa+\lambda)$. This is a static first-order condition, not a dynamic optimum. In these families the memory rate is a known function of a tuning parameter, the desk's signal-to-noise ratio, its regularization or its cost parameters. That is the private information a supervisor would like to recover, although real algorithms need not belong to any of these families. Applied to the pricing error, a desk that cannot separate fundamental news from transitory deviations treats recent deviations as a persistent trend, which is the exponential extrapolation of \citet{barberis2015,barberis2018}. Nothing in the model says such trading is profitable.
+
+The results use six modeling choices: linearity; price-first timing within a period; exponential memory (needed for the identification result, Theorem~\ref{thm:merged}, and the cost results of Section~\ref{sec:cost}, but not for sufficiency); algorithms that do not change their rules when observed (Proposition~\ref{prop:hiding} relaxes this for one group); known primitives $(a,\kappa)$; and stated observation contracts. Unknown primitives can only enlarge the set of candidate populations, so the lower bounds remain valid; Corollary~\ref{cor:unknown_primitives} shows that estimating them leaves the upper-bound rate unchanged. Section~\ref{sec:equilibrium} replaces the primitive $(a,\kappa)$ by an equilibrium.
+
+\paragraph{The observer.} The cost results are stated for one observer outside the trader groups: a supervisor, an exchange's surveillance unit or a large desk. It knows $(a,\kappa)$, the law of the observation noise and, for the $K$-group results, $K$. It can \emph{wait}, recording prices driven by natural innovations; \emph{probe}, trading a sequence $v_t$ against the groups from a reset state and recording the response; or \emph{acquire disclosure}, receiving each class's flow. Independent resets are a benchmark that no outside participant can run in a live market. We use them because they make the information content of the data exact. Reset probing is a benchmark for what can be learned, not a proposed policy. Section~\ref{sec:cost} shows separately that passive observation is no cheaper (Theorem~\ref{prop:passive}).
+
+\paragraph{What each observation contract assumes and identifies.}
+\begin{itemize}[itemsep=1pt,topsep=2pt]
+\item \emph{Reset probes, known primitives} (Theorems~\ref{thm:merged}, \ref{thm:kcohort} and~\ref{prop:esprit}). Given: $(a,\kappa)$, zero states, the noise law and, for recovery, $K$. Identified: the merged measure $M$.
+\item \emph{Reset probes, unknown primitives} (Corollary~\ref{cor:unknown_primitives}). Given: $K$, bounds on the parameters and a positive lower bound on the memory rates. Estimated with $M$: $a$, $\kappa$ and the fundamental $p^*$.
+\item \emph{One passive pricing-error record} (Main Theorem~\ref{M-n:passiveupper}). Given: $(a,\kappa)$, the stability margin and bounds on memory and weight; for composition also $K$, $r_c$ and $\Delta\eta$. The news variance is not needed.
+\item \emph{One record in dealer equilibrium} (Main Theorems~\ref{M-n:eqcut}(iv) and~\ref{M-n:exactrate}). Given: the dealer primitives $(\bar a,A,\sigma_F^2,\sigma_\xi^2)$, the class bounds and the principal branch. Estimated: the root $D$ and the post-cut budget. From returns the path of the fundamental is not observed, but its variance is given.
+\item \emph{Tagged flows} (Proposition~\ref{prop:tagged}). Given: genuine, stable labels. Identified: each group's $(r_i,w_i)$, without $(a,\kappa)$.
+\item \emph{Pilot} (Main Theorem~\ref{M-n:pilot}). Given: $(a,\kappa)$, unchanged by the restriction, in (i)--(iii); the dealer primitives in (iv).
+\end{itemize}
+
+
+\section{The kernel is a sufficient aggregate of the population}\label{sec:suff}
+
+This section states the sufficiency result of Main Section~\ref{M-sec:sufficiency}. In a market with an insider, noise traders, a dealer and feedback traders, all following arbitrary causal rules, the feedback traders affect the public paths, insider profits and dealer inventories specified below only through their kernel. The insider is as in \citet{kyle1985}; we write $X_t$ for her order, so that $x_t$ keeps its meaning as the pricing error.
+
+
+\begin{theorem}[The kernel is sufficient]\label{thm:eqinv}
+Consider a market with the following participants and rules.
+\begin{itemize}[itemsep=1pt,topsep=2pt]
+\item A value $v$ (written $\bar v$ in the main text) and noise trades $z_t$.
+\item An insider who submits $X_t=\mathcal X_t(v,\mathcal H_{t-1})$.
+\item A dealer who sets $p_t=P_t(\mathcal H_{t-1},Y_t)$ from the public history $\mathcal H_{t-1}$ and the total order flow $Y_t=X_t+z_t+f_t$.
+\item Feedback groups whose memory states update on a public statistic $s_t=S_t(p_0,\ldots,p_t;F_0,\ldots,F_t)$ of prices and exogenous public variables by $\tilde y_{i,t+1}=r_i\tilde y_{i,t}+s_t$ from $\tilde y_{i,0}=0$, with $r_i=1-\eta_i$ and aggregate flow $f_t=\sum_iw_i\tilde y_{i,t}$, $w_i=q_i\eta_i$.
+\end{itemize}
+The rules $\mathcal X$, $P$ and $S$ are arbitrary causal maps. This covers Kyle, inventory-averse, learning and misspecified dealers, and any insider strategy.
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item $f_t=\sum_{m<t}k_m\,s_{t-1-m}$, with $k_m=\sum_iw_ir_i^m$, the moments of the merged measure $M$.
+\item Two group configurations produce the same aggregate flow on dates $t\le T$ for every signal sequence $(s_t)$ if and only if $k_m=k'_m$ for all $m<T$. On an unbounded horizon this holds if and only if their merged measures coincide. For a fixed signal rule $S$, the `if' direction holds for every price path. The `only if' direction holds, for $T\ge1$, exactly when the rule gives a nonzero first signal $s_0$ on some price path. It fails, for example, for $S\equiv0$, under which every configuration has zero flow.
+\item If $k_m=k'_m$ for $m<T$, then for every strategy profile and every realization of $(v,z)$ the following coincide on $t\le T$: the price and order-flow paths, the insider's trades and realized profit, and the dealer's inventory. The two games therefore have the same strategy sets and the same payoff for every profile. They have the same equilibria, with the same outcomes, under any equilibrium concept defined from these payoffs and the public history.
+\item Group-level quantities are not invariant. A Gauss and a Radau two-point configuration agree on $k_0,k_1,k_2$, so they are outcome-equivalent for $T=3$, while their largest groups carry weights $\tfrac12$ and $\tfrac34$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Beyond exponential memory.} The proof of part~(iii) uses only one property of the feedback traders: their aggregate flow is a fixed linear function of past public signals. So the result does not depend on exponential memory.
+
+\begin{proposition}[Any linear population]\label{prop:anylinear}
+In the market of Theorem~\ref{thm:eqinv}, replace the groups by any finite population of feedback traders $j=1,\ldots,J$ whose flows are causal linear functions of the public signal,
+\[
+ f_{j,t}=\sum_{m<t}k^{(j)}_m\,s_{t-1-m},\qquad k^{(j)}=(k^{(j)}_0,k^{(j)}_1,\ldots)\ \text{arbitrary real sequences},
+\]
+and write $k=\sum_jk^{(j)}$ for the population's kernel.
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item Two populations produce the same aggregate flow on dates $t\le T$ for every signal sequence if and only if their kernels agree for $m<T$.
+\item If their kernels agree for $m<T$, then for every strategy profile and every realization the price and order-flow paths, the insider's trades and realized profit, and the dealer's inventory coincide on $t\le T$, and the two games have the same equilibria under any equilibrium concept defined from payoffs and the public history.
+\item Any decomposition of a kernel into individual kernels is consistent with the same outcomes. Prices, flows and all equilibrium outcomes therefore carry no information about the decomposition beyond $k$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Aggregate flow is $f_t=\sum_{m<t}k_ms_{t-1-m}$. If the kernels agree for $m<T$, the flows agree on $t\le T$ for every signal. Conversely, the impulse signal $s_j=\mathbf 1\{j=0\}$ gives $f_{m+1}=k_m$. (ii) The strong induction in the proof of Theorem~\ref{thm:eqinv}(iii) (Section~\ref{app:eqinv}) uses only that $f_t$ is the same function of the signals before $t$ in both markets, which is part~(i). (iii) follows from (ii), since outcomes depend on the population only through $k$.
+\end{proof}
+
+\subsection{What prices identify}
+
+Theorem~\ref{thm:eqinv} says that populations with the same kernel cannot be told apart by anything that price-based trading determines. The converse is that prices determine the kernel. In the probing experiment of Section~\ref{sec:model}, the response of prices to trades is a fixed function of $(a,\kappa,k)$, and it determines the merged measure.
+
+
+\begin{theorem}[Merged rate--weight equivalence]\label{thm:merged}
+Let $\kappa>0$ and $a\in[0,1)$ be known. Use zero initial states and a common probe contract, and observe the modeled price state $x_t$.
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Equivalence class.} Two economies $\mathcal E^A=\{(q_i^A,\eta_i^A)\}$ and $\mathcal E^B=\{(q_j^B,\eta_j^B)\}$ produce identical price responses for every probe sequence if and only if their merged measures coincide:
+\begin{equation}\label{eq:merged}
+\sum_{i:\eta_i^A=\eta} q_i^A\eta \;=\; \sum_{j:\eta_j^B=\eta} q_j^B\eta\qquad\forall\eta\in(0,1].
+\end{equation}
+Write $a'=a+\kappa M(\{0\})$, so that groups with $\eta=1$ (rate $0$) act as part of the anchor. For $a'\neq0$ the minimal realization has dimension $1+|\mathrm{supp}(M)\cap(0,1)|$, counting distinct positive rates with nonzero merged weight after signed cancellation; for $a'=0$ the price carries no state of its own and the dimension is $|\mathrm{supp}(M)\cap(0,1)|$. A group with $\eta=1$ merges into the anchor $a$ without adding a pole.
+\item \emph{Separation complexity under average power.} Consider testing a single group with rate $\bar\eta$ against two groups with rates $\bar\eta\pm\delta$ and half of its activity each, on a compact family that is uniformly Schur stable with all rates in $[\epsilon,1-\epsilon]$ for some $\epsilon>0$. Observe $\tilde x_t=x_t+\nu_t$ with $\nu_t\sim N(0,\sigma_\nu^2)$ and use deterministic probes with $\frac1T\sum_{t<T}v_t^2\le P$. Any test with worst-case error at most $\alpha\in(0,1/4)$ needs
+\begin{equation}\label{eq:Tpower}
+T\;\ge\;\frac{4\sigma_\nu^2(1-2\alpha)^2}{C_{\mathcal F}^2P\,\delta^4}=\Omega(\delta^{-4}),
+\end{equation}
+where $C_{\mathcal F}$ depends only on the family, through $\epsilon$, the bound on $|H|$ implied by uniform stability, and the total weight $q$.
+\end{enumerate}
+\end{theorem}
+
+
+The memory rates are poles of $G$ and \emph{zeros} of $H$, not closed-loop poles. This has a practical consequence: pole-fitting methods applied directly to the price impulse response recover the closed-loop eigenvalues, the roots of $(z-a)(z-r)-\kappa wz$ ($0.4256$ and $0.8224$ for $K=1$, $\eta=0.3$, $a=0.5$, $\kappa=0.8$, $q=0.2$) and miss the memory rate $0.70$.
+\begin{remark}[Scope]\label{rem:scope}
+The result concerns the stated model and observation contract. Groups sharing an exact rate enter prices through their merged weight; this does not determine identities or wealth allocations. Nearby rates can be distinguishable with enough information. The $\delta^{-4}$ statement in (ii) is a lower bound on a declared family, with family-dependent constants. A group may choose its rate strategically. The observer then still sees only the merged measure of the rules in use; Proposition~\ref{prop:hiding} draws the consequence.
+\end{remark}
+
+\section{Sufficiency and identification in equilibrium}\label{sec:equilibrium}
+
+The identification results of Section~\ref{sec:suff} take the price impact $\kappa$ and the persistence $a$ of pricing errors as given. This section derives both from dealers who dislike holding inventory. It shows that the equilibrium price is the closed loop of Section~\ref{sec:model} with effective parameters and unchanged memory rates. So the kernel stays the sufficient aggregate in equilibrium, and the cost of going beyond it (Section~\ref{sec:cost}) keeps its order.
+
+
+\paragraph{An inventory equilibrium.}
+\begin{itemize}[itemsep=1pt,topsep=2pt]
+\item \emph{Fundamental and price.} The fundamental $F_t$ is a public random walk with innovation variance $\sigma_F^2$, and the price is $p_t=F_t+x_t$.
+\item \emph{Groups.} They trade $u_{i,t+1}=r_iu_{i,t}+w_ix_t$, the paper's exponential memory with $w_i=q_i\eta_i$ and $r_i=1-\eta_i$.
+\item \emph{Exogenous flow.} $\xi_t\sim N(0,\sigma_\xi^2)$, i.i.d., stands for noise trades or the observer's probe. Customer flow is $Y_t=\sum_iu_{i,t}+\xi_t$.
+\item \emph{Dealers.} Competitive dealers absorb the flow and lay off a share $1-\bar a$ of their inventory each period, so $H_t=\bar aH_{t-1}-Y_t$. Each overlapping generation of dealers has CARA risk aversion $A$ and holds $H_t$ to the next date: $H_t=(E_tp_{t+1}-p_t)/(AV)$, with $V=\mathrm{Var}_t(p_{t+1})$.
+\end{itemize}
+We study stationary equilibria in which $x_t$ is linear in the dealers' inventory and the groups' next trades. Write $S_M(D)=\sum_iw_i/(D-r_i)=\int dM(r)/(D-r)$ for the Stieltjes transform of the merged measure.
+
+\begin{theorem}[Price impact and persistence in an inventory equilibrium]\label{thm:inventory}
+Consider stationary linear equilibria of the model above.
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item \emph{Characterization.} The price law
+\[
+ x_t=-\kappa H_t+\kappa\sum_i\frac{u_{i,t+1}}{D-r_i}
+\]
+with $D\ne0$ and $D\ne r_i$, is an equilibrium exactly when the induced dynamics are stable and
+\begin{equation}\label{eq:inventory_eq}
+ D=1-\kappa\,S_M(D),\qquad \kappa(D-\bar a)=A\,V\,D,\qquad V=\sigma_F^2+\frac{\kappa^2\sigma_\xi^2}{D^2}.
+\end{equation}
+An unexpected unit of flow moves the price by $\kappa/D$.
+\item \emph{No feedback.} Then $D=1$ and the price law is exactly the paper's $x_t=\bar a\,x_{t-1}+\kappa\,Y_t$. The persistence of pricing errors is the dealers' carry share, $a=\bar a$, and the impact $\kappa$ solves $\kappa(1-\bar a)=A(\sigma_F^2+\kappa^2\sigma_\xi^2)$. An equilibrium exists if and only if $\Lambda_0=(1-\bar a)^2-4A^2\sigma_F^2\sigma_\xi^2\ge0$. When $\Lambda_0>0$ there are two, $\kappa_\pm=\bigl((1-\bar a)\pm\sqrt{\Lambda_0}\bigr)/(2A\sigma_\xi^2)$; the low-impact one $\kappa_-\approx A\sigma_F^2/(1-\bar a)$ is the price of dealer inventory risk.
+\item \emph{Invariance.} For $D$ that is not a memory rate, as in~(i), the coefficients $(\kappa,D,V)$, and hence the price process, depend on the groups only through $G$, and so only through the merged measure $M$. This is Theorem~\ref{thm:eqinv} in equilibrium form.
+\item \emph{Small feedback.} Let $\Lambda_0>0$, fix $\delta>0$ with $\max_ir_i<1-\delta$, and let $\epsilon=\sup_{|D-1|\le\delta}(|S_M(D)|+|S_M'(D)|)$ be small. Then there is a unique equilibrium near $(\kappa_-,1)$. With $S_M(1)=\sum_iq_i$, the aggregate feedback intensity,
+\[
+ D=1-\kappa_-S_M(1)+o(\epsilon),\qquad \kappa=\kappa_-+\frac{\kappa_-^2(\bar a+2A\kappa_-\sigma_\xi^2)}{\sqrt{\Lambda_0}}\,S_M(1)+o(\epsilon).
+\]
+Positive feedback raises the impact $\kappa$, and it raises the impact of an unexpected flow shock, $\kappa/D$, by more.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Machine check.} See Section~\ref{T-app:mc} of the Technical Appendix.
+
+\paragraph{The identification results hold in equilibrium.} With feedback, dealers price the groups' predictable trades in advance, so the response of prices to flow is no longer the reduced form of Section~\ref{sec:model} with the primitive $(a,\kappa)$. The next theorem shows that it is still that closed loop, exactly and path by path, with new parameters and the same memory rates.
+
+\begin{theorem}[The equilibrium is the paper's closed loop]\label{thm:eqreduced}
+Take an equilibrium of Theorem~\ref{thm:inventory} with $D\ne\bar a$, and set
+\[
+ a^*=\frac{\bar a}{D},\qquad \kappa^*=\frac{\kappa}{D},\qquad \tilde w_i=\frac{D-\bar a}{D-r_i}\,w_i .
+\]
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item \emph{Reduced form, pathwise.} Let $\tilde u_{i,t}=\frac{D-\bar a}{D-r_i}u_{i,t}$. For every realization, every initial state and every $t$,
+\[
+ x_t=a^*x_{t-1}+\kappa^*\Bigl(\xi_t+\sum_i\tilde u_{i,t}\Bigr),\qquad \tilde u_{i,t+1}=r_i\tilde u_{i,t}+\tilde w_ix_t .
+\]
+So the price follows the closed loop \eqref{eq:price}--\eqref{eq:cohort} with persistence $a^*$, impact $\kappa^*$, exogenous flow $\xi$ in place of the probe, and groups with the same memory rates and merged weights $\tilde w_i$. Its transfer function from flow to price is \eqref{eq:H} with $(a^*,\kappa^*,\tilde w)$. The equilibrium is stable if and only if this closed loop is.
+\item \emph{Zeros.} For $\bar a>0$, distinct rates in $(0,1)$ and nonzero weights, the memory rates are the transmission zeros of the equilibrium price response, and none cancels (Theorem~\ref{thm:minphase}(i) with the effective parameters).
+\item \emph{Boundary.} The effective merged measure is $\tilde M=\Upsilon_D\,M$, where $\Upsilon_D(r)=(D-\bar a)/(D-r)$ is positive when $D$ exceeds $\bar a$ and every memory rate. The effective parameters determine the equilibrium ones: $D=1-\kappa^*\tilde M([0,1])/(1-a^*)$, $\bar a=a^*D$ and $\kappa=\kappa^*D$. So the merged measure remains exactly what equilibrium prices identify (Theorem~\ref{thm:merged}).
+\item \emph{The rates survive.} Let $(a^*,\kappa^*,W,r_c,\Delta\eta)$ satisfy the hypotheses of Theorem~\ref{thm:kcohort} with $(a,\kappa)=(a^*,\kappa^*)$. Then the two $K$-group economies of that theorem are the price responses of two inventory equilibria with identical primitives $(A,\sigma_F^2,\sigma_\xi^2,\bar a)$ and identical $(\kappa,D)$:
+ \begin{itemize}[itemsep=1pt,topsep=2pt]
+ \item $D=1-\kappa^*W/(1-a^*)$, which exceeds every rate;
+ \item $\bar a=a^*D$ and $\kappa=\kappa^*D$;
+ \item any $\sigma_F^2,\sigma_\xi^2>0$ with $\sigma_F>\kappa^*\sigma_\xi$, with $A=\kappa^*D(1-a^*)/(\sigma_F^2+\kappa^{*2}\sigma_\xi^2)$ (then $\kappa=\kappa^*D$ is the low-impact root $\kappa_-(D)$; for $\sigma_F<\kappa^*\sigma_\xi$ it is $\kappa_+(D)$);
+ \item group weights $w_i=\tilde w_i(D-r_i)/(D-\bar a)>0$.
+ \end{itemize}
+ Hence an observer of equilibrium prices who knows the primitives needs $N\ge c\,\sigma^2(\Delta\eta)^{-(4K-2)}$ experiments. Theorem~\ref{prop:esprit} applies to the effective parameters, and the true weights follow from the effective ones by a Lipschitz map. So $N^*\asymp\sigma^2(\Delta\eta)^{-(4K-2)}$ in equilibrium, the upper bound for an observer who also knows $D$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{In words.} Dealers' anticipation does not hide the groups and does not move them. It replaces the persistence and impact by $\bar a/D$ and $\kappa/D$, and it rescales each group's weight by $(D-\bar a)/(D-r_i)$. Because that factor rises with $r_i$, slow-memory groups weigh more in equilibrium prices. The memory rates are untouched. If $D\le1$, $D-\bar a\ge\mu$ and $D-r_i\ge\mu$ for a margin $\mu>0$, the factor and its inverse are both at most $1/\mu$; the map between the two sets of weights becomes ill-conditioned only as $D$ approaches $\bar a$ or a memory rate.
+\begin{itemize}[itemsep=1pt,topsep=2pt]
+\item Every result of Sections~\ref{sec:suff} and~\ref{sec:cost} that concerns the map from order flow to prices therefore holds in equilibrium: identification, sample complexity, passive observation, and probing costs computed from the price path. Its constants are evaluated at the effective parameters. Lower bounds transfer directly. Upper bounds that take $(a,\kappa)$ as known need $(a^*,\kappa^*)$, which depend on $D$; given the primitives they are Lipschitz functions of $D=1+\bar a-\phi_0$ on $D\ge D_{\min}+\mu$, so an estimate of $\phi_0$ supplies them.
+\item The lower-bound pair is not an artifact of the reduced form. Two economies with the same dealers, the same risk aversion and the same impact differ only in their groups, and they are as hard to tell apart as Theorem~\ref{thm:kcohort} says.
+\item Part (i), the realization in part (iv) and the effective group recursion are machine-checked.
+\item One assumption is new: the observer's probe is part of the exogenous flow that dealers price as noise. Dealers who recognized a probe would price it differently.
+\end{itemize}
+
+\paragraph{Further equilibrium results.} Two results extend this section; both are proved in Section~\ref{app:eqinv}, and neither is needed for the main argument.
+\begin{itemize}[itemsep=1pt,topsep=2pt]
+
+
+\item \emph{Rents} (Theorem~\ref{thm:rents}). A dealer that misjudges the aggregate response by $\varepsilon$, with errors of one sign, hands an insider with a committed schedule a rent of exact order $\varepsilon$, or charges it one. Public data reveal the aggregate response at the ordinary rate. So the information that protects price formation is cheap to learn.
+\item \emph{A targeted halt with a fixed dealer pricing rule} (Theorem~\ref{thm:eqhalt}). Two markets that agree in equilibrium to within the cube of the memory spacing can differ at order one after their largest group is halted.
+\end{itemize}
+Disclosure keeps its value in equilibrium too (Corollary~\ref{cor:eqdisclosure}).
+
+
+\section{The price of composition}\label{sec:cost}
+
+Prices identify the kernel, and with exponential memory the kernel determines the merged measure. A finite record, however, pins down only finitely many moments of $M$, each with noise. This section asks how much data it takes to recover the groups. The answer is the known rate for finite mixtures. What the market adds is that the memories must first be extracted from a feedback loop, and that waiting is no cheaper than trading.
+
+
+\subsection{Many unknown groups}
+
+\begin{theorem}[$K$-group two-point lower bound]\label{thm:kcohort}
+Fix $K\ge2$, a center $r_c\in(0,1)$, total merged weight $W>0$ and $0<\Delta\eta<\min(r_c,1-r_c)$, so that all rates lie in $(0,1)$, and assume $a+\kappa W/(1-r_c-\Delta\eta)<1$, so that every candidate economy is Schur stable. Each reset experiment observes the noisy taps $\upsilon_0,\ldots,\upsilon_{T-1}$ with $T\ge2K+1$ ($T=\infty$ allowed), so that the first tap where the two economies below differ, $\upsilon_{2K}$, is observed; the bound below uses the full response norm, which dominates any finite prefix. There exist two $K$-group economies with rates in $r_c+\Delta\eta[-1,1]$, positive weights, and merged measures whose moments of order $0,\ldots,2K-2$ coincide while the moment of order $2K-1$ differs by a constant times $(\Delta\eta)^{2K-1}$. Their impulse responses differ by $\|\upsilon^A-\upsilon^B\|_2\asymp(\Delta\eta)^{2K-1}$, so recovering the weights from $N$ independent noisy reset experiments with worst-case error probability below $1/4$ requires
+\[
+N\;\ge\;c\,\sigma^2(\Delta\eta)^{-(4K-2)} .
+\]
+The same requirement holds for the permutation-invariant loss $W_1(\hat M,M)$ between estimated and true merged measures at accuracy $c_KW\Delta\eta$, where $2c_K>0$ is the Wasserstein distance between the two normalized quadrature rules, so no relabeling of atoms escapes it.
+\end{theorem}
+
+The two losses have different targets. The weights of the two economies differ by a constant that does not shrink with $\Delta\eta$, so the first statement is about weights at fixed accuracy, which Theorem~\ref{prop:esprit} matches; the Wasserstein statement is about the memory distribution at accuracy proportional to $\Delta\eta$, for which we do not state an upper bound.
+
+The construction is the moment-matching construction of the lower bounds for mixtures and super-resolution \citep{donoho1992,heinrich2018,wu2020}. It uses the $K$-point Gauss and Gauss--Radau rules of the same weight function: both are positive, have $K$ atoms and integrate polynomials of degree $2K-2$ exactly. For $K=2$ it reproduces the order of the two-group pair of Theorem~\ref{prop:passive}(ii). Numerically, their low moments agree to machine precision and their moment of order $2K-1$ differs by $0.222$, $0.0533$ and $0.0131$ for $K=2,3,4$. The gap is known exactly: it is $g_K=4^K/(K\binom{2K}{K}^2)\approx\pi4^{-K}$ (Proposition~\ref{T-prop:gap}). It enters the divergence squared, so the data requirement carries a factor $g_K^{-2}\approx16^K/\pi^2$ on top of the exponent; this is one reason the constants grow fast with $K$. The two rules also differ in their largest weight for every $K$ we checked: for $K=2,\ldots,200$ the largest Gauss--Radau weight exceeds the largest Gauss weight, by $0.25$ at $K=2$ and by about $0.79/K^2$ for large $K$. So the argument given for $K=2$ in Proposition~\ref{prop:target} applies to each such $K$. The comparison holds for every $K\ge2$, with difference $\pi/(4K^2)+O(K^{-3})$ (Proposition~\ref{T-prop:maxweight}). The supervisory result needs less: Lemma~\ref{T-lem:everyK} proves that, for every $K$, some two rules of this kind have different largest weights.
+
+\paragraph{What counts as an experiment.} In Theorem~\ref{thm:kcohort} an experiment is a unit impulse from the reset state whose response is observed with noise of variance $\sigma^2$ per tap. The exponent is the same for any probe design of bounded energy. For any probe $v$ the mean difference between the two economies is at most $\sup_\omega|\Delta\hat H(e^{i\omega})|\,\|v\|_2$, and $\sup_\omega|\Delta\hat H|=O((\Delta\eta)^{2K-1})$ because $\Delta\hat H=z^{-1}\hat H_A\hat H_B\,\Delta G$ with both responses bounded on the circle. Experiments with probe energy $E$ each therefore need $NE\gtrsim\sigma^2(\Delta\eta)^{-(4K-2)}$: a larger probe buys the same information with fewer experiments. The bound does not cover information obtained without trading against the groups, such as class records (Section~\ref{sec:supervision}).
+
+\begin{theorem}[Matching upper bound for every $K$]\label{prop:esprit}
+Fix $K\ge2$, a compact set $\mathcal S\subset\{s\in[-1,1]^K:s_1<\cdots<s_K\}$ of ordered rescaled rates with $\min_{i\ne j}|s_i-s_j|\ge\vartheta>0$, and merged weights $w_i\in[\omega_{\min},\omega_{\max}]$ with $\omega_{\min}>0$. Consider the class of $K$-group economies with rates $r_c+\Delta\eta\,s$, $s\in\mathcal S$, and $N$ independent reset experiments, each observing at least the taps $\upsilon_0,\ldots,\upsilon_{2K}$ with Gaussian noise of variance $\sigma^2$. There are constants $c_0,C>0$ depending only on $(K,\mathcal S,\vartheta,\omega_{\min},\omega_{\max},a,\kappa,r_c)$ such that, whenever $\epsilon_N\equiv\sigma N^{-1/2}(\Delta\eta)^{-(2K-1)}\le c_0/\sqrt{\log(4K/\beta)}$, Prony's method applied to the first $2K$ estimated kernel values, with its output atoms listed in increasing order of rate, recovers the weights with
+\[
+\max_i|\hat w_i-w_i|\;\le\;C\sqrt{\log(4K/\beta)}\;\epsilon_N
+\]
+with probability at least $1-\beta$. Hence $N=C'\sigma^2(\Delta\eta)^{-(4K-2)}$ experiments suffice for any fixed accuracy and confidence. On any such class that contains the Gauss and Gauss--Radau pair of Theorem~\ref{thm:kcohort} (a rich class), together with that theorem the minimax sample requirement is $N^*\asymp\sigma^2(\Delta\eta)^{-(4K-2)}$.
+\end{theorem}
+
+\paragraph{Smaller classes and constants.} On smaller classes the upper bound need not be tight: if the rates are known, for example, two weights need only order $\sigma^2(\Delta\eta)^{-2}$ experiments. For $K$ known clustered rates the requirement is at least of order $\sigma^2(\Delta\eta)^{-2(K-1)}$. A weight perturbation along the $(K-1)$-th finite difference preserves the moments of order $0,\ldots,K-2$ and changes the moment of order $K-1$ by order $(\Delta\eta)^{K-1}$. For $K=3$, the direction $(1,-2,1)$ on rates $r_c-\Delta\eta,r_c,r_c+\Delta\eta$ changes the second moment by $2(\Delta\eta)^2$. This is still far below the unknown-rate order $(\Delta\eta)^{-(4K-2)}$. The constants $c_0$ and $C$ grow quickly with $K$, through the conditioning of the moment map; the theorem gives the order in $\Delta\eta$ for fixed $K$, not a usable constant for large $K$.
+\subsection{Passive data}
+
+\begin{theorem}[Passive identification: minimum phase]\label{thm:minphase}
+Consider a stable economy with $0<a<1$, distinct memory rates $0<r_i<1$ and nonzero merged weights.
+\begin{enumerate}[label=(\roman*)]
+\item The zeros of $H$ are the memory rates $r_i$ together with a structural zero at $z=0$; none cancels against the denominator, and all lie in the open unit disk, so $H$ is minimum phase. The degenerate anchor ($a=0$) and zero-rate cases require the cancellations described in the proof of Theorem~\ref{thm:merged}.
+\item Let the price be driven by a single innovation sequence with variance $\sigma_\xi^2>0$, possibly unknown, so that its spectrum is $f(\omega)=\sigma_\xi^2|H(e^{i\omega})|^2/(2\pi)$. Within the class of (i), $f$ determines $\sigma_\xi^2\kappa^2$ and the normalized response $H/\upsilon_0$ (recall $\upsilon_0=\kappa$); hence it determines the memory rates. If in addition $\kappa$ (or $\sigma_\xi^2$) and $a$ are known, it determines $H$ and, by Theorem~\ref{thm:merged}, the merged measure.
+\end{enumerate}
+\end{theorem}
+
+
+The result holds for signed weights (mean-reverting groups): in 1,733 stable random economies with weights of both signs, the nonstructural zeros equaled the memory rates and lay inside the unit disk. With a second independent shock in the groups' memories, the Jacobian of the price spectrum with respect to six model parameters has full rank, with singular values from $34.51$ down to $0.0698$. Passive noise helps identification rather than hindering it.
+
+\begin{theorem}[Passive cost]\label{prop:passive}
+Suppose the price is observed passively as the stationary output $x_t=H_\theta(L)\xi_t$ of i.i.d.\ Gaussian innovations $\xi_t\sim N(0,\sigma^2)$, $\sigma^2>0$ known, without observation noise, for $\theta$ in a compact, uniformly Schur-stable family with rates in $[\eta_{\min},\eta_{\max}]\subset(0,1)$, and let $I(\theta_1\|\theta_0)$ be the Kullback--Leibler divergence rate per observation.
+In (ii), fix a total weight $q>0$, a mean rate $\bar\eta$ and a weight separation $\tau\in(0,q/2)$, put $p_\mp=\tfrac12\mp\tau/q$, and let $\theta_0$ place weights $(qp_-,qp_+)$ at rates $(\bar\eta-p_+\Delta\eta,\ \bar\eta+p_-\Delta\eta)$ and $\theta_1$ weights $(qp_+,qp_-)$ at rates $(\bar\eta-p_-\Delta\eta,\ \bar\eta+p_+\Delta\eta)$. Both have spacing $\Delta\eta$; expanding the definitions, their rate moments $\sum_kw_k\eta_k^m$ agree for $m\le2$ and differ by $4\tau p_-p_+(\Delta\eta)^3$ at $m=3$.
+\begin{enumerate}[label=(\roman*)]
+\item For a single group at $\bar\eta$ against the symmetric pair at $\bar\eta\pm\delta$ with equal activity weights $q/2$ each (the activity-weighted moments $\sum_iq_i\eta_i^m$ agree for $m=0,1$ and differ by $q\delta^2$ at $m=2$), $I=\Theta(\delta^4)$.
+\item For the moment-matched two-group economies $\theta_0,\theta_1$ defined above, $c\,\tau^2(4p_-p_+)^2(\Delta\eta)^6\le I\le C\,\tau^2(4p_-p_+)^2(\Delta\eta)^6$, the upper bound for every $\Delta\eta$ and the lower bound once $\Delta\eta$ is below a threshold, with $c$, $C$ and the threshold independent of $\tau\in(0,q/2)$; in particular $I=\Theta(\tau^2(\Delta\eta)^6)$ uniformly for $\tau\le q/4$. The factor $(4p_-p_+)^2=(1-4\tau^2/q^2)^2$ cannot be dropped from the lower bound as $\tau\to q/2$.
+\item For every $K\ge2$, for the $K$-group Gauss and Gauss--Radau economies of Theorem~\ref{thm:kcohort}, $I=\Theta((\Delta\eta)^{4K-2})$.
+\end{enumerate}
+Hence any test based on $T$ passive observations with worst-case error at most $\alpha<1/4$ needs $T=\Omega(\delta^{-4})$, $T=\Omega(\tau^{-2}(\Delta\eta)^{-6})$ (with a constant independent of $\tau\in(0,q/2)$) and $T=\Omega((\Delta\eta)^{-(4K-2)})$ respectively, uniformly as the separation shrinks: passive data cost at least the same polynomial order as active probing for every number of groups. For each fixed pair, at fixed type-I error the likelihood-ratio test's type-II error decays at exponential rate $I$ (Stein's lemma), and the minimax error $e_T^*$ (the smallest, over tests, of the larger of the two error probabilities) satisfies $-T^{-1}\log e_T^*\to C$, the Chernoff information (Chernoff's theorem): for every $\varepsilon>0$ and all large $T$, both errors of the likelihood-ratio test are at most $e^{-T(C-\varepsilon)}$ and every test has an error of at least $e^{-T(C+\varepsilon)}$, with $I/(2B(B+1)^2)\le C\le I$ for $B=((1+s)/(1-s))^2$ and $s<1$ the stability index of the family, so $C$ is of the same order in the separation. So the orders are the right ones. We do not claim that this attainment is uniform as the separation shrinks. All constants depend only on $K$, the stability margin of the family, the rate interval $[\eta_{\min},\eta_{\max}]$, the total weight and the moment-matched construction, and, for the lower bounds on $I$, also on the impact $\kappa$, through a factor $\kappa^2$; they do not depend on $\delta$, $\Delta\eta$ or $T$. In part (ii) the bounds are uniform in $\tau\in(0,q/2)$, the lower bound on $I$ in the form with the factor $(4p_-p_+)^2$. The testing conclusions use a finite-record bound $\KL(P_1^T\|P_0^T)\le C\,T\,\varepsilon^2$, with $\varepsilon$ the leading moment gap ($\delta^2$, $\tau(\Delta\eta)^3$, $(\Delta\eta)^{2K-1}$), and in part (ii) $C$ does not depend on $\tau$; the lower bounds on $I$ and the fixed-pair error exponents are separate statements.
+\end{theorem}
+
+
+
+\paragraph{Near instability.} Theorem~\ref{prop:passive} is stated on a family that stays uniformly stable. One might hope that the barrier lifts as the market approaches instability, since the loop then amplifies every difference. It does not. What becomes visible is the distance to instability, not the composition.
+
+\begin{proposition}[The barrier does not lift near instability]\label{prop:nearcrit}
+Fix $K\ge2$ and the $K$-group Gauss and Gauss--Radau economies $A$ and $B$ of Theorem~\ref{thm:kcohort}, with positive weights, rates in $(0,1)$, $\kappa>0$ and a common persistence. Rescale the weights of $B$ by the factor $1+c$ that gives both economies the same feedback budget; $c$ is of order $(\Delta\eta)^{2K-1}$, so the largest weights of the two economies still differ by a fixed fraction of the total. For a margin $\epsilon>0$, let $a(\epsilon)$ be the common persistence at which both economies have feedback budget $S=1-\epsilon$, and suppose $a(\epsilon)>0$ for $\epsilon\le\epsilon_0$. Let $I_\epsilon(B\|A)$ be the Kullback--Leibler divergence rate between the stationary price processes driven by i.i.d.\ $N(0,\sigma^2)$ innovations. There is $C$, not depending on $\epsilon$ or $\Delta\eta$, such that
+\[
+I_\epsilon(B\|A)\ \le\ C\,(\Delta\eta)^{4K-2}\qquad\text{for all }0<\epsilon\le\epsilon_0\text{ and all small }\Delta\eta .
+\]
+\end{proposition}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_barrier_admissible.pdf}
+  \caption{The passive identification barrier near instability. Both panels plot the Gaussian Kullback--Leibler divergence per observation between the stationary price processes of the $K$-node Gauss and Gauss--Radau populations spread over $\Delta\eta$ around $r_c = 0.5$ (total weight $0.3$, impact $\kappa = 0.5$). Panel~A: at a common persistence and a common feedback budget $1 - S = 10^{-6}$, information decays as $(\Delta\eta)^{4K-2}$ (fitted slopes $5.8$ and $9.9$). Panel~B: with a common persistence and a common budget (solid; the Gauss--Radau weights rescaled by a factor $1 + O((\Delta\eta)^{2K-1})$), information stays bounded as $1 - S \to 0$. With a common persistence and no rescaling (dashed), the budgets differ by order $(\Delta\eta)^{2K-1}$; the information then grows roughly like $(1 - S)^{-1}$ until the margin reaches that gap, and levels off. Computed from the closed-form spectra; Table~\ref{tab:years} converts the rates into years of daily data.}
+  \label{fig:near-instability}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Calendar years of daily price data required for both error probabilities to be at most $5\%$, computed from the stationary KL rate of the budget-matched populations.}
+\label{tab:years}
+\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Groups & Memory rates & Half-lives (days) & Years ($1 - S = 0.1$) & Years ($1 - S = 10^{-6}$) \\
+\midrule
+$K = 2$ & $0.5 \pm 0.1$   & $0.8\text{--}1.4$  & $31{,}000$        & $23{,}000$ \\
+        & $0.5 \pm 0.05$  & $0.9\text{--}1.2$  & $1.8 \times 10^6$ & $1.3 \times 10^6$ \\
+        & $0.8 \pm 0.1$   & $1.9\text{--}6.6$  & $280$             & $160$ \\
+        & $0.8 \pm 0.05$  & $2.4\text{--}4.3$  & $15{,}000$        & $8{,}100$ \\
+        & $0.9 \pm 0.05$  & $4.3\text{--}13.5$ & $480$             & $230$ \\
+        & $0.9 \pm 0.025$ & $5.2\text{--}8.9$  & $25{,}000$        & $11{,}000$ \\
+\midrule
+$K = 3$ & $0.5 \pm 0.1$   & $0.8\text{--}1.4$  & $2.0 \times 10^8$ & $1.3 \times 10^8$ \\
+        & $0.5 \pm 0.05$  & $0.9\text{--}1.2$  & $1.9 \times 10^{11}$ & $1.2 \times 10^{11}$ \\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+\parbox{\linewidth}{\footnotesize\emph{Notes:} Rate-based proxy $\ln(5)/I$ (the Bretagnolle--Huber bound for $5\%$ per error; not comparable with Main Table~\ref{M-tab:stakes}, which uses Pinsker's inequality with both errors at most $1/4$), where $I$ is the stationary Gaussian KL rate of the Gauss--Radau economy's law from the Gauss economy's, computed from the closed-form spectra at a common persistence and a common feedback budget $S$ (the Gauss--Radau weights rescaled to match the budget), $\kappa = 0.5$, and feedback $\kappa \sum_i q_i$ of about $0.3$ (from $0.30$ to $0.33$ across rows; total weight $0.6(1 - r_c)$ of the Gauss economy), assuming $252$ trading days per year. The rows are worst-case (minimax) benchmarks. For 5-minute intraday memory horizons recorded continuously, divide by $417$ ($288$ five-minute bars a day over $365$ days, against $252$ trading days) in a market open around the clock, and by $78$ for a session of six and a half hours. Entries substitute the asymptotic KL rate for finite-record KL per observation. They are model-based horizon benchmarks.}
+\end{table}
+
+
+\paragraph{In words.} Even as the market approaches a crash, passive prices reveal no more about who is trading than they did in calm conditions, per observation. They reveal more and more about how close the market is to instability: without the rescaling, the two economies' budgets differ by order $(\Delta\eta)^{2K-1}$, and numerically the divergence rate then grows roughly like $\epsilon^{-1}$ until the margin reaches that gap, and levels off. The proof is in Section~\ref{T-app:nearcrit} of the Technical Appendix. Two limits apply. The statement is about the divergence rate per observation; near instability prices are strongly dependent, but the bound extends to finite samples uniformly in $\epsilon$ (Proposition~\ref{T-prop:nearcritn}), where numerically the exact information in $n$ observations stays within $2\%$ below $n$ times the rate down to $\epsilon=10^{-3}$ (Section~\ref{T-app:nearcrit}). And probing does gain near instability: the squared response difference grows like $\epsilon^{-1}$ (fitted exponents $-1.04$ for $K=2$ and $-1.06$ for $K=3$), but probing a market at the edge of instability is not a policy. Figure~\ref{fig:near-instability} shows both statements.
+
+
+
+
+
+\section{Who needs composition, and what disclosure buys}\label{sec:supervision}
+
+By Theorem~\ref{thm:eqinv}, composition is worth nothing to anyone trading on public information. It can still matter to a supervisor whose action is aimed at one group. This section gives a decision in which it does and the disclosure that removes the cost of learning it. It ends with a bound on what price-based targeting can achieve when a group can hide.
+
+\paragraph{A decision in which attribution matters.} A supervisor must keep the feedback budget $S=a+\kappa\sum_iq_i$ below a prudential ceiling $\bar s$. It can either cut all activity uniformly or halt the largest verified class. The target is the feedback budget, not the spectral radius of the state matrix: in an already stable positive economy, imposing $S\le\bar s<1$ is a tighter prudential constraint, not a restoration of stability.
+
+
+\begin{proposition}[Supervisory separation: market-wide versus targeted intervention]\label{prop:target}
+Assume the positive stable model, known $a,\kappa$, and $a<\bar s<1$. Write $q_i=w_i/(1-r_i)$ and $R=S-\kappa\max_iq_i$ for the post-halt feedback budget.
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item A uniform scale $\theta$ meets the ceiling exactly when $a+\theta(S-a)\le\bar s$. Its largest feasible value is $\theta^*=\min\{1,(\bar s-a)/(S-a)\}$. The identity $S=1-\kappa/\sum_jh_j$ is algebraic; estimating this infinite sum requires a justified tail bound and an observation/noise model. It alone establishes no unconditional parametric learning rate.
+\item For $K=2$, the Gauss and Gauss--Radau pair of Theorem~\ref{thm:kcohort} has limiting largest normalized weights $1/2$ and $3/4$. Thus $|S^G-S^R|=O((\Delta\eta)^3)$ and $q^R_{\max}-q^G_{\max}=W/(4(1-r_c))+O(\Delta\eta)$. For sufficiently small spacing, a nonempty interval of ceilings separates their post-halt decisions. For $N$ independent reset records with common Gaussian noise $\sigma^2 I$, both decision errors at most $1/4$ require
+\[
+ N\ge (2\Phi^{-1}(0.75)\sigma/\|\upsilon^G-\upsilon^R\|_2)^2
+ \ge c\sigma^2(\Delta\eta)^{-6}.
+\]
+The record horizon and the response norm must be the same on both sides.
+\item Tagged-flow estimation under Theorem~\ref{thm:discvalue}, a rate bound away from one, and a fixed nonzero decision margin gives a bounded sample requirement as the spacing shrinks. The target class must be mapped to an executable, verified class label; a largest latent atom alone supplies no such identity.
+\end{enumerate}
+\end{proposition}
+The proof is in Section~\ref{T-app:decisionfull} of the Technical Appendix. Proposition~\ref{T-prop:targetK} there extends part~(ii) to every $K$, with exponent $4K-2$.
+
+\subsection{What class-tagged disclosure buys}
+
+
+\begin{proposition}[Tagged flow removes the barrier]\label{prop:tagged}
+Let the price $x_t$ be the causal stationary solution of the model driven by i.i.d.\ centered innovations of variance $\sigma_\xi^2\in(0,\infty)$ in a positive, stable economy, with stationary autocovariances $\gamma_x(s)=\sum_\ell c_\ell\lambda_\ell^{|s|}$ ($c_\ell\ge0$, $0\le\lambda_\ell<1$ the closed-loop modes). Suppose group $i$ has merged weight $w_i>0$ and the observer receives prices and each group's flow $\tilde u_{i,t}=u_{i,t}+\varepsilon_{i,t}$, $u_{i,t}=q_iy_{i,t}$, with i.i.d.\ centered measurement noise of finite variance $\sigma_f^2$, independent of the whole innovation sequence and hence of the whole price path. Then $\tilde u_{i,t}=r_i\tilde u_{i,t-1}+w_ix_t+e_{i,t}$ with $e_{i,t}=\varepsilon_{i,t}-r_i\varepsilon_{i,t-1}$, and the just-identified IV estimator of $\beta_i=(r_i,w_i)$ with instruments $Z_t=(x_{t-1},x_t)^\top$ satisfies $\sqrt T(\hat\beta_i-\beta_i)\to N(0,V_i)$,
+\begin{equation}\label{eq:ivvar}
+V_i=\Sigma_i^{-1}\Omega_i\Sigma_i^{-\top},\qquad \Sigma_i=\begin{pmatrix}w_iA_0&\gamma_x(1)\\ w_iA_1&\gamma_x(0)\end{pmatrix},\qquad \Omega_i=\sigma_f^2\bigl[(1+r_i^2)\Gamma_0-r_i(\Gamma_1+\Gamma_1^\top)\bigr],
+\end{equation}
+where $A_m=\sum_{s\ge0}r_i^s\gamma_x(s+m)$, $\Gamma_0=\begin{psmallmatrix}\gamma_x(0)&\gamma_x(1)\\ \gamma_x(1)&\gamma_x(0)\end{psmallmatrix}$ and $\Gamma_1=\E[Z_tZ_{t-1}^\top]$. The Jacobian determinant is
+\begin{equation}\label{eq:ivdet}
+\det\Sigma_i=w_i\sum_{\ell,m}c_\ell c_m\frac{1-\lambda_\ell\lambda_m}{1-r_i\lambda_m}\;>\;0 .
+\end{equation}
+$V_i$ depends only on group $i$'s own $(w_i,r_i)$, $\sigma_f^2$ and the price autocovariances. Three conclusions are distinct: (a) for each admissible economy, $\hat\beta_i$ has the stated limiting normal law; (b) on a uniformly stable family with stationary price variance at least $\gamma_{\min}>0$ and merged weights at least $w_{\min}>0$, the limiting covariance $V_i$ is bounded by a constant that does not depend on $|r_i-r_j|$; (c) at every sample size, conditionally on the full stationary path $(x_s)_{s\in\mathbb Z}$ including the history determining the initial flow, let $M_T=\sum_{t=1}^T(x_{t-1}^2+x_t^2)$, $A_1=\sum_{t=1}^Tx_{t-1}u_{i,t-1}$, $A_2=\sum_{t=1}^Tx_tu_{i,t-1}$ and $\bar D_T=A_1\sum_{t=1}^Tx_t^2-A_2\sum_{t=1}^Tx_{t-1}x_t$, the determinant of the instrument matrix without reporting noise, and for $\eta\in(0,1)$ put $\lambda_\eta=2\sigma_f(M_T/\eta)^{1/2}$. If $\bar D_T\ne0$ and $4\lambda_\eta M_T\le|\bar D_T|$, then with probability at least $1-\eta$ the estimator computed from $\tilde u_{i,0},\dots,\tilde u_{i,T}$ is defined and
+\begin{equation}\label{eq:ivfinite}
+|\hat r_i-r_i|\le\frac{4(1+r_i)\lambda_\eta M_T}{|\bar D_T|},\qquad |\hat w_i-w_i|\le\frac{2(1+r_i)\lambda_\eta\bigl(|A_1|+|A_2|+2\lambda_\eta\bigr)}{|\bar D_T|}.
+\end{equation}
+Statement (a) rests on two classical limit theorems, which are quoted. Statement (b) bounds the limit; it is not a central limit theorem that holds uniformly over the family. Statement (c) uses no limit theorem and no Gaussian assumption: it needs only that the reporting noise has second moment $\sigma_f^2$, is uncorrelated across dates and is independent of the price path. No quantity in \eqref{eq:ivfinite} involves another group's memory rate except through the price path. Along a stationary path, by the ergodic theorem, $M_T/T$, $A_1/T$ and $A_2/T$ converge and $\bar D_T/T^2\to\det\Sigma_i>0$, so the condition holds for large $T$ and both bounds are of order $(\eta T)^{-1/2}$.
+\end{proposition}
+
+\paragraph{Machine check.} Four pieces are machine-checked: statement (c), for every price path and every sample size (\texttt{prop\_\allowbreak{}tagged\_\allowbreak{}finite\_\allowbreak{}sample}, \texttt{prop\_\allowbreak{}tagged\_\allowbreak{}finite\_\allowbreak{}sample\_\allowbreak{}explicit}); the finite-sample reset-experiment version, with an error bound that does not depend on the spacing; the lower bound on the determinant of the population instrument matrix that does not depend on the spacing; and the exact decomposition of the IV score into reporting-error terms with coefficients fixed by the price path plus two boundary terms. Statement (a) rests on the ergodic theorem for stationary sequences and a martingale central limit theorem, which are quoted and are not machine-checked; so does the order $(\eta T)^{-1/2}$ of the bounds in (c) along a stationary path.
+
+
+Each tagged flow follows $u_{i,t}=r_iu_{i,t-1}+w_ix_t$, a regression whose information about $w_i$ does not involve the other groups' rates; the closed form \eqref{eq:ivdet} matches the simulated Jacobian ($0.1330$ against $0.1322$ in a two-group economy with $4\times10^5$ periods). In simulation ($T=5{,}000$, 60 replications) the root-mean-square error of the recovered weights is flat in $\Delta\eta$ (fitted slope $0.011$, error between $5.8\times10^{-4}$ and $6.6\times10^{-4}$). This is the formal content of a disclosure regime such as a consolidated audit trail: tagging flow by participant class turns a polynomial barrier into an ordinary estimation problem.
+Proposition~\ref{prop:tagged} says that tagging removes the barrier; the next result says by how much.
+
+\begin{theorem}[Value of class-tagged disclosure]\label{thm:discvalue}
+Take a rich class of Theorem~\ref{prop:esprit}: rates $r_c+\Delta\eta\,s$ with $s$ in a compact set of $\vartheta$-separated ordered points that has nonempty interior and contains the Gauss and Gauss--Radau pair of Theorem~\ref{thm:kcohort}, and merged weights in a nondegenerate interval $[\omega_{\min},\omega_{\max}]$, $0<\omega_{\min}<\omega_{\max}$. In each reset experiment the observer applies a unit impulse and records the price response with independent $N(0,\sigma^2)$ noise per tap; under tagging it also records each class's flow response $f_{i,t}=w_i\sum_{s\le t}r_i^{\,t-s}\upsilon_s$ with independent $N(0,\sigma_f^2)$ noise per tap. Let $N_p$ and $N_t$ be the numbers of experiments needed, without and with tagging, for a fixed accuracy and confidence. There are constants $0<c\le C<\infty$, depending on $(\sigma,\sigma_f)$ and the class but not on $\Delta\eta$, such that
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item to recover the weights to a fixed accuracy smaller than half the weight difference between the Gauss and Gauss--Radau economies (so that recovering the weights decides between them), $c\le N_t\le C$, so $N_p/N_t\asymp(\Delta\eta)^{-(4K-2)}$;
+\item to recover the rates to accuracy $c_0\Delta\eta$, for a fixed $c_0>0$ smaller than the radius of a ball contained in the class of rescaled nodes (so that no fixed guess meets the target) and than half the largest distance between corresponding rescaled nodes of the Gauss and Gauss--Radau economies (so that recovering the rates decides between them), $c(\Delta\eta)^{-2}\le N_t\le C(\Delta\eta)^{-2}$, so $N_p/N_t\asymp(\Delta\eta)^{-(4K-4)}$.
+\end{enumerate}
+\end{theorem}
+
+Proposition~\ref{prop:tagged} and Theorem~\ref{thm:discvalue} use different observation arrangements: the proposition concerns passive, stationary data with prices observed without noise, where the price is a valid instrument; the theorem concerns reset experiments with noisy prices. With noisy prices, regressing flow on the observed price is an errors-in-variables problem, which is why the theorem works from the known impulse instead. In both, tags give the physical weight $w_i$ and the memory rate $r_i$. The group's contribution to the budget, $\kappa w_i/(1-r_i)$, also needs the impact: known or estimated if it is common to all groups, and not identified from tags for groups with equal memories if it is not (Proposition~\ref{T-prop:hetimpact}(v)).
+
+\begin{proposition}[What verified tags settle, by target]\label{prop:tagtargets}
+In the reset experiments of Theorem~\ref{thm:discvalue}, let $a$ and a common $\kappa > 0$ be known, weights lie in $[\omega_{\min}, \bar W]$ with $\omega_{\min} > 0$, and memories be at most $\bar r < 1$, with uniformly stable economies. Write $g_i = \kappa w_i/(1 - r_i)$ for the budget contribution of class $i$. The classes' accounts are known. Constants do not depend on how close the memories are.
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item \emph{A named class.} For any two admissible pairs, $|g - g'| \le \kappa|w - w'|/(1 - \bar r) + \kappa\bar W|r - r'|/(1 - \bar r)^2$. From $N$ tagged records all $g_i$ are estimated within $\epsilon$ with probability at least $1 - \beta$ once $N \ge C\epsilon^{-2}\log(K/\beta)$, and so is the budget after halting a named class when $S$ is estimated within the same order.
+\item \emph{The largest class.} If the largest contribution exceeds the second by $\Gamma > 0$, $N \ge C\Gamma^{-2}\log(K/\beta)$ records name it. At a tie the largest contribution does not define a unique target; fix a deterministic rule among tied maximizers. If every $g_i$ is estimated within $\epsilon$, the class with the largest \emph{estimated} contribution contributes at most $2\epsilon$ less than a true maximizer, so halting it leaves a budget at most $2\epsilon$ higher.
+\item \emph{A memory cutoff.} Let the rule halt every memory below $c \in (0, \bar r)$. For two classes of equal weight $w$ with memories $(c - \Delta/2,\ c + 3\Delta/4)$ in one economy and $(c + \Delta/2,\ c + 3\Delta/4)$ in the other, all memories are at least $\Delta/2$ from the cutoff, and the budgets after the rule tend to $a + \kappa w/(1 - c)$ and $a + 2\kappa w/(1 - c)$ as $\Delta \to 0$. For a ceiling strictly between them, deciding with both error probabilities at most $1/4$ takes $N \ge c_0\Delta^{-2}$ tagged records, and $C\Delta^{-2}$ suffice for this pair.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i)~Write $g - g' = \kappa(w - w')/(1 - r) + \kappa w'\{(1-r)^{-1} - (1-r')^{-1}\}$; the braces equal $(r - r')/\{(1-r)(1-r')\}$. After a unit impulse $\upsilon_0 = \kappa$, class $i$'s first two flows are $f_{i,0} = w_i\upsilon_0$ and $f_{i,1} = w_i(r_i\upsilon_0 + \upsilon_1)$. So $w_i = f_{i,0}/\kappa$ and $r_i = f_{i,1}/f_{i,0} - \upsilon_1/\kappa$. Averages over $N$ records have Gaussian errors of standard deviation at most $\max(\sigma, \sigma_f)N^{-1/2}$; by a union bound the $2K + 1$ averages used are all within $C\{\log(K/\beta)/N\}^{1/2}$ with probability at least $1 - \beta$. Since $f_{i,0} \ge \kappa\omega_{\min}$, the ratio is Lipschitz near the truth, and projecting onto $[\omega_{\min}, \bar W] \times [0, \bar r]$ does not increase the errors. Insert both errors in the first claim. (ii)~With all errors below $\Gamma/2$ the ranking of the top two is correct. Equal contributions can come from different weights and memories ($w = 0.10$, $r = 0.50$ and $w = 0.05$, $r = 0.75$ both give $\kappa w/(1 - r) = 0.20\kappa$, with different tagged responses), and halting either class then leaves the same budget. If $\hat\imath$ maximizes $\hat g$ and $i$ maximizes $g$, then $g_{\hat\imath} \ge \hat g_{\hat\imath} - \epsilon \ge \hat g_i - \epsilon \ge g_i - 2\epsilon$. This holds whichever maximizers the tie rule selects. (iii)~In the first economy the rule halts the first class only, in the second none; let $\Delta \to 0$ in $\kappa w/(1 - r)$. The two kernels differ by $w\{(c + \Delta/2)^m - (c - \Delta/2)^m\} \le w\Delta m(c + \Delta/2)^{m-1}$, which is summable with sum of order $\Delta$. On a uniformly stable class the impulse responses and the flows depend on the kernel Lipschitz-continuously in $\ell^2$ (Section~\ref{app:proofs}), so the mean vectors of the two records are within $C\Delta$ and the divergence of $N$ records is at most $C'N\Delta^2$. Pinsker's inequality gives the lower bound. For the upper bound the first class's second flow differs by $\kappa w\Delta$, so a test on its average over $N$ records has errors at most $\Phi(-c_1\Delta\sqrt N)$.
+\end{proof}
+
+\noindent In the numerical case of Main Section~\ref{M-sec:separation} ($w = 0.10$, $c = 0.50$, $a = 0.30$, $\kappa = 0.50$, $30$ price responses and two flows per class, noise $0.01$) the two budgets after the rule are $0.4081$ and $0.5134$ at $\Delta = 0.05$ and $0.4009$ and $0.5016$ at $\Delta = 0.00625$, and the counts at $5\%$ error are $25$, $100$, $400$ and $1{,}603$ (\nolinkurl{targets_and_roots.py}). A memory exactly at the cutoff needs a convention. The result prices classification from flows. A supervisor that verifies the rule's memory directly, from code or from the desk, does not face it.
+
+\subsection{Partial disclosure}\label{sec:partial}
+
+Actual regimes tag some traders and not others: Japan registers high-speed traders, India identifies algorithmic orders, and everyone else stays anonymous. Theorem~\ref{thm:discvalue} prices full tagging. The next result prices tagging some of the groups. It takes the labels as verified and stable; labels that traders can reassign are the subject of Section~\ref{app:strategic}.
+
+\begin{theorem}[Partial disclosure]\label{thm:partial}
+In the reset experiments of Theorem~\ref{thm:discvalue}, let the flows of $K_{\mathrm{tag}}$ of the $K$ groups be recorded (tagged), and write $K'=K-K_{\mathrm{tag}}$ for the number of untagged groups.
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item \emph{Lower bound.} If $K'\ge2$, there are two $K$-group economies with rates in $r_c+\Delta\eta[-1,1]$ and positive weights, with identical tagged groups and with untagged groups forming the $K'$-node Gauss and Gauss--Radau pair of Theorem~\ref{thm:kcohort}, such that telling them apart from $N$ reset experiments, using the price records and the tagged flow records, with error probability below $1/4$ needs $N\ge c\,(\Delta\eta)^{-(4K'-2)}$.
+\item \emph{Upper bound.} Let the tagged groups satisfy the conditions of Theorem~\ref{thm:discvalue}, and let the untagged groups range over a rich class of Theorem~\ref{prop:esprit} with $K'\ge2$ nodes. Estimate each tagged group from its flow records, subtract its contribution from the estimated kernel, and apply Prony's method with $K'$ nodes to the residual. This recovers the weights of all $K$ groups to any fixed accuracy from $N=C(\Delta\eta)^{-(4K'-2)}$ experiments.
+\item \emph{One untagged group.} If $K'\le1$, the weights of all $K$ groups are recovered from a number of experiments that does not depend on $\Delta\eta$.
+\end{enumerate}
+The constants depend on $(\sigma,\sigma_f)$, the class and the tagged groups, not on $\Delta\eta$. So the cost of composition is that of the untagged groups alone: $N^*\asymp(\Delta\eta)^{-(4K'-2)}$ for $K'\ge2$.
+\end{theorem}
+
+\begin{proof}
+(i) The two economies share the tagged groups, so their kernels differ only through the untagged pair, whose moments agree up to order $2K'-2$ (Theorem~\ref{thm:kcohort}); the kernel gap is therefore of order $(\Delta\eta)^{2K'-1}$ at every lag. The price impulse responses inherit this order through the closed-loop recursion, as in the proof of Theorem~\ref{thm:kcohort}, with constants that depend on the tagged groups only through the closed-loop stability margin. A tagged group's flow response, $f_{i,t}=w_i\sum_{s\le t}r_i^{\,t-s}\upsilon_s$, is the same linear map of the price response in both economies, so its mean difference is also of order $(\Delta\eta)^{2K'-1}$. With Gaussian noise the divergence of one experiment's full record is at most $C(\Delta\eta)^{4K'-2}$, and Le Cam's two-point lemma gives the bound.
+(ii) As in the proof of Theorem~\ref{thm:discvalue}, the averaged price responses and least squares on each tagged class's flows estimate the tagged weights and rates with error $O_P(N^{-1/2})$, uniformly on the class and without dependence on $\Delta\eta$ or on the other groups. The kernel values $k_0,\ldots,k_{2K'-1}$ are smooth functions of the taps (proof of Theorem~\ref{prop:esprit}), so the residual kernel $k_j-\sum_{\rm tagged}\hat w_i\hat r_i^{\,j}$ estimates the untagged groups' kernel with error $O_P(N^{-1/2})$. Prony's method on these $2K'$ values is the estimator of Theorem~\ref{prop:esprit} with $K'$ nodes, whose error is the input error times order $(\Delta\eta)^{-(2K'-1)}$ (the rescaling of the centered moments). So the untagged weights have error $O_P(N^{-1/2}(\Delta\eta)^{-(2K'-1)})$, and $N=C(\Delta\eta)^{-(4K'-2)}$ suffices; the tagged weights are recovered at the faster rate.
+(iii) With one untagged group of weight $v$ and rate $s$, $k_0=\sum_{\rm tagged}w_i+v$ and $k_1=\sum_{\rm tagged}w_ir_i+vs$, so $v$ and $s$ are smooth functions of $k_0$, $k_1$ and the tagged estimates, all estimated with error $O_P(N^{-1/2})$ independent of $\Delta\eta$. With none, this is Theorem~\ref{thm:discvalue}(i).
+\end{proof}
+
+\paragraph{Numerical check and machine check.} For $K=3$ with no tag and one tag, and $K=4$ with two tags, the exact divergence per experiment of the hard pair falls with $\Delta\eta$ at fitted slopes $10.05$, $6.02$ and $5.96$, against $10$, $6$ and $6$. Part~(i) is machine-checked on the joint records of prices and tagged flows, for records of any fixed length $T$ and a common noise variance $\sigma^2$ on prices and flows (with $\sigma_f\ne\sigma$, replace $\sigma$ by $\min(\sigma,\sigma_f)$): for any two economies that share their tagged groups and whose untagged node moments agree below order $n$, any test satisfies $4\sigma^2(1-\alpha_0-\beta_0)^2\le N(T+MT)\bigl(2W2^T(\Delta\eta)^nC_T(1+W_tT)\bigr)^2$; with the matched $K'$-node pair of Theorem~\ref{thm:kcohort}, $n=2K'-1$. The algebraic steps of (ii) and (iii) are machine-checked too, and so is the deterministic core of (ii): if the kernel taps are estimated within $e_k$ and the tagged weights and rates within $e_w$ and $e_r$, an ordered $K'$-node representation matching the residual moments exists, is unique and recovers every untagged weight within $L\,2^{2K'}\eta(\Delta\eta)^{-(2K'-1)}$, with $\eta=e_k+K_{\mathrm{tag}}(e_w+W_t\,2K'\,e_r)$. The $O_P(N^{-1/2})$ rates of the inputs are on paper, and the whole estimator is checked by Monte Carlo: subtract-then-Prony gives weight errors growing like $(\Delta\eta)^{-(2K'-1)}$, fitted slopes $-5.07$, $-3.02$ and $0.36$ for $K'=3,2,1$ untagged groups of three, against $-5$, $-3$ and $0$ (no standard errors were computed; the third slope is the least exact of the three).
+
+\subsection{Traders who respond to being watched}\label{sec:hiding}
+
+The results so far take the groups' rules as given. A group that expects a targeted action has a reason to change its rule. Sufficiency bounds what a supervisor who relies on prices can then achieve.
+
+\begin{proposition}[Hiding caps targeting]\label{prop:hiding}
+A supervisor observes prices, under any probes and for a record of any length, and then targets a given group or not. Being targeted costs the group $P>0$. The group chooses among available rules. Rule $\rho$ has a private cost $C(\rho)\ge0$ and leads to targeting with probability $\pi(\rho)$. Suppose one available rule $\rho_0$, with cost $C_0$, gives the population the kernel of a population that the supervisor targets with probability $\alpha$.
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item $\pi(\rho_0)=\alpha$, whatever the supervisor's probes, record length and decision rule.
+\item Every rule $\rho^*$ that minimizes the group's expected cost $C(\rho)+P\pi(\rho)$ satisfies
+\[
+\pi(\rho^*)\ \le\ \alpha+\frac{C_0-C(\rho^*)}{P}\ \le\ \alpha+\frac{C_0}{P}.
+\]
+\item Suppose the group has two rules: its original rule, with cost zero and targeting probability $\pi_T$ on a record of length $T$, and $\rho_0$. It adopts $\rho_0$ whenever $\pi_T>\alpha+C_0/P$. If $\pi_T\to1$ and $P(1-\alpha)>C_0$, this holds for all large $T$, and the targeting probability is then $\alpha$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) By Theorem~\ref{thm:eqinv}, populations with the same kernel give the same law of the price record for every probe sequence and every insider and dealer rule. The supervisor's decision is a function of that record and of its own randomization. (ii) $C(\rho^*)+P\pi(\rho^*)\le C_0+P\alpha$ by optimality, and $C(\rho^*)\ge0$. (iii) The original rule costs $P\pi_T$ and $\rho_0$ costs $C_0+P\alpha$.
+\end{proof}
+
+\noindent The bound applies to decisions based on prices alone and needs one available rule that reproduces the kernel of the population targeted with probability $\alpha$. It limits what such a supervisor can learn; it says nothing about which records the law lets a supervisor collect.
+
+
+
+\section{Scope and limits}\label{sec:scope}
+
+\paragraph{Further related literature.} Theorem~\ref{n:crowding}(ii), in which a trader moves its observable memory toward a neighbor's to evade a fixed test, is a case of strategic classification \citep{hardt2016}; insiders' evasion of enforcement is documented by \citet{kacperczyk2024}, and dissimulation under disclosure, the counterpart of Proposition~\ref{n:relabelmain}, by \citet{huddart2001}. Here the evasion moves a memory rate rather than a feature or a trade size, and the test sees prices only. Heterogeneous-agent models of transaction taxes \citep{westerhoff2006} evaluate a tax for a known chartist and fundamentalist composition; Theorem~\ref{n:instruments} asks when that composition can be learned. Investor-class flow data are studied by \citet{grinblatt2000}; which investors matter for prices, and identification from heterogeneity across holders, are studied by \citet{koijen2024} and \citet{gabaix2024}. On the system-identification side, \citet{tsiamis2021} show that sample complexity can blow up, the counterpart of Main Theorem~\ref{M-n:cost}; optimal recovery of analytic continuations under a bound goes back to \citet{miller1970} and \citet{micchelli1977}, which Main Theorem~\ref{M-n:exactrate} applies to a dependent record.
+
+\paragraph{Memory.} The identification and cost results cover memory that is a finite mixture of exponentials and, more generally, finite parametric families that meet the rank condition of Section~\ref{app:univirr} (power-law memory included); continuous, completely monotone mixtures are not covered.
+
+\paragraph{Linearity.} Sufficiency (Theorem~\ref{thm:eqinv}, Proposition~\ref{prop:anylinear}) needs aggregate feedback flow to be a linear function of past public signals, plus independent idiosyncratic shocks if there are any. With group-specific Gaussian demand shocks, a second aggregate enters, the spectral density of the aggregate shock process, and the equivalence class shrinks accordingly (Section~\ref{app:eqinv}). The passive results of Section~\ref{sec:cost} are stated for Gaussian innovations. For independent news with quadratically bounded location divergence, the hard-pair lower bound extends to records started from zero (Lemma~\ref{lem:nongauss}). Laws outside that class, such as news with bounded support, are not analyzed. Other nonlinear rules, and traders who change their rules as they learn, are outside the theorems. In simulations of saturating and learning rules reported in the companion note, the costs of Section~\ref{sec:cost} hold when the competing populations' feedback weights match. Populations whose learned weights differ are told apart by those weights instead. Hard thresholds hide groups from small probes altogether. These are simulations, not theorems.
+
+\paragraph{Completely monotone memory.} Continuous mixtures, which the paragraph on memory above excludes, meet the severe ill-posedness of inverting a Laplace transform \citep{epstein2008}. Halving the error then squares the data needed, instead of multiplying it by a constant.
+
+\paragraph{The observer.} The lower bounds hold for an observer who knows $(a,\kappa)$ and the noise law, so they hold a fortiori without that knowledge. The upper bounds other than Main Theorem~\ref{M-n:passiveupper} are stated for reset experiments. Strategic responses to being observed are modeled in Proposition~\ref{prop:hiding} and Section~\ref{app:dynamic} (traders who learn from prices, and a game of surveillance and hiding). Everywhere else the groups do not change their rules when probed.
+
+\paragraph{Evidence.} We ran pre-specified tests on two sets of trader-class reports: the CFTC's weekly Commitments of Traders in twenty futures markets and Binance's class ratios in 30 perpetual markets. Of the 21 class-report outcomes, 9 pass (8 of the 19 registered, all among the 17 registered before any result on their data); one pre-specified noise-injection test (two hypotheses) passes, and a third, descriptive hypothesis holds. None is a direct test of a result in this paper: all use class positions or account ratios rather than executed flow tagged by class. The class reports constrain the persistence of class positions far more tightly than prices do. They do not identify learning memory, because that persistence can also reflect turnover, reporting aggregation or inventory retention. A registered out-of-sample test of the feedback premise on Taiwan's tagged exchange flows (holdout 2019--2023; Section~\ref{sec:p1t} documents the protocol, its timeline and every outcome) reads, in the words fixed before the holdout was opened: ``$D = 0.0426$ $[0.0206, 0.0643]$, $p = 0.000$, meets the registered supportive criterion. The pre-specified reverse-causality check gives $D = -0.0065$ $[-0.0316, 0.0165]$, which does not meet it. The registered verdict is `supportive'. Read with its pre-specified diagnostic, the test does not provide evidence of feedback beyond prices revealing past flow.'' By the registered rule the check's verdict is `inconclusive': its interval contains zero and $D^* = 0.0035$, the registered smallest effect of interest, and $68\%$ of stocks have a positive adjusted gain (median $0.012$). By calendar year the primary gain meets the criterion in 2019--2021 and not in 2022--2023. ``We do not claim that tagged flow in Taiwan responds to price deviations. The registered test is supportive, but its pre-specified diagnostic attributes the gain to reverse causality.'' Table~\ref{T-tab:prespec} lists every pre-specified test tied to the model.
+
+A second test, of a two-layer prediction for saturating rules, is registered on Binance perpetual futures, with two amendments (A1, to the executor, before any data were read; A2, a descriptive split for the replication). Its primary sample is retrospective (July 2024 to October 2026), specified in November 2026 after the sample period. The primary test was run once on 11 November 2026 and was inconclusive (calm difference $-0.002$, 90\% interval $[-0.007, 0.004]$; difference-in-differences $0.041$, $p=0.553$). It neither supports nor contradicts the prediction.
+
+\paragraph{Open problems.} The companion note \citep{niroula2026c} answers several further questions: a long-lived insider cannot reveal or manipulate the groups' memory in a stable market, and a rational market maker nets feedback out (Companion Proposition~\ref{prop:insider}); a cascade after a breach has an exact threshold under mechanical impact (Companion Theorem~\ref{thm:cascade}); dead-band traders are identifiable by large probes (Companion Proposition~\ref{prop:deadband}). It also gives forward-looking dealers (several equilibria above the threshold; Companion Proposition~\ref{prop:reecascade}), saturation of every order (Companion Proposition~\ref{prop:smoothn}), a parametric rate for noisy stress identification with smooth shapes (Companion Proposition~\ref{prop:stressrate}) and the information content of learning traders (Companion Proposition~\ref{prop:learners}). It also covers a group that chooses its rule against an insider (Companion Proposition~\ref{prop:insidergame}), the path of a cascade, including slow-moving capital (Companion Proposition~\ref{prop:cascadedyn}), a parametric rate under hard limits (Companion Proposition~\ref{prop:hardrate}), the cost of composition when traders are nonlinear (Companion Proposition~\ref{prop:nlcost}). The largest-weight comparison for every $K$ is in this paper's Technical Appendix (Proposition~\ref{T-prop:maxweight}). What remains open: uniqueness of the insider game in cases where residual monotonicity fails; cascades whose dealers face richer constraints than a constant holding cost; hard-limit configurations whose kinks coincide; and upper bounds for nonlinear traders who share a leverage.
+
+
+
+
