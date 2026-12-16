@@ -350,8 +350,8 @@ def lean_scope(main, supp, tech):
             r"weights with rates below $D$, and for signed weights of small total variation & --- & stability in~(iv) "
             r"for signed weights that are small only in the norm of that part\\" + '\n')
     supp = _sub(supp, r"Thm.~\ref{thm:fragility} & discriminant positivity", rows + r"Thm.~\ref{thm:fragility} & discriminant positivity", 1, who)
-    supp = _sub(supp, r"(1,454 named declarations; the axiom audit is in the replication archive)",
-                r"(1,454 named declarations; the axiom audit is in the replication archive) and to the standalone revision "
+    supp = _sub(supp, r"(1,477 named declarations; the axiom audit is in the replication archive)",
+                r"(1,477 named declarations; the axiom audit is in the replication archive) and to the standalone revision "
                 r"files compiled beside it, each with its own axiom receipt", 1, who)
     supp = _sub(supp, r"(iii) from prices: innovation variance in a known band",
                 r"(i), and (iii) from prices: innovation variance in a known band", 1, who)
@@ -385,8 +385,8 @@ def lean_scope(main, supp, tech):
                 r"\texttt{lipschitz\_transfer}); the optimal policy, $V_C$ and its continuity, monotonicity and limits "
                 r"(Revision~60, \texttt{tag\_welfare\_isGreatest} and the results listed in "
                 r"Table~\ref{tab:claims_full}) & none beyond the stated model\\", 1, who)
-    tech = _sub(tech, r"(1,454 named declarations; axiom audit in \nolinkurl{formal_verification_receipt.json})",
-                r"(1,454 named declarations; axiom audit in \nolinkurl{formal_verification_receipt.json}) and to the "
+    tech = _sub(tech, r"(1,477 named declarations; axiom audit in \nolinkurl{formal_verification_receipt.json})",
+                r"(1,477 named declarations; axiom audit in \nolinkurl{formal_verification_receipt.json}) and to the "
                 r"standalone revision files compiled beside it, each with its own axiom receipt", 1, who)
 
     # Main text: hypotheses the Lean statements use and the theorems did not state.

@@ -16,10 +16,10 @@ The paper compares what prices, verified trader records and policy pilots reveal
 
 | Reading path | Contents | Pages |
 | --- | --- | ---: |
-| [Main manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Model, results and empirical applications | 34 |
-| [Online supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) | Supporting proofs and extensions | 124 |
+| [Main manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Model, results and empirical applications | 36 |
+| [Online supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) | Supporting proofs and extensions | 129 |
 | [Technical appendix](pdf_delivered/Paper1_Technical_Appendix.pdf) | Additional derivations and empirical details | 105 |
-| [Full working paper](pdf_delivered/Paper1_SSRN.pdf) | Main manuscript, supplement and appendix | 263 |
+| [Full working paper](pdf_delivered/Paper1_SSRN.pdf) | Main manuscript, supplement and appendix | 270 |
 | [Lean statements](pdf_delivered/Paper1_Lean_Statements.pdf) | Formal statements for comparison with the paper | 166 |
 
 Physical page counts follow the [build receipt](final_scientific_closure/FINAL_BUILD_RECEIPT.json). The [combined manuscript and supplement](pdf_delivered/Paper1_JEDC_main_and_supplement.pdf) omits the technical appendix. The [anonymous version](pdf_delivered/Paper1_JEDC_anonymous_submission.pdf) includes it.
@@ -31,7 +31,7 @@ Physical page counts follow the [build receipt](final_scientific_closure/FINAL_B
 
 ### Formal verification
 
-The [Lean 4 audit](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json) records 1454 named theorems and 3,763 project constants scanned. The count measures Lean declarations. A single paper result can use many lemmas, and some arguments remain on paper. The [coverage matrix](COVERAGE.md) classifies 76 environments in the baseline suite. Of these, 30 are tagged `full`, 27 `conditional` and 19 `arithmetic`. See Online Supplement Table S11 for assumptions and scope.
+The [Lean 4 audit](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json) records 1,477 named theorems in `CurrentProofs` plus 254 theorems across `PublicationRevision97`–`103` (zero `sorry`, standard axioms `[propext, Classical.choice, Quot.sound]` only). The count measures Lean declarations. A single paper result can use many lemmas, and some arguments remain on paper (`full_manuscript_formalization_complete = false`). See Online Supplement Table S11 for assumptions and scope.
 
 ## Paper 2 · From Human Markets to Machine Markets
 

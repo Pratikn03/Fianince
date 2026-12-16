@@ -1,0 +1,79 @@
+import PublicationRevision101_NonatomicAndMollifiers
+
+-- Part 1: Positive Radon/Borel Measures on [0, rbar] & Equilibrium Cut Functional
+#print axioms Paper1Revision101.kappaLow_eq_p1KappaMinus
+#print axioms Paper1Revision101.kappaLow_eq_rat
+#print axioms Paper1Revision101.kappaLow_pos_and_le
+#print axioms Paper1Revision101.kappaLow_continuous
+#print axioms Paper1Revision101.isFiniteMeasure_finAtomicMeasure
+#print axioms Paper1Revision101.finAtomicMeasure_real_univ
+#print axioms Paper1Revision101.finAtomicMeasure_compl_eq_zero
+#print axioms Paper1Revision101.integral_finAtomicMeasure
+#print axioms Paper1Revision101.measureStieltjes_fin_dirac
+#print axioms Paper1Revision101.measureMoment_fin_dirac
+#print axioms Paper1Revision101.measurePostCutF_fin_dirac
+#print axioms Paper1Revision101.measureStieltjes_integrable
+#print axioms Paper1Revision101.measureStieltjes_nonneg
+#print axioms Paper1Revision101.measureStieltjes_bounds
+#print axioms Paper1Revision101.measureStieltjes_pos
+#print axioms Paper1Revision101.measureStieltjes_antitoneOn
+#print axioms Paper1Revision101.measureStieltjes_strictAntiOn
+#print axioms Paper1Revision101.measureStieltjes_lipschitzOn
+#print axioms Paper1Revision101.measureStieltjes_continuousOn
+#print axioms Paper1Revision101.measureStieltjes_hasDerivAt
+#print axioms Paper1Revision101.neumann_inv_sub_eq
+#print axioms Paper1Revision101.measureStieltjes_neumann_expansion
+#print axioms Paper1Revision101.measureStieltjes_neumann_tail_bound
+#print axioms Paper1Revision101.measureStieltjes_moment_comparison_geom
+#print axioms Paper1Revision101.measureStieltjes_moment_comparison_geom_explicit
+#print axioms Paper1Revision101.measureStieltjes_jackson_comparison
+#print axioms Paper1Revision101.measure_global_root_localization
+#print axioms Paper1Revision101.measure_eqEffectiveBudget_sensitivity
+#print axioms Paper1Revision101.measure_global_equilibrium_budget_bound
+#print axioms Paper1Revision101.measure_global_equilibrium_budget_from_moments
+
+-- Part 2: C^∞ Bump-Function Mollifiers (ContDiffBump) & Smooth Moment-Matched Perturbations
+#print axioms Paper1Revision101.mollifierKernel_contDiff
+#print axioms Paper1Revision101.mollifierKernel_nonneg
+#print axioms Paper1Revision101.mollifierKernel_support_eq
+#print axioms Paper1Revision101.mollifierKernel_support_subset
+#print axioms Paper1Revision101.mollifierKernel_integral
+#print axioms Paper1Revision101.mollifierKernel_hasCompactSupport
+#print axioms Paper1Revision101.mollifierKernel_le_bound
+#print axioms Paper1Revision101.mollifierKernel_pos_of_mem_ball
+#print axioms Paper1Revision101.mollify_contDiff
+#print axioms Paper1Revision101.mollify_uniform_approx
+#print axioms Paper1Revision101.lipschitzOnWith_exists_smooth_mollification
+#print axioms Paper1Revision101.mollify_measure_integral_approx
+#print axioms Paper1Revision101.smoothMomPerturb2_contDiff
+#print axioms Paper1Revision101.smoothMomPerturb2_support_subset
+#print axioms Paper1Revision101.smoothMomPerturb2_hasCompactSupport
+#print axioms Paper1Revision101.smoothMomPerturb2_bounded
+#print axioms Paper1Revision101.integral_mul_smoothMomPerturb2
+#print axioms Paper1Revision101.smoothMomPerturb2_moments
+#print axioms Paper1Revision101.smoothMomPerturb2_stieltjes_bounds
+#print axioms Paper1Revision101.smoothMomPerturb2_stieltjes_pos
+#print axioms Paper1Revision101.smoothMomPerturb2_stieltjes_strictAnti
+#print axioms Paper1Revision101.smoothMomPerturb3_contDiff
+#print axioms Paper1Revision101.smoothMomPerturb3_support_subset
+#print axioms Paper1Revision101.smoothMomPerturb3_hasCompactSupport
+#print axioms Paper1Revision101.smoothMomPerturb3_bounded
+#print axioms Paper1Revision101.integral_mul_smoothMomPerturb3
+#print axioms Paper1Revision101.smoothMomPerturb3_moments
+#print axioms Paper1Revision101.smoothMomPerturb3_stieltjes_bounds
+#print axioms Paper1Revision101.smoothMomPerturb3_stieltjes_pos
+#print axioms Paper1Revision101.smoothMomPerturb3_stieltjes_strictAnti
+#print axioms Paper1Revision101.smoothDensityMeasure_isFiniteMeasure
+#print axioms Paper1Revision101.smoothDensityMeasure_compl_eq_zero
+#print axioms Paper1Revision101.integral_smoothDensityMeasure
+#print axioms Paper1Revision101.smoothDensityMeasure_real_univ_pos
+#print axioms Paper1Revision101.smooth_additive_perturbation2_moment_matched
+#print axioms Paper1Revision101.smooth_additive_perturbation3_moment_matched
+#print axioms Paper1Revision101.smooth_multiplicative_bump_perturbation
+#print axioms Paper1Revision101.smooth_perturbation_shifts_eq_cut_and_budget
+
+-- Part 3: Carathéodory Finite-Atom Reduction
+#print axioms Paper1Revision101.isCompact_convexHull_of_isCompact
+#print axioms Paper1Revision101.integral_mem_convexHull_of_isProbabilityMeasure
+#print axioms Paper1Revision101.caratheodory_functional_atom_reduction
+#print axioms Paper1Revision101.caratheodory_stieltjes_moment_reduction

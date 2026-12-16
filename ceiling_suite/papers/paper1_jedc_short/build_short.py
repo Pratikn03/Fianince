@@ -598,6 +598,9 @@ def main():
     import clarity_pass_1214  # JEDC referee clarity, simplicity, and exposition pass
     for stem in (MAIN, SUPP, TECH):
         clarity_pass_1214.apply(stem)
+    import route2_and_p0_pass_1216  # Route 2 ETF/LETF application & P0 reconciliation
+    for stem in (MAIN, SUPP, TECH):
+        route2_and_p0_pass_1216.apply(stem)
     plan16_1212.approvals((MAIN,))
     print(f'supplement: {n} references to the main text rewritten; {len(dropped)} uncited references dropped')
     companion_aux()

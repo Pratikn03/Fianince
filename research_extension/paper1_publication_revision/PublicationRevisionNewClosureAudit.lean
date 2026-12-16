@@ -116,6 +116,7 @@ import PublicationRevision95d5
 import PublicationRevision95d6
 import PublicationRevision95d11
 import PublicationRevision95d12
+import PublicationRevision95d20
 import PublicationRevision95d7
 import PublicationRevision95d8
 import PublicationRevision95d13
@@ -299,6 +300,7 @@ def audited : List Lean.Name := [
   `PublicationRevision95d6,
   `PublicationRevision95d11,
   `PublicationRevision95d12,
+  `PublicationRevision95d20,
   `PublicationRevision95d7,
   `PublicationRevision95d8,
   `PublicationRevision95d13,

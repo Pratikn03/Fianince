@@ -108,6 +108,7 @@ import PublicationRevision95d16
 import PublicationRevision95d18
 import PublicationRevision95d19
 import PublicationRevision95d2
+import PublicationRevision95d20
 import PublicationRevision95d3
 import PublicationRevision95d5
 import PublicationRevision95d6
@@ -608,6 +609,7 @@ def citedInLedger : List Name := [
   `Paper1Revision95D.appendix_T8_2_i,
   `Paper1Revision95D.appendix_T8_2_ii_oracle,
   `Paper1Revision95D.appendix_T8_2_ii_projection,
+  `Paper1Revision95D.appendix_T8_2_ii_rate,
   `Paper1Revision95D.appendix_T8_3,
   `Paper1Revision95D.appendix_T8_3_rate,
   `Paper1Revision95D.appendix_T9_1_i,

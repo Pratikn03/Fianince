@@ -55,6 +55,9 @@ def check_lean_modules() -> None:
         "PublicationRevision97_T1Witnesses",
         "PublicationRevision98_T2GlobalFrontier",
         "PublicationRevision99_T3Relaxations",
+        "PublicationRevision101_NonatomicAndMollifiers",
+        "PublicationRevision102_EndToEndSubExpRisk",
+        "PublicationRevision103_BatchRestoration",
     ]
     with tempfile.TemporaryDirectory() as tmp:
         base_lp = run(["lake", "env", "printenv", "LEAN_PATH"], cwd=LEAN_DIR, env=env).strip()

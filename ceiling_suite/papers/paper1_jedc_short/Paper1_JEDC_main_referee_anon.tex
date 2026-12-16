@@ -1,0 +1,1025 @@
+\documentclass[11pt,letterpaper]{article}
+\newif\ifanonymous\anonymoustrue  % double-blind copy: the else branches of the switch are empty
+\pdfsuppressptexinfo=-1
+
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multicol}
+\usepackage{caption}
+\captionsetup{font=small}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{fancyhdr}
+\usepackage{xr-hyper}
+\usepackage{hyperref}
+\externaldocument[S-]{Paper1_JEDC_online_supplement}
+\externaldocument[T-]{Paper1_Technical_Appendix}
+\graphicspath{{../paper1_core/}{../paper1_note/}}
+
+\definecolor{jedcblue}{RGB}{24, 62, 114}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  filecolor=black,
+  citecolor=jedcblue,
+  urlcolor=jedcblue,
+  pdftitle={When Can Prices Guide Trading Restrictions?},
+  pdfauthor={}
+}
+
+\setlength{\parskip}{2.5pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\linespread{1.03}
+\emergencystretch=3em
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Anonymous}
+\fancyhead[R]{\small\scshape Trading Restrictions}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\small\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\supp}{\mathrm{supp}}
+
+\input{paperdate}
+\setlength{\textfloatsep}{12pt plus 2pt minus 4pt}\setlength{\floatsep}{10pt plus 2pt minus 2pt}\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\hypersetup{bookmarksnumbered=true, pdflang={en-US}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\thispagestyle{empty}
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+\begin{center}
+  {\LARGE\bfseries When Can Prices Guide\\[4pt]Trading Restrictions?\par}
+  \vspace{1.2em}
+  {\large Anonymous submission}
+  \vspace{0.8em}
+
+  {\normalsize \paperdate}
+\end{center}
+
+\vspace{0.6em}
+\begin{abstract}
+\noindent
+Can a supervisor evaluate a market-wide trading restriction while a targeted halt stays unresolved? We study markets where algorithmic orders respond positively to past pricing errors (excluding rules tied to holdings). At fixed impact, with known persistence and bounded memory, a uniform cut depends on one aggregate budget that pricing errors estimate at a rate free of group spacing. By contrast, two populations with nearly identical price histories can sit on opposite sides of a prudential ceiling after a class halt, taking order $(\Delta\eta)^{-(4K-2)}$ observations to separate $K$ groups within half-width $\Delta\eta$. Verified class flows remove this penalty for class weights at fixed accuracy, though memory-cutoff halts still require finer resolution near the cutoff. When dealers reprice inventory, a cut's direction depends on the equilibrium branch; on the principal branch with known dealer primitives, raw returns suffice asymptotically but carry thousands of times less information than pricing errors in our example. In a two-market benchmark, two verified reports are worthless alone yet lower expected loss after fees when combined with pricing errors. The restrictions are analytical benchmarks, ceilings are prudential rather than welfare-optimal, and market-data exercises are diagnostic rather than causal tests.
+\end{abstract}
+\setcounter{footnote}{0}\renewcommand{\thefootnote}{\arabic{footnote}}
+
+\vspace{0.5em}
+\noindent\textbf{Keywords:} algorithmic trading; feedback trading; aggregate response; observational equivalence; market supervision; disclosure.\\
+\noindent\textbf{JEL Classification:} C32, D83, G14, G18.\\
+\noindent\textbf{Concise Referee Package:} Core proof sections S7--S10, S14, S16--S17, and companion sections S24--S25 follow immediately in the Concise Referee Online Supplement under exact 1-to-1 numbering; archived S-sections and Technical Appendix items numbered T are preserved in the replication archive (available to the editor and referees on request). Lean~4 checks finite-population formal versions of the main theorems (Table~\ref{S-tab:claims}).
+
+\newpage
+\hypersetup{pageanchor=true}
+\setcounter{page}{1}
+
+\section{Introduction}
+
+An exchange suspects that algorithmic trading amplifies price movements. It can reduce every desk's feedback or stop a designated class. Which action meets a prudential ceiling, and what must it know before it acts?
+
+Take two markets (Figure~\ref{fig:intervention}). In each, two groups of algorithms trade on past pricing errors, and a feedback budget of $0.5007$ in one and $0.5006$ in the other says how strongly the market amplifies a shock. The ceiling is $0.375$. Cutting everyone's feedback to one third brings both budgets to $0.367$. Halting the largest group leaves $0.395$ in the first market, which breaches the ceiling, and $0.345$ in the second, which meets it. The price histories are nearly the same.
+
+A \emph{price record} in this paper is a history of pricing errors, measured against an observed fundamental such as a fund's net asset value, unless we say that only returns are seen. At fixed impact and with known persistence, such a record settles the common cut, because the cut acts on one scalar, the budget. It leaves the halt open, because the halt acts on one group, and prices show only the groups' sum. Suppose two algorithms of equal size have memory rates $0.49$ and $0.51$ ($\Delta\eta = 0.01$). Aggregate order flow blends them to match a single group at $0.50$ to first order, leaving a second-moment gap of order $(\Delta\eta)^2$ that requires of order $(\Delta\eta)^{-4}$ noisy observations to detect (two groups against one; two two-group populations that also match the second moment differ at order $(\Delta\eta)^3$ and require of order $(\Delta\eta)^{-6}$). In general, two $K$-group populations matched through moment $2K - 2$ differ at order $(\Delta\eta)^{2K-1}$ and require of order $(\Delta\eta)^{-(4K-2)}$ observations. Panel~B of the figure shows this cost for our two markets in an idealized benchmark of repeated noisy price responses (Theorem~\ref{n:cost}(ii)); the repetitions are not trading days. When dealers reprice inventory, the common cut too needs more than the budget: the shape of the aggregate response.
+
+Does it then pay to buy verified information on who trades? Only if the report can change the action, and by more than its fee. The supervisor buys a report to improve a decision that it can already make from prices. We distinguish buying an additional record from giving up the initial one: at the same fee the two contracts can lead to opposite decisions. We then show that reports can be valuable on the very history that generated the prices. In our example two reports on one class, read together with a price history of $1{,}000$ dates, are worth a positive fee, while without the prices the same two reports would never change the decision and be worth nothing (Section~\ref{sec:fee}). A targeted action also needs an operational link between a group and the accounts to be stopped.
+
+Two episodes show the same division. On 6 May 2010 prices recorded the fall in U.S. equity index futures within minutes, while reconstructing the event took a classification of more than $15{,}000$ trading accounts (CFTC and SEC, 2010; Kirilenko et al., 2017); the joint staff report on the Treasury market of 15 October 2014 likewise used non-public data that identified participants (U.S. Department of the Treasury et al., 2015). Neither episode tests the model.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=.85\linewidth]{fig_intervention_revision.pdf}
+  \caption{Intervention choice and sample requirements with vs.\ without class reports. Panel~A (Section~\ref{S-app:revisiondecision}: $a=0.3$, $\kappa=0.5$, $W=0.2$, $r_c=0.5$): a $0.375$ ceiling separates post-halt budgets while uniform cut $\theta=1/3$ meets it in both economies. Panel~B (Gaussian reset benchmark of Theorem~\ref{n:cost}(ii), $\Delta\eta=0.05$, noise standard deviation $0.01$, not calendar days): reaching the $5\%$ likelihood-ratio error criterion requires $2.03 \times 10^6$ public-response repetitions vs.\ $2$ verified reports of one class's contribution (not a policy).}
+  \label{fig:intervention}
+\end{figure}
+
+\textbf{Contributions.} That anonymous prices do not name traders is not surprising. Four sets of results go further (Table~\ref{tab:summary}).
+\begin{enumerate}
+  \item \emph{What prices reveal} (Sections~\ref{sec:sufficiency}--\ref{sec:equilibrium}). Public outcomes depend on the trader population only through an aggregate \emph{feedback kernel}, at fixed impact and when competitive risk-averse dealers set impact in equilibrium (Theorems~\ref{n:suff}, \ref{n:thm_inventory} and~\ref{n:thm_eqreduced}).
+  \item \emph{What composition costs} (Section~\ref{sec:cost}). One record of pricing errors learns the feedback budget at a near-parametric rate whatever the spacing of the groups (Theorem~\ref{n:passiveupper}). Even when groups differ, so that composition is identified in principle, separating $K$ close groups costs of order $(\Delta\eta)^{-(4K-2)}$ observations, and neither probing nor operating near instability lowers the exponent (Theorem~\ref{n:cost}; Proposition~\ref{S-prop:nearcrit}).
+  \item \emph{What supervisors need} (Section~\ref{sec:supervision}). At fixed impact, a uniform cut needs only the aggregate budget, whereas a targeted halt requires composition (Theorem~\ref{n:separation}). Verified class tags remove the spacing penalty for class weights at fixed accuracy, and an ex post pilot removes it for a restriction's effect (Theorems~\ref{n:separation}(iv) and~\ref{n:pilot}; Proposition~\ref{S-prop:tagtargets}); memory-cutoff halts still take order $(\Delta\eta)^{-2}$ tagged records. A verified report pays for its fee only when it can alter the action (Proposition~\ref{n:fee}). Strategic relabeling, crowding against fixed untagged tests, and kinked instruments (exit taxes or caps) limit what records deliver (Section~\ref{sec:respond}, mapping venues without verified tags: omnibus accounts, off-exchange pools, and decentralized exchanges with relabeled sub-accounts).
+  \item \emph{Learning an equilibrium cut} (Sections~\ref{sec:eqcutsec}--\ref{sec:returnsvserrors}). Under endogenous dealer pricing, a uniform cut lowers the effective budget on the principal branch but can raise it on another (Theorem~\ref{n:eqcut}). With known dealer primitives, one record learns the cut at a spacing-free sub-parametric rate whose exponent is locally minimax up to logs when group count is unrestricted (Theorem~\ref{n:exactrate}). In our numerical example, returns carry $2{,}900$ to $20{,}400$ times less Fisher information than pricing errors about the truncated lag series that enters $S_M$, at depths $8$, $13$ and $20$ ($5{,}500$ to $20{,}400$ at the post-cut root, where the estimator needs it), and the gap widens at longer lags. In simulation, $1{,}000$ pricing errors give the post-cut budget with median error below $0.01$, while $32$ million returns do not (Table~\ref{tab:returnsvserrors}).
+\end{enumerate}
+
+\textbf{What is new and what is not.} Four ingredients are borrowed. Sufficiency of the kernel (Theorem~\ref{n:suff}) follows by induction on dates once flows are functions of public signals. Identification from noiseless prices (Theorem~\ref{n:ident}) is a minimal-realization argument (Kalman, 1963; Ho and Kalman, 1966). The exponent $4K-2$ is known: it is the local minimax exponent for mixtures with near-colliding components (Heinrich and Kahn, 2018), and twice the exponent $2K-1$ with which bounded noise is amplified in the amplitudes of $K$ clustered point sources (Batenkov et al., 2021). The exponents in Theorem~\ref{n:exactrate} come from the analytic-continuation literature (Nevanlinna, 1970; Grabovsky and Hovsepyan, 2020, 2021), and exponents of this kind are known as minimax rates for functionals of mixtures sampled independently (Polyanskiy and Wu, 2021). What we add is their use for one closed-loop price record and in dealer equilibrium, and the consequences for supervisory instruments and records. Table~\ref{S-tab:known} sets each result beside the closest known one; Section~\ref{sec:lean_verification} states what is machine-checked.
+
+\begin{table}[!tbp]
+\centering\footnotesize
+\caption{Summary of main results, labeling each entry as a \emph{sample requirement} (at fixed accuracy and confidence for $K$ groups within $O(\Delta\eta)$ of a center) or an \emph{error rate} in record length $T$. At fixed impact, $(a,\kappa)$ and a memory bound are known; requirements count passive periods $T$ or reset repetitions $N$. Table~\ref{tab:returnsvserrors} simulates the truncation estimators only. Section~\ref{sec:eqcutsec} defines $\gamma$, $h$, $D_\theta$, $\bar r$ and $\mu$.}\label{tab:summary}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+Policy or question & Identifying object & One passive record (pricing errors $x_t$; returns $\Delta p_t$ where stated) & Class tags or a pilot \\
+\midrule
+Uniform cut, fixed impact & budget $S$ & \emph{Sample req.:} near-parametric, spacing-free (Thms.~\ref{n:passiveupper}(i), \ref{n:separation}(i)) & not needed \\
+Uniform cut, dealer equilibrium (principal branch) & pre-cut autoregressive form of $x_t$, or returns $\Delta p_t$; dealer primitives and class bounds known & \emph{Error rate:} $T^{-\gamma(\bar r+\mu)/2}$ by truncation ($x_t$: Thm.~\ref{n:eqcut}(iv); $\Delta p_t$: Thm.~\ref{n:exactrate}(i)); $T^{-h(D_\theta)/2}$ up to logarithms, locally minimax with the number of groups unrestricted ($x_t$ or $\Delta p_t$: Thm.~\ref{n:exactrate}(ii)--(iii)) & not needed \\
+Halt of a named class, fixed impact & its contribution $\kappa w_i/(1-r_i)$; the accounts of the class & \emph{Sample req.:} $(\Delta\eta)^{-(4K-2)}$ (Thm.~\ref{n:separation}(ii)) & spacing-free at fixed accuracy from verified tags, for known common $\kappa$ and memories bounded below one (Prop.~\ref{S-prop:tagtargets}(i)); near-parametric via pilot (Thm.~\ref{n:pilot}(ii)) \\
+Halt of the largest class & contributions and their ranking; the accounts & the same (Prop.~\ref{n:target}(ii)) & as above when the ranking has a fixed gap; a tie needs a stated rule (Prop.~\ref{S-prop:tagtargets}(ii)) \\
+Halt below a memory cutoff & the side of the cutoff on which each memory lies & the same (Prop.~\ref{n:target}(iii)) & $(\Delta\eta)^{-2}$ when a memory lies within order $\Delta\eta$ of the cutoff (Prop.~\ref{S-prop:tagtargets}(iii)), unless membership is verified directly \\
+Composition & merged measure $M$ & \emph{Sample req.:} $(\Delta\eta)^{-(4K-2)}$ (Thm.~\ref{n:cost}) & \emph{Sample req.:} memories at scale $\Delta\eta$ still cost $(\Delta\eta)^{-2}$ (Thm.~\ref{n:separation}(iv)) \\
+Tags under relabeling & owner linkage & --- & tag value falls to zero as the cost of relabeling falls to zero, unless expected fines cover the routing gain (Props.~\ref{S-n:relabelmain}, \ref{T-prop:auditfine}) \\
+Untagged surveillance & --- & information $\to 0$ as $N$ grows under crowding (Thm.~\ref{S-n:crowding}) & verified tag stops crowding (Thm.~\ref{S-n:crowding}(v)) \\
+Buying a verified report & preferred action in each market & kept with the report, so its value is never negative; at most the risk that prices leave (Prop.~\ref{n:fee}) & worth zero when one action is best in both markets (Prop.~\ref{n:fee}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Scope and roadmap.} We use uniform cuts and class halts as analytical benchmarks to isolate information requirements; live deployment additionally requires a lawful account map, enforcement authority, stable retained-trader rules, and the branch and primitive assumptions below. The paper is theoretical, and no dataset here observes both a fundamental-anchored pricing error and identified class flows. Section~\ref{sec:magnitudes} illustrates stakes in a high-feedback benchmark (Table~\ref{tab:stakes}) and summarizes diagnostic market-data exercises (Section~\ref{sec:taiwan}): in Taiwan Stock Exchange daily flows (300 stocks, 2013--2016), estimated feedback is small ($0.0017$ of a $0.97$ budget) and sign-unstable, while tagged records carry roughly $90$--$200$ times the information of prices across impact specifications. The exercise is an illustration, not a test. Proofs appear in the Online Supplement (Table~\ref{S-tab:mainmap}).
+
+\section{Related literature}\label{sec:literature}
+
+\subsection{Aggregation and observational equivalence}\label{sec:lit_agg}
+Our traders use the geometric distributed lags of adaptive expectations (Koyck, 1954; Cagan, 1956; Nerlove, 1958; Muth, 1960). Aggregate dynamics depend on micro parameters through their cross-sectional distribution (Granger, 1980; Forni and Lippi, 1997; Zaffaroni, 2004; Pesaran and Chudik, 2014; on forecasting, L\"utkepohl, 1987; Hendry and Hubrich, 2011), whose moments are recoverable under exogenous drivers (Robinson, 1978; Lewbel, 1994; Leipus et al., 2006; Celov et al., 2010; Jondeau and Pelgrin, 2014). Here the aggregate is closed-loop (Forssell and Ljung, 1999; Chiarella et al., 2006) and remains sufficient in dealer equilibrium.
+
+Models matching under one regime can diverge under another (Sargent, 1976; Beraja, 2023). As in the sufficient-statistics literature (Marschak, 1953; Chetty, 2009; Heckman, 2010; McKay and Wolf, 2023; Auclert et al., 2024), our aggregate settles a market-wide cut but not a targeted halt, and fails if policy alters trader preferences (Lucas, 1976; Proposition~\ref{T-prop:lucas}).
+
+\subsection{Heterogeneous traders and identification}\label{sec:lit_het}
+Feedback trading and amplification have been modeled through positive-feedback traders (Cutler et al., 1990; De Long et al., 1990; Sentana and Wadhwani, 1992), order flow and its price impact (Bouchaud et al., 2004; Obizhaeva and Wang, 2013; T\'oth et al., 2015), reflexivity (Filimonov and Sornette, 2012, 2015; Hardiman et al., 2013), funding and fire sales (Brunnermeier and Pedersen, 2009; Cont and Wagalath, 2016), program trading and portfolio insurance (Grossman, 1988; Gennotte and Leland, 1990; Jacklin et al., 1992) and, recently, equilibrium with price-responsive or heterogeneous traders (Noh, 2026; Lecl\`ere and Rosenbaum, 2026). Heterogeneous-agent models (Brock and Hommes, 1998; Hommes, 2006) are fitted to prices to recover the shares of trader types (Boswijk et al., 2007; Franke and Westerhoff, 2012; Grazzini and Richiardi, 2015; Kuka\v{c}ka and Barun\'{\i}k, 2017; Lux and Zwinkels, 2018; Platt, 2020), and related work infers the composition or activity of trader groups from market data (Gupta et al., 2007; Lou and Polk, 2022; Balcau et al., 2024; Ibikunle et al., 2024). We take the types as given and ask what separating them costs: when memories collide, composition is weakly identified (Rothenberg, 1971; Andrews and Cheng, 2012) and the supervisor decides under ambiguity (Manski, 2000). Our weights are fixed; where traders switch rules with past performance, as in Brock and Hommes (1998), Theorem~\ref{n:suff} does not apply as stated.
+
+\subsection{Statistical tools: mixtures, continuation, and microstructure}\label{sec:lit_tools}
+The requirement $(\Delta\eta)^{-(4K-2)}$ carries over known limits for finite mixtures with close components (Chen, 1995; Nguyen, 2013; Heinrich and Kahn, 2018; Wu and Yang, 2020) and for super-resolution of nearby point sources (Moitra, 2015; Batenkov et al., 2021; Liu and Ammari, 2023; Katz et al., 2024) to one closed-loop price record, passive or probed (Table~\ref{S-tab:known}). The proofs compare experiments (Blackwell, 1953; Le Cam, 1964) and use long autoregressions (Berk, 1974). Related results on autoregressions and linear system identification are in Chan and Wei (1987), Sims et al.\ (1990), Goldenshluger and Zeevi (2001), Simchowitz et al.\ (2018), Oymak and Ozay (2019), van Waarde et al.\ (2020) and Sarkar et al.\ (2021). Chen and Poor (2022) learn a mixture of linear systems from many short trajectories, each generated by one component; here all components drive a single record. Theorem~\ref{n:exactrate} reduces equilibrium extrapolation to analytic continuation in a slit disk, with the modulus of Donoho (1994) and the exponents of that literature (Nevanlinna, 1970; Demanet and Townsend, 2019; Grabovsky and Hovsepyan, 2020, 2021; Trefethen, 2020; Grabovsky, 2022; Brown and Grabovsky, 2024).
+
+\emph{Dealer pricing and trader identity.} Our dealer block follows inventory pricing (Ho and Stoll, 1981; Grossman and Miller, 1988; Hendershott and Menkveld, 2014). Prior work studies what trade and identity records reveal about private information (Hasbrouck, 1991; Easley et al., 1996; Foucault et al., 2007; Sanders et al., 2009; Frino et al., 2010; Linnainmaa and Saar, 2012; Zhai, 2026), algorithmic flow and demand (Hendershott et al., 2011; Hasbrouck and Saar, 2013; Brogaard et al., 2014; Yang et al., 2015; Menkveld, 2016; Kirilenko et al., 2017; Koijen and Yogo, 2019; van Kervel and Menkveld, 2019), and order prediction (Cartea et al., 2025), alongside regulatory audit trails (Securities and Exchange Commission, 2011, 2012, Rules 13h-1 and 613; MiFID~II Art.~26 and RTS~25; Coombs, 2016). We ask instead what identity records add for evaluating an intervention before it is enacted.
+
+\emph{Prudential instruments and crowding.} Individual market-wide tools include circuit breakers and price limits (Subrahmanyam, 1994; Westerhoff, 2003; He and Westerhoff, 2005), transaction taxes (Westerhoff and Dieci, 2006; Colliard and Hoffmann, 2017), and batch auctions (Budish et al., 2015), studied alongside crowded strategies, contagion, and algorithmic pricing (Hong and Stein, 1999; Dan\'{\i}elsson, Shin and Zigrand, 2004; Stein, 2009; Khandani and Lo, 2011; Chaboud et al., 2014; Greenwood et al., 2015; Paulin et al., 2019; Calvano et al., 2020; Dan\'{\i}elsson, Macrae and Uthemann, 2022; Dou et al., 2025). Whereas Clayton and Coppola (2026) target fire-sale wedges using security-level holdings, we ask how far a targeted rule can be evaluated from prices alone; we abstract from disclosure costs (Goldstein and Leitner, 2018).
+
+\emph{Strategic reporting and enforcement.} Our limits on class records draw on enforcement (Becker, 1968; DeMarzo et al., 1998; Carr\'e et al., 2022), costly falsification (Lacker and Weinberg, 1989; Crocker and Morgan, 1998), manipulable signals (Hardt et al., 2016; Frankel and Kartik, 2019, 2022; Perez-Richet and Skreta, 2022), inspection games (Maschler, 1966; Tsebelis, 1989; Avenhaus et al., 2002), and price-based interventions (Bond et al., 2010; Bond and Goldstein, 2015).
+
+\paragraph{Which step is economic?}
+Batenkov, Goldman and Yomdin (2021, Theorem~2.10) show that, for $K$ clustered sources with spacing of order $\Delta$ seen through Fourier data on a band $[-\Omega,\Omega]$ with error at most $\epsilon$, the minimax amplitude error is of order $\epsilon(\Omega\Delta)^{-(2K-1)}$. Polyanskiy and Wu (2021, Theorem~1; see also 2026) show that, for independent draws from a mixture whose mixing distribution lies in a convex compact set, the minimax quadratic risk of an affine functional equals, up to a constant factor, its squared $\chi^2$ modulus of continuity at $n^{-1/2}$. Grabovsky and Hovsepyan (2020, Theorem~2.1) obtain the sharp power law for continuation in an annulus from data on a concentric circle. Here one observes a dependent record generated by the traders and the dealer. The policy changes the point at which the response must be evaluated. Theorems~\ref{n:separation} and~\ref{n:exactrate} tie the information available in that record to a ceiling decision and to a moving equilibrium root. Proposition~\ref{n:fee} then uses the classical Bayes value of an experiment to say when a record is worth its fee.
+
+\section{Model and notation}\label{sec:model}
+
+Time is discrete, $t = 0, 1, 2, \dots$. In Sections~\ref{sec:model}--\ref{sec:supervision}, $p_t$ and $F_t$ are the dollar price and fundamental value per share, and $x_t = p_t - F_t$ is the dollar pricing error per share. Dollar units make normal linear demand with constant absolute risk aversion (CARA) exact for long and short positions. Section~\ref{sec:taiwan} uses log prices $\log P_t$. A period is long enough for orders to aggregate additively: minutes to days, the horizon of batch rebalancing and daily institutional flows. At the sub-millisecond horizon of a continuous book, racing and cancellation break additive aggregation. In the reduced-form benchmark, a dealer sector absorbs net order flow with price impact $\kappa > 0$, and arbitrage pulls the pricing error toward zero with persistence $a \in [0, 1)$. Section~\ref{sec:equilibrium} derives $a$ and $\kappa$.
+
+There are $K \ge 1$ groups of feedback traders characterized jointly by adaptation rate $\eta_i \in (0, 1)$, \emph{memory rate} $r_i = 1 - \eta_i \in (0, 1)$, and trading intensity $q_i$ (yielding \emph{merged trading weight} $w_i = q_i\eta_i$). Group $i$ maintains an exponentially weighted average $y_{i,t}$ of past pricing errors and submits, at date $t + 1$, feedback flow $q_i y_{i,t}$:
+\begin{equation}\label{eq:baseline}
+  x_t = a x_{t-1} + \kappa \sum_{i=1}^K q_i y_{i,t-1} + \kappa v_t + \varepsilon_t,
+  \qquad
+  y_{i,t} = (1 - \eta_i) y_{i,t-1} + \eta_i x_t,
+\end{equation}
+where $v_t$ is an observer's executed probe trade (with $v_t \equiv 0$ under passive observation) and $\varepsilon_t$ is a price innovation (news). Lemma~\ref{S-lem:micro} shows that two trading desks satisfy the exact recursion in~\eqref{eq:baseline}: one tracking a latent random-walk trend with a steady-state Kalman filter (Muth, 1960), and one updating by $L_2$-regularized online gradient descent. The flow, not the holding, responds to the signal, so the results cover algorithms trading at minute-to-day horizons on filtered mispricing, not position-targeting rules; for desks that target holdings the kernel sums to zero and the budget below is not the stability statistic.
+
+\textbf{When feedback is positive.} Where $F_t$ is public, the natural trade on the pricing error is arbitrage, which the model places in the persistence $a$. Positive weights describe the other side: traders who expect a deviation from the benchmark to persist or grow. Boswijk et al.\ (2007) estimate a model in which the fundamental is known to every agent and agents differ only in how long they expect prices to deviate from it; on annual U.S. stock prices one of their two regimes is a trend-following one that extrapolates the deviation. Their agents choose holdings. We assume in addition that the flow, and not the holding, follows the filtered signal, and that the groups' weights have one sign after arbitrage is netted out in $a$. The paper has no dataset that joins a measured fundamental to class-tagged flows, so it offers no test of either assumption; in the Taiwan data of Section~\ref{sec:taiwan}, where the benchmark is a filtered price, the sign is not stable. With weights of both signs the budget no longer decides stability, and a uniform cut can even destabilize (Sections~\ref{S-sec:mixed_sign} and~\ref{T-app:hetimpact}).
+
+Define the \emph{merged measure} $M = \sum_{i=1}^K w_i \delta_{r_i}$, which sums weights over any groups sharing an identical memory rate. A zero-memory group ($r_i = 0$) is the limit $\eta_i = 1$, used in Remark~\ref{rem:obs} and Section~\ref{sec:targeted}. The \emph{feedback kernel} is the sequence of power moments of $M$:
+\begin{equation}\label{eq:kernel}
+  k_m = \sum_{i=1}^K w_i r_i^m = \int r^m \, dM(r), \qquad m = 0, 1, 2, \dots
+\end{equation}
+Total feedback flow is a distributed lag of past pricing errors weighted by $k$. For example, two groups with merged weights $0.02$ and $0.03$ sharing memory rate $r = 0.6$ generate the exact same feedback kernel $k_m = 0.05\,(0.6)^m$ as a single group of weight $0.05$ at $0.6$, yet halting one group removes only its own weight from the budget. Define the \emph{feedback budget}
+\begin{equation}\label{eq:budget}
+  S = a + \kappa \sum_{i=1}^K q_i = a + \kappa \sum_{m=0}^\infty k_m.
+\end{equation}
+In the positive-feedback economy ($q_i \ge 0$), the closed-loop system~\eqref{eq:baseline} is Schur stable (shocks decay) if and only if $S < 1$. When $S \ge 1$ the loop~\eqref{eq:baseline} has no causal stationary solution; in the dealer equilibrium this case does not arise (Section~\ref{sec:equilibrium}; Theorem~\ref{S-thm:fragility}). With contrarian groups ($q_i < 0$), $S < 1$ only excludes a unit root at frequency $\omega = 0$. Write $\Gamma(e^{i\omega}) = e^{-i\omega}(a + \kappa \sum_{m \ge 0} k_m e^{-i\omega m})$ for the loop transfer function. A sufficient small-gain test is $\sup_\omega |\Gamma(e^{i\omega})| < 1$. The Nyquist criterion for $\Gamma(e^{i\omega})$ around $+1$ gives the exact condition: all roots of $1 - z(a + \kappa \sum_{m\ge 0} k_m z^m) = 0$ lie outside $|z| \le 1$ (Section~\ref{S-sec:mixed_sign}). Table~\ref{S-tab:notation} lists the notation.
+
+\textbf{Observation regimes and model boundaries.} Lower bounds strengthen the observer by granting known $(a,\kappa)$, the noise law, and observed $x_t$; they hold \emph{a fortiori} under raw prices $p_t = F_t + x_t$ (Remark~\ref{rem:obs}). Reset probing (trading a sequence $v_t \neq 0$ against the groups from a reset state and recording the price response) is a theoretical benchmark only, not a policy (constrained by 15 U.S.C.\ \S\,78i(a)(2), 7 U.S.C.\ \S\,6c(a)(5)(C), and Arts.~12 and~15 of the EU Market Abuse Regulation). Linear transient impact\footnote{Positive-definite impact decay (Gatheral, 2010; Alfonsi et al., 2012; Section~\ref{S-sec:mixed_sign}) precludes round-trip manipulation.} is common across groups in the baseline, with nonnegative weights $w_i \ge 0$ assumed throughout the positive identification bounds (Theorem~\ref{n:suff} covers arbitrary causal signs; contrarians carry $w_i < 0$; De Long et al., 1990). Under risk-neutral efficient pricing of public flow, feedback flow moves no price and reveals strictly less. Table~\ref{tab:assumptions} maps each structural assumption to its relaxed extension.
+
+\begin{table}[!tbp]
+\centering\footnotesize
+\caption{Model assumptions and observability boundaries across regimes.}\label{tab:assumptions}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Dimension & Baseline / positive benchmark & Extension or boundary when relaxed\\
+\midrule
+Signal \& units & Dollar pricing error $x_t = p_t - F_t$ ($F_t$ public to dealers/traders); minute-to-day additive flow & Returns $\Delta p_t = \Delta F_t + \Delta x_t$ carry the same rate in principle (Theorem~\ref{n:exactrate}) with far less Fisher information; continuous books break additivity (Section~\ref{T-sec:latency_batch})\\
+Feedback sign & Nonnegative weights $w_i \ge 0$, Schur stable $S < 1$; rates $r_i \in (0, \bar r]$ & A zero-memory group ($r_i=0$) is not distinguished from $a$; contrarians ($w_i<0$) require the full Nyquist condition, and halting a class whose flow and impact have opposite signs raises the budget (Proposition~\ref{T-prop:hetimpact}(iv))\\
+Impact \& preference & Common linear impact $\kappa$ (derived in Section~\ref{sec:equilibrium}); common, known desk preferences (Section~\ref{S-sec:realinstruments}) & With unknown class-specific impacts $\kappa_i$, classes with equal memories are not separated even with tags (Proposition~\ref{T-prop:hetimpact}); with unobserved desk preferences that differ by class, pre-policy records do not identify a tax's effect (Proposition~\ref{T-prop:lucas})\\
+Equilibrium branch & Principal low-impact dealer root: the largest root of the equilibrium condition, where its slope is positive (branch selection, Section~\ref{sec:equilibrium}) & Assumed, not tested; near a lower root, where the slope is negative, small cuts raise the post-cut budget (Theorem~\ref{n:eqcut}(ii)); longer-run dealer entry not modeled\\
+Time aggregation & Matched flow and trading frequency & Intraday loop can approach $S \uparrow 1$ with near-zero daily $R^2$ (Proposition~\ref{T-prop:aggregation})\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\section{What prices reveal: kernel sufficiency and identification}\label{sec:sufficiency}
+
+\noindent\emph{The question.} Which features of a population of trading algorithms can prices reveal at all? We answer in two steps: what prices depend on (sufficiency), and what they determine (identification).
+
+We first embed the feedback population in a strategic market with an insider, noise traders and a dealer, as in Kyle (1985). An asset value $\bar v$ is drawn and noise traders submit orders $z_t$. Given the public history $\mathcal{H}_{t-1}$ (prices, signals and exogenous public variables through date $t - 1$), a strategic insider submits orders $X_t(\bar v, \mathcal{H}_{t-1})$. A dealer sets prices $\mathcal{P}_t(\mathcal{H}_{t-1}, Y_t)$ from that history and total order flow $Y_t = X_t + z_t + f_t$. Feedback groups update on a public signal $s_t = \mathcal{S}_t(p_0, \dots, p_t; F_0, \dots, F_t)$, which may also depend on exogenous public variables such as the fundamental $F_t$ (which need not equal $\bar v$), and contribute aggregate flow $f_t = \sum_{m < t} k_m s_{t-1-m}$. The maps $X$, $\mathcal{P}$, and $\mathcal{S}$ are arbitrary causal rules. The strategic players are the insider and the dealer. Feedback-group rules are fixed, and their payoffs are not part of the payoff equivalence.
+
+\begin{theorem}[The kernel is sufficient]\label{n:suff}
+If two feedback-group configurations satisfy $k_m = k'_m$ for all $m < T$, then for every strategy profile $(X, \mathcal{P})$ and every realization of $(\bar v, z)$ and of the exogenous public variables, the price path, total order-flow path, insider trades and realized profit, and dealer inventory coincide on all dates $t \le T$. For games that end by date $T$, the two games share identical strategy sets and payoff functions, and hence identical equilibria under any solution concept defined from public histories and payoffs. With equal kernels at every lag, the statement holds for every horizon. The same holds for any finite population whose individual flows are causal linear functions of the public signal, with $k$ the sum of individual kernels. Group-level quantities, such as the weight of the largest group, are not invariant.
+\end{theorem}
+
+Theorem~\ref{n:suff} is proved by induction on dates (Section~\ref{S-app:headline}). Its content is that one sequence $k$, unlike a scalar aggregate, settles every game outcome and equilibrium; it extends to CARA inventory pricing (Section~\ref{sec:equilibrium}). Sufficiency needs aggregate feedback flow to be linear in past public signals; other nonlinear rules are outside the theorem (Section~\ref{S-sec:scope}). Conversely, with persistence and impact known, noiseless probe responses determine $M$, by a minimal-realization argument (Kalman, 1963; Ho and Kalman, 1966):
+
+\begin{theorem}[What prices identify]\label{n:ident}\label{thm:what-id}
+In model~\eqref{eq:baseline}, fix known $(a, \kappa)$, $x_{-1} = 0$, and zero initial group states, and compare noiseless probe responses (Section~\ref{S-sec:model} and Theorem~\ref{S-thm:merged}). Two economies produce identical price responses to every probe sequence if and only if their measures $M$ coincide.
+\end{theorem}
+
+\paragraph{Economic takeaway.} Sufficiency (Theorem~\ref{n:suff}) and converse identification (Theorem~\ref{n:ident}) play distinct roles: equal kernels imply identical public paths under arbitrary strategic play, whereas the converse pins down $M$ only under the observation contract of known $(a, \kappa)$, zero initial states, and noiseless probe responses. Moreover, one merged measure $M$ can represent multiple distinct underlying group allocations, so any policy depending on group weights beyond $M$ requires data that prices lack.
+
+\section{What prices reveal in equilibrium}\label{sec:equilibrium}
+
+\noindent\emph{The question.} Is sufficiency an artifact of taking price impact and persistence as given?
+
+We now derive price impact and persistence endogenously from competitive, risk-averse dealers holding dealer primitives $(\bar a, A, \sigma_F^2, \sigma_\xi^2)$ fixed across counterfactuals. The primitive inventory impact $\kappa$ is distinct from the effective per-shock price impact $\kappa^* = \kappa/D$ of the reduced form below, where $D$ is the dealer root of Theorem~\ref{n:thm_inventory}; the supervisor observes pricing errors $x_t$ (or raw prices $p_t$ in Theorem~\ref{n:exactrate}) rather than dealer inventory $H_t$.
+
+\textbf{The inventory economy.} Consider an infinite-horizon discrete-time market (from here on $Y_t$ is customer flow and $H_t$ dealer inventory, not the history $\mathcal{H}_t$ of Section~\ref{sec:sufficiency}):
+\begin{itemize}
+  \item \emph{Fundamental and price.} The asset's fundamental value $F_t$ follows a public random walk with i.i.d.\ innovations of variance $\sigma_F^2$. The transaction price is $p_t = F_t + x_t$, where $x_t$ is the equilibrium pricing error induced by dealer inventory absorption.
+  \item \emph{Feedback groups.} Group $i$ submits orders $u_{i,t+1} = r_i u_{i,t} + w_i x_t$, with memory rates $r_i = 1 - \eta_i \in (0, 1)$ and merged weights $w_i = q_i \eta_i$ (so $u_{i,t+1} = q_i y_{i,t}$, the flow of Section~\ref{sec:model}).
+  \item \emph{Exogenous flow.} Total customer order flow is $Y_t = \sum_{i=1}^K u_{i,t} + \xi_t$, where fundamental innovations $\Delta F_t \sim N(0, \sigma_F^2)$ and exogenous flow shocks $\xi_t \sim N(0, \sigma_\xi^2)$ are mutually independent and i.i.d.\ over time.
+  \item \emph{Competitive dealers.} Overlapping generations of dealers with CARA risk aversion $A > 0$ absorb customer flow. They exogenously carry fraction $\bar{a} \in [0, 1)$ of inventory overnight, while passive off-market capital absorbs $(1 - \bar{a})H_{t-1}$ at the start of date $t$, at the price of that date, so dealers bear the price risk of their whole inventory $H_t$. Aggregate dealer inventory therefore evolves as $H_t = \bar{a} H_{t-1} - Y_t$. Market clearing requires $H_t = (\E_t[p_{t+1}] - p_t)/(A V)$, where $V = \Var_t(p_{t+1})$ is the one-step conditional price variance.
+\end{itemize}
+Let $S_M(D) = \sum_{i=1}^K w_i / (D - r_i) = \int (D - r)^{-1} \, dM(r)$ denote the Stieltjes transform of the merged measure $M$.
+
+\begin{theorem}[Price impact and persistence in inventory equilibrium]\label{n:thm_inventory}
+Consider stationary linear equilibria in which $x_t$ is linear in dealer inventory $H_t$ and next-period feedback trades $\{u_{i,t+1}\}$ and the market clears at every state. Dealers know the feedback rules, hence $S_M$; no flow is informed.
+\begin{enumerate}
+  \item[(i)] \emph{Characterization.} The pricing law
+  \[
+    x_t = -\kappa H_t + \kappa \sum_{i=1}^K \frac{u_{i,t+1}}{D - r_i}, \qquad D \neq 0, \; D \neq r_i,
+  \]
+  is an equilibrium if and only if the induced state dynamics are Schur stable and $(\kappa, D, V)$ solve
+  \begin{equation}\label{eq:eq-system}
+    D = 1 - \kappa S_M(D), \qquad \kappa(D - \bar{a}) = A V D, \qquad V = \sigma_F^2 + \frac{\kappa^2 \sigma_\xi^2}{D^2}.
+  \end{equation}
+  An unexpected unit of order flow moves the price by $\kappa / D$.
+  \item[(ii)] \emph{No-feedback benchmark.} When $w_i = 0$, $D = 1$ and $x_t = \bar{a} x_{t-1} + \kappa Y_t$. Persistence equals the dealer carry share $\bar{a}$, and impact solves $\kappa(1 - \bar{a}) = A(\sigma_F^2 + \kappa^2 \sigma_\xi^2)$. An equilibrium exists if and only if $\Lambda_0 \equiv (1 - \bar{a})^2 - 4 A^2 \sigma_F^2 \sigma_\xi^2 \ge 0$. When $\Lambda_0 > 0$, the low-impact root $\kappa_- = \{(1 - \bar a) - \sqrt{\Lambda_0}\}/(2A\sigma_\xi^2)$ (about $A \sigma_F^2 / (1 - \bar{a})$ when $A\sigma_F\sigma_\xi$ is small beside $1 - \bar a$) is the equilibrium price of inventory risk.
+  \item[(iii)] \emph{Invariance.} For $D$ that is not a memory rate, as in~(i), the equilibrium tuple $(\kappa, D, V)$ and the resulting price process depend on the trader population solely through $S_M$, and hence solely through the merged measure $M$.
+  \item[(iv)] \emph{Small feedback.} Let $\Lambda_0 > 0$, fix $\delta > 0$ with $\max_i r_i < 1 - \delta$, and suppose $\epsilon = \sup_{|D - 1| \le \delta}(|S_M(D)| + |S_M'(D)|)$ is below a threshold, which depends on the memory rates when the weights have both signs. Then there exists a unique equilibrium near $(\kappa_-, 1)$, and with the aggregate feedback intensity $S_M(1) = \sum_i q_i$,
+  \[
+    D = 1 - \kappa_- S_M(1) + o(\epsilon), \qquad
+    \kappa = \kappa_- + \frac{\kappa_-^2(\bar{a} + 2 A \kappa_- \sigma_\xi^2)}{\sqrt{\Lambda_0}}\, S_M(1) + o(\epsilon).
+  \]
+  To first order, and when $S_M(1) \ge c\epsilon$ for some $c > 0$ (as for positive weights), positive feedback increases both equilibrium price impact $\kappa$ and unexpected shock impact $\kappa / D$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Assumptions and observability; mispricing versus raw-return feedback]\label{rem:obs}\label{rem:returns}
+Two features of this benchmark are assumptions. Dealers know $S_M$ while the supervisor does not: we do not model dealers who learn the rules or a supervisor who infers them from quotes. Persistence absent feedback is the exogenous carry share $\bar a$; dealer capital that responds to policy is not modeled. Market participants in Theorem~\ref{n:thm_inventory} observe $x_t = p_t - F_t$, whereas an outside supervisor sees only raw prices $p_t$ unless aided by an observable basis proxy or a state-space model. For learning a uniform cut, Theorem~\ref{n:exactrate} shows that raw prices attain the same rate exponents as pricing errors (Section~\ref{sec:returnsvserrors} gives the finite-sample penalty). Corollary~\ref{S-cor:unknown_primitives} handles unknown primitives under reset probes, and zero-memory limits require a memory lower bound (Theorem~\ref{S-thm:merged}(i)). Theorems~\ref{n:thm_inventory}, \ref{n:thm_eqreduced}, and~\ref{n:eqcut} assume feedback on $x_t$ rather than raw returns $\Delta p_t = \Delta F_t + \Delta x_t$; under $\Delta p_t$ feedback, kernel sufficiency (Theorem~\ref{n:suff}) and the lower bound of Theorem~\ref{S-n:univ} remain valid.
+\end{remark}
+
+\textbf{Branch selection.} Two separate root selections govern the equilibrium. First, given any admissible $D \in (\max(D_{\min}, \max_i r_i), 1]$ with $D_{\min} \equiv \bar a + 2A\sigma_F\sigma_\xi$ (where the quadratic discriminant is nonnegative), we select the \emph{low-impact root} $\kappa_-(D)$ of $A\sigma_\xi^2\kappa^2 - D(D-\bar a)\kappa + A\sigma_F^2 D^2 = 0$, matching the no-feedback benchmark under $\Lambda_0 > 0$. Second, $F(D) = D - 1 + \kappa_-(D)S_M(D) = 0$ can admit two roots on $(\max(D_{\min}, \max_i r_i), 1]$ (e.g., $D = 0.80$ and $0.862$ in Section~\ref{S-sec:eqcut}), as well as lower Schur-stable roots between memory rates (Section~\ref{S-app:eqinv}). We select the largest root, the \emph{principal equilibrium} reached continuously from $w_i = 0$ before the saddle-node fold (Theorem~\ref{S-thm:fragility}), and make no claim about the dynamic stability of the other roots (Samuelson, 1947; Echenique, 2002). Theorem~\ref{n:eqcut}(ii) documents reversed comparative statics below the principal root.
+
+\begin{theorem}[Identification results carry over to equilibrium]\label{n:thm_eqreduced}
+In any stationary equilibrium of Theorem~\ref{n:thm_inventory} with $D \neq \bar{a}$:
+\begin{enumerate}
+  \item[(i)] \emph{Exact reduced form.} Path by path, the equilibrium pricing error follows the closed loop~\eqref{eq:baseline} with effective persistence $a^* = \bar{a}/D$, effective impact $\kappa^* = \kappa/D$, unchanged memory rates $r_i$, and rescaled merged weights $\tilde{w}_i = w_i (D - \bar{a})/(D - r_i)$ (with $v_t = \xi_t$, $\varepsilon_t \equiv 0$). Its budget~\eqref{eq:budget}, $S^* = a^* + \kappa^* \sum_i \tilde w_i/(1 - r_i)$, is the \emph{effective budget}.
+  \item[(ii)] \emph{Transmission zeros.} If $\bar{a} > 0$, $D > \max(\bar a, \max_i r_i)$, the memory rates $r_i \in (0,1)$ are distinct, and weights $w_i > 0$, the $r_i$ are zeros of the transfer function from flow shocks to the pricing error (its transmission zeros, beside the structural zero at $0$), and none cancels.
+  \item[(iii)] \emph{Identification boundary.} If $D > \max(\bar a, \max_i r_i)$, the effective merged measure $\tilde{M} = \Upsilon_D M$, with $\Upsilon_D(r) = (D - \bar{a})/(D - r) > 0$, is in one-to-one correspondence with the primitive merged measure $M$ among populations with memory rates below $D$, and, on the low-impact root, given the dealer primitives the pricing-error record identifies $D = 1 + \bar a - \phi_0$, where $\phi_0$ is the first coefficient of its autoregressive form $x_t = \sum_{j \ge 0}\phi_j x_{t-1-j} + \kappa^*\xi_t$ (Section~\ref{S-sec:eqcut}), $a^* = \bar a/D$ and $\kappa^* = \kappa_-(D)/D$. Thus $M$ remains the minimal identifying functional of equilibrium prices.
+  \item[(iv)] \emph{The lower bound is preserved (an existence statement).} For every $K \ge 2$ and small $\Delta\eta$: given $(a^*, \kappa^*)$, the center $r_c$, the half-width $\Delta\eta$ and an effective total weight $\tilde W = \tilde M([0,1])$ as in Theorem~\ref{n:cost} below, under its uniform stability condition $a^* + \kappa^* \tilde W / (1 - r_c - \Delta\eta) < 1$ and with $\sigma_F > \kappa^*\sigma_\xi$, there exist two low-impact inventory equilibria with identical primitives $(A, \sigma_F^2, \sigma_\xi^2, \bar{a})$ that differ only in their feedback-trader composition and form a pair requiring $N \ge c \sigma^2 (\Delta\eta)^{-(4K-2)}$ reset experiments to distinguish, with $c > 0$ free of $\Delta\eta$. Each reset experiment records the equilibrium price response to a probe, which dealers price as noise, with Gaussian noise of variance $\sigma^2$.
+\end{enumerate}
+\end{theorem}
+
+The two equilibria of part~(iv) share one root $D$; strict convexity of $F$ makes it the principal equilibrium whenever $\partial_D F > 0$ (Proposition~\ref{S-prop:principalbarrier} extends reset bounds to unequal principal roots). Section~\ref{S-app:proofs} proves Theorems~\ref{n:thm_inventory} and~\ref{n:thm_eqreduced}.
+
+
+\paragraph{Economic takeaway.} No. When competitive, risk-averse dealers set impact and carry inventory, prices still depend on the population only through the merged measure, and memory rates pass through unchanged. The identification barrier of Section~\ref{sec:cost} holds in equilibrium. Dealer anticipation re-weights the population toward slow memories but does not make composition any easier to learn.
+
+Noh (2026) finds a related pattern in a continuous-time Kyle model with price-responsive traders: a unique equilibrium when feedback is weak and possibly several when it is strong. Our equilibrium has no informed flow, and impact comes from the dealers' inventory risk.
+
+\section{What composition costs}\label{sec:cost}
+
+\noindent\emph{The question.} How much data does it take to learn who carries the feedback when traders are similar, and how much to learn the aggregate?
+
+Theorem~\ref{n:ident} shows that the primitive merged measure $M$ (recovered in equilibrium via $\tilde M = \Upsilon_D M$ in Theorem~\ref{n:thm_eqreduced}(iii)) is identifiable in principle. We now quantify the sample cost of recovering $M$ when $K$ memory rates lie within $\Delta\eta$ of a center: matching moments $0, \dots, 2K-2$ suppresses the first observable kernel and impulse-response gap to order $(\Delta\eta)^{2K-1}$, which squares to a Kullback--Leibler (KL) divergence of order $(\Delta\eta)^{4K-2}$ per observation.
+
+\subsection{The barrier}\label{sec:barrier}
+
+\begin{theorem}[The cost of composition]\label{n:cost}
+Fix $K \ge 2$, a center memory rate $r_c \in (0,1)$, total merged weight $W > 0$, and small $\Delta\eta>0$ with $r_c+\Delta\eta[-1,1]\subset(0,1)$. Fix known $(a,\kappa)$ with $a+\kappa W/(1-r_c-\Delta\eta)$ bounded below one by a common positive margin over the spacings considered.
+\begin{enumerate}
+  \item[(i)] \emph{Passive price observation.} Let prices be observed passively as the stationary output of~\eqref{eq:baseline} driven by i.i.d.\ Gaussian news $\varepsilon_t \sim N(0, \sigma^2)$. There exist two $K$-group economies, with rates in $r_c + \Delta\eta[-1,1]$ and positive weights, whose merged measures match all moments of order $0, \dots, 2K-2$. Their Kullback--Leibler divergence rate per observation is of exact order $(\Delta\eta)^{4K-2}$ for small $\Delta\eta$, and their divergence over $T$ observations is at most $CT(\Delta\eta)^{4K-2}$. Telling them apart with both errors at most $1/4$ takes $T \ge c (\Delta\eta)^{-(4K-2)}$ passive observations.
+  \item[(ii)] \emph{Active probing is no cheaper.} Suppose the supervisor can run $N$ independent reset experiments recording the noisy impulse response with Gaussian observation noise of variance $\sigma^2$. The same pair has impulse-response gap $O((\Delta\eta)^{2K-1})$, of that exact order when the lag-$2K$ impulse-response coefficient $\upsilon_{2K}$ is recorded. Telling them apart with both errors at most $1/4$ needs $N \ge c \sigma^2 (\Delta\eta)^{-(4K-2)}$ experiments.
+  \item[(iii)] \emph{Matching upper bound.} On any compact class of rescaled rates $s_i = (r_i - r_c)/\Delta\eta$ with pairwise gaps at least $\vartheta$ ($\vartheta$-separated) and weights bounded away from zero, apply Prony's method (Katz et al., 2024) to the first $2K$ kernel values, reconstructed from impulse responses through $\upsilon_{2K}$. It recovers every rescaled offset $s_i$ and every weight to any fixed accuracy at fixed confidence with $O(\sigma^2(\Delta\eta)^{-(4K-2)})$ reset experiments, which matches the lower bound on parameter families containing the hard pair.
+\end{enumerate}
+\end{theorem}
+
+\textbf{Idea of the proof.} An observer of one economy sees the kernel $k_m = \int r^m\,dM(r)$ and nothing else, so two populations are hard to tell apart when their merged measures share many moments. On the window $r_c + \Delta\eta[-1, 1]$, the $K$-point Gauss--Legendre and Gauss--Radau rules are two positive measures with $K$ atoms each that agree on every polynomial of degree at most $2K - 2$. Expand $r^m$ around $r_c$: all terms up to order $2K - 2$ cancel in the difference of the two kernels, which leaves a gap of order $(\Delta\eta)^{2K-1}$. The closed loop is a fixed stable filter of the kernel, so the impulse responses and the one-step predictors differ by the same order. For Gaussian news the divergence per observation is half the squared difference of the predictors over the news variance, hence of order $(\Delta\eta)^{4K-2}$, and Pinsker's inequality turns it into the lower bounds of~(i) and~(ii). For~(iii), the first $2K$ kernel values determine the $K$ rates and weights through Prony's equations. In the rescaled offsets $s_i$ that system has a Jacobian bounded away from zero on the compact class, and undoing the scaling multiplies an error in the kernel by at most $(\Delta\eta)^{-(2K-1)}$, which is the same exponent. Section~\ref{S-app:proofs} gives the proofs (Theorems~\ref{S-prop:passive}, \ref{S-thm:kcohort}, \ref{S-prop:esprit}).
+
+ At fixed accuracy and confidence, halving $\Delta\eta$ multiplies the asymptotic sample-size scale (in passive periods $T$ or in independent Gaussian reset experiments $N$) by $64$ ($K=2$) or $1{,}024$ ($K=3$). For zero initial filters the hard-pair lower bound also holds for independent, identically distributed news with quadratically bounded location divergence (Lemma~\ref{S-lem:nongauss}).
+
+\subsection{One passive record attains the rates}\label{sec:passive}
+
+The upper bound in Theorem~\ref{n:cost}(iii) uses reset experiments. A single stationary record of pricing errors suffices too, because feedback flow is a causal filter of past pricing errors. With no probe ($v_t \equiv 0$), \eqref{eq:baseline} reads $x_t - a x_{t-1} = \kappa \sum_{j \ge 0} k_j x_{t-1-j} + \varepsilon_t$, an autoregression of infinite order whose coefficients are $\kappa$ times the kernel taps $k_j$.
+
+\textbf{Setting for Theorem~\ref{n:passiveupper}.} Fix known $(a, \kappa)$ with $a \ge 0$, $\kappa > 0$, and a margin $\mathfrak{m} \in (0, 1)$. Consider positive economies ($w_i \ge 0$) with budget $S \le 1 - \mathfrak{m}$, memory rates at most $\bar r < 1$ and total merged weight at most $\bar W$, observed through one stationary record $x_{1-L}, \dots, x_T$ of~\eqref{eq:baseline} with $v_t \equiv 0$ and i.i.d.\ $N(0, \sigma^2)$ news. Let $\kappa\hat k \in \R^L$ be the least-squares coefficients of $x_t - a x_{t-1}$ on $(x_{t-1}, \dots, x_{t-L})$, and $\hat S = a + \kappa\sum_{j < L} \hat k_j$.
+
+\begin{theorem}[One passive pricing-error record attains the rates]\label{n:passiveupper}
+In this setting, for $\beta > 0$ and $T \ge 128 L^2 / (\mathfrak{m}^4 \beta)$, with probability at least $1 - 2\beta$,
+\[
+  \|\hat k - (k_0, \dots, k_{L-1})\|_2 \le \frac{8\sqrt{L}}{\kappa}\Bigl(\frac{2\sqrt2}{\mathfrak{m}^2\sqrt{T\beta}} + \frac{\rho_L}{\mathfrak{m}^2}\Bigr),
+  \qquad \rho_L = \frac{\kappa \bar W \bar r^L}{1 - \bar r},
+\]
+and $|\hat S - S| \le \kappa\sqrt{L}\, \|\hat k - (k_0, \dots, k_{L-1})\|_2 + \rho_L$. The news variance $\sigma^2$ does not enter.
+\begin{enumerate}
+  \item[(i)] \emph{The budget.} Let $\ell = \log(1/\bar r)$, $C_1 = 8\kappa\bar W/\{(1 - \bar r)\mathfrak{m}^2\}$ and $C_2 = \kappa\bar W/(1 - \bar r)$. With $L \ge (2/\ell)\log\{2(2C_1/\ell + C_2)/\epsilon\}$, $|\hat S - S| \le \epsilon$ with probability at least $1 - 2\beta$ once $T \ge \max\{128L^2/(\mathfrak{m}^4\beta),\ 2048L^2/(\mathfrak{m}^4\beta\epsilon^2)\}$, whatever the number of groups and their spacing.
+  \item[(ii)] \emph{Composition.} Consider the compact class of Theorem~\ref{n:cost}(iii), with $r_c$ and $\Delta\eta$ known: rates $r_c + \Delta\eta\, s$ with $s$ $\vartheta$-separated, weights in $[w_{\min}, w_{\max}]$, $w_{\min} > 0$, and half-width $\Delta\eta \le \Delta\eta_0$. On this class, Prony's method applied to $\hat k_0, \dots, \hat k_{2K-1}$ recovers every rescaled offset $s_i$ and weight to accuracy $\epsilon \in (0, \epsilon_0]$ with probability at least $1 - 2\beta$ once $L$ is of order $\log(1/(\epsilon\Delta\eta))$ and
+  \[
+    T \ge C \epsilon^{-2} \beta^{-1} (\Delta\eta)^{-(4K-2)} \log\frac{1}{\epsilon\Delta\eta}.
+  \]
+\end{enumerate}
+The constants $C$ and $\epsilon_0$ depend only on $(\kappa, \mathfrak{m}, \bar r, \bar W)$ and, in~(ii), on $K$, $r_c$, $\Delta\eta_0$ and the class. Through the threshold $T \ge 128 L^2/(\mathfrak{m}^4\beta)$, $C$ is of order $\mathfrak{m}^{-4}\log^2(1/\mathfrak{m})$ in the stability margin.
+\end{theorem}
+
+With Berk's (1974) long autoregression, positivity uniformly bounds the spectrum so tap error is free of $\Delta\eta$, giving $S$ at near-parametric rate and Prony composition at $(\Delta\eta)^{-(4K-2)}\log(1/(\epsilon\Delta\eta))$ (Section~\ref{S-app:proofs} gives a sub-exponential logarithmic-$\beta$ version and a two-group simulation in which tap errors fall like $T^{-0.42}$ over three record lengths and like $T^{-0.49}$ in a larger rerun).
+
+\textbf{Extensions.} The barrier is not relaxed near instability: for the hard pair with one economy's weights rescaled by $1 + O((\Delta\eta)^{2K-1})$, so that the two budgets coincide, the passive KL rate stays bounded by $C(\Delta\eta)^{4K-2}$ as $S \uparrow 1$ (Proposition~\ref{S-prop:nearcrit}). Without the rescaling the budgets differ by order $(\Delta\eta)^{2K-1}$, and as the margin closes prices reveal that difference, not the composition. Under Gaussian news, rounding prices to the tick grid cannot raise the divergence (Theorem~\ref{T-thm:mpv}), and the lower bound extends to smooth non-exponential rules (Theorem~\ref{S-n:univ}). A linear functional $\int g\,dM$ is learned from taps at the parametric rate $\sigma^2\epsilon^{-2}$ if and only if $g$ has square-summable Taylor coefficients on $[0,\bar r]$, as discounted feedback does (Proposition~\ref{S-prop:parametric}). Good average predictions are compatible with poor identification of the action. With common initial information and Gaussian news, divergence equals half the cumulative excess squared forecast error divided by innovation variance. The autoregressive benchmarks have separate pointwise and uniform log-loss guarantees under their respective initializations (Ing and Wei, 2005, and Theorems~\ref{T-n:dual}, \ref{T-n:irr} and~\ref{T-n:uniformlog}).
+
+\paragraph{Economic takeaway.} Aggregates avoid the spacing penalty, whereas composition is exponentially costly in group count, not relieved by criticality in a budget-matched pair or by probing (except through probe energy). Passing from estimation here to policy certification in Section~\ref{sec:supervision} introduces two distinct margins: the \emph{stability margin} $\mathfrak{m}$ (a lower bound on $1 - S$) controls how tightly $S$ is learned, while the \emph{ceiling margin} $|S_{\mathrm{post}} - \bar s|$, the distance between the budget after the restriction and the ceiling, controls whether the resulting confidence interval allows a definite compliance decision.
+
+\section{What supervisors need}\label{sec:supervision}
+
+\noindent\emph{The question.} Which policies can a supervisor evaluate from the price record it has, and what does it need for the others? This section proceeds in two halves: Sections~\ref{sec:instruments}--\ref{sec:returnsvserrors} study fixed-impact separation, targeted halts, and equilibrium uniform cuts from pricing errors or returns; Sections~\ref{sec:pilots}--\ref{sec:fee} analyze ex post pilots, strategic responses, and when a verified class report is worth its fee.
+
+\subsection{Policies and the information they need}\label{sec:instruments}
+
+A uniform cut scales every group's feedback weight by $\theta \in [0, 1]$ while leaving dealers' risk-bearing capacity fixed. It is exact for a quadratic flow charge under common, known preferences (Section~\ref{S-sec:realinstruments}), whereas levies that impair dealer capacity alter impact and persistence (Theorem~\ref{n:thm_inventory}). Throughout, restrictions scale or remove rules while holding retained rules fixed; if unobserved class preferences shift response under a charge, pre-policy data fail and a post-change record is needed (Proposition~\ref{T-prop:lucas}).
+
+Selective class halts are likewise an analytical benchmark. Live participant halts face non-discrimination rules (U.S.\ Exchange Act \S\S\,6(b)(2), 6(b)(5) and~6(d); Markets in Financial Instruments Directive (MiFID~II) Arts.\ 18(3) and~53(1)), omnibus custody, and firm-level risk controls (Delegated Regulation (EU) 2017/589 Art.~12; SEC Rule 15c3-5), while pilots need exemptive relief and predictable ceilings risk magnet runs (Subrahmanyam, 1994). Against this baseline, we quantify what \emph{class tags} (verified class-flow records) buy ex ante (Theorem~\ref{n:separation}(iv)).
+
+\subsection{The supervisory separation}\label{sec:separation}
+
+\textbf{Setting for Theorem~\ref{n:separation}.} Fix $K \ge 2$, known $(a, \kappa)$, $\bar r < 1$, weight $\le \bar W$, ceiling $\bar s \in (a, 1)$, and positive budget $S \le 1 - \mathfrak{m}$ ($\mathfrak{m} > 0$ free of $\Delta\eta$; constants depend on $\mathfrak{m}$). Records are either one stationary Gaussian pricing-error series (passive) or $N$ noisy reset impulse responses of variance $\sigma^2$ (Section~\ref{S-app:headline} proves~(i)--(iii)).
+
+\begin{theorem}[The supervisory separation]\label{n:separation}
+Assume this setting. \emph{In one passive record of length $T$:}
+\begin{enumerate}
+  \item[(i)] \emph{Uniform cuts need only the aggregate.} With impact and persistence held fixed, whether scaling all feedback by $\theta \in [0, 1]$ meets $\bar s$ depends on the population only through the budget $S$. If $S \le 1 - \mathfrak{m}$ for a fixed margin $\mathfrak{m}$, the record estimates $S$ to accuracy $\epsilon$ with probability at least $1 - 2\beta$ once $T \ge C\epsilon^{-2}\beta^{-1}\{1 + \log(1/\epsilon)\}^2$. Here $C$ depends only on $(\kappa, \mathfrak{m}, \bar r, \bar W)$, not on the number of groups or the spacing of their memory rates.
+  \item[(ii)] \emph{Targeted restrictions need composition.} For halting either the largest group ($q_i = w_i/(1-r_i)$) or all memories below a cutoff, pairs of $K$-group economies inside width $3\Delta\eta$ satisfy $\bar s$ in one and breach it in the other over a nonempty ceiling interval, yet deciding which with both errors $\le 1/4$ requires $T \ge c\,(\Delta\eta)^{-(4K-2)}$. Conversely, on Theorem~\ref{n:cost}(iii)'s compact classes, that length up to logarithms recovers composition and decides any ceiling uniformly bounded away from the post-restriction budget (for a cutoff $r_{\rm cut}$ (Proposition~\ref{n:target}(iii)) require $\min_i|r_i-r_{\rm cut}|\ge\nu_{\rm c}\Delta\eta$, and in either decision require $|S_{\rm post}-\bar s|\ge\mu_{\rm s}$, with fixed $\nu_{\rm c},\mu_{\rm s}>0$. For sufficiently small margins these conditions cover the ceiling midway between the two post-restriction budgets of the hard pairs of Proposition~\ref{n:target}).
+\end{enumerate}
+\emph{In $N$ reset records:}
+\begin{enumerate}
+  \item[(iii)] \emph{The same separation.} If $S \le 1 - \mathfrak{m}$, the summed impulse response estimates $S$ to accuracy $\epsilon$ with probability at least $1 - \beta$ from $N = O(\sigma^2 \kappa^{-2} \epsilon^{-2} \log(1/\epsilon) \log(1/\beta))$ records at depth $O(\log(1/\epsilon))$, with constants depending only on $(a, \kappa, \mathfrak{m}, \bar r, \bar W)$, while the targeted decisions of~(ii) require $N \ge c\, \sigma^2 (\Delta\eta)^{-(4K-2)}$ records.
+  \item[(iv)] \emph{Verified tags remove the spacing penalty for weights.} Suppose each class's flow is also recorded at the first two response dates. Then, over the families of Theorem~\ref{S-thm:discvalue}, the number of experiments needed to recover class weights to a fixed accuracy below half the weight gap of the hard pair does not grow as $\Delta\eta \to 0$. Recovering memory rates to accuracy $c_0 \Delta\eta$ still requires order $(\Delta\eta)^{-2}$.
+\end{enumerate}
+\end{theorem}
+
+Operationally, if $\hat S$ has confidence half-width $\epsilon$ at fixed $(a,\kappa)$, the post-cut budget $a + \theta(S - a)$ has error at most $\theta\epsilon$ on the same event, giving a three-case rule: certify compliance when $a + \theta(\hat S + \epsilon - a) \le \bar s$, certify breach when $a + \theta(\hat S - \epsilon - a) > \bar s$, and otherwise report an unresolved decision. Uniform cuts stay spacing-free in dealer equilibrium (Theorem~\ref{n:eqcut}), and common-impact tags settle weights at $O(1)$ as $\Delta\eta \to 0$ (class-specific impacts break this at tied memories: Proposition~\ref{T-prop:hetimpact}(v)).
+
+\paragraph{What tags settle depends on the target.} Verified class flows remove the spacing penalty for class weights at fixed accuracy under common impact. Whether they settle a halt depends on what defines the halted group (Proposition~\ref{S-prop:tagtargets}). For a \emph{named} class the supervisor needs the contribution $\kappa w_i/(1 - r_i)$, and with memories bounded below one an error of fixed size in the memory moves it by a fixed multiple of that size, so a number of records free of the spacing suffices. For the \emph{largest} class the ranking must also be settled: at a tie there is no unique target, but halting either class leaves the same budget, and with a near tie nearly the same. For a \emph{memory cutoff} the classification itself is the decision. Take two classes of weight $0.10$, one with memory $0.50 + 0.75\Delta$ and the other at $0.50 - 0.50\Delta$ in one market and $0.50 + 0.50\Delta$ in the other ($a = 0.30$, $\kappa = 0.50$, $\Delta = \Delta\eta$), and halt every memory below $0.50$. The budget after the rule tends to $0.40$ in the first market and $0.50$ in the second, on either side of a ceiling of $0.45$, while every tagged record moves only by order $\Delta$. A $5\%$ test needs $25$, $100$, $400$ and $1{,}603$ tagged resets at $\Delta = 0.05$, $0.025$, $0.0125$ and $0.00625$: order $\Delta^{-2}$, far below the price record's $\Delta^{-6}$ but not free of the spacing. A verified account map fixes who can be halted; it does not say how the class trades.
+
+\subsection{Targeted halts}\label{sec:targeted}
+
+\textbf{Setting for Proposition~\ref{n:target}.} Fix $(a, \kappa)$, dealers, and rules; a supervisor enforces budget ceiling $S \le \bar s \in (a, 1)$ in a positive market (with contrarians, uniform scaling lowers $S$ when net feedback is positive and preserves small-gain stability).
+
+\begin{proposition}[Market-wide versus targeted action]\label{n:target}
+\begin{enumerate}
+  \item[(i)] \emph{Uniform cut.} Scaling all feedback activity uniformly by $\theta \in [0, 1]$ meets the ceiling if and only if $a + \theta(S - a) \le \bar{s}$, which depends on the population solely through the aggregate budget $S$ (and thus the kernel).
+  \item[(ii)] \emph{Targeted halt (worst-case lower bound).} Halting the largest group ($q_i = w_i/(1-r_i)$) fails on the following family: for every $K \ge 2$ and small $\Delta\eta$, uniformly stable pairs matched through moment $2K-2$ have budgets within $O((\Delta\eta)^{2K-1})$ yet largest-group weights differing by a fixed margin, separating compliance across an interval of ceilings $\bar s$. Telling the pair apart with both errors $\le 1/4$ takes the sample sizes of Theorem~\ref{n:separation}(ii)--(iii).
+  \item[(iii)] \emph{Restriction by horizon.} Halting memories below $r_{\mathrm{cut}} \in (0,1)$ fails in the same way: inside $[r_{\mathrm{cut}}-\Delta\eta, r_{\mathrm{cut}}+2\Delta\eta]$, pairs matched through moment $2K-2$ remove at least $\kappa W/K^2$ of the budget in one economy and nothing in the other, with the same sample sizes.
+\end{enumerate}
+\end{proposition}
+
+\textbf{Uniform-cut primitives and equilibrium capacity.} Because zero-memory groups coincide with $a$ (Theorem~\ref{S-thm:merged}(i)), calibrating a uniform cut requires known $(a, \bar r)$ (plus $\kappa$ for resets); with $a$ unknown, an upper bound on the budget after the cut remains (Proposition~\ref{T-prop:primitives}). Separately, halts cutting dealer risk-bearing capacity can push endogenous impact past the fold (Corollary~\ref{S-cor:posthaltflip}).
+
+\paragraph{When persistence is uncertain.}
+Suppose simultaneous intervals $[S_L,S_U]$ and $[a_L,a_U]$ cover the budget and persistence with probability at least $1-\alpha$. With fixed impact the post-cut interval is
+\[
+ [\,\theta S_L+(1-\theta)a_L,\ \theta S_U+(1-\theta)a_U\,].
+\]
+Both coefficients are nonnegative, so certify compliance if its upper end is at most $\bar s$, declare a breach if its lower end exceeds $\bar s$, and abstain otherwise. The probability of an incorrect declaration is at most $\alpha$, even for a data-dependent $\theta\in[0,1]$, since the same event covers every cut. One may combine Theorem~\ref{n:passiveupper}(i) with an external persistence interval by adding the two error probabilities. This requires a valid estimate of $S$ under the available primitives. At the population level, allowing a zero-memory trader leaves an interval even with unlimited data (Proposition~\ref{T-prop:primitives}). In equilibrium use the branch-specific bounds there, since the affine formula holds only at fixed impact.
+
+\subsection{The uniform cut in equilibrium}\label{sec:eqcutsec}
+
+Proposition~\ref{n:target}(i) holds dealers, impact and persistence fixed. In the inventory equilibrium of Section~\ref{sec:equilibrium} they move with the cut. We scale every group's feedback weight by $\theta \in [0, 1]$. Let $\kappa_-(D) = D\{(D - \bar a) - [(D - \bar a)^2 - 4A^2\sigma_F^2\sigma_\xi^2]^{1/2}\}/(2A\sigma_\xi^2)$ be the low-impact dealer root at a given $D$. Theorem~\ref{n:thm_inventory}(i) then makes the post-cut low-impact equilibria (impact $\kappa_-(D)$) the roots of
+\begin{equation}\label{eq:Fcut}
+  F(D; \theta) = D - 1 + \theta\, \kappa_-(D)\, S_M(D), \qquad D \in (\max(D_{\min}, \max_i r_i), 1].
+\end{equation}
+The largest root is the principal equilibrium $D_\theta$ (Section~\ref{sec:equilibrium}). For $\theta>0$, $F(1; \theta)>0$, so $\partial_D F \ge 0$ at the largest root, with equality only at a fold. Write $S^*_\theta$ for the effective budget of a post-cut equilibrium, the budget of its reduced form in Theorem~\ref{n:thm_eqreduced}(i), and $S^* = S^*_1$ for the pre-cut one.
+
+\textbf{Estimator in Theorem~\ref{n:eqcut}(iv).} Regress $x_t$ on $L = \lceil \log T/(2\log(1/\bar r))\rceil$ lags to obtain $\hat\phi$, and project $1+\bar a-\hat\phi_0$ onto $[\max(D_{\min},\bar r)+\mu, 1]$ for $\hat D$. Section~\ref{S-sec:eqcut} writes $S_M(z)$, $z \in [\bar r + \mu, 1]$, in terms of the root and the autoregressive coefficients; $\hat S_M$ is that expression at $\hat D$ and $\hat\phi$. Then $\hat S^*_\theta$ evaluates Theorem~\ref{n:eqcut}(i) at the largest root of~\eqref{eq:Fcut} with $\hat S_M$ on $[\max(D_{\min},\bar r)+\mu,1]$ (or a fixed fallback if undefined or empty).
+
+\begin{theorem}[The uniform cut in equilibrium]\label{n:eqcut}
+Fix the dealer primitives $(\bar a, A, \sigma_F^2, \sigma_\xi^2)$ with $\Lambda_0 > 0$, a positive population ($w_i > 0$) with memory rates at most $\bar r \in (0, 1)$, and a level $\beta \in (0, 1/2)$.
+\begin{enumerate}
+  \item[(i)] \emph{The post-cut budget.} At every root $D$ of~\eqref{eq:Fcut},
+  \[
+    S^*_\theta = 1 - \Bigl(1 - \frac{\bar a}{D}\Bigr)\frac{S_M(1)}{S_M(D)}.
+  \]
+  The cut enters only through the dealer root, and the population through the Stieltjes transform $S_M$ rather than the pre-cut budget. Two populations can share every pre-cut equilibrium object $(D, \kappa, a^*, \kappa^*, S^*)$ and differ after the cut.
+  \item[(ii)] \emph{Direction.} The right side of~(i) is strictly decreasing in $D$. For $0 \le \theta' < \theta$, the largest root of $F(\cdot; \theta')$ lies above every root of $F(\cdot; \theta)$, so on the principal equilibrium a cut lowers $S^*_\theta$. Near a root where $\partial_D F < 0$, every small enough cut leaves a root just below it, at which the budget is higher; near a root where $\partial_D F > 0$, it leaves one just above it, at which the budget is lower.
+  \item[(iii)] \emph{Prices-indistinguishable populations end close.} Let $M_A = g\,Q_A$ and $M_B = g\,Q_B$, where $g$ is positive and analytic near $r_c + \Delta\eta[-1, 1] \subset [0, \bar r]$, and $Q_A, Q_B$ are positive measures on that window with masses in $[W_{\min}, \bar W]$, $W_{\min} > 0$. Assume that $Q_A - Q_B$ annihilates every polynomial of degree at most $2K - 2$. The hard pairs of Theorems~\ref{n:cost} and~\ref{n:thm_eqreduced}(iv) are of this form. If, for $M_A$, $\partial_D F(\cdot\,; \theta) \ge \nu > 0$ on an interval $[D_\theta - \delta_1, 1]$, with $D_\theta$ the post-cut principal root of $M_A$ (no such bound is needed for $M_B$), and $D_\theta - \delta_1 \ge \max(D_{\min}, \bar r) + \mu$, where $\delta_1, \mu > 0$, then, for $\Delta\eta$ below a threshold that depends only on these constants (Section~\ref{S-sec:eqcut}), $|S^*_\theta(M_A) - S^*_\theta(M_B)| \le C (\Delta\eta)^{2K-1}$, with $C$ set by $(\nu, \delta_1, \mu, W_{\min}, \bar W, K, g)$ and the dealer primitives.
+  \item[(iv)] \emph{One passive record learns it, at a rate free of the spacing.} Observe one stationary record $x_1, \dots, x_T$ of the pre-cut principal equilibrium's pricing error with Gaussian news, effective budget at most $1 - \mathfrak{m}$, primitive weight in $[W_{\min}, \bar W]$, pre-cut root $D \ge \max(D_{\min},\bar r)+\mu$ with $\bar r + \mu < 1$, and $\partial_D F(\cdot\,; \theta) \ge \nu$ on an interval $[D_\theta - \delta_1, 1]$ with $D_\theta - \delta_1 \ge \max(D_{\min}, \bar r) + \mu$. The record's first autoregressive coefficient is $\phi_0 = 1 + \bar a - D$. Then, for $T$ large enough, with probability at least $1 - 2\beta$, the estimate $\hat S^*_\theta$ defined above satisfies
+  \[
+    |\hat S^*_\theta - S^*_\theta| \le C\, (\log T)\, T^{-\gamma/2}, \qquad \gamma = \frac{\log\{(\bar r + \mu)/\bar r\}}{\log(1/\bar r)} \in (0, 1).
+  \]
+  Here $C$ and the threshold for $T$ depend only on $(\beta, \mathfrak{m}, \mu, \nu, \delta_1, \bar r, W_{\min}, \bar W)$, the cut $\theta$ and the dealer primitives, not on the number of groups or the spacing of their memories. The rate is not parametric in general: $S_M(z)$ at $z < 1$ has tap coefficients $z^{-(t+1)}$, which are not square-summable, so by Proposition~\ref{S-prop:parametric} it is not cheap even with direct tap measurements.
+\end{enumerate}
+\end{theorem}
+
+A $50\%$ cut in the example of Section~\ref{S-sec:eqcut} ($\Delta\eta=0.1$) lowers $S^*$ from $0.650$ to $0.487$ on the principal branch ($0.557$ under fixed impact) but raises it from $0.755$ to $0.913$ on the lower root, while in a second example with other dealer primitives (check~(c) of Section~\ref{S-sec:eqcut}) two populations that share the pre-cut $(D, S^*) = (0.953, 0.687)$ end at budgets $0.638$ and $0.629$, reductions that differ by $16\%$ of the larger. 
+
+\textbf{Idea of the proof.} Because dealer pricing sets $\kappa = \kappa_-(D)$, the post-cut equilibrium reduces to one scalar equation~\eqref{eq:Fcut} in $D$ depending on the population solely through $S_M(D)$. Substituting $\theta\kappa_-(D)$ yields~(i). Since $1 - \bar a/D$ and $1/S_M(D)$ both rise in $D$, $S^*_\theta$ falls in $D$; lowering $\theta$ shifts $F$ down, raising the principal root ($\partial_D F > 0$) and lowering an unstable branch ($\partial_D F < 0$), proving~(ii).
+
+For~(iii), matching $2K - 1$ moments bounds $\Delta S_M$ and $\Delta S'_M$ by $O((\Delta\eta)^{2K-1})$, which the fold margin $\nu$ converts into the same bound on $D_\theta$ and $S^*_\theta$. For~(iv), a long autoregression recovers $\hat\phi$ and the pre-cut root $\hat D$ at near-parametric accuracy; evaluating $S_M(D_\theta)$ by truncating its power series at lag $L$ balances bias $(\bar r/D_\theta)^L$ against noise amplification $D_\theta^{-L}$, giving rate $T^{-\gamma/2}$. Proofs appear in Sections~\ref{S-app:headline} and~\ref{S-sec:eqcut}. Part~(iii) is non-vacuous: Result~S24.1 (Section~\ref{S-subsec:t1_witnesses}) constructs an explicit two-group rational witness ($D_{\theta,A} = 27/28$, $\partial_D F \ge 3/4$ on $[7/10, 1]$) with a strictly positive budget gap ($\approx 5.67 \times 10^{-7}$).
+
+\textbf{How fast, and from what.} Theorem~\ref{n:eqcut}(iv) gives an upper bound from pricing errors. The next result says which record suffices and how fast any method can learn the cut. Let $h(z)$ be the harmonic measure of the unit circle at $z$ in the slit disk $\{|w| < 1\} \setminus [0, \bar r]$: the unique bounded harmonic function on the slit disk with boundary limit $1$ at every point of the circle and $0$ at every point of the slit. By a classical theorem (Kakutani, 1944), $h(z)$ is the probability that a planar Brownian motion started at $z$ reaches the unit circle before it reaches the segment $[0, \bar r]$. Write $\gamma(z) = \log(z/\bar r)/\log(1/\bar r)$, so the $\gamma$ of Theorem~\ref{n:eqcut}(iv) is $\gamma(\bar r + \mu)$.
+
+\textbf{A return-based estimator.} Let $\hat d_i = (T-i)^{-1}\sum_{t=i+1}^T \Delta p_t\Delta p_{t-i}$ for $1 \le i \le L'$, with $L' = \lceil C' \log T\rceil$; $C'$ depends only on $(\mathfrak{m}, \bar r, \bar W, \mu)$ and the dealer primitives (Section~\ref{S-sec:exactrate}), and $L' \ge L+1$ for large $T$. Set $\hat c_u = -\sum_{i = u+1}^{L'} (i - u)\hat d_i$, and let $\hat\phi$ solve the Yule--Walker equations of order $L$ for $(\hat c_u)$; if their matrix is not positive definite, the fallback applies.
+
+\begin{theorem}[How fast the uniform cut can be learned, and from prices alone]\label{n:exactrate}
+Keep the setting of Theorem~\ref{n:eqcut}(iv), with the record started at date $0$ and $0<\beta<1$ in place of $\beta \in (0, 1/2)$, and fix $\theta \in [0, 1)$, with post-cut principal root $D_\theta$. At $\theta=0$, the known budget is $\bar a$. Parts (ii) and (iii) concern $0<\theta<1$.
+\begin{enumerate}
+  \item[(i)] \emph{Prices suffice (truncation upper bound).} Suppose the supervisor sees only raw prices $p_0, \dots, p_T$ under the independent i.i.d.\ Gaussian fundamental and flow innovations ($\Delta F_t \sim N(0,\sigma_F^2)$, $\xi_t \sim N(0,\sigma_\xi^2)$) of Section~\ref{sec:equilibrium}, with $F_t$ unobserved. Then the truncation estimator of Theorem~\ref{n:eqcut}(iv), built from the return-based $\hat\phi$ defined above, achieves the truncation exponent $\gamma(\bar r + \mu)/2$ with probability at least $1 - \beta$ for $T \ge T_0$:
+  \[
+    |\hat S^*_\theta - S^*_\theta| \le C\,(\log T)^4\, T^{-\gamma(\bar r + \mu)/2}.
+  \]
+  \item[(ii)] \emph{Lower bound over shrinking total-variation neighborhoods ($h(D_\theta)/2$).} Write $Q(D) = (1 - \bar a/D)\kappa_-(D)/(1 - D)$, so that $S^*_\theta = 1 - \theta S_M(1) Q(D_\theta)$. Suppose the finitely supported population $M_0$ meets the hypotheses of Theorem~\ref{n:eqcut}(iv) with positive weights on $(0, \bar r]$, margins $\mu, \nu, \delta_1, \mathfrak{m} > 0$, $F(y; 1) \ge \kappa_p(y - D)$ on $[D, 1]$ for a constant $\kappa_p > 0$ (not an impact), memories not all equal to $\bar r$, and $Q'(D_\theta) \ne 0$. Then for every $T \ge T_0$ there are two populations $M_\pm$ with positive weights on $(0, \bar r]$ and the pre-cut principal root $D$ of $M_0$, meeting the hypotheses of Theorem~\ref{n:eqcut}(iv) and the bound on $F(\cdot\,; 1)$ with $(\nu, \delta_1, \mathfrak{m}, \kappa_p)$ halved, within total variation $C(\log T)^{-4}$ of $M_0$, such that every measurable estimator $\hat S$ computed from the pricing-error record $x_0, \dots, x_T$ or the price record $p_0, \dots, p_T$ has $\max_{\pm} P_{M_\pm}\bigl(|\hat S - S^*_\theta(M_\pm)| \ge c\,T^{-h(D_\theta)/2}(\log T)^{-5}\bigr) \ge 1/12$, where $D_\theta = D_\theta(M_0)$. The number of groups of $M_\pm$ is not restricted and may grow with $T$; the bound says nothing when a bound on that number is known.
+  \item[(iii)] \emph{Matching upper bound ($h(D_\theta)/2$).} An estimator computed from either record, using $\theta$, $\beta$, the dealer primitives and the class bounds $\mu$, $\nu$, $\delta_1$, $W_{\min}$, $\bar W$, $\mathfrak{m}$ and $\bar r$, has $|\hat S^*_\theta - S^*_\theta| \le C\,(\log T)^5\, T^{-h(D_\theta)/2}$ with probability at least $1 - \beta$ for $T \ge T_0$. Section~\ref{S-sec:exactrate} builds one in two stages: a truncation pilot (Stage~1), then minimax polynomial approximation of $1/(z-r)$ on $[0,\bar r]$ near the pilot root (Stage~2). Since $\gamma(z) < h(z)$ for every $z \in (\bar r, 1)$, the truncation bound of Theorem~\ref{n:eqcut}(iv) has a strictly smaller exponent.
+\end{enumerate}
+The constants $C$ and $T_0$ in~(i) and~(iii) depend only on $\theta$ and the bounds and primitives listed in Theorem~\ref{n:eqcut}(iv), not otherwise on the population; these bounds also keep the innovation variance of the pricing-error record, $\sigma_e^2 = \{\kappa_-(D)/D\}^2\sigma_\xi^2$, in a fixed band. The constants in~(ii) may also depend on $M_0$.
+\end{theorem}
+
+\textbf{Verification note.} Theorem~\ref{n:exactrate} is proved on paper in Section~\ref{S-sec:exactrate}. Lean~4 proves a formal version of each part for finitely many groups, on records of the stationary equilibrium process: it derives the law of a record from the equilibrium equations, and it proves~(iii) for the paper's two-stage estimator. The 46 Lean declarations cited depend only on Lean's three standard axioms (Table~\ref{T-tab:claims_full}). Of the 21 printed hypotheses and conclusions, compared with the Lean ones in an audit run with an AI tool (not independent review), 14 agree as stated, in 6 the Lean statement is wider, and 1 is narrower: Lean covers finitely many groups only (Section~\ref{T-app:thm74audit}).
+
+\textbf{Idea of the proof.} Estimating $S_M$ at $z = D_\theta$ from kernel values is an extrapolation. The record gives the function $G(w) = \int (w - r)^{-1}\,dM(r)$ on the unit circle up to noise of order $T^{-1/2}$, and the question is how well that fixes $G$ at a point $z$ inside the disk, given that $G$ is analytic off the slit $[0, \bar r]$ and has bounded total weight. The two-constants theorem answers it: a function of size $\delta$ on the circle and size one near the slit has size about $\delta^{h(z)}$ at $z$. For~(ii) we take a signed measure $\chi$ that nearly attains this bound, remove its mass and first moment so that the pre-cut root and the primitive weight stay put, and add and subtract it from $M_0$; the two records are then statistically close while the post-cut budgets differ by order $T^{-h(D_\theta)/2}$ up to logarithms. For~(iii) the dual problem supplies the estimator: a polynomial that approximates $1/(z - r)$ on $[0, \bar r]$ with the best trade-off between approximation error and coefficient size. Its coefficients weight the estimated kernel values, and a truncation pilot first locates $z$ near the root. For~(i), the fundamental's increments are independent over time, so at nonzero lags the autocovariances of returns are second differences of those of the pricing error; summing them twice recovers the latter.
+
+The estimators in Theorems~\ref{n:eqcut}(iv) and~\ref{n:exactrate} require known dealer primitives, class bounds, and principal-branch selection. Given $\theta$ and the pricing-error law on the principal branch, $S^*_\theta$ depends on dealer primitives only through $(\bar a, \sigma_F/\sigma_e)$ and increases in both, yielding an upper bound once lower-branch pairs are excluded (Proposition~\ref{T-prop:primitives}).
+
+Theorem~\ref{n:exactrate}(i)--(iii) removes observability of the fundamental and sharpens the exponent from $\gamma(D_\theta)/2$ to $h(D_\theta)/2$ (e.g.\ $(\gamma, h)$ rises from $(0.19, 0.40)$ at $z = 0.75$ to $(0.86, 0.91)$ at $z = 0.95$ for $\bar r = 0.7$). Unlike the fixed-$K$ pairs of Theorem~\ref{n:cost}, the lower-bound alternatives in~(ii) allow an unrestricted group count and preserve the first two effective moments; on the principal branch, any feasible ceiling must lie below the saddle-node fold of Theorem~\ref{S-thm:fragility} ($S^* < 1$ even without funding limits; cf.\ Brunnermeier and Pedersen, 2009).
+
+\subsection{Observable returns and unobservable pricing errors}\label{sec:returnsvserrors}
+
+Theorem~\ref{n:exactrate}(ii) allows the number of groups to grow across sample sizes. It makes no lower-bound claim for a nonatomic base population. Prices suffice in the limit (Theorem~\ref{n:exactrate}(i)). Finite records can be much less informative. In the example of Table~\ref{tab:returnsvserrors}, where $\sigma_F/\sigma_e \approx 4.6$, returns carry $2{,}900$ to $20{,}400$ times less Fisher information than pricing errors: $1{,}000$ pricing errors give the post-cut budget with median error $0.007$, while $32$ million returns do not reach $0.01$ even with a lag depth set from the true parameters; with a depth computed from bounds most runs find no root. Section~\ref{S-sec:exactrate} compares the two-stage estimator of Theorem~\ref{n:exactrate}(iii) with truncation in finite samples.
+
+\begin{table}[!t]
+\centering
+\caption{Learning the uniform cut from pricing errors and from returns (truncation estimators of Theorems~\ref{n:eqcut}(iv) and~\ref{n:exactrate}(i); economy of Section~\ref{S-sec:eqcut}, $\Delta\eta = 0.05$, $50\%$ cut; $\gamma(\bar r+\mu) = 0.60$, $\gamma(D_\theta) = 0.90$, $h(D_\theta) = 0.93$).}
+\label{tab:returnsvserrors}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Metric (200 replications) & Pricing errors $x_t$ (Thm.~\ref{n:eqcut}(iv)) & Returns $\Delta p_t$ (Thm.~\ref{n:exactrate}(i))\\
+\midrule
+Theoretical rate (up to logs) & $T^{-0.30}$ truncation ($\gamma(\bar r+\mu)/2$, Thm.~\ref{n:eqcut}(iv)); $T^{-0.47}$ local minimax ($h(D_\theta)/2$, Thm.~\ref{n:exactrate}(ii)--(iii); total-variation radius $(\log T)^{-4}$, $K$ unrestricted) & Same asymptotic exponents; $1/20{,}400$ to $1/2{,}900$ of the Fisher information (depths $L \in \{8, 13, 20\}$)\\
+Root success rate & $100\%$ for all $T \ge 1{,}000$ ($0\%$ fallback) & $27\%$ at $T = 500{,}000$ ($73\%$ fallback); $60\%$ at $8$ million ($40\%$ fallback); $77\%$ at $32$ million ($23\%$ fallback)\\
+Conditional median absolute error of the post-cut budget (runs with a root) & $T=1{,}000$: $0.0070$ $[0.0062,0.0081]$; $T=125{,}000$: $0.0010$ $[0.0008,0.0012]$; $T=500{,}000$: $0.0007$ $[0.0006,0.0008]$ & $T=500{,}000$ ($54$ of $200$ runs): $0.082$ $[0.049,0.114]$; $T=8$ million: $0.054$ $[0.045,0.060]$; $T=32$ million: $0.025$ $[0.018,0.030]$\\
+All-run median absolute error (fallback runs included) & Identical to conditional median ($0\%$ fallback) & $T=500{,}000$: $0.088$ (the fallback's error); $T=8$ million: $0.088$ $[0.076,0.088]$; $T=32$ million: $0.033$ $[0.028,0.048]$\\
+Record for median error $0.01$ & $500$--$1{,}000$ observations ($0.011$ at $500$; $0.0070$ at $1{,}000$) & Not reached at $32$ million\\
+Lag depth computable from declared bounds (returns) & not needed & At $32$ million, with bounds equal to their true values: a root in $38\%$ of runs at depth $310$ and in $10\%$ of runs at the simpler bound's depth $4{,}589$, against $77\%$ at the oracle depth $42$; all-run medians $0.088$ and $0.088$ (Section~\ref{S-sec:exactrate})\\
+\bottomrule
+\end{tabularx}
+
+\vspace{2pt}\parbox{\linewidth}{\footnotesize The simulated estimators are the truncation estimators of Theorems~\ref{n:eqcut}(iv) and~\ref{n:exactrate}(i) with $\mu=0.2$. When no root is found, or the Yule--Walker matrix is not positive definite, the estimator returns the fallback $0.4$, whose error is $0.088$. Brackets are 95\% distribution-free intervals. Fisher ratios hold $(\sigma_e^2, \sigma_F^2)$ fixed over $z \in \{D_\theta, 0.75\}$, with $\sigma_e^2$ the innovation variance of the pricing error (Theorem~\ref{n:exactrate}; oracle return depth in Section~\ref{S-sec:exactrate}). The returns columns use the true closed-loop radius to set the lag depth, an oracle choice; the last row replaces it by depths computed from bounds.}
+\end{table}
+
+\textbf{Fixed $K$ versus growing $K_T$: why the nonparametric frontier matters.} Section~\ref{S-subsec:t2_frontier} of the Online Supplement (Result~S24.3) extends Theorem~\ref{n:exactrate} to a global minimax frontier across six regimes. For a known small finite number of homogeneous classes $K$, the uniform-cut rate is parametric ($\tilde O(T^{-1/2})$) even as memories coalesce, because the $(2K-1)$-moment budget gap and the $(4K-2)$-moment divergence exponent cancel. Nevertheless, the nonparametric harmonic-measure frontier $T^{-h(D_*)/2}$ governs realistic supervision for two reasons: institutional reporting buckets (such as the three investor aggregates in Section~\ref{sec:taiwan}) pool hundreds of distinct desks spanning a continuum of lookback and execution horizons rather than a few literal homogeneous rules, and Result~S24.3(4) proves via explicit Gauss--Radau lower bounds that the minimax exponent degrades smoothly away from $-1/2$ toward $-h(D_*)/2$ as population complexity $K_T$ scales with $\log T$.
+
+\subsection{Pilots}\label{sec:pilots}
+
+Proposition~\ref{n:target}(ii)--(iii) prices the decision before a restriction is imposed. Once a restriction is in force, the groups it removes leave the kernel, so the change in the response is the removed groups' own kernel. A finite mixture offers nothing comparable: its components cannot be switched off.
+
+\textbf{Setting for Theorem~\ref{n:pilot}.} Fix known $(a,\kappa)$, $w_i \ge 0$, $\bar r < 1$, weight $\le \bar W$, and budgets $\le 1-\mathfrak{m}$ across regimes. A restriction removes group set $R$ ($M = M_R + M_{\bar R}$) leaving remaining rules unchanged, evaluated via $N_0$ pre- and $N_1$ pilot noisy tap records ($\sigma^2$ noise; hence $\kappa^2$ scaling versus $\kappa^{-2}$ in impulse responses) or one passive record per regime.
+
+\begin{theorem}[A pilot learns what prediction cannot]\label{n:pilot}
+Assume this setting. In parts~(i)--(iii), the restriction also leaves impact and persistence unchanged.
+\begin{enumerate}
+  \item[(i)] \emph{Before.} Without a pilot ($N_1 = 0$), deciding whether the restriction meets a ceiling is subject to the lower bound of Theorem~\ref{n:separation}(iii), with $N_0$ tap records in place of $N$ and another constant $c$ (pairs of Proposition~\ref{n:target}(ii)--(iii)).
+  \item[(ii)] \emph{The effect.} The taps before the restriction minus the taps during the pilot are the moments of $M_R$. The restriction's budget effect $\kappa \int (1 - r)^{-1}\, dM_R$ is therefore estimated to accuracy $\epsilon$ with probability at least $1 - \beta$ from $N_0 = N_1 = O(\sigma^2 \kappa^2 \epsilon^{-2} \log(1/\epsilon) \log(1/\beta))$ records, or from one passive record in each regime at rate $O(\epsilon^{-2}\beta^{-1}\log^2(1/\epsilon))$ with probability $1 - 4\beta$, whatever the number of groups and their spacing.
+  \item[(iii)] \emph{Composition across the cut.} Recovering $M_{\bar R}$ from pilot data and $M_R$ from differences drops the exponent from $4K - 2$ to $\max\{4K_R - 2, 4K_{\bar R} - 2\}$ on compact classes (probabilities $1 - \beta$ for resets and $1 - 4\beta$ passively). With one group per side ($w \ge w_{\min} > 0$), tap ratios $\hat w = \hat k_0$, $\hat r = \hat k_1/\hat k_0$ achieve absolute accuracy $\epsilon$ in $O(\sigma^2\epsilon^{-2}w_{\min}^{-2})$ records, free of $\Delta\eta$.
+  \item[(iv)] \emph{In the dealer equilibrium.} Let impact and persistence be the equilibrium objects of Theorem~\ref{n:thm_inventory}, with principal roots $D$ before and $D'$ during a pilot long enough to reach the post-restriction equilibrium. The pilot record is a record of that equilibrium. Under the hypotheses of Theorem~\ref{n:eqcut}(iv) at both roots (effective budget at most $1 - \mathfrak{m}$, $D' \ge \max(D_{\min}, \bar r) + \mu$), it therefore estimates the post-restriction effective budget directly, by the sum of its autoregressive coefficients, at the rate of Theorem~\ref{n:passiveupper}(i), whatever the composition. The difference of effective taps $\tilde k_m - \tilde k'_m$ is no longer the removed groups' kernel. With $\Upsilon_D(r) = (D - \bar a)/(D - r)$, the removed groups' effective moments are
+  \[
+    \int r^m \Upsilon_D\, dM_R = \tilde k_m - \frac{D - \bar a}{D' - \bar a}\Bigl\{\tilde k'_m + (D' - D) \sum_{n \ge 0} \frac{\tilde k'_{m+n}}{D^{n+1}}\Bigr\},
+  \]
+  with $D$ and $D'$ read off each record's first autoregressive coefficient (Theorem~\ref{n:eqcut}(iv)). The correction's weights grow like $D^{-n}$. With both records of length at least $T$, and the hypotheses of Theorem~\ref{n:eqcut}(iv) at both roots, the rate is therefore $(\log T)^{3/2}T^{-\gamma/2}$, that of Theorem~\ref{n:eqcut}(iv) up to a factor $(\log T)^{1/2}$, rather than parametric, but it does not depend on the spacing.
+\end{enumerate}
+\end{theorem}
+
+The direct budget estimate in~(iv) applies at any regular post-restriction equilibrium, and the stronger moment-correction display is non-vacuous: Result~S24.2 (Section~\ref{S-subsec:t1_witnesses}) constructs an explicit rational before/after pair sharing retained group $(r_0, w_0) = (1/10, 121/270)$ at principal roots $D = 13/15 < D' = 27/28$, with positive geometric-tail correction $(205/4{,}347)(1/10)^m$ and nonzero naive bias $-(41/4{,}140)(1/10)^m$ for all $m \ge 0$.
+
+Pilots reverse the ex ante barrier post hoc whenever retained groups hold fixed rules: the SEC's Tick Size and Regulation~SHO pilots varied rules cross-sectionally (Diether et al., 2009; Securities and Exchange Commission, 2015), whereas cross-market spillovers under selective bans are signed in Proposition~\ref{S-prop:natural_exp}. In simulation ($4{,}000$ reset taps, $\Delta\eta \in [0.01, 0.2]$), pilot weight error is flat in spacing (slope $0.02$) while pre-policy Prony degrades sharply below $\Delta\eta=0.1$ (slope $-2.8$).
+
+
+
+
+\subsection{When traders respond, and other instruments}\label{sec:respond}
+
+Two responses limit what records deliver. Traders who can route orders through other accounts erode class tags, whose value tends to zero with the cost of relabeling; an owner-linked audit trail, or fines that cover the routing gain, restore it (Propositions~\ref{S-n:relabelmain} and~\ref{T-prop:auditfine}). An untagged group that fears detection moves toward its neighbor, so a fixed test on prices stops working as records lengthen; a verified tag whose inquiry does not depend on the group's behavior does not have this effect (Theorem~\ref{S-n:crowding}). Without tags, scaling everyone is the minimax policy over labelings (Theorem~\ref{S-n:minimax}).
+
+Alternative instruments also shift what must be learned. A small quadratic charge behaves like a uniform cut and is learnable at the parametric rate from prices alone. By contrast, an exit tax or binding cap introduces a kink across memory rates: near the kink, price-indistinguishable populations differ by order $\Delta\eta$ in budget reduction (Theorem~\ref{S-n:instruments}), and resolving that $O(\Delta\eta)$ gap—or whether a cap binds—reintroduces the $(\Delta\eta)^{-(4K-2)}$ sample requirement (mapping scales of exposure charges rather than deriving a separate price recursion).
+
+Section~\ref{S-sec:responses} of the Online Supplement states these results and maps them to venues: omnibus accounts and off-exchange pools without consolidated audit trails, and decentralized exchanges with relabeled sub-accounts, where tags come closest to worthless.
+
+\subsection{What a verified report adds}\label{sec:fee}
+
+A record has value for a decision only if it can change the preferred action. The calculation is the standard Bayes value of an experiment (Blackwell, 1953); we write it for the ceiling problem because it shows when the separation above matters. The letters of this subsection are local.
+
+\emph{Timeline.} (1)~The supervisor holds a price record $\mathcal E_P$, which is public and stays with it. It can apply a common throttle $\mathsf U$ or a halt $\mathsf H$ of one designated class whose accounts are already known. (2)~A supplier offers a verified report $\mathcal E_V$ on one class's orders at a fee $\psi \ge 0$ that covers access, verification and delay. In the main case the supervisor commits before it reads the prices. (3)~It reads both records and acts. The reports exist already; a buyer that had to generate them by trading would bear execution, capital and reset costs on top.
+
+There are two possible markets, $i \in \{0, 1\}$, with equal prior probability. Let $\ell_i(\cdot)$ be the loss from an action in market $i$: the opportunity cost of the feedback it removes plus a penalty if the budget stays above the ceiling. Suppose the throttle is better in market~0 and the halt in market~1, with $b_0 = \ell_0(\mathsf H) - \ell_0(\mathsf U) > 0$ and $b_1 = \ell_1(\mathsf U) - \ell_1(\mathsf H) > 0$. For a record $\mathcal E$ with densities $f_0, f_1$ in the two markets relative to a common measure $\lambda$, put
+\[
+  \mathcal R(\mathcal E) = \tfrac12\int\min\{b_0 f_0,\ b_1 f_1\}\,d\lambda, \qquad \underline b = \min(b_0, b_1).
+\]
+
+\begin{proposition}[Value of a verified report under a ceiling]\label{n:fee}
+In this setting:
+\begin{enumerate}
+  \item[(i)] \emph{Risk.} $\mathcal R(\mathcal E)$ is the least expected excess loss over the better action in each market, randomized rules included.
+  \item[(ii)] \emph{The price record is kept.} The report is worth $\mathcal R(\mathcal E_P) - \mathcal R(\mathcal E_P, \mathcal E_V)$, whatever the dependence between the two records, and
+  \[
+    0 \le \mathcal R(\mathcal E_P) - \mathcal R(\mathcal E_P, \mathcal E_V) \le \mathcal R(\mathcal E_P) \le \tfrac12\underline b .
+  \]
+  Buying lowers expected loss exactly when $\psi$ is below this value. It does so whenever $\psi + \bar{\mathcal R} < \tfrac12\underline b\,(1 - \mathrm{TV})$ for some upper bound $\bar{\mathcal R}$ on $\mathcal R(\mathcal E_P, \mathcal E_V)$, for example $\mathcal R(\mathcal E_V)$, with $\mathrm{TV}$ the total variation distance of the two price laws. No fee of $\underline b/2$ or more is worth paying.
+  \item[(iii)] \emph{The price record is given up.} If the report replaces the prices, the change is $\mathcal R(\mathcal E_P) - \mathcal R(\mathcal E_V)$, which can be negative.
+  \item[(iv)] \emph{Buying after reading the prices.} Let $p$ be the probability of market~1 given the prices and $r(p) = \min\{(1-p)b_0,\ p b_1\}$. The report is then worth $g = r(p) - \mathbb E[r(p') \mid \mathcal E_P] \ge 0$, with $p'$ the probability after the report, and is bought when $g > \psi$. If waiting is free the expected gain is $\mathbb E\max\{g - \psi, 0\}$, at least that of committing in advance.
+  \item[(v)] \emph{No value.} If instead exactly one of $b_0 > 0$ and $b_1 > 0$ fails, one action is at least as good in both markets and every record is worth zero.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i)~Subtract the smaller loss in each market. A rule that takes $\mathsf H$ with probability $\delta$ contributes $\tfrac12\{\delta b_0f_0 + (1-\delta) b_1f_1\}$ at each point, smallest when it takes the action with the smaller of $b_0f_0$ and $b_1f_1$. (ii)~A rule that ignores the report attains $\mathcal R(\mathcal E_P)$ with both records, and one that ignores every record attains $\underline b/2$. For the sufficient condition, $\int\min(f_0, f_1) = 1 - \mathrm{TV}$ gives $\mathcal R(\mathcal E_P) \ge \tfrac12\underline b(1 - \mathrm{TV})$. (iii) is the definition. (iv)~Given the prices the problem is that of~(i) with prior $p$, and $\mathbb E[p' \mid \mathcal E_P] = p$; $r$ is concave, so $g \ge 0$ by Jensen's inequality. Averaging $g$ over the prices gives the value in~(ii), and $\max(g - \psi, 0)$ is at least $g - \psi$ and at least zero. (v)~If $b_0 \le 0 < b_1$, $\mathsf H$ is at least as good in both markets; if $b_1 \le 0 < b_0$, $\mathsf U$ is. In either case the constant rule attains the smaller loss in each market. Its excess loss is zero, and no observation can improve on it. (The formula in~(i) is for positive gaps and is not used here.)
+\end{proof}
+
+\paragraph{When reports are worth nothing.} Suppose that every unit of feedback costs the same, that one common cut meets the ceiling in both markets, and that no halt that complies removes less. Then records are worth nothing if a breach is expensive enough: in each market where the halt breaches, the penalty must cover the opportunity cost that the halt saves relative to the cut. With a smaller penalty the conclusion fails. At a budget of $0.50$ and a ceiling of $0.375$, a cut costs $0.125$; halts that remove $0.11$ in one market and $0.15$ in the other cost $0.12$ and $0.15$ at a penalty of $0.01$, and knowing the market is worth $0.0025$. Records also matter when the halted class is cheap to stop. In market~1 of Figure~\ref{fig:intervention} the halt beats an exactly calibrated cut if the class's unit cost is below $0.81$ of the feedback-weighted average, and the throttle to one third used there if it is below $0.86$.
+
+\paragraph{The same reports under two contracts.} Take the two markets of Figure~\ref{fig:intervention}, the throttle to one third, a breach penalty of $0.10$, and unit costs $1$ and $0.40$ for the classes in order of memory (illustrative values). The losses from $(\mathsf U, \mathsf H)$ are $(0.0913, 0.1425)$ in market~0 and $(0.0717, 0.0621)$ in market~1. Table~\ref{tab:fee} compares two verified reports of a class's contribution, whose errors are independent of the price responses, under the two contracts. At $10^6$ price responses and a fee of $0.0018$, giving up the prices loses $0.000219$ while adding the reports to them gains $0.000208$; a supervisor that first reads the prices buys with probability $0.39$ and gains $0.001030$. The value of the added reports is not monotone in the price record: it is largest, $0.00405$, near $7.8 \times 10^4$ responses. It tends to zero as prices settle the question but is zero at no finite length. Dependence matters too. With a correlation of $0.5$ between the two normalized scores the reports add $0.0016$ at $10^6$ responses, less than the fee.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{What two verified reports are worth before the fee, by contract, in the example of Figure~\ref{fig:intervention} (model loss units; price responses are independent resets, not trading days; ``none'' is a change smaller than $10^{-6}$). The report's own risk is $0.000790$.}\label{tab:fee}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Price responses & Risk with prices alone & Prices kept, reports added & Prices given up for reports\\
+\midrule
+$2$ & $0.004807$ & $0.004017$ & $0.004017$ \\
+$10^5$ & $0.004778$ & $0.004048$ & $0.003988$ \\
+$10^6$ & $0.002370$ & $0.002008$ & $0.001581$ \\
+$2.03 \times 10^6$ & $0.001015$ & $0.000848$ & $0.000225$ \\
+$2.34 \times 10^6$ & $0.000790$ & $0.000658$ & none \\
+$3 \times 10^6$ & $0.000471$ & $0.000391$ & $-0.000318$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Two reports on one history.} Resets are an idealization. Now let the public record be $1{,}000$ consecutive pricing errors from one stationary path with unit news variance, and let the reports be the low-memory class's orders at the last two dates, observed with independent noise of standard deviation $\tau$. The class to be halted is the other one, whose accounts are known; the reported class is informative because it carries half of the total trading weight in market~0 and a quarter in market~1. Reports and prices share every shock. The divergence of the two price laws is $3.16 \times 10^{-7}$, so by~(ii) the risk with prices alone is at least $0.004804$, almost that of having no record ($0.004807$). For the joint risk we use six variables, four recent pricing errors and the two reports, and the bound $\min(b_0f_0, b_1f_1) \le \sqrt{b_0f_0 \cdot b_1f_1}$ (Section~\ref{S-app:revisiondecision}). Table~\ref{tab:history} gives the result. At $\tau = 0.01$ and a fee of $0.003$ buying lowers expected loss by at least $0.000405$; a fee of $0.005$ exceeds the risk of having no record at all and is never worth paying. The value comes entirely from reading the two records together. Without prices the same two reports are worth nothing: the density ratio $f_1/f_0$ of two reports never exceeds $3.99$, below the $b_0/b_1 = 5.32$ at which the halt becomes the better action, so the supervisor throttles whatever they say. One report instead of two gives at least $0.0018$, and a $5\%$ chance that the label is wrong at least $0.0026$. These are bounds on expected loss across histories in a constructed example. They are not savings measured in a market.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Two verified reports on the path that produced the prices: bounds on their value ($1{,}000$ stationary pricing errors, reports at the last two dates, equal priors). The risk bound is rounded up and the value bound down. ``Not settled'' means that the lower bound is below the fee, not that the report is not worth buying.}\label{tab:history}
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+Reporting noise $\tau$ & Affinity & Joint risk at most & Value at least & At a fee of $0.003$\\
+\midrule
+$0.005$ & $0.0552$ & $0.000612$ & $0.004193$ & gain of at least $0.001193$ \\
+$0.01$ & $0.1262$ & $0.001400$ & $0.003405$ & gain of at least $0.000405$ \\
+$0.02$ & $0.2887$ & $0.003200$ & $0.001604$ & not settled by the bound \\
+$0.04$ & $0.5564$ & $0.004807$ & $0$ & not settled by the bound \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+By Theorem~\ref{n:cost} the length at which prices settle the halt grows as $(\Delta\eta)^{-(4K-2)}$, so verified reports matter where composition is expensive to learn from prices. The examples take the class assignment as credible; Section~\ref{T-app:enforcement} studies the incentive to change it.
+
+\section{Magnitudes}\label{sec:magnitudes}
+
+\noindent\emph{The question.} How large are these effects?
+
+\subsection{What is at stake when feedback is large}\label{sec:stakes}
+
+Table~\ref{tab:stakes} scales the two-class pair of Figure~\ref{fig:intervention} from $S = 0.50$ to $0.99$, so that feedback is $40\%$--$70\%$ of the budget (in the Taiwan calibration below it contributes $0.0017$ to a budget of $0.97$). A price-chosen halt removes $53\%$ of feedback in the economy where it misses the ceiling and $77\%$ where it meets it; the miss is $0.024$--$0.084$ of budget, while the uniform cut meets the ceiling in both economies. After the missed halt the pricing-error variance is $1.151$, against $1.133$ under the uniform cut, at $S = 0.50$, and $1.426$ against $1.279$ at $S = 0.99$; the uniform cut removes more feedback than the missed halt, so part of this gap reflects the amount removed and not which class is halted. The asymptotic information scale for separating the two economies from a passive record ranges from $3.2 \times 10^7$ to $7.2 \times 10^8$ observations, beyond feasible daily samples.
+
+\begin{table}[!htbp]
+\centering
+\caption{Model exercise (the constructed two-class hard pair of Figure~\ref{fig:intervention}, separate from the Taiwan estimates): a price-chosen halt against a uniform cut ($a=0.3$, $r_c=0.5$, $W=0.2$, $\Delta\eta=0.05$, $\kappa$ scaled to $S$, second economy weights scaled by $1+O((\Delta\eta)^3)$). The halt removes the class with the largest $w_i/(1-r_i)$; it misses the ceiling in economy~0 and meets it in economy~1. The ceiling is halfway between the two post-halt budgets; the uniform cut scales every class's feedback to the fraction $\theta = 0.349$ of its level ($0.34885$ unrounded), which puts the budget exactly at the ceiling in both economies (Figure~\ref{fig:intervention} uses the limiting ceiling $0.375$ and $\theta = 1/3$). Stationary variances have unit news variance (for economy~0, where the halt misses). The last column is an asymptotic information scale $1/(2I)$ for directional divergence rate $I$. For both errors at most $1/4$, Pinsker's inequality requires finite-record divergence at least $1/2$. Convergence to $I$ alone gives no exact sample threshold. Proposition~\ref{T-prop:nearcritn} gives a separate finite bound.}
+\label{tab:stakes}
+\small
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}cccccccc@{}}
+\toprule
+& Feedback & Post-halt budget & & \multicolumn{3}{c}{Pricing-error variance} & \\
+\cmidrule(lr){5-7}
+Budget $S$ & share of $S$ & economy 0 / economy 1 & Ceiling & no action & halt: economy 0 / economy 1 & uniform cut & Scale, $1/(2I)$\\
+\midrule
+$0.50$ & $40\%$ & $0.394$ / $0.345$ & $0.370$ & $1.23$ & $1.151$ / $1.122$ & $1.133$ & $7.2 \times 10^{8}$\\
+$0.80$ & $63\%$ & $0.536$ / $0.413$ & $0.474$ & $2.07$ & $1.282$ / $1.166$ & $1.209$ & $8.0 \times 10^{7}$\\
+$0.90$ & $67\%$ & $0.583$ / $0.436$ & $0.509$ & $3.52$ & $1.349$ / $1.184$ & $1.243$ & $4.9 \times 10^{7}$\\
+$0.95$ & $68\%$ & $0.606$ / $0.447$ & $0.527$ & $6.44$ & $1.390$ / $1.193$ & $1.262$ & $3.8 \times 10^{7}$\\
+$0.99$ & $70\%$ & $0.625$ / $0.456$ & $0.541$ & $29.83$ & $1.426$ / $1.201$ & $1.279$ & $3.2 \times 10^{7}$\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{What a screened decision costs}\label{sec:deferral}
+
+Section~\ref{sec:separation} lets a supervisor withhold a decision when its interval straddles the ceiling. Withholding is not free, and it does not repair a poor input. In an exploratory simulation, $800$ records of $20{,}000$ pricing errors from two-group economies (spacings $0.2$ to $0.025$, $a = 0.2$) give three estimates of the budget after feedback is halved. With the true $a$ no estimate misses by more than $0.02$. With $a$ estimated from the same record and the same estimate of $S$, 299 do, and with a joint two-group fit 398. A band of $0.02$ around the ceiling does not remove the errors: with a ceiling $0.02$ below the truth, the rule with estimated $a$ defers 397 times and is wrong in 131 of the 403 decisions it issues ($32.5\%$; Section~\ref{T-app:primitives} gives every cell).
+
+Table~\ref{tab:deferral} puts losses on these decisions at fixed ceilings. The supervisor halves feedback if the estimate is more than $0.02$ below the ceiling, cuts it to one third if it is more than $0.02$ above, and otherwise, at the edges included, waits at a cost of $0.01$ and then cuts to one third. The loss is the feedback removed plus $0.25$ if the budget stays above the ceiling. At the middle ceiling the rule with estimated $a$ costs $0.019$ more than always halving (paired standard error $0.002$; $0.022$, $0.001$ in $1{,}600$ new records), with $36$ false clearances and $7$ false breaches; it defers $423$ times. At each ceiling one fixed action does better than every rule that uses the data, but which one depends on the side of the ceiling on which the market lies. Averaged over the three ceilings the order reverses: in the new records the rule with estimated $a$ costs $0.395$, against $0.413$ and $0.412$ for the fixed actions, though it stays ahead of both in only 13 of 108 settings of the costs, the band and the true persistence. Across 324 combinations of ceiling, delay cost, penalty, band and true persistence, the rule beats both fixed actions in 13. We therefore claim no general gain from waiting. The costs are illustrative, and the simulation is not a test on market data.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Mean loss of fixed and data-dependent decisions at three ceilings ($800$ simulated records, equal weight on four spacings; exploratory; loss units of this exercise only). ``Known $a$'' and ``estimated $a$'' use the same twelve-coefficient estimate of $S$.}\label{tab:deferral}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Ceiling & Always halve & Always cut to $1/3$ & Known $a$ & Estimated $a$ & Joint fit\\
+\midrule
+$0.49$ & $0.559$ & $0.412$ & $0.419$ & $0.444$ & $0.422$ \\
+$0.51$ & $0.371$ & $0.412$ & $0.421$ & $0.390$ & $0.400$ \\
+$0.53$ & $0.309$ & $0.412$ & $0.343$ & $0.344$ & $0.375$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two simpler rules, chosen after these results were read, put the averages in perspective. Waiting buys no information here, so the same rule acting at once saves the delay cost on every deferral: $0.0053$ on average at the middle ceiling, which still leaves it behind always halving. A rule that looks only at the announced ceiling, one third below $0.50$ and one half otherwise, uses no record at all and costs $0.364$ on average over the three ceilings in the new records, against $0.395$ for the rule with estimated $a$ and $0.390$ without its wait. These exploratory comparisons isolate the cost of a conservative screen (Section~\ref{T-app:primitives}).
+
+\subsection{What market data show}\label{sec:taiwan}
+
+No dataset here contains a pricing error against a measured fundamental together with the flows of identified classes. The exercises below illustrate magnitudes and do not test the theorems; Section~\ref{S-sec:evidence} gives each in full. Here and in the supplement, ``registered'' means that a specification was committed to the authors' public repository before the test data were read. It is not a deposit with a third-party registry: the commit history shows the order of the commits, and their dates are set by the committer.
+
+\paragraph{Daily flows in Taiwan.} We fit the trading rules of~\eqref{eq:baseline} to the daily net buying of three reported classes on the Taiwan Stock Exchange over 2013--2016, for $300$ stocks (Table~\ref{tab:taiwan}). The pricing error is replaced by the log price, adjusted for the index, minus its trailing 60-day mean.\footnote{\label{fn:persist}Trailing 60-day demeaning of a random walk alone produces first-order persistence $118/121 = 0.975$, close to the estimated $\sum_j \hat a_j = 0.972$, and the same estimator on $20$ simulated random-walk panels without feedback gives $\sum_j \hat a_j = 0.9728$ on average, so the price persistence in Table~\ref{tab:taiwan} is largely a property of the filter; the KPSS test (Kwiatkowski et al., 1992) rejects stationarity of $x_t$ for $33\%$ of the stocks (Section~\ref{T-app:stationarity}), but random walks put through the same filter, whose filtered series is stationary by construction, give $32\%$ to $37\%$, so these rejections do not point to a unit root in $x_t$. First-differencing and excluding price-limit days leave the flow persistences $\hat r_i$ nearly unchanged (Figure~\ref{S-fig:twse_sensitivity}B; Table~\ref{S-tab:p1m_sensitivity}) but not the responses: under first differencing (limit days excluded) $\hat w_F = -1.82$ and $\hat w_D = -0.55$.} The fit is an in-sample calibration and is not registered.
+
+\begin{table}[!htbp]
+\centering
+\caption{Estimated tagged trading rules in Taiwan, 2013--2016 (300 stocks; 270,060 stock-days in the price equation and 271,260 in the rule equations; a later re-extraction has $269{,}967$ price-equation stock-days because it splices suspensions differently, Section~\ref{S-sec:p1t}; stock fixed effects with 95\% date-block bootstrap intervals, mean block 20, conditional on the filter coefficients, the filtered series and the stock means). The rules assume that each class's feedback decays at its own flow persistence and a common impact $\kappa$ for all classes; the data reject the common impact, and least squares is inconsistent for the rules under the serial correlation found post hoc (first and fourth qualifications in Section~\ref{S-sec:evidence_taiwan}). In the first-differenced specification the foreign response is negative (footnote~\ref{fn:persist}).}
+\label{tab:taiwan}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Trader class & Persistence $\hat r_i$ & Price response $\hat w_i$ & \shortstack{Budget contribution $\hat S_i = \hat\kappa \hat w_i / (1 - \hat r_i)$\\ (units of $10^{-4}$)} \\
+\midrule
+Foreign investors & $0.35 \; [0.31, 0.38]$ & $0.24 \; [0.21, 0.27]$ & $14 \; [12, 16]$ \\
+Investment trusts & $0.41 \; [0.39, 0.43]$ & $0.066 \; [0.057, 0.076]$ & $4.2 \; [3.3, 5.3]$ \\
+Dealers           & $0.33 \; [0.22, 0.42]$ & $-0.022 \; [-0.028, -0.017]$ & $-1.3 \; [-1.8, -0.8]$ \\
+\midrule
+\multicolumn{4}{@{}p{0.97\linewidth}}{\footnotesize Lagged-flow price impact $\hat\kappa = 0.0038 \; [0.0032, 0.0044]$; aggregate price persistence $\sum_{j=1}^5 a_j = 0.97$, about what the detrending filter alone implies.} \\
+\multicolumn{4}{@{}p{0.97\linewidth}}{\footnotesize Within-stock $R^2$: price equation $0.95$, about what the detrending filter gives a random walk; rules $0.14$ (foreign investors), $0.18$ (investment trusts) and $0.10$ (dealers).} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Feedback of the model's form is small and its sign is not stable.} At the baseline it contributes $0.0017$ to a budget of $0.97$. In first differences the foreign contribution is $-0.0063$ $[-0.0090, -0.0041]$. The data reject the common impact that Table~\ref{tab:taiwan} assumes ($p = 0.001$), and with class-specific impacts the sign of the dealers' contribution is not determined. On simulated panels in which flows move prices and never respond to them, the same procedure returns a foreign response of $0.10$, against $0.24$ in the data.
+
+\emph{Tagged flows are more informative than prices, by a factor that depends on the question.} That they are more informative is true by construction, since the tagged record contains the prices. Against one alternative without feedback the ratio of information per stock-day is $216$ $[157, 296]$, and $87$ $[65, 115]$ with class-specific impacts; with rules that leave three lags free it is $506$ $[335, 746]$ and $388$ $[280, 533]$. If each record is compared with its own closest population that has a single memory, the ratio is $4.7 \times 10^{5}$ at the baseline, $9.5 \times 10^{4}$ with class-specific impacts and $2.2 \times 10^{3}$ when the errors of the rules follow a second-order autoregression, a form that the data also reject. The ratio is not evidence of feedback: simulated panels in which flows never respond to prices give about $390$ against the alternative without feedback and about $10^{6}$ when each record has its own alternative. Nor is the information in the tagged panel large in every specification: about whether the classes share one memory it carries $0.22$ nats at the baseline and about $45$ under autoregressive errors.
+
+\emph{The registered holdout does not settle the direction of cause.} On 2019--2023 data the price deviation improved forecasts of foreign flow, the registered criterion, and not those of investment-trust or dealer flow. By the wording fixed before the data were opened, the test ``does not provide evidence of feedback beyond prices revealing past flow''. Its power against feedback of the estimated size was about $10\%$; the post hoc reverse-causality simulation is also underpowered. Neither calculation supplies evidence for the null or identifies causality.
+
+\paragraph{Other evidence.}\label{sec:beyond} Of $19$ registered tests on public position reports in futures and cryptocurrency markets, $8$ pass ($8$ of the $17$ that were registered before any result on their data). In the two supervisory episodes of the introduction the size of the move was visible in prices, and its composition took account-level records.\phantomsection\label{sec:gmx_natural_exp} An unregistered description of a leverage-cap increase on an on-chain venue finds the use of the new leverage concentrated in a few large addresses; more than half of that volume came from addresses that had used high leverage before. Treatment was nonrandom, concurrent parameter changes and spillovers remain possible, and several outcomes fail pre-trend checks. Addresses are not beneficial owners, and these associations are neither participant-level causal effects nor welfare evidence (Section~\ref{T-app:gmx_natural_exp}).
+
+\paragraph{Economic takeaway.} In the two-class construction of Table~\ref{tab:stakes}, where feedback is a large share of the budget, a halt chosen from prices misses the ceiling by $0.024$ to $0.084$ of budget, while the uniform cut meets it. The market data do not show feedback of that size. They illustrate the ranking of records, which holds by construction, and how much the measured gap depends on the comparison, the impacts and the error specification.
+
+\section{Machine-checked verification}\label{sec:lean_verification}
+
+Formal versions of the finite-population theorems---including the stationary Gaussian record laws derived from the fixed-impact and equilibrium recursions---are kernel-checked in Lean~4.34.1 against a pinned Mathlib. The build covers a core project ($1{,}454$ named declarations across $156$ modules), standalone revision modules, and three companion modules ($94$ theorems compiled with warnings as errors) backing Section~\ref{S-sec:t1_t3_companion}. Every checked declaration uses only Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}) with no \texttt{sorry} or added \texttt{axiom}. Nonatomic populations, asymptotic probabilistic steps, and cited external theorems remain paper proofs; full declaration tables and clause-by-clause scope maps appear in Table~\ref{S-tab:claims} and Section~\ref{T-app:thm74audit}. Machine checking verifies each formal statement's logic, not its prose correspondence, empirical validity, or novelty, and AI-assisted checks are not independent review.
+
+\section{Scope and conclusion}\label{sec:conclusion}
+
+\noindent A supervisor can evaluate a market-wide restriction from public prices while targeted class halts remain unresolved. At fixed impact, this separation requires a credible pricing-error measure, known persistence, and bounded memory; with only an interval for persistence, the supervisor obtains a budget interval and may have to abstain. In dealer equilibrium, endogenous repricing moves the equilibrium root, and the principal and alternative branches can imply opposite cut directions. Verified class flows settle a named class's contribution at fixed accuracy (and the largest class when ranked with a gap), but not a close memory cutoff; a report pays for its fee only when it changes the preferred action. Even when raw returns suffice asymptotically, finite samples often fail to locate a usable root, and neither predictive fit nor large information ratios establish a welfare gain from halting a class.
+
+\paragraph{Global frontier and economic relaxations.} Section~\ref{S-sec:t1_t3_companion} of the Online Supplement extends our local rate to a six-regime global minimax frontier (Result~S24.3). Away from poles and folds, fixed-$K$ populations admit parametric $\tilde O(T^{-1/2})$ learning, whereas regular nonatomic classes achieve $T^{-h(D_*)/2}$ up to logs ($D_* = \inf D_\theta(M)$), with a sharp growing-$K$ crossover at $K_T \asymp \log T$, square-root collapse $h(\bar r+\mu) \asymp \sqrt{\mu}$ near critical memory, and uniform inconsistency ($\liminf R_T \ge 1/20$) across a fold. Result~S24.4 further characterizes five relaxations: proportional-repricing boundaries under heterogeneous impact, an irreducible $\Theta(\varepsilon_S)$ bias floor under dealer misspecification, an additive $\psi(T)+\varepsilon_{\mathrm{end}}$ survival radius for endogenous trader responses, a strict-convexity branch trichotomy with a same-root opposite-branch witness, and near-pole breakdown under vanishing weights.
+
+\paragraph{Scope and empirical limits.} Our results have clear boundaries. The positive bounds assume positive-weight mispricing rules, principal-branch selection, a fixed dealer horizon, exogenous risk tolerance, and dealer knowledge of $S_M$; ceilings are prudential rather than welfare-optimal and are capped in equilibrium by the fold. Discrete time abstracts from continuous-book races (Section~\ref{T-sec:latency_batch}, an open conjecture), daily estimates do not bound intraday feedback (Proposition~\ref{T-prop:aggregation}), and nonlinear learning or cascade dynamics are left to separate work (Anonymous, 2026). Finally, the market data in Section~\ref{sec:taiwan} are diagnostic illustrations that cannot establish model-form feedback or causal direction; testing those claims requires beneficial-owner linkage, executed class flows, an independent fundamental, and an exogenous policy intervention in a single pre-registered design.
+
+\pdfbookmark[1]{Declarations}{decl}\section*{Declarations}
+\begingroup\small
+
+\textbf{Author contributions.} Withheld for review.
+
+\textbf{Related manuscripts.} Withheld for review.
+
+\textbf{Funding.} This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\textbf{Declaration of competing interest.} The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\textbf{Data availability.} The empirical data are public. Taiwan Stock Exchange daily reports T86, MI\_INDEX, FMTQIK and TWT49U (\url{https://www.twse.com.tw}) were downloaded on 7--8 November 2026 (2013--2016 again on 4~December, Section~\ref{T-app:stationarity}); Section~\ref{S-sec:prespec_summary} and Table~\ref{T-tab:prespec} also report tests on Binance public futures data (\url{https://data.binance.vision}) and CFTC Commitments of Traders reports (\url{https://www.cftc.gov}). Section~\ref{T-app:gmx_natural_exp} uses public GMX~v2 Arbitrum on-chain execution logs (\url{https://gmx.squids.live/gmx-synthetics-arbitrum:prod/api/graphql}, downloaded in December~2026). The replication archive contains hashed data manifests, the pinned Lean and Python build records, the theorem-to-declaration map (Table~\ref{S-tab:claims}, Section~\ref{T-app:thm74audit}), the registered protocols, and all code and Lean~4 files, and is available to the editor and referees on request.
+
+\textbf{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process.} During the preparation of this work the authors used Claude (Anthropic; the commit history names the models Opus~5.5 and Fable~5.2), ChatGPT (OpenAI), Gemini (Google) and Kimi (Moonshot AI; the versions of these three were not recorded) to write code and Lean~4 files, to draft and revise theorem statements, proofs and text, to search the literature and check the references, and to compare the formal statements with the prose. Theorem~\ref{n:exactrate} and its proof, including the revised proof of part~(ii), were first drafted and subsequently audited with these tools. For that theorem an audit, run with an AI tool, compiled the 46 Lean declarations cited for it, confirmed that each depends only on the three standard axioms, and compared each hypothesis and conclusion of the printed statement with the Lean one that stands for it. The two differ in places: in six rows the Lean statement is more general, and in one it is less general, since it covers finitely many groups only; Table~\ref{T-tab:thm74audit} says where. The audit covers the Lean statements, which are for finite populations; it does not cover the proof in Section~\ref{S-sec:exactrate} beyond them. Checks by AI tools are not independent review. Lean~4 checks certify the formal statements listed in Table~\ref{S-tab:claims}, not their correspondence with the prose, empirical validity, or novelty. After using these tools, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication. Material added or changed on and after 12~December 2026 was drafted with an AI tool and is still being checked by the authors: in the main text the abstract, the opening and closing sections, the paragraphs on the sign of feedback and on the ideas of the proofs, the paragraph on what tags settle, the guard conditions of Theorem~\ref{n:separation}(ii), and Sections~\ref{sec:respond}, \ref{sec:fee} with Proposition~\ref{n:fee}, \ref{sec:deferral} and~\ref{sec:taiwan}; in the Online Supplement Proposition~\ref{S-prop:tagtargets}, the derivations for Section~\ref{sec:fee} in Section~\ref{S-app:revisiondecision}, the computable lag depth and the noise level in the proof of Theorem~\ref{n:exactrate}(iii) in Section~\ref{S-sec:exactrate}, Sections~\ref{S-sec:responses} and~\ref{S-sec:evidence}, Tables~\ref{S-tab:needs}, \ref{S-tab:fiveworks} and~\ref{S-tab:commonpair} with the text on them, and the changes to Lemma~\ref{S-lem:nongauss}, Theorem~\ref{S-n:minimax} and Proposition~\ref{S-prop:tagged}; in the Technical Appendix Section~\ref{T-app:primitives}, Online Supplement Section~\ref{S-sec:t1_t3_companion} with the 13--14~December theorem corrections and scope clarifications, and the checks of that date.
+\par\endgroup
+
+\pdfbookmark[1]{References}{mainrefs}\section*{References}
+\setlength{\premulticols}{10pt}\setlength{\multicolsep}{4pt}
+\setlength{\columnsep}{8pt}\begin{multicols}{2}
+\begin{list}{}{\scriptsize\linespread{1.0}\selectfont\setlength{\leftmargin}{0.9em}\setlength{\itemindent}{-0.9em}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}}
+
+\item Anonymous, 2026. Working paper; details withheld for review.
+
+\item Alfonsi, A., Schied, A., Slynko, A., 2012. Order book resilience, price manipulation, and the positive portfolio problem. \emph{SIAM Journal on Financial Mathematics} 3(1), 511--533.
+
+\item Andrews, D.W.K., Cheng, X., 2012. Estimation and inference with weak, semi-strong, and strong identification. \emph{Econometrica} 80(5), 2153--2211.
+
+\item Auclert, A., Rognlie, M., Straub, L., 2024. The intertemporal Keynesian cross. \emph{Journal of Political Economy} 132(12), 4068--4121.
+
+\item Avenhaus, R., von Stengel, B., Zamir, S., 2002. Inspection games. In: Aumann, R.J., Hart, S. (Eds.), \emph{Handbook of Game Theory with Economic Applications}, Vol.~3. Elsevier, Amsterdam, pp.~1947--1987.
+
+\item Balcau, A.-B., S\'anchez-Betancourt, L., Sarkadi, S., Ventre, C., 2024. Detecting collective liquidity taking distributions. In: \emph{Proceedings of the 5th ACM International Conference on AI in Finance}, pp.~504--512.
+
+\item Batenkov, D., Goldman, G., Yomdin, Y., 2021. Super-resolution of near-colliding point sources. \emph{Information and Inference: A Journal of the IMA} 10(2), 515--572.
+
+\item Becker, G.S., 1968. Crime and punishment: An economic approach. \emph{Journal of Political Economy} 76(2), 169--217.
+
+\item Beraja, M., 2023. A semistructural methodology for policy counterfactuals. \emph{Journal of Political Economy} 131(1), 190--201.
+
+\item Berk, K.N., 1974. Consistent autoregressive spectral estimates. \emph{Annals of Statistics} 2(3), 489--502.
+
+\item Blackwell, D., 1953. Equivalent comparisons of experiments. \emph{Annals of Mathematical Statistics} 24(2), 265--272.
+
+\item Bond, P., Goldstein, I., 2015. Government intervention and information aggregation by prices. \emph{Journal of Finance} 70(6), 2777--2812.
+
+\item Bond, P., Goldstein, I., Prescott, E.S., 2010. Market-based corrective actions. \emph{Review of Financial Studies} 23(2), 781--820.
+
+\item Boswijk, H.P., Hommes, C.H., Manzan, S., 2007. Behavioral heterogeneity in stock prices. \emph{Journal of Economic Dynamics and Control} 31(6), 1938--1970.
+
+\item Bouchaud, J.-P., Gefen, Y., Potters, M., Wyart, M., 2004. Fluctuations and response in financial markets: The subtle nature of `random' price changes. \emph{Quantitative Finance} 4(2), 176--190.
+
+\item Brock, W.A., Hommes, C.H., 1998. Heterogeneous beliefs and routes to chaos in a simple asset pricing model. \emph{Journal of Economic Dynamics and Control} 22(8--9), 1235--1274.
+
+\item Brogaard, J., Hendershott, T., Riordan, R., 2014. High-frequency trading and price discovery. \emph{Review of Financial Studies} 27(8), 2267--2306.
+
+\item Brown, H.J., Grabovsky, Y., 2024. On feasibility of extrapolation of completely monotone functions. \emph{SIAM Journal on Mathematical Analysis} 56(6), 7713--7747.
+
+\item Brunnermeier, M.K., Pedersen, L.H., 2009. Market liquidity and funding liquidity. \emph{Review of Financial Studies} 22(6), 2201--2238.
+
+\item Budish, E., Cramton, P., Shim, J., 2015. The high-frequency trading arms race: Frequent batch auctions as a market design response. \emph{Quarterly Journal of Economics} 130(4), 1547--1621.
+
+\item Cagan, P., 1956. The monetary dynamics of hyperinflation. In: Friedman, M.\ (Ed.), \emph{Studies in the Quantity Theory of Money}. University of Chicago Press, Chicago, pp.~25--117.
+
+\item Cai, T.T., Low, M.G., 2011. Testing composite hypotheses, Hermite polynomials and optimal estimation of a nonsmooth functional. \emph{Annals of Statistics} 39(2), 1012--1041.
+
+\item Calvano, E., Calzolari, G., Denicol\`o, V., Pastorello, S., 2020. Artificial intelligence, algorithmic pricing, and collusion. \emph{American Economic Review} 110(10), 3267--3297.
+
+\item Carr\'e, S., Collin-Dufresne, P., Gabriel, F., 2022. Insider trading with penalties. \emph{Journal of Economic Theory} 203, 105461.
+
+\item Cartea, \'A., Cohen, S.N., Graumans, R., Labyad, S., S\'anchez-Betancourt, L., van Veldhuijzen, L., 2025. Statistical predictions of trading strategies in electronic markets. \emph{Journal of Financial Econometrics} 23(2), 31--53.
+
+\item Celov, D., Leipus, R., Philippe, A., 2010. Asymptotic normality of the mixture density estimator in a disaggregation scheme. \emph{Journal of Nonparametric Statistics} 22(4), 425--442.
+
+\item CFTC and SEC (Commodity Futures Trading Commission and Securities and Exchange Commission), 2010. Findings regarding the market events of May 6, 2010. Report of the staffs of the CFTC and SEC to the Joint Advisory Committee on Emerging Regulatory Issues, 30 September 2010.
+
+\item Chaboud, A.P., Chiquoine, B., Hjalmarsson, E., Vega, C., 2014. Rise of the machines: Algorithmic trading in the foreign exchange market. \emph{Journal of Finance} 69(5), 2045--2084.
+
+\item Chan, N.H., Wei, C.Z., 1987. Asymptotic inference for nearly nonstationary AR(1) processes. \emph{Annals of Statistics} 15(3), 1050--1063.
+
+\item Chen, J., 1995. Optimal rate of convergence for finite mixture models. \emph{Annals of Statistics} 23(1), 221--233.
+
+\item Chen, Y., Poor, H.V., 2022. Learning mixtures of linear dynamical systems. \emph{Proceedings of Machine Learning Research} 162, 3507--3557.
+
+\item Chetty, R., 2009. Sufficient statistics for welfare analysis: A bridge between structural and reduced-form methods. \emph{Annual Review of Economics} 1, 451--488.
+
+\item Chiarella, C., He, X.-Z., Hommes, C., 2006. A dynamic analysis of moving average rules. \emph{Journal of Economic Dynamics and Control} 30(9--10), 1729--1753.
+
+\item Clayton, C., Coppola, A., 2026. The optimal use of AI in financial regulation. NBER Working Paper 35227.
+
+\item Colliard, J.-E., Hoffmann, P., 2017. Financial transaction taxes, market composition, and liquidity. \emph{Journal of Finance} 72(6), 2685--2716.
+
+\item Cont, R., Wagalath, L., 2016. Fire sales forensics: Measuring endogenous risk. \emph{Mathematical Finance} 26(4), 835--866.
+
+\item Coombs, N., 2016. What is an algorithm? Financial regulation in the era of high-frequency trading. \emph{Economy and Society} 45(2), 278--302.
+
+\item Crocker, K.J., Morgan, J., 1998. Is honesty the best policy? Curtailing insurance fraud through optimal incentive contracts. \emph{Journal of Political Economy} 106(2), 355--375.
+
+\item Cutler, D.M., Poterba, J.M., Summers, L.H., 1990. Speculative dynamics and the role of feedback traders. \emph{American Economic Review} 80(2), 63--68.
+
+\item Dan\'{\i}elsson, J., Macrae, R., Uthemann, A., 2022. Artificial intelligence and systemic risk. \emph{Journal of Banking and Finance} 140, 106290.
+
+\item Dan\'{\i}elsson, J., Shin, H.S., Zigrand, J.-P., 2004. The impact of risk regulation on price dynamics. \emph{Journal of Banking and Finance} 28(5), 1069--1087.
+
+\item De Long, J.B., Shleifer, A., Summers, L.H., Waldmann, R.J., 1990. Positive feedback investment strategies and destabilizing rational speculation. \emph{Journal of Finance} 45(2), 379--395.
+
+\item Demanet, L., Townsend, A., 2019. Stable extrapolation of analytic functions. \emph{Foundations of Computational Mathematics} 19(2), 297--331.
+
+\item DeMarzo, P.M., Fishman, M.J., Hagerty, K.M., 1998. The optimal enforcement of insider trading regulations. \emph{Journal of Political Economy} 106(3), 602--632.
+
+\item Diether, K.B., Lee, K.-H., Werner, I.M., 2009. It's SHO time! Short-sale price tests and market quality. \emph{Journal of Finance} 64(1), 37--73.
+
+\item Donoho, D.L., 1994. Statistical estimation and optimal recovery. \emph{Annals of Statistics} 22(1), 238--270.
+
+\item Dou, W.W., Goldstein, I., Ji, Y., 2025. AI-powered trading, algorithmic collusion, and price efficiency. NBER Working Paper 34054.
+
+\item Easley, D., Kiefer, N.M., O'Hara, M., Paperman, J.B., 1996. Liquidity, information, and infrequently traded stocks. \emph{Journal of Finance} 51(4), 1405--1436.
+
+\item Echenique, F., 2002. Comparative statics by adaptive dynamics and the correspondence principle. \emph{Econometrica} 70(2), 833--844.
+
+\item Filimonov, V., Sornette, D., 2012. Quantifying reflexivity in financial markets: Toward a prediction of flash crashes. \emph{Physical Review E} 85(5), 056108.
+
+\item Filimonov, V., Sornette, D., 2015. Apparent criticality and calibration issues in the Hawkes self-excited point process model: Application to high-frequency financial data. \emph{Quantitative Finance} 15(8), 1293--1314.
+
+\item Forni, M., Lippi, M., 1997. \emph{Aggregation and the Microfoundations of Dynamic Macroeconomics}. Oxford University Press, Oxford.
+
+\item Forssell, U., Ljung, L., 1999. Closed-loop identification revisited. \emph{Automatica} 35(7), 1215--1241.
+
+\item Foucault, T., Moinas, S., Theissen, E., 2007. Does anonymity matter in electronic limit order markets? \emph{Review of Financial Studies} 20(5), 1707--1747.
+
+\item Franke, R., Westerhoff, F., 2012. Structural stochastic volatility in asset pricing dynamics: Estimation and model contest. \emph{Journal of Economic Dynamics and Control} 36(8), 1193--1211.
+
+\item Frankel, A., Kartik, N., 2019. Muddled information. \emph{Journal of Political Economy} 127(4), 1739--1776.
+
+\item Frankel, A., Kartik, N., 2022. Improving information from manipulable data. \emph{Journal of the European Economic Association} 20(1), 79--115.
+
+\item Frino, A., Johnstone, D., Zheng, H., 2010. Anonymity, stealth trading, and the information content of broker identity. \emph{Financial Review} 45(3), 501--522.
+
+\item Gatheral, J., 2010. No-dynamic-arbitrage and market impact. \emph{Quantitative Finance} 10(7), 749--759.
+
+\item Gennotte, G., Leland, H., 1990. Market liquidity, hedging, and crashes. \emph{American Economic Review} 80(5), 999--1021.
+
+\item Goldenshluger, A., Zeevi, A., 2001. Nonasymptotic bounds for autoregressive time series modeling. \emph{Annals of Statistics} 29(2), 417--444.
+
+\item Goldstein, I., Leitner, Y., 2018. Stress tests and information disclosure. \emph{Journal of Economic Theory} 177, 34--69.
+
+\item Grabovsky, Y., 2022. Reconstructing Stieltjes functions from their approximate values: A search for a needle in a haystack. \emph{SIAM Journal on Applied Mathematics} 82(4), 1135--1166.
+
+\item Grabovsky, Y., Hovsepyan, N., 2020. Explicit power laws in analytic continuation problems via reproducing kernel Hilbert spaces. \emph{Inverse Problems} 36(3), 035001.
+
+\item Grabovsky, Y., Hovsepyan, N., 2021. Optimal error estimates for analytic continuation in the upper half-plane. \emph{Communications on Pure and Applied Mathematics} 74(1), 140--171.
+
+\item Granger, C.W.J., 1980. Long memory relationships and the aggregation of dynamic models. \emph{Journal of Econometrics} 14(2), 227--238.
+
+\item Grazzini, J., Richiardi, M., 2015. Estimation of ergodic agent-based models by simulated minimum distance. \emph{Journal of Economic Dynamics and Control} 51, 148--165.
+
+\item Greenwood, R., Landier, A., Thesmar, D., 2015. Vulnerable banks. \emph{Journal of Financial Economics} 115(3), 471--485.
+
+\item Grossman, S.J., 1988. An analysis of the implications for stock and futures price volatility of program trading and dynamic hedging strategies. \emph{Journal of Business} 61(3), 275--298.
+
+\item Grossman, S.J., Miller, M.H., 1988. Liquidity and market structure. \emph{Journal of Finance} 43(3), 617--633.
+
+\item Gupta, N., Hauser, R., Johnson, N.F., 2007. Inferring the composition of a trader population in a financial market. In: \emph{Econophysics of Markets and Business Networks}. Springer, Milan, pp.~99--113.
+
+\item Hardiman, S.J., Bercot, N., Bouchaud, J.-P., 2013. Critical reflexivity in financial markets: A Hawkes process analysis. \emph{European Physical Journal B} 86(10), 442.
+
+\item Hardt, M., Megiddo, N., Papadimitriou, C., Wootters, M., 2016. Strategic classification. In: \emph{Proceedings of the 2016 ACM Conference on Innovations in Theoretical Computer Science}, pp.~111--122.
+
+\item Hasbrouck, J., 1991. Measuring the information content of stock trades. \emph{Journal of Finance} 46(1), 179--207.
+
+\item Hasbrouck, J., Saar, G., 2013. Low-latency trading. \emph{Journal of Financial Markets} 16(4), 646--679.
+
+\item He, X.-Z., Westerhoff, F.H., 2005. Commodity markets, price limiters and speculative price dynamics. \emph{Journal of Economic Dynamics and Control} 29(9), 1577--1596.
+
+\item Heckman, J.J., 2010. Building bridges between structural and program evaluation approaches to evaluating policy. \emph{Journal of Economic Literature} 48(2), 356--398.
+
+\item Heinrich, P., Kahn, J., 2018. Strong identifiability and optimal minimax rates for finite mixture estimation. \emph{Annals of Statistics} 46(6A), 2844--2870.
+
+\item Hendershott, T., Jones, C.M., Menkveld, A.J., 2011. Does algorithmic trading improve liquidity? \emph{Journal of Finance} 66(1), 1--33.
+
+\item Hendershott, T., Menkveld, A.J., 2014. Price pressures. \emph{Journal of Financial Economics} 114(3), 405--423.
+
+\item Hendry, D.F., Hubrich, K., 2011. Combining disaggregate forecasts or combining disaggregate information to forecast an aggregate. \emph{Journal of Business and Economic Statistics} 29(2), 216--227.
+
+\item Ho, B.L., Kalman, R.E., 1966. Effective construction of linear state-variable models from input/output functions. \emph{Regelungstechnik} 14, 545--548.
+
+\item Ho, T., Stoll, H.R., 1981. Optimal dealer pricing under transactions and return uncertainty. \emph{Journal of Financial Economics} 9(1), 47--73.
+
+\item Hommes, C.H., 2006. Heterogeneous agent models in economics and finance. In: Tesfatsion, L., Judd, K.L.\ (Eds.), \emph{Handbook of Computational Economics}, Vol.~2. Elsevier, Amsterdam, pp.~1109--1186.
+
+\item Hong, H., Stein, J.C., 1999. A unified theory of underreaction, momentum trading, and overreaction in asset markets. \emph{Journal of Finance} 54(6), 2143--2184.
+
+\item Ibikunle, G., Moews, B., Muravyev, D., Rzayev, K., 2024. Data-driven measures of high-frequency trading. Working paper, arXiv:2405.08101.
+
+\item Ing, C.-K., Wei, C.-Z., 2005. Order selection for same-realization predictions in autoregressive processes. \emph{Annals of Statistics} 33(5), 2423--2474.
+
+\item Jacklin, C.J., Kleidon, A.W., Pfleiderer, P., 1992. Underestimation of portfolio insurance and the crash of October 1987. \emph{Review of Financial Studies} 5(1), 35--63.
+
+\item Jondeau, E., Pelgrin, F., 2014. Estimating aggregate autoregressive processes when only macro data are available. \emph{Economics Letters} 124(3), 341--347.
+
+\item Kakutani, S., 1944. Two-dimensional Brownian motion and harmonic functions. \emph{Proceedings of the Imperial Academy} 20(10), 706--714.
+
+\item Kalman, R.E., 1963. Mathematical description of linear dynamical systems. \emph{Journal of the Society for Industrial and Applied Mathematics, Series A: Control} 1(2), 152--192.
+
+\item Katz, R., Diab, N., Batenkov, D., 2024. On the accuracy of Prony's method for recovery of exponential sums with closely spaced exponents. \emph{Applied and Computational Harmonic Analysis} 73, 101687.
+
+\item Khandani, A.E., Lo, A.W., 2011. What happened to the quants in August 2007? Evidence from factors and transactions data. \emph{Journal of Financial Markets} 14(1), 1--46.
+
+\item Kirilenko, A., Kyle, A.S., Samadi, M., Tuzun, T., 2017. The Flash Crash: High-frequency trading in an electronic market. \emph{Journal of Finance} 72(3), 967--998.
+
+\item Koijen, R.S.J., Yogo, M., 2019. A demand system approach to asset pricing. \emph{Journal of Political Economy} 127(4), 1475--1515.
+
+\item Koyck, L.M., 1954. \emph{Distributed Lags and Investment Analysis}. North-Holland, Amsterdam.
+
+\item Kuka\v{c}ka, J., Barun\'{\i}k, J., 2017. Estimation of financial agent-based models with simulated maximum likelihood. \emph{Journal of Economic Dynamics and Control} 85, 21--45.
+
+\item Kwiatkowski, D., Phillips, P.C.B., Schmidt, P., Shin, Y., 1992. Testing the null hypothesis of stationarity against the alternative of a unit root. \emph{Journal of Econometrics} 54(1--3), 159--178.
+
+\item Kyle, A.S., 1985. Continuous auctions and insider trading. \emph{Econometrica} 53(6), 1315--1335.
+
+\item Lacker, J.M., Weinberg, J.A., 1989. Optimal contracts under costly state falsification. \emph{Journal of Political Economy} 97(6), 1345--1363.
+
+\item Le Cam, L., 1964. Sufficiency and approximate sufficiency. \emph{Annals of Mathematical Statistics} 35(4), 1419--1455.
+
+\item Lecl\`ere, J., Rosenbaum, M., 2026. Mean-field equilibrium of heterogeneous agents under market impact. Working paper, arXiv:2609.03115.
+
+\item Lehmann, E.L., Romano, J.P., 2005. \emph{Testing Statistical Hypotheses}, 3rd ed. Springer, New York.
+
+\item Leipus, R., Oppenheim, G., Philippe, A., Viano, M.-C., 2006. Orthogonal series density estimation in a disaggregation scheme. \emph{Journal of Statistical Planning and Inference} 136(8), 2547--2571.
+
+\item Lewbel, A., 1994. Aggregation and simple dynamics. \emph{American Economic Review} 84(4), 905--918.
+
+\item Linnainmaa, J.T., Saar, G., 2012. Lack of anonymity and the inference from order flow. \emph{Review of Financial Studies} 25(5), 1414--1456.
+
+\item Liu, P., Ammari, H., 2023. Super-resolution of positive near-colliding point sources. \emph{Information and Inference: A Journal of the IMA} 12(4), 3087--3111.
+
+\item Lou, D., Polk, C., 2022. Comomentum: Inferring arbitrage activity from return correlations. \emph{Review of Financial Studies} 35(7), 3272--3302.
+
+\item Lucas, R.E., 1976. Econometric policy evaluation: A critique. \emph{Carnegie-Rochester Conference Series on Public Policy} 1, 19--46.
+
+\item L\"utkepohl, H., 1987. \emph{Forecasting Aggregated Vector ARMA Processes}. Lecture Notes in Economics and Mathematical Systems 284. Springer, Berlin.
+
+\item Lux, T., Zwinkels, R.C.J., 2018. Empirical validation of agent-based models. In: Hommes, C., LeBaron, B.\ (Eds.), \emph{Handbook of Computational Economics}, Vol.~4. Elsevier, Amsterdam, pp.~437--488.
+
+\item Manski, C.F., 2000. Identification problems and decisions under ambiguity: Empirical analysis of treatment response and normative analysis of treatment choice. \emph{Journal of Econometrics} 95(2), 415--442.
+
+\item Marschak, J., 1953. Economic measurements for policy and prediction. In: Hood, W.C., Koopmans, T.C.\ (Eds.), \emph{Studies in Econometric Method}. Cowles Commission Monograph 14. Wiley, New York, pp.~1--26.
+
+\item Maschler, M., 1966. A price leadership method for solving the inspector's non-constant-sum game. \emph{Naval Research Logistics Quarterly} 13(1), 11--33.
+
+\item McKay, A., Wolf, C.K., 2023. What can time-series regressions tell us about policy counterfactuals? \emph{Econometrica} 91(5), 1695--1725.
+
+\item Menkveld, A.J., 2016. The economics of high-frequency trading: Taking stock. \emph{Annual Review of Financial Economics} 8, 1--24.
+
+\item Moitra, A., 2015. Super-resolution, extremal functions and the condition number of Vandermonde matrices. In: \emph{Proceedings of the 47th Annual ACM Symposium on Theory of Computing}, pp.~821--830.
+
+\item Muth, J.F., 1960. Optimal properties of exponentially weighted forecasts. \emph{Journal of the American Statistical Association} 55(290), 299--306.
+
+\item Nerlove, M., 1958. Adaptive expectations and cobweb phenomena. \emph{Quarterly Journal of Economics} 72(2), 227--240.
+
+\item Nevanlinna, R., 1970. \emph{Analytic Functions}. Springer, Berlin.
+
+\item Nguyen, X., 2013. Convergence of latent mixing measures in finite and infinite mixture models. \emph{Annals of Statistics} 41(1), 370--400.
+
+\item Noh, E., 2026. A continuous-time Kyle model with price-responsive traders. Working paper, arXiv:2601.09872.
+
+\item Obizhaeva, A.A., Wang, J., 2013. Optimal trading strategy and supply/demand dynamics. \emph{Journal of Financial Markets} 16(1), 1--32.
+
+\item Oymak, S., Ozay, N., 2019. Non-asymptotic identification of LTI systems from a single trajectory. In: \emph{Proceedings of the 2019 American Control Conference}, pp.~5655--5661.
+
+\item Paulin, J., Calinescu, A., Wooldridge, M., 2019. Understanding flash crash contagion and systemic risk: A micro--macro agent-based approach. \emph{Journal of Economic Dynamics and Control} 100, 200--229.
+
+\item Perez-Richet, E., Skreta, V., 2022. Test design under falsification. \emph{Econometrica} 90(3), 1109--1142.
+
+\item Pesaran, M.H., Chudik, A., 2014. Aggregation in large dynamic panels. \emph{Journal of Econometrics} 178(2), 273--285.
+
+\item Platt, D., 2020. A comparison of economic agent-based model calibration methods. \emph{Journal of Economic Dynamics and Control} 113, 103859.
+
+\item Polyanskiy, Y., Wu, Y., 2021. Dualizing Le Cam's method for functional estimation, with applications to estimating the unseens. Working paper, arXiv:1902.05616v2.
+
+\item Polyanskiy, Y., Wu, Y., 2026. Dualizing Le Cam's method for functional estimation I: General theory. \emph{Annals of Statistics} 54(1), 1--24.
+
+\item Robinson, P.M., 1978. Statistical inference for a random coefficient autoregressive model. \emph{Scandinavian Journal of Statistics} 5, 163--168.
+
+\item Rothenberg, T.J., 1971. Identification in parametric models. \emph{Econometrica} 39(3), 577--591.
+
+\item Samuelson, P.A., 1947. \emph{Foundations of Economic Analysis}. Harvard University Press, Cambridge, MA.
+
+\item Sanders, D.R., Irwin, S.H., Merrin, R.P., 2009. Smart money: The forecasting ability of CFTC large traders in agricultural futures markets. \emph{Journal of Agricultural and Resource Economics} 34(2), 276--296.
+
+\item Sargent, T.J., 1976. The observational equivalence of natural and unnatural rate theories of macroeconomics. \emph{Journal of Political Economy} 84(3), 631--640.
+
+\item Sarkar, T., Rakhlin, A., Dahleh, M.A., 2021. Finite time LTI system identification. \emph{Journal of Machine Learning Research} 22(26), 1--61.
+
+\item Securities and Exchange Commission, 2011. Large trader reporting. Release No.\ 34-64976.
+
+\item Securities and Exchange Commission, 2012. Consolidated Audit Trail. Final Rule, Release No.\ 34-67457, 18 July 2012.
+
+\item Securities and Exchange Commission, 2015. Joint industry plans; order approving the national market system plan to implement a tick size pilot program. Release No.\ 34-74892.
+
+\item Sentana, E., Wadhwani, S., 1992. Feedback traders and stock return autocorrelations: Evidence from a century of daily data. \emph{Economic Journal} 102(411), 415--425.
+
+\item Simchowitz, M., Mania, H., Tu, S., Jordan, M.I., Recht, B., 2018. Learning without mixing: Towards a sharp analysis of linear system identification. In: \emph{Proceedings of the 31st Conference on Learning Theory}, PMLR 75, pp.~439--473.
+
+\item Sims, C.A., Stock, J.H., Watson, M.W., 1990. Inference in linear time series models with some unit roots. \emph{Econometrica} 58(1), 113--144.
+
+\item Stein, J.C., 2009. Presidential address: Sophisticated investors and market efficiency. \emph{Journal of Finance} 64(4), 1517--1548.
+
+\item Subrahmanyam, A., 1994. Circuit breakers and market volatility: A theoretical perspective. \emph{Journal of Finance} 49(1), 237--254.
+
+\item T\'oth, B., Palit, I., Lillo, F., Farmer, J.D., 2015. Why is equity order flow so persistent? \emph{Journal of Economic Dynamics and Control} 51, 218--239.
+
+\item Trefethen, L.N., 2020. Quantifying the ill-conditioning of analytic continuation. \emph{BIT Numerical Mathematics} 60(4), 901--915.
+
+\item Tsebelis, G., 1989. The abuse of probability in political analysis: The Robinson Crusoe fallacy. \emph{American Political Science Review} 83(1), 77--91.
+
+\item Twu, M., Wang, J., 2018. Call auction frequency and market quality: Evidence from the Taiwan Stock Exchange. \emph{Journal of Asian Economics} 57, 53--62.
+
+\item U.S. Department of the Treasury, Board of Governors of the Federal Reserve System, Federal Reserve Bank of New York, U.S. Securities and Exchange Commission, U.S. Commodity Futures Trading Commission, 2015. Joint staff report: The U.S. Treasury market on October 15, 2014. 13 July 2015.
+
+\item van Kervel, V., Menkveld, A.J., 2019. High-frequency trading around large institutional orders. \emph{Journal of Finance} 74(3), 1091--1137.
+
+\item van Waarde, H.J., Eising, J., Trentelman, H.L., Camlibel, M.K., 2020. Data informativity: A new perspective on data-driven analysis and control. \emph{IEEE Transactions on Automatic Control} 65(11), 4753--4768.
+
+\item Westerhoff, F., 2003. Speculative markets and the effectiveness of price limits. \emph{Journal of Economic Dynamics and Control} 28(3), 493--508.
+
+\item Westerhoff, F., Dieci, R., 2006. The effectiveness of Keynes--Tobin transaction taxes when heterogeneous agents can trade in different markets: A behavioral finance approach. \emph{Journal of Economic Dynamics and Control} 30(2), 293--322.
+
+\item Wu, Y., Yang, P., 2020. Optimal estimation of Gaussian mixtures via denoised method of moments. \emph{Annals of Statistics} 48(4), 1981--2007.
+
+\item Yang, S.Y., Qiao, Q., Beling, P.A., Scherer, W.T., Kirilenko, A.A., 2015. Gaussian process-based algorithmic trading strategy identification. \emph{Quantitative Finance} 15(10), 1683--1703.
+
+\item Zaffaroni, P., 2004. Contemporaneous aggregation of linear dynamic models in large economies. \emph{Journal of Econometrics} 120(1), 75--102.
+
+\item Zhai, D., 2026. Public trader identity: Adverse selection and return predictability. Working paper, arXiv:2608.04373.
+
+\end{list}
+\end{multicols}
+
+\end{document}
