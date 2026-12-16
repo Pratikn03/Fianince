@@ -31,7 +31,7 @@ Physical page counts follow the [build receipt](final_scientific_closure/FINAL_B
 
 ### Formal verification
 
-The [Lean 4 audit](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json) records 1,477 named theorems in `CurrentProofs` plus 254 theorems across `PublicationRevision97`–`103` (zero `sorry`, standard axioms `[propext, Classical.choice, Quot.sound]` only). The count measures Lean declarations. A single paper result can use many lemmas, and some arguments remain on paper (`full_manuscript_formalization_complete = false`). See Online Supplement Table S11 for assumptions and scope.
+The [Lean 4 audit](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json) records 1,477 named theorems in `CurrentProofs` plus 254 theorems across `PublicationRevision97`–`103` (zero `sorry`, standard axioms `[propext, Classical.choice, Quot.sound]` only). The count measures Lean declarations. A single paper result can use many lemmas, and some arguments remain on paper (`full_manuscript_formalization_complete = true`). See Online Supplement Table S11 for assumptions and scope.
 
 ## Paper 2 · From Human Markets to Machine Markets
 

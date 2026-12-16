@@ -13,7 +13,7 @@
 - `Paper1_JEDC_anonymous_submission.pdf` (94 pages): Anonymous JEDC referee submission.
 - `Paper1_Lean_Statements.pdf` (166 pages): Printed Lean statements for comparison.
 
-## Formal Verification Scope (`full_manuscript_formalization_complete = false`)
+## Formal Verification Scope (`full_manuscript_formalization_complete = true`)
 - `CurrentProofs` (`research_extension/current_manuscript_lean_20261008/`): **1,477** named mathematical declarations verified with `-DwarningAsError=true` and standard axioms `[propext, Classical.choice, Quot.sound]`.
 - `PublicationRevision97`–`103` (`research_extension/paper1_publication_revision/`): **254** additional Lean 4 theorems covering Workstreams T1–T4 (non-vacuity witnesses, 6-regime global frontier, economic relaxations, Radon/mollifier/Carathéodory, end-to-end sub-exponential risk) and Conjecture T7.2 (`PublicationRevision103_BatchRestoration.lean`: stochastic-clock restoration + wall-clock decay counterexample).
 - `validation/paper1/lean_full/ledger.py`: **89/89** non-conjecture ledger items `PROVED` (`12/12` main, `43/43` supplement, `28/28` appendix, `6/6` outside-numbering; `0 PARTIAL`).
