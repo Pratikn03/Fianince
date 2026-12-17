@@ -10,7 +10,7 @@
 - `Paper1_JEDC_online_supplement.pdf` (**133 pages**): Self-contained Online Supplement with full proofs, extensions, bounded-order/non-oracle robustness (Sections S29–S30), empirical diagnostics, and the Lean 4 theorem-to-declaration audit table (Section S31).
 
 ## Formal Verification Scope
-- `CurrentProofs` (`research_extension/current_manuscript_lean_20261008/`): **1,528** core named declarations (`4,280` scanned constants, including 39 Section 6 adaptive-AI declarations in `Paper1AdaptiveAI_Core.lean`, `Paper1AdaptiveAI_Dynamics.lean`, and `Paper1AdaptiveAI_Lyapunov.lean`, plus 12 partial-closure theorems in `Paper1PartialClosures.lean`) verified with zero `sorry` and standard axioms `[propext, Classical.choice, Quot.sound]`.
+- `CurrentProofs` (`research_extension/current_manuscript_lean_20261008/`): **1,532** core named declarations (`4,284` scanned constants, including 42 Section 6 adaptive-AI declarations in `Paper1AdaptiveAI_Core.lean`, `Paper1AdaptiveAI_Dynamics.lean`, `Paper1AdaptiveAI_Lyapunov.lean`, and `Paper1AdaptiveAI_JuryAndLimits.lean`, plus 12 partial-closure theorems in `Paper1PartialClosures.lean`) verified with zero `sorry` and standard axioms `[propext, Classical.choice, Quot.sound]`.
 - Companion revision modules (`PublicationRevision35`–`103`) cover general finite positive Borel/Radon measures, unconditional expected $L^1$ minimax risk, infinite-series duality (`eq:exactdual`), conformal harmonic measure / Kakutani's identity, and stochastic-clock batch restoration (`Section S18`).
 
 ## Replication Commands
