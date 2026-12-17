@@ -58,6 +58,8 @@ def main():
     manuscript_paths = [
         ROOT / "ceiling_suite/papers/paper1_jedc_short/Paper1_JEDC_main.tex",
         ROOT / "ceiling_suite/papers/paper1_jedc_short/Paper1_JEDC_online_supplement.tex",
+        ROOT / "elevated_adaptive_ai/tex/Paper1_Elevated_Adaptive_AI_Main.tex",
+        ROOT / "elevated_adaptive_ai/tex/Paper1_Elevated_Adaptive_AI_Online_Supplement.tex",
         ROOT / "paper/Machine_Markets_JF_Submission.tex",
     ] + [body_dir / (s + ".tex")
         for s in ["resource_frontier", "capital_frontier", "trader_capital_frontier", "natural_excitation_boundary"]]
