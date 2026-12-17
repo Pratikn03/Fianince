@@ -33,6 +33,8 @@ import CurrentProofs.DeepBenjaminiHochbergAndFWER
 import CurrentProofs.DeepChebyshevConcentration
 import CurrentProofs.DeepEconomicWelfareAndNoArbitrage
 import CurrentProofs.UnifiedCARAAdaptiveEquilibrium
+import CurrentProofs.MasterEquationFlashCrash
+import CurrentProofs.OptimalSupervisoryMechanism
 
 -- 1. LQG Dynamic REE Theorems (8)
 #print axioms LQG_DREE.kalman_are_disc_pos
@@ -190,3 +192,23 @@ import CurrentProofs.UnifiedCARAAdaptiveEquilibrium
 #print axioms UnifiedCARAAdaptive.unified_cara_var_fold_shrinks
 #print axioms UnifiedCARAAdaptive.unified_k2_dormant_observational_eq
 #print axioms UnifiedCARAAdaptive.unified_k2_slow_horizon_leverage
+
+-- 25. Frontier 1: Measure-Valued Master Equation & Flash-Crash Blow-Up (9)
+#print axioms MasterEquationFlashCrash.kappaMinus_rationalized
+#print axioms MasterEquationFlashCrash.caraLambda_diff_formula
+#print axioms MasterEquationFlashCrash.kappaMinus_lipschitz_calm
+#print axioms MasterEquationFlashCrash.budget_l1_lipschitz
+#print axioms MasterEquationFlashCrash.kappaFold_gap_bounds
+#print axioms MasterEquationFlashCrash.finite_time_blowup_mvt
+#print axioms MasterEquationFlashCrash.blowup_scaling_relation
+#print axioms MasterEquationFlashCrash.rank1_schur_stable
+#print axioms MasterEquationFlashCrash.bandwidth_spread_spectral_escape
+
+-- 26. Frontier 2: Optimal Dynamic Supervisory Mechanism Design (7)
+#print axioms OptimalSupervisoryMechanism.smooth_c2_zero_deriv_marginal_profit_unchanged
+#print axioms OptimalSupervisoryMechanism.smooth_c2_zero_deriv_wakes_dormant_desk
+#print axioms OptimalSupervisoryMechanism.huber_L1_deadband_dormancy_immunity
+#print axioms OptimalSupervisoryMechanism.huber_L1_preserves_cara_liquidity_fold
+#print axioms OptimalSupervisoryMechanism.falsification_proof_audit_ic
+#print axioms OptimalSupervisoryMechanism.zero_pii_information_privacy_equivalence
+#print axioms OptimalSupervisoryMechanism.pareto_trilemma_impossibility
