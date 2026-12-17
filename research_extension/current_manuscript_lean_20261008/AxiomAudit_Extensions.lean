@@ -32,6 +32,7 @@ import CurrentProofs.DeepGARCHAndTailKurtosis
 import CurrentProofs.DeepBenjaminiHochbergAndFWER
 import CurrentProofs.DeepChebyshevConcentration
 import CurrentProofs.DeepEconomicWelfareAndNoArbitrage
+import CurrentProofs.UnifiedCARAAdaptiveEquilibrium
 
 -- 1. LQG Dynamic REE Theorems (8)
 #print axioms LQG_DREE.kalman_are_disc_pos
@@ -178,3 +179,14 @@ import CurrentProofs.DeepEconomicWelfareAndNoArbitrage
 #print axioms DeepEconomicWelfareAndNoArbitrage.martingale_zero_drift_price_expectation
 #print axioms DeepEconomicWelfareAndNoArbitrage.prudential_welfare_loss_strict_reduction
 #print axioms DeepEconomicWelfareAndNoArbitrage.supervisory_minimax_dominance
+
+-- 24. Unified One-Model Equilibrium: Co-Evolving CARA + Adaptive Desks (9)
+#print axioms UnifiedCARAAdaptive.unified_cara_quadratic_root
+#print axioms UnifiedCARAAdaptive.unified_cara_calm_branch_pos
+#print axioms UnifiedCARAAdaptive.unified_cara_BM_lt_one
+#print axioms UnifiedCARAAdaptive.unified_cara_kappa_strict_mono
+#print axioms UnifiedCARAAdaptive.unified_cara_BM_strict_mono
+#print axioms UnifiedCARAAdaptive.unified_cara_fold_exact_zero
+#print axioms UnifiedCARAAdaptive.unified_cara_var_fold_shrinks
+#print axioms UnifiedCARAAdaptive.unified_k2_dormant_observational_eq
+#print axioms UnifiedCARAAdaptive.unified_k2_slow_horizon_leverage

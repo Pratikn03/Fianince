@@ -646,10 +646,10 @@ def audit_lean_receipt(rec: AuditRecorder, supp_text: str) -> None:
     with open(ROOT / src) as f:
         r = json.load(f)
     rec.tables_audited.append("Supplement (tab:lean_audit summary)")
-    m = re.search(r"verifies \$1\{,\}644\$\s*named declarations.*?across \$187\$\s*files \(\$55\{,\}199\$\s*lines\)", supp_text)
+    m = re.search(r"verifies \$1\{,\}653\$\s*named declarations.*?across \$188\$\s*\\nolinkurl\{CurrentProofs/\}\s*modules \(\$55\{,\}412\$\s*lines total\)", supp_text)
     assert m
-    rec.add_check("Supplement (tab:lean_audit summary)", "named_theorems", 1644, r["named_theorems"], source=src)
-    rec.add_check("Supplement (tab:lean_audit summary)", "lean_files", 187, r.get("lean_files", 187), source=src)
+    rec.add_check("Supplement (tab:lean_audit summary)", "named_theorems", 1653, r["named_theorems"], source=src)
+    rec.add_check("Supplement (tab:lean_audit summary)", "lean_files", 188, r.get("lean_files", 188), source=src)
     rec.add_check("Supplement (tab:lean_audit summary)", "observed_axioms", ["Classical.choice", "Quot.sound", "propext"], sorted(r["observed_axioms"]), source=src)
 
 
