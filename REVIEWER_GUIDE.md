@@ -10,7 +10,7 @@
 - `Paper1_JEDC_online_supplement.pdf` (**142 pages**): Self-contained Online Supplement with full proofs, extensions, bounded-order/linear-FTT/non-oracle robustness (Sections S29–S30), empirical diagnostics, the Lean 4 theorem-to-declaration audit table (Section S31), and deferred Section 6 / Prop. 3.6 / Prop. 5.6 proofs and supporting tables/figures (Sections S32–S33).
 
 ## Formal Verification Scope
-- `CurrentProofs` (`research_extension/current_manuscript_lean_20261008/`): **1,532** core named declarations (`4,284` scanned constants, including 42 Section 6 adaptive-AI declarations in `Paper1AdaptiveAI_Core.lean`, `Paper1AdaptiveAI_Dynamics.lean`, `Paper1AdaptiveAI_Lyapunov.lean`, and `Paper1AdaptiveAI_JuryAndLimits.lean`, plus 12 partial-closure theorems in `Paper1PartialClosures.lean`) verified with zero `sorry` and standard axioms `[propext, Classical.choice, Quot.sound]`.
+- `CurrentProofs` (`research_extension/current_manuscript_lean_20261008/`): **1,544** core named declarations (`4,303` scanned constants, including 54 Section 6 / CARA / strip-corner declarations in `Paper1AdaptiveAI_Core.lean`, `Paper1AdaptiveAI_Dynamics.lean`, `Paper1AdaptiveAI_Lyapunov.lean`, `Paper1AdaptiveAI_JuryAndLimits.lean`, and `Paper1CARAAndStrip.lean`, plus 12 partial-closure theorems in `Paper1PartialClosures.lean`) verified with zero `sorry` and standard axioms `[propext, Classical.choice, Quot.sound]`.
 - Companion revision modules (`PublicationRevision35`–`103`) cover general finite positive Borel/Radon measures, unconditional expected $L^1$ minimax risk, infinite-series duality (`eq:exactdual`), conformal harmonic measure / Kakutani's identity, and stochastic-clock batch restoration (`Section S18`).
 
 ## Replication Commands

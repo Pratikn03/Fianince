@@ -1,6 +1,7 @@
 import CurrentProofs.Paper1AdaptiveAI_Core
 import CurrentProofs.Paper1AdaptiveAI_Dynamics
 import CurrentProofs.Paper1AdaptiveAI_Lyapunov
+import CurrentProofs.Paper1CARAAndStrip
 
 -- Axiom audit for all 39 Section 6 Adaptive-AI Lean 4 theorems (must use only propext, Classical.choice, Quot.sound)
 #print axioms CurrentMM.lem_adapt_schur_charpoly
@@ -42,3 +43,15 @@ import CurrentProofs.Paper1AdaptiveAI_Lyapunov
 #print axioms CurrentMM.adapt_rent_dissipation_tendsto
 #print axioms CurrentMM.adapt_cartel_strict_interior
 #print axioms CurrentMM.adapt_4d_charpoly_factor
+#print axioms CurrentMM.prop36_market_clearing_quad
+#print axioms CurrentMM.prop36_lambda_ret_discriminant
+#print axioms CurrentMM.prop36_jury_bmax_lt_one
+#print axioms CurrentMM.prop36_one_minus_bmax
+#print axioms CurrentMM.prop36_full_info_ignition_suppression
+#print axioms CurrentMM.thm69_return_decomposition_coeff
+#print axioms CurrentMM.thm69_ignition_reduces_to_lem62
+#print axioms CurrentMM.thm69_lambda_cara_trig_identity
+#print axioms CurrentMM.thm69_lambda_cara_strictly_neg
+#print axioms CurrentMM.sec6_m_strip_corner_pos
+#print axioms CurrentMM.sec6_m_strip_j2_9146_sufficient
+#print axioms CurrentMM.sec6_m_strip_j2_9145_insufficient
