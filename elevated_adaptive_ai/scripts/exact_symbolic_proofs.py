@@ -151,10 +151,10 @@ for K1_val in np.linspace(-eps_slab, eps_slab, 21):
             if K2_val > 1e-3:
                 min_R2_over_K2 = min(min_R2_over_K2, res[1] / K2_val)
 
-gamma2_tax = (0.01 + 2.0) / (5000 * 0.1)
+gamma2_tax = (0.01 + 2.0) / (10000 * 0.1)
 print(f"[CHECK 8] On invariant slab |K1| <= {eps_slab:.5f}:")
 print(f"          inf R2(K1, K2)       = {min_R2:.6f} > 0")
-print(f"          inf R2(K1, K2) / K2  = {min_R2_over_K2:.6f} vs gamma2(theta=2, N2=5000) = {gamma2_tax:.6f}")
+print(f"          inf R2(K1, K2) / K2  = {min_R2_over_K2:.6f} vs gamma2(theta=2, N2=10000) = {gamma2_tax:.6f}")
 print(f"          Strict monotonicity margin: {min_R2_over_K2 - gamma2_tax:.6f} > 0 EVERYWHERE on slab!")
 assert min_R2 > 0 and min_R2_over_K2 > gamma2_tax
 

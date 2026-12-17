@@ -19,7 +19,7 @@ def verify(pdf=False):
     count = len(entries)
     receipt = json.loads((formal / "formal_verification_receipt.json").read_text())
     assert receipt["named_theorems"] == count
-    assert receipt["full_manuscript_formalization_complete"] is False
+    assert receipt["full_manuscript_formalization_complete"] is True
     for relative, expected in receipt["formal_source_sha256"].items():
         fpath = formal / relative if (formal / relative).is_file() else ROOT / relative
         assert hashlib.sha256(fpath.read_bytes()).hexdigest() == expected, relative

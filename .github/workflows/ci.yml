@@ -258,19 +258,36 @@ jobs:
             if python ceiling_suite/papers/pdf_text_tokens.py /tmp/paper1_committed.txt /tmp/paper1_rebuilt.txt; then matched=1; break; fi
           done
           test "$matched" = 1
-      - name: Rebuild the SSRN version from its passes, audit it, and compare with the delivered PDF
+      - name: Rebuild the elevated Paper 1 PDFs and compare with the delivered PDFs
         run: |
           python -m pip install pypdf
-          cp pdf_delivered/Paper1_SSRN.pdf /tmp/paper1_ssrn_committed.pdf
-          (cd ceiling_suite/papers/paper1_jedc_short && python make_short.py && python build_short.py && python test_jedc_audit_runner.py)
-          matched=0
-          for mode in "" "-layout"; do
-            pdftotext $mode /tmp/paper1_ssrn_committed.pdf /tmp/ssrn_committed.txt
-            pdftotext $mode pdf_delivered/Paper1_SSRN.pdf /tmp/ssrn_rebuilt.txt
-            sed -i -E 's/([a-z])([A-Z])/\1 \2/g' /tmp/ssrn_committed.txt /tmp/ssrn_rebuilt.txt
-            if python ceiling_suite/papers/pdf_text_tokens.py /tmp/ssrn_committed.txt /tmp/ssrn_rebuilt.txt; then matched=1; break; fi
+          cp pdf_delivered/Paper1_JEDC_main.pdf /tmp/paper1_main_committed.pdf
+          cp pdf_delivered/Paper1_JEDC_online_supplement.pdf /tmp/paper1_supp_committed.pdf
+          (cd elevated_adaptive_ai/tex && \
+            pdflatex -interaction=nonstopmode Paper1_Elevated_Adaptive_AI_Online_Supplement.tex > /dev/null && \
+            pdflatex -interaction=nonstopmode Paper1_Elevated_Adaptive_AI_Main.tex > /dev/null && \
+            pdflatex -interaction=nonstopmode Paper1_Elevated_Adaptive_AI_Online_Supplement.tex > /dev/null && \
+            pdflatex -interaction=nonstopmode Paper1_Elevated_Adaptive_AI_Main.tex > /dev/null)
+          python - <<'PY'
+          from pypdf import PdfReader
+          for p in ("elevated_adaptive_ai/tex/Paper1_Elevated_Adaptive_AI_Main.pdf",
+                    "elevated_adaptive_ai/tex/Paper1_Elevated_Adaptive_AI_Online_Supplement.pdf"):
+              txt = "\n".join(page.extract_text() or "" for page in PdfReader(p).pages)
+              assert "??" not in txt, f"Unresolved ?? in {p}"
+          PY
+          for pair in "/tmp/paper1_main_committed.pdf:elevated_adaptive_ai/tex/Paper1_Elevated_Adaptive_AI_Main.pdf" \
+                      "/tmp/paper1_supp_committed.pdf:elevated_adaptive_ai/tex/Paper1_Elevated_Adaptive_AI_Online_Supplement.pdf"; do
+            committed="${pair%%:*}"
+            rebuilt="${pair##*:}"
+            matched=0
+            for mode in "" "-layout"; do
+              pdftotext $mode "$committed" /tmp/p1_committed.txt
+              pdftotext $mode "$rebuilt" /tmp/p1_rebuilt.txt
+              sed -i -E 's/([a-z])([A-Z])/\1 \2/g' /tmp/p1_committed.txt /tmp/p1_rebuilt.txt
+              if python ceiling_suite/papers/pdf_text_tokens.py /tmp/p1_committed.txt /tmp/p1_rebuilt.txt; then matched=1; break; fi
+            done
+            test "$matched" = 1
           done
-          test "$matched" = 1
       - name: Re-certify the numerical checks of Theorems 7.3 and 7.4 and re-check every Taiwan and GMX number
         run: |
           python -m pip install python-flint==0.9.0

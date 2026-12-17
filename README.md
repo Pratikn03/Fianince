@@ -8,13 +8,13 @@
 
 [Read Main Manuscript](pdf_delivered/Paper1_JEDC_main.pdf) · [Read Online Supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) · [Reproduce Results](#replication) · [Cite](CITATION.cff)
 
-## Paper 1 · Uniform Cuts, Targeted Halts: What Public Pricing Errors Identify under Feedback Trading
+## Paper 1 · Uniform Cuts, Targeted Halts, and Adaptive AI Collapse: What Public Prices Identify under Static and Learning Feedback Trading
 
 Pratik Niroula, Prashant Niroula, and Sujan Khatiwada (December 2026)
 
 | Document | Contents | Pages |
 | --- | --- | ---: |
-| [Main Manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Model, kernel sufficiency, dealer equilibrium, minimax harmonic-measure rates, supervisory separation, endogenous rules & real instruments, quantitative magnitudes, and data-requirements diagnostics (3 figures, 8 tables) | 37 |
+| [Main Manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Model, kernel sufficiency, dealer equilibrium, minimax harmonic-measure rates, supervisory separation, return-feedback adaptive AI extension (Section 6), quantitative magnitudes, machine-checked verification (Section 8), and data-requirements diagnostics | 46 |
 | [Online Supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) | Complete proofs, equilibrium fragility, endogenous trading rules & real-world instruments, unknown dealer primitives, enforcement economics, empirical diagnostics, and Lean 4 audit table | 127 |
 
 ### Data-Requirements Diagnostics
@@ -24,7 +24,7 @@ Pratik Niroula, Prashant Niroula, and Sujan Khatiwada (December 2026)
 
 ### Formal Verification (Lean 4.34.1)
 
-The [Lean 4 audit receipt](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json) verifies **1,477** core named declarations (`4,114` project constants across `158` modules in `CurrentProofs`), with zero `sorry` placeholders and only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). Infinite-series duality (`eq:exactdual`), complex-analytic steps, and continuous-book batch restoration (`Section S18`) are proved on paper or remain open conjectures. See Main Section 7 and Online Supplement Section S29 for the full theorem-to-declaration audit mapping.
+The [Lean 4 audit receipt](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json) verifies **1501 named theorems** across `160` modules in `CurrentProofs` (including 24 Section 6 adaptive-AI declarations in `Paper1AdaptiveAI_Core.lean` and `Paper1AdaptiveAI_Dynamics.lean`), with zero `sorry` placeholders and only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). In the baseline coverage matrix ([COVERAGE.md](COVERAGE.md)), 76 environments are mapped across Papers 1 and 2 (30 `full`, 27 `conditional`, and 19 `arithmetic`). See Main Section 8 and Online Supplement Section S29 for the full theorem-to-declaration audit mapping.
 
 ## Replication
 

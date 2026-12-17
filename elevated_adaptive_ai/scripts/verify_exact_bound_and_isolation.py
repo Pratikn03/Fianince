@@ -9,7 +9,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-OUT_DIR = "/working_dir/c_c042c2fbbf71b268/repo/ceiling_suite/papers/paper1_jedc_short"
+OUT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "ceiling_suite", "papers", "paper1_jedc_short"))
 
 print("=== 1. EXACT RATIONAL VERIFICATION OF m_strip ===")
 a_q = sp.Rational(38, 100)
