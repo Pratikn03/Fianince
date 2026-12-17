@@ -17,6 +17,11 @@ import CurrentProofs.MeanFieldJLimit
 import CurrentProofs.AdverseSelectionAndOU
 import CurrentProofs.Paper1Section6Closure
 import CurrentProofs.SupplementAndIntegralClosure
+import CurrentProofs.LeCamMinimaxTV
+import CurrentProofs.MartingaleVarianceCLT
+import CurrentProofs.Jury4DCubicExact
+import CurrentProofs.SqrtImpactAndVolTarget
+import CurrentProofs.TwoPeriodCARACarry
 
 -- 1. LQG Dynamic REE Theorems (8)
 #print axioms LQG_DREE.kalman_are_disc_pos
@@ -76,3 +81,30 @@ import CurrentProofs.SupplementAndIntegralClosure
 #print axioms SupplementAndIntegralClosure.wall_clock_decay_monotone
 #print axioms SupplementAndIntegralClosure.deferral_estimation_band
 #print axioms SupplementAndIntegralClosure.whittle_set_integral_nonneg
+
+-- 9. Le Cam Two-Point Minimax & Pinsker Bounds (3)
+#print axioms LeCamMinimaxTV.kl_product_additive
+#print axioms LeCamMinimaxTV.lecam_two_point_lower_bound
+#print axioms LeCamMinimaxTV.pinsker_rate_lower_bound
+
+-- 10. Mathlib L2 Martingale-Difference Orthogonality (2)
+#print axioms MartingaleVarianceCLT.orthogonal_sum_integral_sq
+#print axioms MartingaleVarianceCLT.sample_mean_l2_variance_decay
+
+-- 11. Exact 4D Jury-Inners & Cauchy Residue Sign-Flip (6)
+#print axioms Jury4DCubicExact.jury4_dc_eval
+#print axioms Jury4DCubicExact.jury4_nyquist_eval
+#print axioms Jury4DCubicExact.jury4_inner_determinants
+#print axioms Jury4DCubicExact.jury4_inner_equiv_of_abs_lt_one
+#print axioms Jury4DCubicExact.cauchy_residue_sign_flip
+#print axioms Jury4DCubicExact.schur_necessary_dc_nyquist
+
+-- 12. Square-Root Impact & Volatility-Targeting Invariant Ball (3)
+#print axioms SqrtImpactAndVolTarget.sqrt_impact_sublinear
+#print axioms SqrtImpactAndVolTarget.vol_target_position_cap
+#print axioms SqrtImpactAndVolTarget.absorbing_ball_invariant
+
+-- 13. Two-Period CARA Inventory Carry & VaR Fold Contraction (3)
+#print axioms TwoPeriodCARACarry.carry_multiplier_ge_one
+#print axioms TwoPeriodCARACarry.two_period_fold_contraction
+#print axioms TwoPeriodCARACarry.carry_var_sign_flip
