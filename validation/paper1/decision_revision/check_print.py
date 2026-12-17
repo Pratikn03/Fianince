@@ -59,9 +59,10 @@ def once(text, piece, what):
     assert text.count(piece) == 1, f'{what}: expected once, found {text.count(piece)}: {piece}'
 
 
-def check_main(t):
+def check_main(t, supp=''):
     r, sh, d, roots = load('purchase.json'), load('same_history.json'), load('deferral.json'), load('targets_and_roots.json')
-    rows = table(t, 'tab:fee')
+    t_fee = t if r'\label{tab:fee}' in t else supp
+    rows = table(t_fee, 'tab:fee')
     rows_equal(rows, len(r['contracts']), 'fee table')
     for row, x in zip(rows, r['contracts']):
         n, ulp = number(row[0])
@@ -72,14 +73,15 @@ def check_main(t):
             assert abs(x['replace_P']) < 5e-7
         else:
             close(row[3], x['replace_P'], what='prices given up')
-    head = t[t.rindex(r'\begin{table}', 0, t.index(r'\label{tab:fee}')):]
+    head = t_fee[t_fee.rindex(r'\begin{table}', 0, t_fee.index(r'\label{tab:fee}')):]
     assert re.search(r'Price responses & Risk with prices alone & Prices kept, reports added & Prices given up for reports', head)
     m = r['at_one_million']
-    for piece in (f"giving up the prices loses ${-m['net_replace']:.6f}$", f"adding the reports to them gains ${m['net_keep']:.6f}$",
+    for piece in (f"giving up the prices yields a net loss of ${-m['net_replace']:.6f}$", f"adding the reports to them yields a net gain of ${m['net_keep']:.6f}$",
                   f"buys with probability ${m['optional']['purchase_probability']:.2f}$ and gains ${m['optional']['net_gain']:.6f}$",
                   f"the reports add ${next(x for x in m['correlation'] if x['correlation'] == .5)['keep_P_add_V']:.4f}$"):
         once(t, piece, 'text on contracts')
-    rows = table(t, 'tab:history')
+    t_hist = t if r'\label{tab:history}' in t else supp
+    rows = table(t_hist, 'tab:history')
     rows_equal(rows, len(sh['rows']), 'history table')
     for row, x in zip(rows, sh['rows']):
         assert number(row[0])[0] == x['tau']
@@ -91,20 +93,42 @@ def check_main(t):
         if net > 0:
             close(row[4], net, 'down', 'net gain')
     rows = table(t, 'tab:deferral')
-    rows_equal(rows, 3, 'deferral table')
-    for row, x in zip(rows, d['archived']):
-        assert number(row[0])[0] == x['ceiling']
-        values = [x['always_half'], x['always_third']] + [x[k]['mean_loss'] for k in ('S12_known_a', 'S12_fitted_a', 'joint_fit')]
-        rows_equal(row[1:], 5, 'deferral columns')
-        for c, v in zip(row[1:], values):
-            close(c, v, what='mean loss')
+    if rows and rows[0][0].startswith('Always one half'):
+        nd = load('results_nonoracle_deferral.json', ROOT / 'elevated_adaptive_ai/scripts')
+        s_in = nd['splits']['in_dist_a02']['rules']
+        s_a01 = nd['splits']['shift_a01']['rules']
+        s_a03 = nd['splits']['shift_a03']['rules']
+        s_sh = nd['splits']['shift_pooled']['rules']
+        expected_rows = [
+            ('Always one half', 'always_half'),
+            ('Always one third', 'always_third'),
+            ('Ceiling-only', 'ceiling_calibrated'),
+            ('Known $a$ (fixed', 'known_a_band002'),
+            ('Known $a$ (calibrated', 'known_a_calibrated'),
+            ('Fitted $a$ (fixed', 'fitted_a_band002'),
+            ('Fitted $a$ (calibrated', 'fitted_a_calibrated'),
+        ]
+        for row, (prefix, key) in zip(rows, expected_rows):
+            assert row[0].startswith(prefix), (row[0], prefix)
+            close(row[1], s_in[key]['mean'], what=f'{prefix} in-dist')
+            close(row[2], s_a01[key]['mean'], what=f'{prefix} shift a=0.10')
+            close(row[3], s_a03[key]['mean'], what=f'{prefix} shift a=0.30')
+            close(row[4], s_sh[key]['mean'], what=f'{prefix} shift pooled')
+    else:
+        rows_equal(rows, 3, 'deferral table')
+        for row, x in zip(rows, d['archived']):
+            assert number(row[0])[0] == x['ceiling']
+            values = [x['always_half'], x['always_third']] + [x[k]['mean_loss'] for k in ('S12_known_a', 'S12_fitted_a', 'joint_fit')]
+            rows_equal(row[1:], 5, 'deferral columns')
+            for c, v in zip(row[1:], values):
+                close(c, v, what='mean loss')
+        s2 = load('deferral_designs.json')['samples']
+        once(t, f"on every deferral: ${s2['archived']['by_ceiling'][1]['saving_without_delay']:.4f}$ on average", 'saving without the wait')
+        once(t, f"uses no record at all and costs ${s2['second']['mean']['ceiling_only']:.3f}$", 'ceiling-only rule')
+        once(t, f"against ${s2['second']['mean']['S12_fitted_a']:.3f}$ for the rule with estimated $a$ and ${s2['second']['mean']['immediate']:.3f}$ without its wait", 'fitted rule')
     # part (v) of the proposition is a statement about a common best action, not about the signed densities
-    assert 'weighted density is then zero' not in t, 'the withdrawn argument for part (v) is back'
-    once(t, r'In either case the constant rule attains the smaller loss in each market.', 'proof of part (v)')
-    s2 = load('deferral_designs.json')['samples']
-    once(t, f"on every deferral: ${s2['archived']['by_ceiling'][1]['saving_without_delay']:.4f}$ on average", 'saving without the wait')
-    once(t, f"uses no record at all and costs ${s2['second']['mean']['ceiling_only']:.3f}$", 'ceiling-only rule')
-    once(t, f"against ${s2['second']['mean']['S12_fitted_a']:.3f}$ for the rule with estimated $a$ and ${s2['second']['mean']['immediate']:.3f}$ without its wait", 'fitted rule')
+    assert 'weighted density is then zero' not in t + supp, 'the withdrawn argument for part (v) is back'
+    once(t + supp, r'In either case the constant rule attains the smaller loss in each market.', 'proof of part (v)')
     counts = [x['resets_for_5_percent'] for x in roots['cutoff']]
     once(t, ', '.join(f'${c}$' for c in counts[:-1]) + f" and ${counts[-1]:,}$".replace(',', '{,}') + ' tagged resets', 'cutoff counts')
 
@@ -199,8 +223,9 @@ def check_supplement(t):
 
 def run(folder=PAPER, tails=('', '_anon')):
     for tail in tails:
-        check_main((folder / f'Paper1_JEDC_main{tail}.tex').read_text())
-        check_supplement((folder / f'Paper1_JEDC_online_supplement{tail}.tex').read_text())
+        supp = (folder / f'Paper1_JEDC_online_supplement{tail}.tex').read_text()
+        check_main((folder / f'Paper1_JEDC_main{tail}.tex').read_text(), supp)
+        check_supplement(supp)
         check_appendix((folder / f'Paper1_Technical_Appendix{tail}.tex').read_text())
 
 

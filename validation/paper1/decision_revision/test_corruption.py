@@ -38,10 +38,11 @@ def swap(row, a, b):
 def cases(texts):
     main, supp, tech = texts
     for label, k, col, two in (('tab:fee', 2, 2, (2, 3)), ('tab:history', 1, 3, (2, 3)), ('tab:deferral', 1, 4, (1, 4))):
-        row = line_of(main, label, k)
-        yield f'{label}: digit changed', 0, row, change_digit(row, col)
-        yield f'{label}: row removed', 0, row + '\n', ''
-        yield f'{label}: columns swapped', 0, row, swap(row, *two)
+        idx = 0 if rf'\label{{{label}}}' in main else 1
+        row = line_of(texts[idx], label, k)
+        yield f'{label}: digit changed', idx, row, change_digit(row, col)
+        yield f'{label}: row removed', idx, row + '\n', ''
+        yield f'{label}: columns swapped', idx, row, swap(row, *two)
     for label, k, col, two in (('tab:denominators', 3, 5, (3, 4)), ('tab:deferraldetail', 4, 6, (7, 8))):
         row = line_of(tech, label, k)
         yield f'{label}: digit changed', 2, row, change_digit(row, col)
@@ -58,8 +59,11 @@ def cases(texts):
 def text_cases(texts):
     """Wrong statements put back or reversed in the text."""
     main, supp, tech = texts
-    i = main.index(r'(v)~If $b_0 \le 0 < b_1$')
-    yield 'withdrawn proof of part (v) restored', 0, main[i:main.index(r'\end{proof}', i)], '(v)~The smaller weighted density is then zero everywhere.\n'
+    idx_v = 0 if r'(v)~If $b_0 \le 0' in main else 1
+    doc_v = texts[idx_v]
+    i = doc_v.index(r'(v)~If $b_0 \le 0')
+    end_v = doc_v.index(r'\end{proof}', i) if r'\end{proof}' in doc_v[i:i+800] else doc_v.index('\n', i)
+    yield 'withdrawn proof of part (v) restored', idx_v, doc_v[i:end_v], '(v)~The smaller weighted density is then zero everywhere.\n'
     a = next(x for x in tech.splitlines() if 'more than the rule that reads only the ceiling' in x)
     yield 'sign of the excess loss reversed', 2, a, a.replace('the fitted rule costs $', 'the fitted rule costs $-', 1)
     yield 'sign of the excess loss reversed in words', 2, a, a.replace('more than the rule that reads', 'less than the rule that reads', 1)
