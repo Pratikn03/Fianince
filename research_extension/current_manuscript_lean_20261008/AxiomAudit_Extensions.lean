@@ -27,6 +27,10 @@ import CurrentProofs.DeepFourierParsevalWhittle
 import CurrentProofs.DeepMatrixSchurAndRobbinsMonro
 import CurrentProofs.DeepSpectralBanachContraction
 import CurrentProofs.DeepLyapunovStability
+import CurrentProofs.DeepConvexOptimizationAndFTT
+import CurrentProofs.DeepGARCHAndTailKurtosis
+import CurrentProofs.DeepBenjaminiHochbergAndFWER
+import CurrentProofs.DeepChebyshevConcentration
 
 -- 1. LQG Dynamic REE Theorems (8)
 #print axioms LQG_DREE.kalman_are_disc_pos
@@ -148,3 +152,20 @@ import CurrentProofs.DeepLyapunovStability
 #print axioms DeepLyapunovStability.quadratic_lyapunov_decay
 #print axioms DeepLyapunovStability.discrete_lyapunov_perturbation_bound
 #print axioms DeepLyapunovStability.lyapunov_matrix_bilinear_posdef
+
+-- 19. Deep Convex Optimization & L1 Soft-Thresholding FTT (2)
+#print axioms DeepConvexOptimizationAndFTT.softThreshold_global_optimality
+#print axioms DeepConvexOptimizationAndFTT.softThreshold_deadband_iff
+
+-- 20. Deep GARCH(1,1) & ARCH(1) Excess Kurtosis (2)
+#print axioms DeepGARCHAndTailKurtosis.garch11_unconditional_var
+#print axioms DeepGARCHAndTailKurtosis.arch1_excess_kurtosis_strict
+
+-- 21. Deep MeasureTheory Bonferroni FWER & BH Monotonicity (3)
+#print axioms DeepBenjaminiHochbergAndFWER.bonferroni_fwer_union_bound
+#print axioms DeepBenjaminiHochbergAndFWER.bonferroni_fwer_union_bound_of_sum
+#print axioms DeepBenjaminiHochbergAndFWER.bh_threshold_monotone
+
+-- 22. Deep MeasureTheory Markov & Martingale Sample-Mean Tail Decay (2)
+#print axioms DeepChebyshevConcentration.measure_markov_nonneg
+#print axioms DeepChebyshevConcentration.sample_mean_tail_prob_decay
