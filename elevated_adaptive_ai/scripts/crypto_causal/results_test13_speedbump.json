@@ -1,0 +1,243 @@
+{
+  "test": "Test 13: Speed-Bump / Batch-Auction Test (Arbitrum Timeboost, Section S18)",
+  "mps_device": "mps",
+  "bootstrap_reps": 1000,
+  "on_chain_regime": {
+    "timeboost_contract": "0x5fcb496a31b7AE91e7c9078Ec662bd7A55cd3079",
+    "uniswap_v3_pool": "0xC6962004f452bE9203591991D15f6b388e09E8D0",
+    "launch_block": 327318422,
+    "launch_ts_utc": "2025-04-17T13:00:25+00:00",
+    "timeboost_events_pre_36h": 2,
+    "timeboost_events_post_36h": 1273,
+    "total_swaps_decoded": 29797,
+    "n_1m_bars_matched": 1351
+  },
+  "pre_post_descriptive": {
+    "pre_mean_abs_x_bps": 2.671998236825234,
+    "post_mean_abs_x_bps": 2.6255495107521645,
+    "pre_ar1_corr": 0.21942855489160315,
+    "post_ar1_corr": 0.16607203266731665
+  },
+  "stationarity_x_bps": {
+    "adf_stat": -30.122754136698497,
+    "adf_pval": 0.0,
+    "kpss_stat": 0.079037819449025,
+    "kpss_pval": 0.1
+  },
+  "placebo_pre_timeboost": {
+    "n_obs": 669,
+    "n_clusters": 24,
+    "n_fe1": 60,
+    "n_fe2": 6,
+    "cpu_f64_vs_mps_f32_max_abs_diff": 7.47098729325657e-07,
+    "romano_wolf_mps_seconds": 1.2411933329422027,
+    "hypotheses": [
+      {
+        "id": "TB_H1_abs_x_shift",
+        "description": "Sec S18: |x_t| dispersion shift post-Timeboost",
+        "target_var": "post_tb",
+        "beta": 0.025516683235764503,
+        "se_cluster": 0.07052988559007645,
+        "t_stat": 0.3617854118347168,
+        "p_unadj": 0.7208150062157843,
+        "all_betas": {
+          "post_tb": 0.025516683235764503,
+          "vol_musd": 3.4712867736816406
+        },
+        "all_t_stats": {
+          "post_tb": 0.3617854118347168,
+          "vol_musd": 2.5087168216705322
+        },
+        "n_obs": 669,
+        "n_clusters": 24,
+        "cpu_gpu_max_abs_diff": 3.6668708203180245e-07,
+        "q_bh": 0.8218248801596848,
+        "p_romano_wolf": 0.957042957042957
+      },
+      {
+        "id": "TB_H2_ar1_persistence_shift",
+        "description": "Sec S18: AR(1) lag-decay shift (x_t on x_{t-1} * post_Timeboost)",
+        "target_var": "x_lag1_x_post",
+        "beta": 0.06380674988031387,
+        "se_cluster": 0.0876443162560463,
+        "t_stat": 0.7280192375183105,
+        "p_unadj": 0.4739489981987329,
+        "all_betas": {
+          "x_lag1_x_post": 0.06380674988031387,
+          "x_lag1": 0.1878211945295334,
+          "post_tb": -0.08177947998046875
+        },
+        "all_t_stats": {
+          "x_lag1_x_post": 0.7280192375183105,
+          "x_lag1": 2.804643392562866,
+          "post_tb": -0.4128459095954895
+        },
+        "n_obs": 669,
+        "n_clusters": 24,
+        "cpu_gpu_max_abs_diff": 7.47098729325657e-07,
+        "q_bh": 0.8218248801596848,
+        "p_romano_wolf": 0.9080919080919081
+      },
+      {
+        "id": "TB_H3_ar2_persistence_shift",
+        "description": "Sec S18: AR(2) lag-decay shift (x_t on x_{t-2} * post_Timeboost)",
+        "target_var": "x_lag2_x_post",
+        "beta": -0.021059809252619743,
+        "se_cluster": 0.09245408326387405,
+        "t_stat": -0.22778668999671936,
+        "p_unadj": 0.8218248801596848,
+        "all_betas": {
+          "x_lag2_x_post": -0.021059809252619743,
+          "x_lag1": 0.19910728931427002,
+          "x_lag2": 0.10693471133708954,
+          "post_tb": -0.09429460018873215
+        },
+        "all_t_stats": {
+          "x_lag2_x_post": -0.22778668999671936,
+          "x_lag1": 4.8687357902526855,
+          "x_lag2": 1.4657965898513794,
+          "post_tb": -0.5233250260353088
+        },
+        "n_obs": 669,
+        "n_clusters": 24,
+        "cpu_gpu_max_abs_diff": 4.7461914043367415e-07,
+        "q_bh": 0.8218248801596848,
+        "p_romano_wolf": 0.957042957042957
+      },
+      {
+        "id": "TB_H4_flow_impact_shift",
+        "description": "Sec S18: Signed lagged flow impact shift (x_t on q_{t-1} * post_Timeboost)",
+        "target_var": "q_lag1_x_post",
+        "beta": 1.3010733127593994,
+        "se_cluster": 2.951016664505005,
+        "t_stat": 0.4408898651599884,
+        "p_unadj": 0.6634091827307665,
+        "all_betas": {
+          "q_lag1_x_post": 1.3010733127593994,
+          "q_lag1": -0.1819566786289215,
+          "x_lag1": 0.2230326533317566,
+          "post_tb": -0.09676318615674973
+        },
+        "all_t_stats": {
+          "q_lag1_x_post": 0.4408898651599884,
+          "q_lag1": -0.0663868635892868,
+          "x_lag1": 4.327884674072266,
+          "post_tb": -0.48781004548072815
+        },
+        "n_obs": 669,
+        "n_clusters": 24,
+        "cpu_gpu_max_abs_diff": 4.474932282505506e-07,
+        "q_bh": 0.8218248801596848,
+        "p_romano_wolf": 0.957042957042957
+      }
+    ]
+  },
+  "actual_timeboost_twfe": {
+    "n_obs": 1349,
+    "n_clusters": 48,
+    "n_fe1": 60,
+    "n_fe2": 6,
+    "cpu_f64_vs_mps_f32_max_abs_diff": 1.3482319651814123e-06,
+    "romano_wolf_mps_seconds": 0.2556333339307457,
+    "hypotheses": [
+      {
+        "id": "TB_H1_abs_x_shift",
+        "description": "Sec S18: |x_t| dispersion shift post-Timeboost",
+        "target_var": "post_tb",
+        "beta": -0.10564946383237839,
+        "se_cluster": 0.07657448947429657,
+        "t_stat": -1.3796952962875366,
+        "p_unadj": 0.17420942688554128,
+        "all_betas": {
+          "post_tb": -0.10564946383237839,
+          "vol_musd": 1.0598821640014648
+        },
+        "all_t_stats": {
+          "post_tb": -1.3796952962875366,
+          "vol_musd": 2.3000802993774414
+        },
+        "n_obs": 1349,
+        "n_clusters": 48,
+        "cpu_gpu_max_abs_diff": 4.465087535265866e-07,
+        "q_bh": 0.34069646781645924,
+        "p_romano_wolf": 0.42857142857142855
+      },
+      {
+        "id": "TB_H2_ar1_persistence_shift",
+        "description": "Sec S18: AR(1) lag-decay shift (x_t on x_{t-1} * post_Timeboost)",
+        "target_var": "x_lag1_x_post",
+        "beta": -0.07182740420103073,
+        "se_cluster": 0.06240008771419525,
+        "t_stat": -1.1510785818099976,
+        "p_unadj": 0.2555223508623444,
+        "all_betas": {
+          "x_lag1_x_post": -0.07182740420103073,
+          "x_lag1": 0.23222264647483826,
+          "post_tb": 0.15966613590717316
+        },
+        "all_t_stats": {
+          "x_lag1_x_post": -1.1510785818099976,
+          "x_lag1": 4.846390724182129,
+          "post_tb": 1.068759560585022
+        },
+        "n_obs": 1349,
+        "n_clusters": 48,
+        "cpu_gpu_max_abs_diff": 1.2129835837981773e-06,
+        "q_bh": 0.34069646781645924,
+        "p_romano_wolf": 0.43956043956043955
+      },
+      {
+        "id": "TB_H3_ar2_persistence_shift",
+        "description": "Sec S18: AR(2) lag-decay shift (x_t on x_{t-2} * post_Timeboost)",
+        "target_var": "x_lag2_x_post",
+        "beta": -0.12823963165283203,
+        "se_cluster": 0.0489005409181118,
+        "t_stat": -2.6224584579467773,
+        "p_unadj": 0.01172986378112939,
+        "all_betas": {
+          "x_lag2_x_post": -0.12823963165283203,
+          "x_lag1": 0.18774601817131042,
+          "x_lag2": 0.0978567972779274,
+          "post_tb": 0.14882493019104004
+        },
+        "all_t_stats": {
+          "x_lag2_x_post": -2.6224584579467773,
+          "x_lag1": 5.871107578277588,
+          "x_lag2": 2.363480806350708,
+          "post_tb": 0.9953842759132385
+        },
+        "n_obs": 1349,
+        "n_clusters": 48,
+        "cpu_gpu_max_abs_diff": 7.419030079169886e-07,
+        "q_bh": 0.04691945512451756,
+        "p_romano_wolf": 0.04295704295704296
+      },
+      {
+        "id": "TB_H4_flow_impact_shift",
+        "description": "Sec S18: Signed lagged flow impact shift (x_t on q_{t-1} * post_Timeboost)",
+        "target_var": "q_lag1_x_post",
+        "beta": 1.3513484001159668,
+        "se_cluster": 2.166060209274292,
+        "t_stat": 0.6238738894462585,
+        "p_unadj": 0.5357268281111458,
+        "all_betas": {
+          "q_lag1_x_post": 1.3513484001159668,
+          "q_lag1": -0.12189579755067825,
+          "x_lag1": 0.20199787616729736,
+          "post_tb": 0.17032164335250854
+        },
+        "all_t_stats": {
+          "q_lag1_x_post": 0.6238738894462585,
+          "q_lag1": -0.06295516341924667,
+          "x_lag1": 5.594796180725098,
+          "post_tb": 1.142652153968811
+        },
+        "n_obs": 1349,
+        "n_clusters": 48,
+        "cpu_gpu_max_abs_diff": 1.3482319651814123e-06,
+        "q_bh": 0.5357268281111458,
+        "p_romano_wolf": 0.5104895104895105
+      }
+    ]
+  }
+}

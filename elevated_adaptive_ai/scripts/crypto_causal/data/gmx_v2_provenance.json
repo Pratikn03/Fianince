@@ -1,0 +1,84 @@
+{
+  "venue": "GMX v2 (Arbitrum One)",
+  "source_archive": "exploratory_dex_shock/data",
+  "subgraph_source": "https://gmx.squids.live/gmx-synthetics-arbitrum:prod/api/graphql",
+  "shock_event": {
+    "description": "DataStore POSITION_IMPACT_* parameter update on Arbitrum One",
+    "utc": "2024-06-07T13:12:14+00:00",
+    "unix_ts": 1717765934,
+    "block": 219359444,
+    "tx": "0xf443787a3c2b4c2f7d85d701e94dc0b5e7fba934924dfe70f93eed524f606bf2",
+    "treated_markets": [
+      "BTC",
+      "BTC_PLUS",
+      "ETH",
+      "ETH_PLUS",
+      "LINK",
+      "SOL"
+    ],
+    "control_markets": [
+      "AAVE",
+      "ARB",
+      "ATOM",
+      "AVAX",
+      "BNB",
+      "DOGE",
+      "LTC",
+      "NEAR",
+      "OP",
+      "UNI",
+      "XRP"
+    ],
+    "excluded_markets": {
+      "GMX": "Listed mid-sample on 2024-05-29; excluded from 17-market panel."
+    },
+    "other_impact_events_note": "DOGE had a later POSITION_IMPACT_FACTOR update on 2024-06-11T12:51:32Z (block 220733402); OP had an earlier update on 2024-05-20T20:02:28Z (block 213300015). MIN_COLLATERAL_FACTOR was also updated on 2024-05-29T14:10:40Z (BTC/ETH) and 2024-06-07T13:12:14Z (10 markets)."
+  },
+  "price_and_spread_definition": {
+    "exec_price": "Contract executionPrice from GMX v2 positionChanges (includes contract-computed price impact).",
+    "oracle_or_ref_price": "Mid-price 0.5*(indexTokenPriceMin + indexTokenPriceMax) from GMX v2 OrderExecuted tradeActions (pure oracle reference).",
+    "x_bps": "(ln(exec_price) - ln(oracle_or_ref_price)) * 1e4",
+    "size_usd": "sizeDeltaUsd / 1e30 (actual trade notional in USD)."
+  },
+  "counts": {
+    "raw_records": 130072,
+    "dropped_invalid_price": 3,
+    "filtered_router_contracts": 0,
+    "retained_trades": 130069,
+    "n_markets": 17,
+    "n_treated_markets": 6,
+    "n_control_markets": 11,
+    "unique_wallets": 12366,
+    "date_range_utc": [
+      "2024-05-10T00:00:04Z",
+      "2024-06-24T23:59:51Z"
+    ],
+    "minute_grid_range_utc": [
+      "2024-05-10T00:00:00Z",
+      "2024-06-24T23:59:00Z"
+    ]
+  },
+  "x_bps_trade_level": {
+    "n_obs": 130069,
+    "mean": 4.117633164341431,
+    "sd": 13.727733105490657,
+    "p10": -6.7637978183086025,
+    "median": 2.3061340852592593,
+    "p90": 18.575806312803422
+  },
+  "x_bps_1m_panel_active": {
+    "n_active_market_minutes": 92327,
+    "n_total_market_minutes": 1126080,
+    "mean": 4.975726464120017,
+    "sd": 13.563617423083267,
+    "p10": -5.951878452542797,
+    "median": 2.689228092250352,
+    "p90": 19.806796987694497
+  },
+  "outputs": {
+    "trades_csv_gz": "elevated_adaptive_ai/scripts/crypto_causal/data/gmx_v2_trades.csv.gz",
+    "panel_1m_csv_gz": "elevated_adaptive_ai/scripts/crypto_causal/data/gmx_v2_1m_panel.csv.gz",
+    "note_on_format": "Saved as .csv.gz because pyarrow/fastparquet are not installed in .venv."
+  },
+  "parameter_events_source_note": "GMX v2 parameter changes on Arbitrum One, 10 May to 25 June 2024. events: SetUint logs of the EventEmitter, read from https://arb1.arbitrum.io/rpc; state: DataStore.getUint at the listed blocks, read from https://arbitrum.gateway.tenderly.co. Read 12 December 2026."
+}

@@ -1,0 +1,12 @@
+# Release gates
+- [ ] Freeze source commit and actual current PDF hashes; distinguish 117-page historical upload from current working paper.
+- [ ] Every original result, including 7.8 and extended proofs, mapped; corrections explicitly documented.
+- [ ] 7.4(ii)/(iii) common-class and estimator audit resolved or claim narrowed with author approval.
+- [ ] Formal/conventional scopes exact; clean pinned Lean and CI receipts; no extra axioms/placeholders.
+- [ ] Existing experiments reused; all failures and locked outcomes preserved; no unsupported causal claims.
+- [ ] Full proofs accessible to referees in submission package; no reliance on inaccessible external archive.
+- [ ] Independently authored human mathematical review and external replication status reported truthfully.
+- [ ] Author list, CRediT, corresponding author, metadata, AI disclosure and consent reconciled.
+- [ ] Actual current JEDC official instructions verified; no assumed page/abstract limits.
+- [ ] Rebuild named/blind copies; check links, figures, citations, numbers, and provenance.
+- [ ] Coauthor approval before push, SSRN deposit, journal submission or authorship changes.

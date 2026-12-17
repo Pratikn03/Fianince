@@ -1,0 +1,349 @@
+{
+  "test": "Test 10: Dealer Liquidity-Fold vs Under-Reaction (Prop 3.6 vs Thm 6.9)",
+  "mps_device": "mps",
+  "bootstrap_reps": 1000,
+  "fred_sources": {
+    "VIXCLS": {
+      "rows": 9339,
+      "start": "1990-01-02",
+      "end": "2026-12-15"
+    },
+    "SOFR": {
+      "rows": 2173,
+      "start": "2018-04-03",
+      "end": "2026-12-15"
+    },
+    "EFFR": {
+      "rows": 6641,
+      "start": "2000-07-03",
+      "end": "2026-12-15"
+    }
+  },
+  "thresholds": {
+    "proshares_vix_p90": 26.7,
+    "proshares_effr_p90": 4.58,
+    "proshares_sofr_p90": 5.31,
+    "gmx_vix_p80": 13.11,
+    "gmx_sofr_median": 5.31
+  },
+  "stationarity": {
+    "proshares_x_bps": {
+      "adf_stat": -30.290350896352244,
+      "adf_pval": 0.0,
+      "kpss_stat": 0.34303823059183675,
+      "kpss_pval": 0.1
+    },
+    "gmx_x_bps": {
+      "adf_stat": -24.21259461902999,
+      "adf_pval": 0.0,
+      "kpss_stat": 0.25550229145858316,
+      "kpss_pval": 0.1
+    }
+  },
+  "proshares_full_2010_2026": {
+    "n_obs": 16920,
+    "n_clusters": 4230,
+    "n_fe1": 4,
+    "n_fe2": 17,
+    "cpu_f64_vs_mps_f32_max_abs_diff": 9.066939455681933e-06,
+    "romano_wolf_mps_seconds": 1.6005654580658302,
+    "hypotheses": [
+      {
+        "id": "PRO_H1_abs_x_high_vix",
+        "description": "Prop 3.6 Fold: |x_t| on High-VIX (top decile), controlling for |r_und|",
+        "target_var": "high_vix",
+        "beta": 2.853729009628296,
+        "se_cluster": 0.5376496911048889,
+        "t_stat": 5.3077850341796875,
+        "p_unadj": 1.1665312146985617e-07,
+        "all_betas": {
+          "high_vix": 2.853729009628296,
+          "abs_r_und_pct": 2.7700257301330566
+        },
+        "all_t_stats": {
+          "high_vix": 5.3077850341796875,
+          "abs_r_und_pct": 7.897172927856445
+        },
+        "n_obs": 16920,
+        "n_clusters": 4230,
+        "cpu_gpu_max_abs_diff": 6.710200430859459e-07,
+        "q_bh": 4.5811119900551156e-07,
+        "p_romano_wolf": 0.000999000999000999
+      },
+      {
+        "id": "PRO_H2_abs_x_high_effr",
+        "description": "Prop 3.6 Funding Fold: |x_t| on High-EFFR (top decile), controlling for |r_und|",
+        "target_var": "high_effr",
+        "beta": -0.567899227142334,
+        "se_cluster": 0.5031057000160217,
+        "t_stat": -1.1287871599197388,
+        "p_unadj": 0.25905165816340947,
+        "all_betas": {
+          "high_effr": -0.567899227142334,
+          "abs_r_und_pct": 3.0302181243896484
+        },
+        "all_t_stats": {
+          "high_effr": -1.1287871599197388,
+          "abs_r_und_pct": 8.644102096557617
+        },
+        "n_obs": 16920,
+        "n_clusters": 4230,
+        "cpu_gpu_max_abs_diff": 1.0954081552938533e-06,
+        "q_bh": 0.25905165816340947,
+        "p_romano_wolf": 0.2627372627372627
+      },
+      {
+        "id": "PRO_H3_rebal_reversal_high_vix",
+        "description": "Prop 3.6(iii) vs Thm 6.9(ii): x_{t+1} on z_rebal * High-VIX interaction",
+        "target_var": "z_x_high_vix",
+        "beta": -0.10544060915708542,
+        "se_cluster": 0.051288802176713943,
+        "t_stat": -2.055821180343628,
+        "p_unadj": 0.03986101080729227,
+        "all_betas": {
+          "z_x_high_vix": -0.10544060915708542,
+          "z_rebal": -0.008030593395233154,
+          "x_bps": 0.03801268711686134,
+          "x_x_high_vix": -0.31562280654907227,
+          "high_vix": 0.2807014286518097
+        },
+        "all_t_stats": {
+          "z_x_high_vix": -2.055821180343628,
+          "z_rebal": -0.8774079084396362,
+          "x_bps": 2.6677887439727783,
+          "x_x_high_vix": -5.155094146728516,
+          "high_vix": 0.9011942744255066
+        },
+        "n_obs": 16920,
+        "n_clusters": 4230,
+        "cpu_gpu_max_abs_diff": 9.066939455681933e-06,
+        "q_bh": 0.05314801440972303,
+        "p_romano_wolf": 0.09090909090909091
+      },
+      {
+        "id": "PRO_H4_ar1_shift_high_vix",
+        "description": "Schur Runaway vs Fold: x_{t+1} on x_t * High-VIX interaction",
+        "target_var": "x_x_high_vix",
+        "beta": -0.32639890909194946,
+        "se_cluster": 0.06298011541366577,
+        "t_stat": -5.182570934295654,
+        "p_unadj": 2.2905559950275578e-07,
+        "all_betas": {
+          "x_x_high_vix": -0.32639890909194946,
+          "x_bps": 0.04082072898745537,
+          "high_vix": 0.40383684635162354,
+          "z_rebal": -0.04903296381235123
+        },
+        "all_t_stats": {
+          "x_x_high_vix": -5.182570934295654,
+          "x_bps": 2.8408126831054688,
+          "high_vix": 1.4268298149108887,
+          "z_rebal": -2.3336780071258545
+        },
+        "n_obs": 16920,
+        "n_clusters": 4230,
+        "cpu_gpu_max_abs_diff": 2.250604441256243e-06,
+        "q_bh": 4.5811119900551156e-07,
+        "p_romano_wolf": 0.000999000999000999
+      }
+    ]
+  },
+  "proshares_sofr_2018_2026": {
+    "n_obs": 8688,
+    "n_clusters": 2172,
+    "n_fe1": 4,
+    "n_fe2": 9,
+    "cpu_f64_vs_mps_f32_max_abs_diff": 1.8088141677807812e-06,
+    "romano_wolf_mps_seconds": 0.4606719999574125,
+    "hypotheses": [
+      {
+        "id": "SOFR_H1_abs_x_high_sofr",
+        "description": "Prop 3.6 Funding Fold (2018-2026): |x_t| on High-SOFR (top decile)",
+        "target_var": "high_sofr",
+        "beta": -0.045950889587402344,
+        "se_cluster": 0.37860310077667236,
+        "t_stat": -0.12136955559253693,
+        "p_unadj": 0.903409561696971,
+        "all_betas": {
+          "high_sofr": -0.045950889587402344,
+          "abs_r_und_pct": 3.4586985111236572
+        },
+        "all_t_stats": {
+          "high_sofr": -0.12136955559253693,
+          "abs_r_und_pct": 7.161580562591553
+        },
+        "n_obs": 8688,
+        "n_clusters": 2172,
+        "cpu_gpu_max_abs_diff": 8.290245146896913e-07,
+        "q_bh": 0.903409561696971,
+        "p_romano_wolf": 0.8891108891108891
+      },
+      {
+        "id": "SOFR_H2_abs_x_high_vix",
+        "description": "Prop 3.6 Vol Fold (2018-2026): |x_t| on High-VIX (top decile)",
+        "target_var": "high_vix",
+        "beta": 3.322432518005371,
+        "se_cluster": 0.8084811568260193,
+        "t_stat": 4.109474182128906,
+        "p_unadj": 4.1129032235896067e-05,
+        "all_betas": {
+          "high_vix": 3.322432518005371,
+          "abs_r_und_pct": 3.1822071075439453
+        },
+        "all_t_stats": {
+          "high_vix": 4.109474182128906,
+          "abs_r_und_pct": 6.769777297973633
+        },
+        "n_obs": 8688,
+        "n_clusters": 2172,
+        "cpu_gpu_max_abs_diff": 1.8088141677807812e-06,
+        "q_bh": 0.0001233870967076882,
+        "p_romano_wolf": 0.000999000999000999
+      },
+      {
+        "id": "SOFR_H3_rebal_reversal_high_sofr",
+        "description": "Prop 3.6(iii) vs Thm 6.9(ii): x_{t+1} on z_rebal * High-SOFR",
+        "target_var": "z_x_high_sofr",
+        "beta": 0.09218009561300278,
+        "se_cluster": 0.041699640452861786,
+        "t_stat": 2.2105729579925537,
+        "p_unadj": 0.02716934163676228,
+        "all_betas": {
+          "z_x_high_sofr": 0.09218009561300278,
+          "z_rebal": -0.08548596501350403,
+          "x_bps": -0.15235939621925354,
+          "x_x_high_sofr": 0.16436946392059326,
+          "high_sofr": -0.33537498116493225
+        },
+        "all_t_stats": {
+          "z_x_high_sofr": 2.2105729579925537,
+          "z_rebal": -2.8397860527038574,
+          "x_bps": -3.3034870624542236,
+          "x_x_high_sofr": 2.4977803230285645,
+          "high_sofr": -1.7848949432373047
+        },
+        "n_obs": 8688,
+        "n_clusters": 2172,
+        "cpu_gpu_max_abs_diff": 8.352231790631492e-07,
+        "q_bh": 0.04075401245514342,
+        "p_romano_wolf": 0.03996003996003996
+      }
+    ]
+  },
+  "gmx_daily_2024": {
+    "n_obs": 652,
+    "n_clusters": 46,
+    "n_fe1": 17,
+    "n_fe2": 8,
+    "cpu_f64_vs_mps_f32_max_abs_diff": 6.80542967090858e-07,
+    "romano_wolf_mps_seconds": 0.2760462500154972,
+    "hypotheses": [
+      {
+        "id": "GMX_DAILY_abs_x_vix",
+        "description": "GMX v2 Daily: mean |x_bps| on VIXCLS (market + week FE, date-clustered)",
+        "target_var": "VIXCLS",
+        "beta": -1.9548450708389282,
+        "se_cluster": 0.6636167764663696,
+        "t_stat": -2.9457437992095947,
+        "p_unadj": 0.00508639915503293,
+        "all_betas": {
+          "VIXCLS": -1.9548450708389282,
+          "total_vol_musd": 0.032149333506822586
+        },
+        "all_t_stats": {
+          "VIXCLS": -2.9457437992095947,
+          "total_vol_musd": 2.2402029037475586
+        },
+        "n_obs": 652,
+        "n_clusters": 46,
+        "cpu_gpu_max_abs_diff": 6.80542967090858e-07,
+        "q_bh": 0.01017279831006586,
+        "p_romano_wolf": 0.006993006993006993
+      },
+      {
+        "id": "GMX_DAILY_vol_vix",
+        "description": "GMX v2 Daily: volume ($M) on VIXCLS (market + week FE, date-clustered)",
+        "target_var": "VIXCLS",
+        "beta": 0.5392654538154602,
+        "se_cluster": 0.7940624952316284,
+        "t_stat": 0.6791222095489502,
+        "p_unadj": 0.5005386995219875,
+        "all_betas": {
+          "VIXCLS": 0.5392654538154602,
+          "mean_abs_x_bps": 0.07604000717401505
+        },
+        "all_t_stats": {
+          "VIXCLS": 0.6791222095489502,
+          "mean_abs_x_bps": 2.341226816177368
+        },
+        "n_obs": 652,
+        "n_clusters": 46,
+        "cpu_gpu_max_abs_diff": 1.2642379154659267e-07,
+        "q_bh": 0.5005386995219875,
+        "p_romano_wolf": 0.4905094905094905
+      }
+    ]
+  },
+  "gmx_1m_2024": {
+    "n_obs": 31965,
+    "n_clusters": 46,
+    "n_fe1": 652,
+    "n_fe2": 1440,
+    "cpu_f64_vs_mps_f32_max_abs_diff": 1.0635821199755924e-05,
+    "romano_wolf_mps_seconds": 0.4076120420359075,
+    "hypotheses": [
+      {
+        "id": "GMX_1M_flow_reversal_high_vix",
+        "description": "GMX v2 1m: x_t on flow_{t-1} * High-VIX (market x day + minute_of_day FE)",
+        "target_var": "flow_x_high_vix",
+        "beta": -0.06132585555315018,
+        "se_cluster": 0.0921972393989563,
+        "t_stat": -0.6651593446731567,
+        "p_unadj": 0.5093434870701158,
+        "all_betas": {
+          "flow_x_high_vix": -0.06132585555315018,
+          "flow_lag1_musd": 0.4315239191055298,
+          "x_lag1": 0.6597008109092712,
+          "x_x_high_vix": 0.07579262554645538
+        },
+        "all_t_stats": {
+          "flow_x_high_vix": -0.6651593446731567,
+          "flow_lag1_musd": 6.231503486633301,
+          "x_lag1": 23.44339370727539,
+          "x_x_high_vix": 2.2227354049682617
+        },
+        "n_obs": 31965,
+        "n_clusters": 46,
+        "cpu_gpu_max_abs_diff": 7.297961101215833e-06,
+        "q_bh": 0.5093434870701158,
+        "p_romano_wolf": 0.5314685314685315
+      },
+      {
+        "id": "GMX_1M_ar1_high_vix",
+        "description": "GMX v2 1m: x_t on x_{t-1} * High-VIX (market x day + minute_of_day FE)",
+        "target_var": "x_x_high_vix",
+        "beta": 0.07579264044761658,
+        "se_cluster": 0.03409880772233009,
+        "t_stat": 2.22273588180542,
+        "p_unadj": 0.03130151380093588,
+        "all_betas": {
+          "x_x_high_vix": 0.07579264044761658,
+          "x_lag1": 0.6597008109092712,
+          "flow_lag1_musd": 0.4315238296985626,
+          "flow_x_high_vix": -0.061325762420892715
+        },
+        "all_t_stats": {
+          "x_x_high_vix": 2.22273588180542,
+          "x_lag1": 23.44339370727539,
+          "flow_lag1_musd": 6.231503009796143,
+          "flow_x_high_vix": -0.6651582717895508
+        },
+        "n_obs": 31965,
+        "n_clusters": 46,
+        "cpu_gpu_max_abs_diff": 1.0635821199755924e-05,
+        "q_bh": 0.06260302760187177,
+        "p_romano_wolf": 0.053946053946053944
+      }
+    ]
+  }
+}
