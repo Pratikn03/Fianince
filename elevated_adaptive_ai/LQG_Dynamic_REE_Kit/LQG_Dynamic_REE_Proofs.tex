@@ -1,0 +1,134 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,xcolor}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+
+\title{\textbf{Complete Proofs for the LQG Dynamic Rational-Expectations Equilibrium Extension}\\[4pt]
+\large Rational Kalman Filtering, Adverse Selection, VaR-Constrained Carry, and Multi-Horizon Adaptive Feedback}
+\author{Companion Theoretical \& Lean 4 Proof Kit (Zero-\texttt{sorry} Ready)}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This companion note provides complete, self-contained mathematical proofs, exact SymPy verification scripts (\nolinkurl{verify_lqg_dree_sympy.py}), and a ready-to-compile Lean~4.34.1 theorem module (\nolinkurl{LQG_Dynamic_REE_Theorems.lean}) for the tractable Linear-Quadratic-Gaussian Dynamic Rational-Expectations Equilibrium (LQG-DREE) extension of \emph{What Public Prices Certify}. Four exact results are proved: (i) rational Bayesian Kalman filtering yields a unique positive steady-state variance and strict martingale orthogonality ($\Cov(v_t^D, e_t) = 0$), isolating persistent informed order flow---rather than ad-hoc fixed-prior miscalibration $\rho_D < \rho_F$---as the rational source of positive zero-feedback return-EMA covariance; (ii) adding a Value-at-Risk shadow multiplier $\lambda_{\mathrm{VaR}}$ strictly contracts the CARA liquidity-fold capacity $S_{\mathrm{fold}}$ while Kyle adverse selection strictly attenuates public-price Fisher/KL information; (iii) for multi-horizon ($K=2$) return-EMA learners, merged-measure invariance ($Q_2(1) > 0 \iff B_M < 1$) and universal Nyquist stability ($Q_2(-1) < 0$ on $B_M \in [0,1)$) hold identically; and (iv) the public-price $(\Delta\eta)^{-(4K-2)}$ identification barrier is strictly conservative under LQG-DREE with adverse selection.
+\end{abstract}
+
+\section{Model Primitive and Rational Bayesian Filtering}
+
+Let fundamental increments follow a stationary Gaussian AR(1) process
+\begin{equation}\label{eq:ar1_f}
+  \Delta F_t = \rho_F \Delta F_{t-1} + \zeta_t, \qquad \rho_F \in [0,1), \quad \zeta_t \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0,\sigma_\zeta^2).
+\end{equation}
+Rational Bayesian dealers do not observe $\Delta F_t$ directly. Instead, they observe a noisy public news signal $y_t^F = \Delta F_t + \eta_t$ ($\eta_t \sim \mathcal{N}(0,\sigma_\eta^2)$) together with aggregate order flow $Q_t$ conveying informed precision $\tau_{\mathrm{flow}} \ge 0$, yielding effective observation noise variance $\sigma_{\mathrm{eff}}^2 := (\sigma_\eta^{-2} + \tau_{\mathrm{flow}})^{-1} > 0$. Let $\hat{F}_{t|t} := \E[\Delta F_t \mid \mathcal{F}_t^D]$, $e_t := \Delta F_t - \hat{F}_{t|t}$, and $\Sigma_- := \Var(\Delta F_t \mid \mathcal{F}_{t-1}^D)$.
+
+\begin{theorem}[Rational Bayesian Kalman Filter and Martingale Orthogonality]\label{thm:kalman}
+For every $\rho_F \in [0,1)$ and $\sigma_\zeta, \sigma_{\mathrm{eff}} > 0$:
+\begin{enumerate}
+  \item The scalar algebraic Riccati equation (ARE)
+  \begin{equation}\label{eq:are}
+    \Sigma_- = \rho_F^2 \frac{\Sigma_- \sigma_{\mathrm{eff}}^2}{\Sigma_- + \sigma_{\mathrm{eff}}^2} + \sigma_\zeta^2
+  \end{equation}
+  has a unique strictly positive root $\Sigma_- > 0$, with strictly positive quadratic discriminant
+  \[
+    \Delta_{\mathrm{ARE}} = \bigl((1-\rho_F^2)\sigma_{\mathrm{eff}}^2 - \sigma_\zeta^2\bigr)^2 + 4\sigma_\zeta^2\sigma_{\mathrm{eff}}^2 > 0,
+  \]
+  and steady-state rational Kalman gain $K^* := \Sigma_- / (\Sigma_- + \sigma_{\mathrm{eff}}^2) \in (0,1)$.
+  \item The posterior error $e_t = (1-K^*)\rho_F e_{t-1} + (1-K^*)\zeta_t - K^*\tilde{\eta}_t$ has stationary variance $\Sigma_{\mathrm{post}} = (1-K^*)\Sigma_-$ and persistence $\rho_{\mathrm{eff}} := (1-K^*)\rho_F \in [0, \rho_F)$.
+  \item The rational belief innovation $v_t^D := \hat{F}_{t|t} - \rho_F \hat{F}_{t-1|t-1} = K^*(\rho_F e_{t-1} + \zeta_t + \tilde{\eta}_t)$ satisfies exact martingale orthogonality:
+  \begin{equation}\label{eq:orth}
+    \Cov(v_t^D, e_t) = 0 \qquad \text{and} \qquad \Cov(v_t^D, v_{t+1}^D) = 0.
+  \end{equation}
+  \item Consequently, pure rational Kalman filtering of public news alone cannot generate positive return-EMA momentum ignition at $M = 0$. When rational informed traders instead split private persistent news into autocorrelated flow $z_t = \rho_z z_{t-1} + \varepsilon_{z,t}$ ($\rho_z \in (0,1)$, linear price impact $c_z > 0$), zero-feedback return-EMA covariance is
+  \begin{equation}\label{eq:ign_rat}
+    \Cov(\tilde{y}_t, \Delta p_{t+1})\Big|_{M=0}
+    = \frac{c_z^2 \sigma_{\varepsilon_z}^2 \rho_z}{(1-\rho_z^2)(1 - r\rho_z)}
+      - \frac{\bar{a}(1-\bar{a})\kappa^2\sigma_\xi^2}{(1+\bar{a})(1-\bar{a}r)},
+  \end{equation}
+  which turns strictly positive whenever informed-flow persistence dominates dealer inventory reversal.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Multiplying~\eqref{eq:are} by $\Sigma_- + \sigma_{\mathrm{eff}}^2 > 0$ yields $\Sigma_-^2 + b\Sigma_- + c = 0$ with $b = (1-\rho_F^2)\sigma_{\mathrm{eff}}^2 - \sigma_\zeta^2$ and $c = -\sigma_\zeta^2\sigma_{\mathrm{eff}}^2 < 0$. Because $c < 0$, $\Delta_{\mathrm{ARE}} = b^2 - 4c = b^2 + 4\sigma_\zeta^2\sigma_{\mathrm{eff}}^2 > 0$ (Lean: \texttt{kalman\_are\_disc\_pos}) and by Vieta's formulas the two real roots have opposite signs, giving a unique $\Sigma_- > 0$ and $K^* \in (0,1)$.
+
+(2) Substituting $\sigma_\zeta^2 = \Sigma_- - \rho_F^2\Sigma_-\sigma_{\mathrm{eff}}^2/(\Sigma_-+\sigma_{\mathrm{eff}}^2)$ from~\eqref{eq:are} into $(1-(1-K^*)^2\rho_F^2)\Sigma_{\mathrm{post}} - \bigl((1-K^*)^2\sigma_\zeta^2 + (K^*)^2\sigma_{\mathrm{eff}}^2\bigr)$ simplifies identically to zero (Lean: \texttt{kalman\_posterior\_variance\_id}).
+
+(3) Since $\Var(\rho_F e_{t-1} + \zeta_t) = \Sigma_-$ and $\tilde{\eta}_t$ is independent with variance $\sigma_{\mathrm{eff}}^2$,
+\[
+  \Cov(v_t^D, e_t) = K^*\bigl((1-K^*)\Sigma_- - K^*\sigma_{\mathrm{eff}}^2\bigr)
+  = K^*\left(\frac{\Sigma_-\sigma_{\mathrm{eff}}^2}{\Sigma_-+\sigma_{\mathrm{eff}}^2} - \frac{\Sigma_-\sigma_{\mathrm{eff}}^2}{\Sigma_-+\sigma_{\mathrm{eff}}^2}\right) = 0
+\]
+(Lean: \texttt{kalman\_martingale\_orthogonality}). Since $v_{t+1}^D = K^*(\rho_F e_t + \zeta_{t+1} + \tilde{\eta}_{t+1})$ and $(\zeta_{t+1},\tilde{\eta}_{t+1}) \perp \mathcal{F}_t^D$, $\Cov(v_t^D, v_{t+1}^D) = K^*\rho_F \Cov(v_t^D, e_t) = 0$.
+
+(4) Under $\Delta p_t = c_z z_t + (\bar{a}-1)\kappa I_{t-1} + \kappa\xi_t$ with $z_t \perp \xi_s$, the return-EMA $\tilde{y}_t = \sum_{j \ge 0} r^j \Delta p_{t-j}$ decomposes additively into orthogonal informed-flow and inventory components. Using $\Var(z_t) = \sigma_{\varepsilon_z}^2/(1-\rho_z^2)$ and $\Cov(z_{t-j}, z_{t+1}) = \rho_z^{j+1}\Var(z_t)$ yields $\sum_{j \ge 0} r^j c_z^2 \rho_z^{j+1}\Var(z_t) = c_z^2\sigma_{\varepsilon_z}^2\rho_z / \bigl((1-\rho_z^2)(1-r\rho_z)\bigr)$; subtracting the baseline CARA inventory-reversal covariance $-\bar{a}(1-\bar{a})\kappa^2\sigma_\xi^2/((1+\bar{a})(1-\bar{a}r))$ gives~\eqref{eq:ign_rat}.
+\end{proof}
+
+\section{VaR-Constrained Liquidity Fold and Adverse-Selection Conservatism}
+
+Suppose CARA dealers face risk aversion $A > 0$, a Value-at-Risk margin shadow price $\lambda_{\mathrm{VaR}} \ge 0$ (yielding effective risk aversion $A_{\mathrm{eff}} := A + 2\lambda_{\mathrm{VaR}}$), inventory carry $\bar{a} \in [0,1)$, and independent informed-flow variance $\sigma_I^2 \ge 0$ priced with adverse-selection impact $\lambda_{\mathrm{AS}} > 0$.
+
+\begin{theorem}[VaR Fold Contraction and Adverse-Selection Barrier Conservatism]\label{thm:var_as}
+\begin{enumerate}
+  \item In the generalized CARA--VaR pricing quadratic
+  \[
+    \bigl(A_{\mathrm{eff}}\sigma_\xi^2 + (1-\bar{a})S_M\bigr)\kappa^2 - (1-\bar{a})\kappa + \frac{A_{\mathrm{eff}}\sigma_F^2}{(1-\rho_F)^2} = 0,
+  \]
+  the liquidity-fold discriminant vanishes at the exact critical feedback budget
+  \begin{equation}\label{eq:sfold}
+    S_{\mathrm{fold}}(\lambda_{\mathrm{VaR}}) = \frac{(1-\bar{a})(1-\rho_F)^2}{4 A_{\mathrm{eff}}\sigma_F^2} - \frac{A_{\mathrm{eff}}\sigma_\xi^2}{1-\bar{a}}.
+  \end{equation}
+  \item Tightening the VaR margin constraint ($\lambda_{\mathrm{VaR},2} > \lambda_{\mathrm{VaR},1} \ge 0$) strictly shrinks liquidity-fold capacity: $S_{\mathrm{fold}}(\lambda_{\mathrm{VaR},2}) < S_{\mathrm{fold}}(\lambda_{\mathrm{VaR},1})$, with exact derivative
+  \[
+    \frac{\partial S_{\mathrm{fold}}}{\partial \lambda_{\mathrm{VaR}}} = -2\left(\frac{(1-\bar{a})(1-\rho_F)^2}{4 A_{\mathrm{eff}}^2 \sigma_F^2} + \frac{\sigma_\xi^2}{1-\bar{a}}\right) < 0.
+  \]
+  \item Independent adverse-selection flow with variance $\sigma_I^2 > 0$ raises total pricing-error innovation variance from $\sigma_e^2$ to $\sigma_e^2 + \lambda_{\mathrm{AS}}^2\sigma_I^2$, multiplying per-observation Gaussian Fisher/KL information by $\sigma_e^2 / (\sigma_e^2 + \lambda_{\mathrm{AS}}^2\sigma_I^2) < 1$. Hence the public-price $(\Delta\eta)^{-(4K-2)}$ minimax separation lower bound is strictly conservative under adverse selection.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Setting the discriminant $(1-\bar{a})^2 - 4(A_{\mathrm{eff}}\sigma_\xi^2 + (1-\bar{a})S_M)\frac{A_{\mathrm{eff}}\sigma_F^2}{(1-\rho_F)^2} = 0$ and solving linearly for $S_M$ yields~\eqref{eq:sfold} identically (Lean: \texttt{var\_fold\_discriminant\_zero}).
+(2) Because $A_{\mathrm{eff}} = A + 2\lambda_{\mathrm{VaR}} > 0$ is strictly increasing in $\lambda_{\mathrm{VaR}}$, the first term in~\eqref{eq:sfold} is strictly decreasing and the subtracted second term is strictly increasing in $\lambda_{\mathrm{VaR}}$ (Lean: \texttt{var\_fold\_strictly\_decreasing}).
+(3) Immediate from $\sigma_e^2 < \sigma_e^2 + \lambda_{\mathrm{AS}}^2\sigma_I^2$ (Lean: \texttt{adverse\_selection\_info\_attenuation}) and the Gaussian KL scaling $D_{\mathrm{KL}} \propto \sigma_{\mathrm{tot}}^{-2}$.
+\end{proof}
+
+\section{Multi-Horizon ($K=2$) Stability and Merged-Measure Invariance}
+
+For $K=2$ return-EMA horizons $0 \le r_1 < r_2 < 1$ with dealer-priced feedback weights $\beta_k := \kappa w_k / (1-r_k) \ge 0$ and merged budget $B_M := \beta_1 + \beta_2 \in [0,1)$, the closed-loop characteristic polynomial $Q_2(z)$ satisfies
+\begin{equation}\label{eq:q2}
+\begin{aligned}(1 - B_M) Q_2(z) &= (1 - B_M)(z - \bar{a})(z - r_1)(z - r_2)\\ &\quad + \beta_1(1-r_1)(1-\bar{a})(z - r_2) + \beta_2(1-r_2)(1-\bar{a})(z - r_1).\end{aligned}
+\end{equation}
+
+\begin{theorem}[Multi-Horizon DC Invariance and Universal Nyquist Stability]\label{thm:k2}
+For all $\bar{a}, r_1, r_2 \in [0,1)$ and $\beta_1, \beta_2 \ge 0$ with $B_M = \beta_1 + \beta_2 \in [0,1)$:
+\begin{enumerate}
+  \item \emph{Exact DC stability (merged-measure invariance):}
+  \[
+    Q_2(1) = \frac{(1-\bar{a})(1-r_1)(1-r_2)}{1 - B_M} > 0 \iff B_M < 1.
+  \]
+  \item \emph{Universal Nyquist stability:} $Q_2(-1) < 0$ strictly everywhere on $B_M \in [0,1)$, ruling out period-2 flip bifurcations for every nonnegative two-horizon portfolio below the DC pole.
+  \item \emph{Barrier conservation:} Because the equilibrium pricing law and characteristic transfer function depend on $(w_1, \dots, w_K)$ solely through the merged measure $M = \sum_{k=1}^K w_k \delta_{r_k}$, passive public pricing errors retain the exact $(\Delta\eta)^{-(4K-2)}$ composition separation barrier of the static regime.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Evaluating the right-hand side of~\eqref{eq:q2} at $z=1$ yields $(1 - \beta_1 - \beta_2 + \beta_1 + \beta_2)(1-\bar{a})(1-r_1)(1-r_2) = (1-\bar{a})(1-r_1)(1-r_2) > 0$ (Lean: \texttt{multihorizon\_k2\_dc\_identity}); dividing by $1 - B_M$ proves $Q_2(1) > 0 \iff B_M < 1$.
+(2) Evaluating the right-hand side of~\eqref{eq:q2} at $z=-1$ gives
+\[
+\begin{aligned}&-(1 - B_M)(1+\bar{a})(1+r_1)(1+r_2)\\ &\quad - \beta_1(1-r_1)(1-\bar{a})(1+r_2) - \beta_2(1-r_2)(1-\bar{a})(1+r_1) < 0\end{aligned}
+\]
+since $1-B_M > 0$ and every parenthesized factor is strictly positive (Lean: \texttt{multihorizon\_k2\_nyquist\_strict\_neg}). Dividing by $1-B_M > 0$ gives $Q_2(-1) < 0$.
+(3) Immediate from linearity of the dealer pricing functional $\sum_k \beta_k \tilde{y}_{k,t}$ in the discrete measure $M = \sum_k w_k \delta_{r_k}$ together with Theorem~\ref{thm:var_as}(3).
+\end{proof}
+
+\end{document}
