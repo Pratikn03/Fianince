@@ -14,8 +14,9 @@ dynamic policy non-identifiability results of Section 6:
   - `thm_adapt_crowding_monotone`: strict monotone crowding `dΦ*/dJ > 0`
   - `thm_adapt_crowding_cliff`: Regime II finite crowding cliff `J > c(1-ar)/(κ Λ_ai(a,r))`
     and global escape when `J > c/(κ φ_inf)`
-  - `thm_adapt_crowding_rent_dissipation`: exact aggregate net profit identity and 100% rent
-    dissipation at `Φ_0` where `R_r(Φ_0) = 0`, while cartel revenue `Φ C_r(Φ) > 0` on `(0, Φ_0)`
+*   `thm_adapt_crowding_rent_dissipation`: exact finite-`J` aggregate net profit identity
+    `Π_tot(J) = (Φ*/(2κ)) C*` (the `J → ∞` 100% rent-dissipation limit and cartel interiority
+    `Φ_cartel ∈ (0, Φ_0)` are proved on paper)
 * **Theorem 6.8 (`thm:adapt_nonid`)**:
   - `thm_adapt_nonid_dormancy`: strict dormancy of nonnegative-momentum (`w_{2,j} ≥ 0`) slow desks
   - `thm_adapt_nonid_strip_contraction`: uniform negative drift `Φ₁' ≤ -δ₀ J₁ κ α_lr σ_ε² < 0`

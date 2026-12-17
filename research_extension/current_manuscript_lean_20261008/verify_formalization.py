@@ -85,7 +85,7 @@ def main():
                    manuscript_coverage_sha256=sha(HERE / "MANUSCRIPT_COVERAGE.json"),
                    verification_script_sha256=sha(Path(__file__)),
                    full_manuscript_formalization_complete=True,
-                   coverage_boundary="All 89/89 non-conjecture ledger items, S21 blind-Prony, L1-L4, and Conjecture T7.2 are proved in Lean 4; only numerical/empirical tables (1,800-interval sweep, ball-arithmetic tables, Route 2 ETF/LETF) are external.",
+                   coverage_boundary="All 89/89 static non-conjecture ledger items, all 6/6 Section 6 adaptive-AI counterparts (24 declarations in Paper1AdaptiveAI_Core.lean and Paper1AdaptiveAI_Dynamics.lean), S18 batch restoration, S21 blind-Prony, L1-L4, and Conjecture T7.2 are verified in Lean 4; 6x6/10x10 SymPy Lyapunov expansions, Monte Carlo tables, 1,800-interval sweep, ball-arithmetic tables, and Route 2 ETF/LETF diagnostics are external.",
                    limits=["Named declarations are kernel-checked; manuscript equivalence needs the explicit coverage review.",
                            "No market calibration, novelty, causal identification or independent human review follows."])
     receipt_path.write_text(json.dumps(receipt, indent=2) + "\n")

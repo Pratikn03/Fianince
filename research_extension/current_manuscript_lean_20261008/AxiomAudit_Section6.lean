@@ -1,7 +1,7 @@
 import CurrentProofs.Paper1AdaptiveAI_Core
 import CurrentProofs.Paper1AdaptiveAI_Dynamics
 
--- Axiom audit for all 18 Section 6 Adaptive-AI Lean 4 theorems (must use only propext, Classical.choice, Quot.sound)
+-- Axiom audit for all 24 Section 6 Adaptive-AI Lean 4 theorems (must use only propext, Classical.choice, Quot.sound)
 #print axioms CurrentMM.lem_adapt_schur_charpoly
 #print axioms CurrentMM.lem_adapt_schur_jury
 #print axioms CurrentMM.lem_adapt_schur_neimark_sacker
