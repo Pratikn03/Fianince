@@ -2904,6 +2904,24 @@ Paired Fitted $a$ (cal.) $-$ Ceil-only (cal.) & $+0.01967$ & $-0.03432$ & $-0.07
   \label{fig:nonoracle_deferral}
 \end{figure}
 
+\subsection{Route~2 leveraged-ETF empirical diagnostic table}\label{sec:route2_letf}
+
+Table~\ref{tab:route2_letf} records the complete diagnostic outputs from our two Route~2 leveraged-ETF replication scripts (\nolinkurl{route2_daily_fullscale.py} and \nolinkurl{route2_letf_empirical.py}), which pair an observable NAV/underlying price wedge with mechanical daily leveraged-ETF rebalancing flows and evaluate the pre-specified act/abstain/cannot-identify decision rule under uncertainty intervals. Because beneficial-owner algorithmic tags are absent, both horizons remain strictly non-actionable (\textsc{abstain} on the 16-year daily panel and \textsc{cannot-identify} on the 59-day 5-minute panel).
+
+\begin{table}[!htbp]\centering\small
+\caption{Route~2 leveraged-ETF empirical diagnostics (\nolinkurl{route2_daily_fullscale.py} and \nolinkurl{route2_letf_empirical.py}).}\label{tab:route2_letf}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}@{}}\toprule
+Diagnostic metric & Daily full-scale panel & 5-minute intraday panel \\ \midrule
+Sample coverage & $21{,}150$ ETF-days (2010-02-23 to 2026-12-15) & $22{,}418$ bars (59 trading days) \\
+Exogenous rebalancing first stage & $0.2968$ bps/pct, $F = 11.47$ ($p = 0.00071$) & Weak first stage ($F = 0.02 < 10$) \\
+Feedback budget $\hat{S}$ ($95\%$ HAC CI) & $-0.2497$ $[-0.3380, -0.1784]$ & Margin to ceiling $0.4958$ \\
+Safety ceiling; cut $\hat{\theta}$ & $0.50$; $\hat{\theta} = 0.0$ ($[0.0, 0.0]$) & $0.50$; unidentified \\
+$R^2$: prices only vs.\ prices $+$ flows & $0.0944$ vs.\ $0.1020$ & --- \\
+200-epoch OOS tail classifier (\texttt{mps}) & F1 $0.3274$ / AUC $0.7350$ (prices) vs.\ F1 $0.3128$ / AUC $0.7224$ (prices $+$ flows) & --- \\
+Pre-specified policy decision & \textsc{abstain} & \textsc{cannot-identify} \\
+\bottomrule\end{tabular}
+\end{table}
+
 \section{Lean~4 module-level audit table}\label{sec:lean_table}
 
 Table~\ref{tab:lean_audit} maps all $76$ numbered results across the main text ($18$) and this Online Supplement ($58$) to their machine-checked Lean~4 modules in the replication repository (Lean~4.34.1, pinned against Mathlib, zero \texttt{sorry}s, standard classical axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}), following the three-tier verification split in Main Section~\ref{M-sec:lean_verification}. Overall, Lean~4 verifies $1{,}532$ named declarations across $163$ modules ($4{,}284$ constants scanned): $1{,}490$ static-regime declarations covering the formal core of all $89/89$ ledger entries ($425/425$ ledger clauses in \nolinkurl{validation/paper1/lean_full/LEDGER.csv}, which maps individual theorem names to exact Lean declarations, plus \nolinkurl{Paper1PartialClosures.lean}) and $42$ declarations for Main Section~\ref{M-sec:adaptive_ai} (\nolinkurl{Paper1AdaptiveAI_Core.lean}, \nolinkurl{Paper1AdaptiveAI_Dynamics.lean}, \nolinkurl{Paper1AdaptiveAI_Lyapunov.lean}, and \nolinkurl{Paper1AdaptiveAI_JuryAndLimits.lean}, audited in \nolinkurl{AxiomAudit_Section6.lean}), together with $49$ kernel-certified interval-arithmetic enclosures and $27$ executable rational decision-checker certificates; SymPy, paper proofs, and Python (including the $26$ remaining entries in \nolinkurl{numerical.json}) cover the remaining analytic, symbolic, and numerical steps listed explicitly in the final column. Results are indexed by their live manuscript numbers.
