@@ -175,7 +175,7 @@ def build_fig1_gmx_event_study(gmx: dict) -> str:
     legend_a = [
         Line2D([0], [0], marker="s", color=SLATE, lw=1.4, ms=5, label="Pre-shock placebo (95% CI)"),
         Line2D([0], [0], marker="o", color=BLUE, lw=1.6, ms=5.5, label=r"Post-shock DiD ($p_{\mathrm{RW}} \geq 0.05$)"),
-        Line2D([0], [0], marker="o", color=CRIMSON, lw=1.6, ms=5.5, label=r"Post-shock DiD ($p_{\mathrm{RW}} < 0.05$)"),
+        Line2D([0], [0], marker="o", color=CRIMSON, lw=1.6, ms=5.5, label=r"Post-shock cross-section ($p_{\mathrm{RW}} < 0.05$)"),
     ]
     ax_a.legend(handles=legend_a, loc="upper center", ncol=1, frameon=True, facecolor="white", framealpha=0.95)
 
@@ -323,7 +323,7 @@ def build_fig2_test6_fisher(fisher: dict) -> str:
 
     ax.axvline(4.5, color=SLATE, ls=":", lw=1.1, alpha=0.8)
     ax.text(2.0, 2.2e6, "Daily ProShares NAV (N = 4,230 / 16,920)", ha="center", fontsize=8.3, color=SLATE)
-    ax.text(5.5, 2.2e7, "Intraday 5-min Basis (N ≈ 3,735)", ha="center", fontsize=8.3, color=SLATE)
+    ax.text(5.5, 2.2e7, "Intraday 5-min Basis (N = 3,783 / 3,785)", ha="center", fontsize=8.3, color=SLATE)
 
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
