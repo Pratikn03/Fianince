@@ -5,17 +5,19 @@
 - **Lean Toolchain:** `leanprover/lean4:v4.34.1` (pinned in `research_extension/current_manuscript_lean_20261008/lean-toolchain`)
 - **CI Workflow:** `.github/workflows/ci.yml`
 
-## Delivered PDFs (`pdf_delivered/`)
-- `Paper1_JEDC_main.pdf` (**43 pages**): Main manuscript (Sections 1–8, including Proposition 3.6 & Theorem 6.9 CARA return-EMA equilibria, Section 6 adaptive-AI extension, and Section 8.1 machine-checked verification).
-- `Paper1_JEDC_online_supplement.pdf` (**142 pages**): Self-contained Online Supplement with full proofs, extensions, bounded-order/linear-FTT/non-oracle robustness (Sections S29–S30), empirical diagnostics, the Lean 4 theorem-to-declaration audit table (Section S31), and deferred Section 6 / Prop. 3.6 / Prop. 5.6 proofs and supporting tables/figures (Sections S32–S33).
+## Delivered PDFs (`pdf_delivered/` and `elevated_adaptive_ai/submission_kit_qe_jedc/pdfs/`)
+- `Paper1_JEDC_main.pdf` / `Paper1_Elevated_Adaptive_AI_Main.pdf` (**48 pages**): Main manuscript (Sections 1–8, including Proposition 3.6 & Theorem 6.9 CARA return-EMA equilibria, Section 6.6 Unified One-Model LQG-DREE / co-evolving CARA–adaptive equilibrium [Theorems 6.10–6.12], cross-venue diagnostics [Table 7, Figure 4], and Section 8.1 machine-checked verification).
+- `Paper1_JEDC_online_supplement.pdf` / `Paper1_Elevated_Adaptive_AI_Online_Supplement.pdf` (**146 pages**): Self-contained Online Supplement with full proofs, extensions, bounded-order/linear-FTT/non-oracle robustness (Sections S29–S30), the Lean 4 theorem-to-declaration audit table (Section S31), deferred Section 6 / Prop. 3.6 / Prop. 5.6 proofs and supporting tables/figures (Sections S32–S33), and Tests 5–13 / Agents A–C summary (Section S34).
+- `Main_BLIND.pdf` (**47 pages**) & `Supp_BLIND.pdf` (**146 pages**): Double-blind submission builds (0 blind leaks).
 
 ## Formal Verification Scope
-- `CurrentProofs` (`research_extension/current_manuscript_lean_20261008/`): **1,544** core named declarations (`4,303` scanned constants, including 55 Section 6 / CARA / strip-corner declarations in `Paper1AdaptiveAI_Core.lean`, `Paper1AdaptiveAI_Dynamics.lean`, `Paper1AdaptiveAI_Lyapunov.lean`, `Paper1AdaptiveAI_JuryAndLimits.lean`, and `Paper1CARAAndStrip.lean`, plus 12 partial-closure theorems in `Paper1PartialClosures.lean`) verified with zero `sorry` and standard axioms `[propext, Classical.choice, Quot.sound]`.
+- `CurrentProofs` (`research_extension/current_manuscript_lean_20261008/`): **1,653** named zero-`sorry` declarations across **188 `CurrentProofs/` modules** (**55,412 lines total**; zero `admit`, zero `native_decide`, standard classical axioms `[propext, Classical.choice, Quot.sound]` only): **1,489** static-regime declarations, **55** Section 6 / CARA / strip-corner declarations, and **109** audited extension, unified-equilibrium, and deep Mathlib foundation declarations across **24 modules** in `AxiomAudit_Extensions.lean` (including `LQG_Dynamic_REE_Theorems.lean` and `UnifiedCARAAdaptiveEquilibrium.lean`).
 - Companion revision modules (`PublicationRevision35`–`103`) cover general finite positive Borel/Radon measures, unconditional expected $L^1$ minimax risk, infinite-series duality (`eq:exactdual`), conformal harmonic measure / Kakutani's identity, and stochastic-clock batch restoration (`Section S18`).
 
 ## Replication Commands
 ```bash
-(cd ceiling_suite/papers/paper1_jedc_short && python verify_taiwan_numbers.py)
+python elevated_adaptive_ai/scripts/theory_probes/master_repro_audit.py
+python elevated_adaptive_ai/scripts/theory_probes/verify_unified_cara_adaptive_ode.py
 python ceiling_suite/p1_theory/test_four_proof_gaps.py -v
 python research_extension/current_manuscript_lean_20261008/verify_formalization.py
 ```

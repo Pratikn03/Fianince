@@ -1,14 +1,9 @@
 # Delivered PDFs
 
-| File | Content |
-|---|---|
-| `Paper1_JEDC_main.pdf` | Main text |
-| `Paper1_JEDC_online_supplement.pdf` | Proofs and further results (sections S) |
-| `Paper1_Technical_Appendix.pdf` | Further derivations and empirical detail (sections T) |
-| `Paper1_JEDC_main_and_supplement.pdf`, `Paper1_SSRN.pdf` | The first two bound together; all three bound together |
-| `Paper1_JEDC_anonymous_submission.pdf` | All three without names, affiliations, repository or commit identifiers |
-| `Paper1_Lean_Statements.pdf` | The Lean statement behind each entry of the claims register |
-| `paper1b_companion.pdf`, `paper2.pdf` | Other manuscripts |
+| File | Content | Pages |
+|---|---|---:|
+| `Paper1_Elevated_Adaptive_AI_Main.pdf` / `Paper1_JEDC_main.pdf` | Flagship Paper 1 main manuscript (Sections 1–8, incl. Sec. 6.6 Unified One-Model Equilibrium) | 48 |
+| `Paper1_Elevated_Adaptive_AI_Online_Supplement.pdf` / `Paper1_JEDC_online_supplement.pdf` | Self-contained Online Supplement (Sections S1–S34, incl. Lean 4 audit & Tests 1–13) | 146 |
+| `paper2.pdf` | Companion working paper (Paper 2) | 152 |
 
-Hashes, pages and metadata of the seven Paper 1 files are in `final_scientific_closure/FINAL_BUILD_RECEIPT.json`. They are rebuilt by
-`ceiling_suite/papers/paper1_jedc_short/build_short.py`; do not edit them by hand. The notebooks are older checks.
+Double-blind submission builds (`Main_BLIND.pdf`, `Supp_BLIND.pdf`) live in `elevated_adaptive_ai/submission_kit_qe_jedc/pdfs/`. Journal-tailored editions (`Main_JFM*.pdf`, `Main_MathFinance*.pdf`) live in `elevated_adaptive_ai/submission_kit_jfm_mf/pdfs/`. The legacy Colab notebooks in this folder are archived historical checks.

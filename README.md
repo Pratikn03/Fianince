@@ -14,17 +14,23 @@ Pratik Niroula, Prashant Niroula, and Sujan Khatiwada (December 2026)
 
 | Document | Contents | Pages |
 | --- | --- | ---: |
-| [Main Manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Model, kernel sufficiency, dealer equilibrium (including CARA return-EMA Proposition 3.6 and Theorem 6.9), minimax harmonic-measure rates, supervisory separation, return-feedback adaptive AI extension (Section 6), quantitative magnitudes, machine-checked verification (Section 8.1), and data-requirements diagnostics | 43 |
-| [Online Supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) | Complete proofs, equilibrium fragility, endogenous trading rules & real-world instruments, unknown dealer primitives, enforcement economics, bounded-order, linear-FTT & non-oracle robustness (Sections S29–S30), empirical diagnostics, Lean 4 audit table (Section S31), and deferred Section 6 / Prop. 3.6 / Prop. 5.6 proofs & supporting tables/figures (Sections S32–S33) | 142 |
+| [Main Manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Model, kernel sufficiency, dealer equilibrium (Proposition 3.6 & Theorem 6.9), minimax harmonic-measure rates, supervisory separation, adaptive AI & Unified One-Model LQG-DREE / co-evolving CARA–adaptive equilibrium (Section 6, Theorems 6.10–6.12), quantitative magnitudes, cross-venue diagnostics (Table 7, Figure 4), and machine-checked verification (Section 8.1) | 48 |
+| [Online Supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) | Complete proofs, equilibrium fragility, endogenous trading rules & real-world instruments, unknown dealer primitives, enforcement economics, bounded-order, linear-FTT & non-oracle robustness (Sections S29–S30), Lean 4 audit table (Section S31), deferred Section 6 / Prop. 3.6 / Prop. 5.6 proofs (Section S32), supporting tables/figures (Section S33), and extended cross-venue empirical suite (Tests 5–13) & theory stress-tests (Section S34) | 146 |
+| [Double-Blind Main](elevated_adaptive_ai/submission_kit_qe_jedc/pdfs/Main_BLIND.pdf) · [Double-Blind Supplement](elevated_adaptive_ai/submission_kit_qe_jedc/pdfs/Supp_BLIND.pdf) | Anonymized submission builds (zero blind leaks verified via `pdftotext`) | 47 / 146 |
 
-### Data-Requirements Diagnostics
+### Empirical Diagnostics & Theory Stress-Tests
 
-- **Taiwan Stock Exchange Daily Class Flows (Main Table 8):** Diagnostic exercise across 300 stocks (2013–2016; 270,060 stock-days) illustrating why 60-day price detrending induces mechanical persistence ($118/121 = 0.975$) and daily aggregation cannot bound intraday feedback loops. See `ceiling_suite/p1_empirics/`.
-- **CFTC Futures & Binance Specification Checks (Online Supplement Table S9):** 8 of 19 self-registered checks pass; reported strictly as transparency diagnostics rather than structural tests.
+- **Cross-Venue Public-Data Diagnostics (Main Table 7, Online Supplement Tables S28 & S35):** 13-test diagnostic suite (`elevated_adaptive_ai/scripts/crypto_causal/`) spanning ProShares leveraged-ETF NAV premiums (`2010–2026`), intraday index-futures bases (`SPY/ES=F`, `QQQ/NQ=F`, confirming $3.77\times 10^4\times$–$2.08\times 10^6\times$ Fisher information loss on raw returns), FRED VIX dealer-fold correlations, Arbitrum Timeboost, dYdX v4 CLOB vs. Uniswap v3 AMM, GMX v2, and the 2016 SEC Tick Size Pilot, plus historical TWSE (`2013–2016`), CFTC, and Binance negative diagnostics (`ceiling_suite/p1_empirics/`).
+- **Theory Stress-Tests & Unified One-Model Equilibrium (`elevated_adaptive_ai/scripts/theory_probes/`):** Two-period CARA inventory carry & VaR margin fold collapse (`thm69_multiperiod_probe.py`), square-root impact & volatility targeting (`sec6_sqrt_impact_voltarget.py`), holding-targeter boundary (`sec3_holding_target_boundary.py`), Rational Kalman + VaR $K=2$ Jury sweep (`verify_rational_kalman_var_k2.py`), and the Unified Co-Evolving CARA–Adaptive ODE solver (`verify_unified_cara_adaptive_ode.py`).
 
 ### Formal Verification (Lean 4.34.1)
 
-The [Lean 4 audit receipt](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json) verifies **1544 named theorems** across `CurrentProofs` (`4,303` scanned constants, including 55 Section 6 / CARA / strip-corner declarations in `Paper1AdaptiveAI_Core.lean`, `Paper1AdaptiveAI_Dynamics.lean`, `Paper1AdaptiveAI_Lyapunov.lean`, `Paper1AdaptiveAI_JuryAndLimits.lean`, and `Paper1CARAAndStrip.lean`, plus 12 partial-closure theorems in `Paper1PartialClosures.lean`), with zero `sorry` placeholders and only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). In the baseline coverage matrix ([COVERAGE.md](COVERAGE.md)), 76 environments are mapped across Papers 1 and 2 (30 `full`, 27 `conditional`, and 19 `arithmetic`). See Main Section 8 and Online Supplement Section S31 for the full theorem-to-declaration audit mapping.
+The [Lean 4 audit receipt](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json) and [AxiomAudit_Extensions.lean](research_extension/current_manuscript_lean_20261008/AxiomAudit_Extensions.lean) verify **1,653 named zero-`sorry` declarations** across **188 `CurrentProofs/` modules** (**55,412 lines total** across 193 project files; zero `admit`, zero `native_decide`, standard classical axioms `[propext, Classical.choice, Quot.sound]` only):
+- **1,489** static-regime declarations (89/89 ledger entries, `Paper1PartialClosures.lean`, 49 interval-arithmetic enclosures, and 27 executable rational decision-checker certificates);
+- **55** Section 6 / CARA / strip-corner declarations (`Paper1AdaptiveAI_{Core,Dynamics,Lyapunov,JuryAndLimits}.lean`, `Paper1CARAAndStrip.lean`);
+- **109** extension, analytic-limit, unified-equilibrium, and deep Mathlib foundation declarations across **24 modules** (including `LQG_Dynamic_REE_Theorems.lean` and `UnifiedCARAAdaptiveEquilibrium.lean`).
+
+See Main Section 8.1 and Online Supplement Section S31 for the full theorem-to-declaration audit mapping.
 
 ## Replication
 
@@ -34,10 +40,13 @@ cd machine-markets
 python3 -m venv .venv-paper1 && source .venv-paper1/bin/activate
 pip install -r research_extension/paper1_publication_revision/requirements-validation.txt
 
-# 1. Taiwan Stock Exchange diagnostics (Table 8)
-(cd ceiling_suite/papers/paper1_jedc_short && python verify_taiwan_numbers.py)
+# 1. Master JSON-to-LaTeX number & byte-parity audit (465/465 checks)
+python elevated_adaptive_ai/scripts/theory_probes/master_repro_audit.py
 
-# 2. Core theory, simulation & proof-gap tests
+# 2. Unified One-Model Equilibrium (SymPy + coupled CARA-adaptive ODE)
+python elevated_adaptive_ai/scripts/theory_probes/verify_unified_cara_adaptive_ode.py
+
+# 3. Core theory, simulation & proof-gap tests
 python ceiling_suite/p1_theory/test_four_proof_gaps.py -v
 pytest -q research_extension/paper1_publication_revision/validation/test_revision.py \
           research_extension/paper1_publication_revision/validation/test_incoming.py
