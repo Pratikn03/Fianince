@@ -14,8 +14,8 @@ Pratik Niroula, Prashant Niroula, and Sujan Khatiwada (December 2026)
 
 | Document | Contents | Pages |
 | --- | --- | ---: |
-| [Main Manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Model, kernel sufficiency, dealer equilibrium, minimax harmonic-measure rates, supervisory separation, return-feedback adaptive AI extension (Section 6), quantitative magnitudes, machine-checked verification (Section 8.1), and data-requirements diagnostics | 52 |
-| [Online Supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) | Complete proofs, equilibrium fragility, endogenous trading rules & real-world instruments, unknown dealer primitives, enforcement economics, bounded-order, linear-FTT & non-oracle robustness (Sections S29–S30), empirical diagnostics, and Lean 4 audit table (Section S31) | 135 |
+| [Main Manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Model, kernel sufficiency, dealer equilibrium (including CARA return-EMA Proposition 3.6 and Theorem 6.9), minimax harmonic-measure rates, supervisory separation, return-feedback adaptive AI extension (Section 6), quantitative magnitudes, machine-checked verification (Section 8.1), and data-requirements diagnostics | 43 |
+| [Online Supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) | Complete proofs, equilibrium fragility, endogenous trading rules & real-world instruments, unknown dealer primitives, enforcement economics, bounded-order, linear-FTT & non-oracle robustness (Sections S29–S30), empirical diagnostics, Lean 4 audit table (Section S31), and deferred Section 6 / Prop. 3.6 / Prop. 5.6 proofs & supporting tables/figures (Sections S32–S33) | 142 |
 
 ### Data-Requirements Diagnostics
 

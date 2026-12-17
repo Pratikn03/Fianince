@@ -31,3 +31,7 @@ Build PDFs (3 synchronized passes):
     pdflatex -interaction=nonstopmode Paper1_Elevated_Adaptive_AI_Online_Supplement.tex
     pdflatex -interaction=nonstopmode Paper1_Elevated_Adaptive_AI_Main.tex
   done
+
+- verify_cara_return_ema.py: Exact SymPy symbolic verification of Proposition 3.6 (CARA dealer equilibrium under return-EMA feedback, quadratic liquidity fold Lambda_ret, K=1 Schur stability bound B_max, and full-information zero-feedback ignition suppression).
+- verify_cara_underreaction_theorem.py: Exact SymPy + NumPy verification of Theorem 6.9 (CARA dealer equilibrium with under-reacting news, ignition threshold, and universal elimination of Schur-boundary escape).
+- test_empirical_letf_panel.py: Clean empirical leveraged-ETF panel test with ETF fixed effects, exact Liang-Zeger date-clustered SEs, proper tracking-return labeling, and Theorem 6.9(ii) vs. Proposition 3.6(iii) signed-drift test (run without --smoke locally for live 2010-present data, or --smoke for offline check).

@@ -36,6 +36,9 @@
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\KL}{\mathrm{KL}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Sreg}{\mathcal{S}}
+\providecommand{\Var}{\operatorname{Var}}
 \newcommand{\lab}[1]{}
 \title{What Public Prices Certify: Market-Wide Restrictions, Targeted Halts, and Adaptive Feedback}
 \author{\ifanonymous[redacted for blind review]\else Pratik Niroula\thanks{Department of Computer Information Science, Minnesota State University, Mankato, MN 56001, USA. \texttt{pratik.niroula@mnsu.edu}.}
@@ -77,7 +80,7 @@ Theorems~\ref{M-n:passiveupper}, \ref{M-n:separation}, and~\ref{M-n:pilot} & Sec
 Theorem~\ref{M-n:exactrate}(i)--(iii) & Section~\ref{sec:exactrate} \\
 Main Section~\ref{M-sec:respond} (summary) & Proposition~\ref{n:relabelmain}, Theorems~\ref{n:crowding}, \ref{n:instruments} (Section~\ref{sec:responses}) \\
 Proposition~\ref{M-n:fee} & Proved in main text; markets in Section~\ref{app:revisiondecision} \\
-Main Section~\ref{M-sec:adaptive_ai} (Lemmas~\ref{M-lem:adapt_schur}--\ref{M-lem:adapt_ign}, Theorems~\ref{M-thm:adapt_phase}, \ref{M-thm:adapt_crowding}, \ref{M-thm:adapt_nonid}, Proposition~\ref{M-prop:adapt_cournot}) & Proved in main text; Lean~4.34.1 support ($42$ declarations across \nolinkurl{Core}, \nolinkurl{Dynamics}, \nolinkurl{Lyapunov}, and \nolinkurl{JuryAndLimits}, Section~\ref{sec:lean_table}), exact SymPy symbolic algebra, and Python Monte Carlo \\
+Main Section~\ref{M-sec:adaptive_ai} (Lemmas~\ref{M-lem:adapt_schur}--\ref{M-lem:adapt_ign}, Theorems~\ref{M-thm:adapt_phase}, \ref{M-thm:adapt_crowding}, \ref{M-thm:adapt_nonid}, Proposition~\ref{M-prop:adapt_cournot}) & Proved in main text; Lean~4.34.1 algebraic, Lyapunov, and Jury support ($42$ declarations, Section~\ref{sec:lean_table}), exact SymPy symbolic algebra, and Python Monte Carlo \\
 \bottomrule\end{tabular}\end{table}
 
 
@@ -234,7 +237,7 @@ Main Sec.~\ref{M-sec:adaptive_ai} & Adaptive-AI symbols: desk count $J$ (or $J_1
 \draw[arr] (uni) -- (ins);
 \draw[arr] (tar) -- (lim);
 % magnitudes
-\node[box=13.0cm] (mag) at (7.1, -11.6) {In a two-class construction with large feedback, a halt chosen from prices can miss the ceiling by $0.024$ to $0.084$ of budget (Main Table~\ref{M-tab:stakes}); in daily Taiwan development data, under a common impact that the data reject, feedback of this form is small and sensitive to detrending and differencing, illustrating the limits of daily aggregate records (Main Section~\ref{M-sec:taiwan})};
+\node[box=13.0cm] (mag) at (7.1, -11.6) {In a two-class construction with large feedback, a halt chosen from prices can miss the ceiling by $0.024$ to $0.084$ of budget (Main Table~\ref{tab:stakes}); in daily Taiwan development data, under a common impact that the data reject, feedback of this form is small and sensitive to detrending and differencing, illustrating the limits of daily aggregate records (Main Section~\ref{M-sec:taiwan})};
 \draw[arr, dashed] (ins.south) -- (ins.south |- mag.north);
 \draw[arr, dashed] (lim.south) -- (lim.south |- mag.north);
 \end{tikzpicture}
@@ -539,7 +542,7 @@ $K = 3$ & $0.5 \pm 0.1$   & $0.8\text{--}1.4$  & $2.0 \times 10^8$ & $1.3 \times
 \bottomrule
 \end{tabular}
 \vspace{4pt}
-\parbox{\linewidth}{\footnotesize\emph{Notes:} Rate-based proxy $\ln(5)/I$ (the Bretagnolle--Huber bound for $5\%$ per error; not comparable with Main Table~\ref{M-tab:stakes}, which uses Pinsker's inequality with both errors at most $1/4$), where $I$ is the stationary Gaussian KL rate of the Gauss--Radau economy relative to the Gauss economy, computed from the closed-form spectra at a common persistence and a common feedback budget $S$ (the Gauss--Radau weights rescaled to match the budget), $\kappa = 0.5$, and feedback $\kappa \sum_i q_i$ of about $0.3$ (from $0.30$ to $0.33$ across rows; total weight $0.6(1 - r_c)$ of the Gauss economy), assuming $252$ trading days per year. The rows are worst-case (minimax) benchmarks. For 5-minute intraday memory horizons recorded continuously, divide by $417$ ($288$ five-minute bars a day over $365$ days, against $252$ trading days) in a market open around the clock, and by $78$ for a session of six and a half hours. Entries substitute the asymptotic KL rate for finite-record KL per observation. They are model-based horizon benchmarks.}
+\parbox{\linewidth}{\footnotesize\emph{Notes:} Rate-based proxy $\ln(5)/I$ (the Bretagnolle--Huber bound for $5\%$ per error; not comparable with Main Table~\ref{tab:stakes}, which uses Pinsker's inequality with both errors at most $1/4$), where $I$ is the stationary Gaussian KL rate of the Gauss--Radau economy relative to the Gauss economy, computed from the closed-form spectra at a common persistence and a common feedback budget $S$ (the Gauss--Radau weights rescaled to match the budget), $\kappa = 0.5$, and feedback $\kappa \sum_i q_i$ of about $0.3$ (from $0.30$ to $0.33$ across rows; total weight $0.6(1 - r_c)$ of the Gauss economy), assuming $252$ trading days per year. The rows are worst-case (minimax) benchmarks. For 5-minute intraday memory horizons recorded continuously, divide by $417$ ($288$ five-minute bars a day over $365$ days, against $252$ trading days) in a market open around the clock, and by $78$ for a session of six and a half hours. Entries substitute the asymptotic KL rate for finite-record KL per observation. They are model-based horizon benchmarks.}
 \end{table}
 
 
@@ -2906,25 +2909,28 @@ Paired Fitted $a$ (cal.) $-$ Ceil-only (cal.) & $+0.01967$ & $-0.03432$ & $-0.07
 
 \subsection{Route~2 leveraged-ETF empirical diagnostic table}\label{sec:route2_letf}
 
-Table~\ref{tab:route2_letf} records the complete diagnostic outputs from our two Route~2 leveraged-ETF replication scripts (\nolinkurl{route2_daily_fullscale.py} and \nolinkurl{route2_letf_empirical.py}), which pair an observable NAV/underlying price wedge with mechanical daily leveraged-ETF rebalancing flows and evaluate the pre-specified act/abstain/cannot-identify decision rule under uncertainty intervals. Because beneficial-owner algorithmic tags are absent, both horizons remain strictly non-actionable (\textsc{abstain} on the 16-year daily panel and \textsc{cannot-identify} on the 59-day 5-minute panel).
+Table~\ref{tab:route2_letf} summarizes our Route~2 empirical diagnostics on leveraged-ETF tracking deviations (\nolinkurl{test_empirical_letf_panel.py}, \nolinkurl{route2_daily_fullscale.py}, and \nolinkurl{route2_letf_empirical.py}). In the clean 2010--present daily panel ($21{,}150$ ETF-days across $4{,}230$ trading days, $2010$-02-$23$ to $2026$-12-$15$) with ETF fixed effects and Liang--Zeger date-clustered standard errors, rebalancing magnitude predicts next-day absolute tracking error ($t = 2.63$, $p = 0.0084$), signed rebalancing drift reverses ($t = -3.22$, $p = 0.0013$, consistent with Proposition~\ref{M-prop:cara_return_ema}(iii) rather than under-reaction continuation), and the Route~2 decision rule returns \texttt{ABSTAIN} daily (and \texttt{CANNOT-IDENTIFY} across $22{,}418$ five-minute bars).
 
-\begin{table}[!htbp]\centering\small
-\caption{Route~2 leveraged-ETF empirical diagnostics (\nolinkurl{route2_daily_fullscale.py} and \nolinkurl{route2_letf_empirical.py}).}\label{tab:route2_letf}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}@{}}\toprule
-Diagnostic metric & Daily full-scale panel & 5-minute intraday panel \\ \midrule
-Sample coverage & $21{,}150$ ETF-days (2010-02-23 to 2026-12-15) & $22{,}418$ bars (59 trading days) \\
-Exogenous rebalancing first stage & $0.2968$ bps/pct, $F = 11.47$ ($p = 0.00071$) & Weak first stage ($F = 0.02 < 10$) \\
-Feedback budget $\hat{S}$ ($95\%$ HAC CI) & $-0.2497$ $[-0.3380, -0.1784]$ & Margin to ceiling $0.4958$ \\
-Safety ceiling; cut $\hat{\theta}$ & $0.50$; $\hat{\theta} = 0.0$ ($[0.0, 0.0]$) & $0.50$; unidentified \\
-$R^2$: prices only vs.\ prices $+$ flows & $0.0944$ vs.\ $0.1020$ & --- \\
-200-epoch OOS tail classifier (\texttt{mps}) & F1 $0.3274$ / AUC $0.7350$ (prices) vs.\ F1 $0.3128$ / AUC $0.7224$ (prices $+$ flows) & --- \\
-Pre-specified policy decision & \textsc{abstain} & \textsc{cannot-identify} \\
-\bottomrule\end{tabular}
+\begin{table}[htbp]
+\centering
+\caption{Route~2 leveraged-ETF empirical diagnostics (2010--present daily panel and intraday 5-minute bars).}\label{tab:route2_letf}
+{\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Specification & Sample & Estimate / Statistic & Decision / Interpretation\\
+\midrule
+Tracking-return AR(1) (ETF FE) & $21{,}150$ ETF-days & $-0.2503$ ($t = -6.23$, $p = 4.68\times 10^{-10}$) & Not level budget $S$\\
+Rebalancing magnitude $|z_{\mathrm{rebal}}|$ & $21{,}150$ ETF-days & $0.2093$ ($t = 2.63$, $p = 0.0084$) & Predicts $|x_{t+1}|$ ($R^2 = 0.1018$)\\
+Signed drift $z_{\mathrm{rebal}}$ (Thm.~6.9 vs.\ Prop.~3.6) & $21{,}150$ ETF-days & $-0.3596$ ($t = -3.22$, $p = 0.0013$) & Reversal (Prop.~\ref{M-prop:cara_return_ema}(iii))\\
+Daily Route~2 budget interval & $21{,}150$ ETF-days & $\hat S = -0.2497$, 95\% CI $[-0.3380,-0.1784]$ & \texttt{ABSTAIN}\\
+Intraday 5-minute LETF panel & $22{,}418$ bars & $5$-min tracking-error regression & \texttt{CANNOT-IDENTIFY}\\
+\bottomrule
+\end{tabular}}
 \end{table}
 
 \section{Lean~4 module-level audit table}\label{sec:lean_table}
 
-Table~\ref{tab:lean_audit} maps all $76$ numbered results across the main text ($18$) and this Online Supplement ($58$) to their machine-checked Lean~4 modules in the replication repository (Lean~4.34.1, pinned against Mathlib, zero \texttt{sorry}s, standard classical axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}), following the three-tier verification split in Main Section~\ref{M-sec:lean_verification}. Overall, Lean~4 verifies $1{,}532$ named declarations across $163$ modules ($4{,}284$ constants scanned): $1{,}490$ static-regime declarations covering the formal core of all $89/89$ ledger entries ($425/425$ ledger clauses in \nolinkurl{validation/paper1/lean_full/LEDGER.csv}, which maps individual theorem names to exact Lean declarations, plus \nolinkurl{Paper1PartialClosures.lean}) and $42$ declarations for Main Section~\ref{M-sec:adaptive_ai} (\nolinkurl{Paper1AdaptiveAI_Core.lean}, \nolinkurl{Paper1AdaptiveAI_Dynamics.lean}, \nolinkurl{Paper1AdaptiveAI_Lyapunov.lean}, and \nolinkurl{Paper1AdaptiveAI_JuryAndLimits.lean}, audited in \nolinkurl{AxiomAudit_Section6.lean}), together with $49$ kernel-certified interval-arithmetic enclosures and $27$ executable rational decision-checker certificates; SymPy, paper proofs, and Python (including the $26$ remaining entries in \nolinkurl{numerical.json}) cover the remaining analytic, symbolic, and numerical steps listed explicitly in the final column. Results are indexed by their live manuscript numbers.
+Table~\ref{tab:lean_audit} maps all $76$ numbered results across the main text ($18$) and this Online Supplement ($58$) to their machine-checked Lean~4 modules in the replication repository (Lean~4.34.1, pinned against Mathlib, zero \texttt{sorry}s, standard classical axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}), following the three-tier verification split in Main Section~\ref{M-sec:lean_verification}. Overall, Lean~4 verifies $1{,}532$ named declarations across $163$ modules ($4{,}284$ project constants scanned): $1{,}490$ static-regime declarations covering the formal core of all $89/89$ ledger entries ($425/425$ ledger clauses in \nolinkurl{validation/paper1/lean_full/LEDGER.csv}, which maps individual theorem names to exact Lean declarations, plus Proposition~\ref{prop:principalbarrier} closures in \nolinkurl{Paper1PartialClosures.lean}) and $42$ algebraic/Lyapunov/Jury declarations for Main Section~\ref{M-sec:adaptive_ai} (\nolinkurl{Paper1AdaptiveAI_Core.lean}, \nolinkurl{Paper1AdaptiveAI_Dynamics.lean}, \nolinkurl{Paper1AdaptiveAI_Lyapunov.lean}, and \nolinkurl{Paper1AdaptiveAI_JuryAndLimits.lean}, audited in \nolinkurl{AxiomAudit_Section6.lean}), together with $49$ kernel-certified interval-arithmetic enclosures and $27$ executable rational decision-checker certificates; SymPy, paper proofs, and Python (including the $26$ remaining entries in \nolinkurl{numerical.json}) cover the remaining analytic, symbolic, and numerical steps listed explicitly in the final column. Results are indexed by their live manuscript numbers.
 
 {\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.52\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}@{}}
@@ -2952,7 +2958,7 @@ Main Theorem~\ref{M-n:eqcut} & Equilibrium root, principal vs.\ non-principal br
 Main Theorem~\ref{M-n:exactrate} & Equilibrium record laws, two-stage estimator, general Radon measures, finite-dimensional separation, slit-disk conformal harmonic measure, and Dirichlet existence/uniqueness (\nolinkurl{PublicationRevision46}, \nolinkurl{68}--\nolinkurl{69}, \nolinkurl{79}--\nolinkurl{80}, \nolinkurl{82}--\nolinkurl{84}, \nolinkurl{86e}, \nolinkurl{94}, \nolinkurl{94b}, \nolinkurl{94d1}--\nolinkurl{94d12}, \nolinkurl{102_EndToEndSubExpRisk.lean}) & Infinite-series duality~\eqref{eq:exactdual}, $h_\rho$ vs.\ $h$, non-real $K$ / $\Xi$ analytic extension in Lemma~B, Brownian-motion Dirichlet form, and existential $(C, T_0)$ on paper (Section~\ref{sec:exactrate})\\
 Main Theorem~\ref{M-n:pilot} & Pilot passive effect rate, general and passive $\log(1/\beta)$ confidence bounds, and non-vacuity witnesses (\nolinkurl{PublicationRevision86}--\nolinkurl{86c}, \nolinkurl{86f}, \nolinkurl{97_T1Witnesses.lean}) & None\\
 Main Proposition~\ref{M-n:fee} & Value of verified reports, sequential purchase after prices, Gaussian risk formulas, and certified fee-table enclosures (\nolinkurl{PublicationRevision87a}--\nolinkurl{87d}, \nolinkurl{95f7}, \nolinkurl{95f10}, \nolinkurl{95f15}--\nolinkurl{95f16}, \nolinkurl{95f23}) & Purchase-gain quadrature and exact KL enclosure in \nolinkurl{numerical.json}\\
-Main Section~\ref{M-sec:adaptive_ai} (Lemmas~\ref{M-lem:adapt_schur}--\ref{M-lem:adapt_ign}, Theorems~\ref{M-thm:adapt_phase}, \ref{M-thm:adapt_crowding}, \ref{M-thm:adapt_nonid}, Proposition~\ref{M-prop:adapt_cournot}) & Algebraic identities, spectral factorization, $a_{\mathrm{crit}}(r)$ monotonicity, threshold equivalences, abstract IVT/two-branch-exit skeletons, $6\times 6$ Lyapunov positive-definiteness, Schur root bounds, crowding profit limit, and exact rational Main Theorem~\ref{M-thm:adapt_nonid} certificate across $42$ declarations (\nolinkurl{Paper1AdaptiveAI_Core.lean}, \nolinkurl{Dynamics.lean}, \nolinkurl{Lyapunov.lean}, \nolinkurl{JuryAndLimits.lean}, audited in \nolinkurl{AxiomAudit_Section6.lean}) & $6\times 6$ Lyapunov/4D Jury symbolic algebra and corner $m_{\mathrm{strip}}$ (SymPy); Jury-to-Schur, ODE, Cournot, $J\to\infty$, and spectral steps (paper); dense-grid 2D strip infimum and $T=400{,}000$ MC checks (Python, Main Table~\ref{M-tab:adapt_mc})\\
+Main Section~\ref{M-sec:adaptive_ai} (Lemmas~\ref{M-lem:adapt_schur}--\ref{M-lem:adapt_ign}, Theorems~\ref{M-thm:adapt_phase}, \ref{M-thm:adapt_crowding}, \ref{M-thm:adapt_nonid}, Proposition~\ref{M-prop:adapt_cournot}) & Algebraic identities, spectral factorization, $a_{\mathrm{crit}}(r)$ monotonicity, threshold equivalences, abstract IVT/two-branch-exit skeletons, Lyapunov residue/limit lemmas, Jury cubic threshold decompositions, and exact rational Main Theorem~\ref{M-thm:adapt_nonid} certificate across $42$ declarations (\nolinkurl{Paper1AdaptiveAI_Core.lean}, \nolinkurl{Paper1AdaptiveAI_Dynamics.lean}, \nolinkurl{Paper1AdaptiveAI_Lyapunov.lean}, \nolinkurl{Paper1AdaptiveAI_JuryAndLimits.lean}, audited in \nolinkurl{AxiomAudit_Section6.lean}) & $6\times 6$ Lyapunov/4D Jury symbolic algebra and corner $m_{\mathrm{strip}}$ (SymPy); Jury-to-Schur, ODE, Cournot, $J\to\infty$, and spectral steps (paper); dense-grid 2D strip infimum and $T=400{,}000$ MC checks (Python, Main Table~\ref{tab:adapt_mc})\\
 \midrule
 \multicolumn{3}{@{}l}{\emph{Online Supplement results}}\\
 \midrule
@@ -2973,13 +2979,209 @@ Proposition~\ref{prop:hetimpact} & Class-specific impact rescaling, signed-measu
 Proposition~\ref{prop:aggregation} & Temporal aggregation persistence bracket, autocorrelation monotonicity, stationary minute process, and renewal limits (\nolinkurl{PublicationRevision76}, \nolinkurl{95d4}--\nolinkurl{95d6}, \nolinkurl{95d13}, \nolinkurl{99_T3Relaxations.lean}) & Daily-regression table entries in \nolinkurl{numerical.json}\\
 Propositions~\ref{prop:auditfine}, \ref{prop:repeated}, and~\ref{prop:deterrence} & Audit-and-fine best responses, repeated-game discounted dynamic programming, and deterrence thresholds (\nolinkurl{PublicationRevision77}, \nolinkurl{95c8}--\nolinkurl{95c11}, \nolinkurl{95f20}) & Value-iteration grid counts in \nolinkurl{numerical.json}\\
 Proposition~\ref{prop:primitives} and Corollary~\ref{cor:unknown_primitives} & Unknown-primitive interval step of part~(i) and unknown-primitive barrier (\nolinkurl{PublicationRevision95a15}, \nolinkurl{95d16}, \nolinkurl{95g1}--\nolinkurl{95g5}) & Non-interval steps of part~(i) and parts~(ii)--(iii) of Proposition~\ref{prop:primitives} on paper (Section~\ref{app:primitives}); simulated deferral records in \nolinkurl{numerical.json}\\
-Proposition~\ref{prop:principalbarrier} & Algebraic/MVT/Lipschitz/root and $C^2$ resolvent steps (\nolinkurl{Paper1PartialClosures.lean}, \nolinkurl{Paper1AdaptiveAI_JuryAndLimits.lean}) & Remaining asymptotic constants on paper (Section~\ref{sec:eqcut})\\
+Proposition~\ref{prop:principalbarrier} & Principal-branch root separation and $\ell^2$ response bounds (\nolinkurl{Paper1PartialClosures.lean}) & Full analytic transfer and numerical root checks on paper (Section~\ref{sec:eqcut})\\
 \bottomrule
 \end{longtable}
 }
 
 
 \noindent\emph{Section~6 algebraic source module.} Alongside the $1{,}532$ kernel-checked declarations audited in \nolinkurl{formal_verification_receipt.json}, the replication bundle includes the pure-stdlib Lean~4.34.1 module \nolinkurl{AdaptiveAITheorems.lean} (zero Mathlib dependencies) encoding the Schur boundary identities, horizon-split rational enclosures, and crowding-slope decompositions of Main Section~\ref{M-sec:adaptive_ai}, together with \nolinkurl{refresh_receipt_hashes.py} for local \texttt{lake build} verification and receipt hash regeneration.
+
+
+\section{Proofs of Proposition~\ref{M-prop:cara_return_ema}, Proposition~\ref{M-n:fee}, and Section~\ref{M-sec:adaptive_ai}}\label{app:inline_proofs}
+
+This section collects the complete analytical proofs for Proposition~\ref{M-prop:cara_return_ema} (CARA dealer equilibrium under return-EMA feedback), Proposition~\ref{M-n:fee} (value of a verified report), and all six adaptive-AI results in Main Section~\ref{M-sec:adaptive_ai}.
+
+\paragraph{Proof of Proposition~\ref{M-prop:cara_return_ema} (CARA dealer equilibrium under return-EMA feedback).}
+\begin{proof}
+(i) Market clearing requires $\E_t[\Delta p_{t+1}] = \rho_F\Delta F_t + \E_t[x_{t+1}] - x_t = A V I_t$, so $\E_t[x_{t+1}] = (A V - \kappa)I_t + \sum_i \beta_i \tilde{y}_{i,t+1} + (g - \rho_F)\Delta F_t$ and $\E_t[\tilde{y}_{i,t+2}] = r_i \tilde{y}_{i,t+1} + \E_t[\Delta p_{t+1}] = r_i \tilde{y}_{i,t+1} + A V I_t$. Substituting $I_{t+1} = \bar{a} I_t - \sum_i w_i \tilde{y}_{i,t+1} - \xi_{t+1}$ and $\E_t[\Delta F_{t+1}] = \rho_F\Delta F_t$ into the pricing law yields
+\[
+  \E_t[x_{t+1}] = \Bigl(-\kappa\bar{a} + A V \sum_i \beta_i\Bigr) I_t + \sum_i (\kappa w_i + \beta_i r_i)\tilde{y}_{i,t+1} + g\rho_F\Delta F_t.
+\]
+Matching coefficients on $\tilde{y}_{i,t+1}$, $\Delta F_t$, and $I_t$ uniquely gives $\beta_i = \kappa w_i/(1-r_i)$ (hence $\sum_i \beta_i = \kappa S_M(1) = B_M$), $g = \rho_F/(1-\rho_F)$, and $A V(1-B_M) = \kappa(1-\bar{a})$. Taking the date-$(t+1)$ innovation of $p_{t+1} = F_t + \Delta F_{t+1} + x_{t+1}$ gives $(1 - B_M)(p_{t+1} - \E_t[p_{t+1}]) = (1+g)\zeta_{t+1} + \kappa\xi_{t+1} = \zeta_{t+1}/(1-\rho_F) + \kappa\xi_{t+1}$, so $V = (\sigma_F^2/(1-\rho_F)^2 + \kappa^2\sigma_\xi^2)/(1-B_M)^2$. Substituting $V$ into $A V(1-B_M) = \kappa(1-\bar{a})$ produces~\eqref{M-eq:cara_ret_quad}.
+
+(ii) The discriminant of~\eqref{M-eq:cara_ret_quad} is~\eqref{M-eq:cara_ret_disc}. Whenever $S_M(1) > 0$ and $\Lambda_{\mathrm{ret}}(M) \ge 0$, both positive roots satisfy $\kappa \le \frac{1-\bar{a} + \sqrt{\Lambda_{\mathrm{ret}}(M)}}{2(A\sigma_\xi^2 + (1-\bar{a})S_M(1))} < \frac{1-\bar{a}}{(1-\bar{a})S_M(1)} = S_M(1)^{-1}$, so $B_M = \kappa S_M(1) < 1$ holds automatically. For $K=1$ with $w \ge 0$, the equilibrium recursion for $[I_t, \tilde{y}_{t+1}]^\top$ has transition matrix $\bigl(\begin{smallmatrix}\bar{a} & -w\\ \kappa(1-\bar{a})/(1-B_M) & r\end{smallmatrix}\bigr)$ and characteristic polynomial $q(\lambda) = \lambda^2 - (\bar{a}+r)\lambda + \bar{a}r + B_M(1-\bar{a})(1-r)/(1-B_M)$. For $B_M \in [0,1)$, $q(1) = (1-\bar{a})(1-r)/(1-B_M) > 0$, $q(-1) = (1+\bar{a})(1+r) + B_M(1-\bar{a})(1-r)/(1-B_M) > 0$, and $q(0) > 0$, so Jury's stability criterion reduces to $q(0) < 1 \iff B_M < (1-\bar{a}r)/(2-\bar{a}-r) = B_{\max}(\bar{a},r)$, which satisfies $1 - B_{\max}(\bar{a},r) = (1-\bar{a})(1-r)/(2-\bar{a}-r) > 0$.
+
+(iii) At $M=0$, $B_M = 0$ and $\E_t[\Delta p_{t+1}] = \kappa(1-\bar{a})I_t$, while $[I_t, \tilde{y}_{t+1}]^\top$ evolves linearly with transition matrix $A_0 = \bigl(\begin{smallmatrix}\bar{a} & 0\\ \kappa(1-\bar{a}) & r\end{smallmatrix}\bigr)$ and shock vector $[-\xi_t,\, \zeta_t/(1-\rho_F) + \kappa\xi_t]^\top$. Solving the $2\times 2$ Lyapunov equation $P = A_0 P A_0^\top + \Omega_0$ yields $P_{12} = \Cov(I_{t-1}, \tilde{y}_t) = -\frac{\kappa\sigma_\xi^2}{(1+\bar{a})(1-\bar{a}r)}$ (independent of $\rho_F, \sigma_F^2$). Since $I_t = \bar{a} I_{t-1} - \xi_t$ with $\xi_t \perp \tilde{y}_t$, $\Cov(\tilde{y}_t, \Delta p_{t+1}) = \kappa(1-\bar{a})\Cov(\tilde{y}_t, I_t) = \kappa(1-\bar{a})\bar{a} P_{12}$, giving~\eqref{M-eq:cara_ret_cov} (verified to zero remainder in \nolinkurl{verify_cara_return_ema.py}).
+\end{proof}
+
+\paragraph{Proof of Proposition~\ref{M-n:fee} (Value of a verified report under a ceiling).}
+\begin{proof}
+(i)~Subtract the smaller loss in each market. A rule that takes $\mathsf H$ with probability $\delta$ contributes $\tfrac12\{\delta b_0f_0 + (1-\delta) b_1f_1\}$ at each point, smallest when it takes the action with the smaller of $b_0f_0$ and $b_1f_1$. (ii)~A rule that ignores the report attains $\mathcal R(\mathcal E_P)$ with both records, and one that ignores every record attains $\underline b/2$. For the sufficient condition, $\int\min(f_0, f_1)\,d\lambda = 1 - \mathrm{TV}$ gives $\mathcal R(\mathcal E_P) \ge \tfrac12\underline b(1 - \mathrm{TV})$. (iii) is the definition. (iv)~Given the prices the problem is that of~(i) with prior $p$, and $\E[p' \mid \mathcal E_P] = p$; $r$ is concave, so $g \ge 0$ by Jensen's inequality. Averaging $g$ over the prices gives the value in~(ii), and $\max(g - \psi, 0)$ is at least $g - \psi$ and at least zero. (v)~If $b_0 \le 0 \le b_1$, $\mathsf H$ is at least as good in both markets; if $b_1 \le 0 \le b_0$, $\mathsf U$ is. In either case the constant rule attains the smaller loss in each market. Its excess loss is zero, and no observation can improve on it. (The formula in~(i) is for positive gaps and is not used here.)
+\end{proof}
+
+\paragraph{Proof of Lemma~\ref{M-lem:adapt_schur} (Exact Schur stability region).}
+\begin{proof}
+Expanding $\det(\lambda I - \mathbf{H}(\Phi))$ along the first row gives $(\lambda - \rho_F)q(\lambda)$ with $q(\lambda) = \lambda^2 - (a+r+\Phi)\lambda + (ar+\Phi)$. Since $\rho_F \in (0,1)$, Jury's stability conditions (Jury, 1964) for $q(\lambda)$ are: (i) $q(1) = (1-a)(1-r) > 0$ (automatic); (ii) $q(-1) = (1+a)(1+r) + 2\Phi > 0 \iff \Phi > \Phi_{\min}$; and (iii) $|q(0)| = |ar + \Phi| < 1$, where the upper bound gives $\Phi < 1 - ar = \Phi_{\max}$ and the lower bound holds automatically whenever $\Phi > \Phi_{\min}$ because $ar + \Phi > ar + \Phi_{\min} = -1 + \frac{(1-a)(1-r)}{2} > -1$. At $\Phi = \Phi_{\max}$, $q(0) = 1$ and $2\cos\varphi = a + r + \Phi_{\max} = 1 + a + r - ar \in (1,2)$.
+\end{proof}
+
+\paragraph{Proof of Lemma~\ref{M-lem:adapt_ign} (Exact $\Phi=0$ ignition threshold).}
+\begin{proof}
+At $\Phi=0$, $\Delta F_t$ and $\Delta x_t = x_t - x_{t-1}$ are independent, so $C_r(0) = \Cov(y_t^F, \Delta F_{t+1}) + \Cov(y_t^x, \Delta x_{t+1})$. Summing geometric EMA weights $r^k$ over $\Cov(\Delta F_{t-1-k}, \Delta F_{t+1}) = \frac{\sigma_F^2}{1-\rho_F^2}\rho_F^{k+2}$ and $\Cov(\Delta x_{t-1-k}, \Delta x_{t+1}) = -\frac{1-a}{1+a}a^{k+1}\sigma_\varepsilon^2$ gives $C_r(0) = \frac{\sigma_F^2\rho_F^2}{(1-\rho_F^2)(1-r\rho_F)} - \frac{a(1-a)\sigma_\varepsilon^2}{(1+a)(1-ar)}$. Setting $C_r(0) > 0$ yields \eqref{M-eq:adapt_ign}.
+\end{proof}
+
+\paragraph{Proof of Theorem~\ref{M-thm:adapt_phase} (Endogenous Schur-boundary phase transition and finite-time ODE escape).}
+\begin{proof}
+Solving the $6 \times 6$ linear Lyapunov system $\Sigma = \mathbf{H}(\Phi)\Sigma \mathbf{H}(\Phi)^\top + \Omega$ expresses $V_r(\Phi)$ and $C_r(\Phi)$ as exact rational functions of $(\Phi, a, r, \rho_F, \sigma_F^2, \sigma_\varepsilon^2)$ with unreduced common factored denominator
+\[
+  \Delta(\Phi) = (1-r)(1-\rho_F^2)\,(\Phi_{\max}-\Phi)\,\bigl(2(\Phi-\Phi_{\min})\bigr)\,D_\Phi(\rho_F),
+\]
+where $D_\Phi(\rho_F) := (1-a\rho_F)(1-r\rho_F) - \Phi\rho_F(1-\rho_F)$. Because $\rho_F(1-\rho_F) > 0$, $D_\Phi(\rho_F)$ decreases strictly in $\Phi$, so for every $\Phi < \Phi_{\max} = 1-ar$, $D_\Phi(\rho_F) > D_{\Phi_{\max}}(\rho_F) = (1-\rho_F)^2 + \rho_F(1-a)(1-r) > 0$. Thus $\Delta(\Phi)$ vanishes on $\overline{\Sreg(a,r)}$ only as simple linear zeros at $\Phi_{\max}$ and $\Phi_{\min}$. Cancelling $(\Phi_{\max}-\Phi)$ from $(\Phi_{\max}-\Phi)V_r(\Phi)$ and evaluating at $\Phi = \Phi_{\max}$ yields \eqref{M-eq:adapt_res} identically; cancelling $\Delta(\Phi)$ in $R_r(\Phi) = C_r(\Phi)/V_r(\Phi)$ and evaluating at $\Phi_{\max}$ and $\Phi_{\min}$ yields \eqref{M-eq:adapt_Lambda} identically (verified symbolically to zero remainder in SymPy). Setting $\Lambda_{\mathrm{ai}}(a,r)=0$ yields $a_{\mathrm{crit}}(r)$.
+
+In Regime~I ($\Lambda_{\mathrm{ai}}(a,r) \le 0$), because $\Phi_{\min} < 0 < \Phi_{\max}$ and $\phi_{\mathrm{eff}} > 0$, the drift $R_r(\Phi) - \phi_{\mathrm{eff}} \Phi$ satisfies $\lim_{\Phi\to \Phi_{\min}^+}(R_r(\Phi) - \phi_{\mathrm{eff}} \Phi) = 1 + r - \phi_{\mathrm{eff}} \Phi_{\min} > 0$ and $\lim_{\Phi\to \Phi_{\max}^-}(R_r(\Phi) - \phi_{\mathrm{eff}} \Phi) = \Lambda_{\mathrm{ai}}(a,r) - \phi_{\mathrm{eff}} \Phi_{\max} < 0$. Hence $\Sreg(a,r)$ is positively invariant under~\eqref{M-eq:adapt_ode}, and because $R_r(\Phi) - \phi_{\mathrm{eff}}\Phi$ is a non-constant rational (hence real-analytic) function on $\Sreg(a,r)$, it has finitely many zeros and crosses zero downward at least once at an isolated point in $\Sreg(a,r)$, giving a locally asymptotically stable interior equilibrium.
+
+In Regime~II ($a > a_{\mathrm{crit}}(r)$) with $\phi_{\mathrm{eff}} < \phi_{\mathrm{crit}}(a,r)$, $\gamma_{\mathrm{esc}} > 0$ and the exact rational Laurent expansion $V_r(\Phi) = C_+\delta^{-1} + O(1)$ in $\delta(t) := \Phi_{\max} - \Phi(t) > 0$ gives $\dot{\delta} = -\frac{\gamma_{\mathrm{esc}}}{\delta}(1+O(\delta))$. Separating variables yields $\frac{1}{2}\delta(t)^2 = \gamma_{\mathrm{esc}}(t^*-t)(1+o(1))$ for $t^* < \infty$.
+\end{proof}
+
+\paragraph{Proof of Proposition~\ref{M-prop:adapt_cournot} (Myopic Cournot gradient destabilization).}
+\begin{proof}
+At symmetric weights $w_i = w = \Phi/(J\kappa)$, $\E[\pi_{i,t}] = w C_r(\Phi) - \frac{c}{2}w^2 V_r(\Phi)$. Differentiating with $\partial\Phi/\partial w_i = \kappa$ gives $\frac{\partial \E[\pi_{i,t}]}{\partial w_i} = V_r(\Phi)(R_r(\Phi) - cw) + \kappa w\bigl(C_r'(\Phi) - \frac{cw}{2}V_r'(\Phi)\bigr)$. Because $V_r(\Phi) = C_+\delta^{-1} + O(1)$ and $C_r(\Phi) = \Lambda_{\mathrm{ai}}(a,r)C_+\delta^{-1} + O(1)$ near $\delta = \Phi_{\max}-\Phi \to 0^+$, $V_r'(\Phi) = C_+\delta^{-2} + O(\delta^{-1})$ and $C_r'(\Phi) = \Lambda_{\mathrm{ai}}(a,r)C_+\delta^{-2} + O(\delta^{-1})$ dominate the $O(\delta^{-1})$ price-taking term whenever the $O(\delta^{-2})$ coefficient is nonzero ($\phi_{\mathrm{eff}} \neq 2\phi_{\mathrm{crit}}$). Substituting $\kappa w = \Phi/J$ (so $\kappa$ cancels) and evaluating at $\Phi = \Phi_{\max} = 1-ar$ yields~\eqref{M-eq:adapt_cournot}, which is strictly positive iff $\Lambda_{\mathrm{ai}}(a,r) > \frac{c(1-ar)}{2J\kappa}$, i.e., $\phi_{\mathrm{eff}} < 2\phi_{\mathrm{crit}}(a,r)$. Off the symmetric manifold for $J \ge 2$, writing $\dot w_i = \alpha_{\mathrm{lr}} A(w_i, \Phi)$ with $A(w_i,\Phi) := C_r(\Phi) - c w_i V_r(\Phi) + \kappa w_i\bigl(C_r'(\Phi) - \frac{c}{2}w_i V_r'(\Phi)\bigr)$ gives the Jacobian $\alpha_{\mathrm{lr}}\bigl[(\partial A/\partial w_i) I + (\kappa\partial A/\partial\Phi)\mathbf{1}\mathbf{1}^\top\bigr]$ on $w_1=\dots=w_J=w$. Its $(J-1)$-fold transverse eigenvalue $\alpha_{\mathrm{lr}}\bigl(-cV_r(\Phi) + \kappa C_r'(\Phi) - c\kappa w V_r'(\Phi)\bigr)$ has leading $O(\delta^{-2})$ term $\alpha_{\mathrm{lr}}\kappa C_+\bigl(\Lambda_{\mathrm{ai}}(a,r) - \phi_{\mathrm{eff}}\Phi_{\max}\bigr)\delta^{-2}$ as $\delta \to 0^+$, which is strictly negative for $\phi_{\mathrm{crit}}(a,r) < \phi_{\mathrm{eff}} < 2\phi_{\mathrm{crit}}(a,r)$ and strictly positive for $\phi_{\mathrm{eff}} < \phi_{\mathrm{crit}}(a,r)$.
+\end{proof}
+
+\paragraph{Proof of Theorem~\ref{M-thm:adapt_crowding} (Tragedy of the adaptive liquidity commons).}
+\begin{proof}
+Implicitly differentiating $R_r(\Phi^*) - \frac{c}{J\kappa}\Phi^* = 0$ with respect to $J$ yields $(R_r'(\Phi^*) - \frac{c}{J\kappa})\frac{d\Phi^*}{dJ} + \frac{c\Phi^*}{J^2\kappa} = 0$; local stability makes the denominator strictly negative, so $\frac{d\Phi^*}{dJ} > 0$. In Regime~II, $\phi_{\mathrm{eff}}(J) < \phi_{\mathrm{crit}}(a,r) \iff J > \frac{c(1-ar)}{\kappa\Lambda_{\mathrm{ai}}(a,r)}$, and $\phi_{\mathrm{eff}}(J) < \phi_{\inf}$ makes $\dot{\Phi} > 0$ on $[0, \Phi_{\max})$, ruling out nonnegative interior equilibria and driving every trajectory with $\Phi(0) \ge 0$ to $\Phi_{\max}$ in finite time. In Regime~I, $R_r(0) > 0 > \Lambda_{\mathrm{ai}}(a,r)$ guarantees $\Phi_0 \in (0, \Phi_{\max})$; when $R_r(\Phi)/\Phi$ is strictly decreasing on $(0,\Phi_0)$, $\Phi^*(J)$ is unique in $(0,\Phi_0)$ and $\frac{c}{J\kappa}\Phi^* \to 0$ drives $\Phi^*(J) \uparrow \Phi_0$ and $\Pi_{\mathrm{tot}}(J) = \frac{\Phi^*}{\kappa}C_r(\Phi^*) - \frac{c}{2J}(\frac{\Phi^*}{\kappa})^2 V_r(\Phi^*) \to 0$, while $\Phi C_r(\Phi) > 0$ on $(0, \Phi_0)$ vanishes at $0$ and $\Phi_0$ and hence attains its maximum strictly inside $(0, \Phi_0)$ (with Topkis's monotonicity theorem, Topkis, 1998, yielding $\Phi^{\mathrm{cartel}}(J) \le \Phi^{\mathrm{cartel}}_\infty$ whenever $\Phi^2 V_r(\Phi)$ is strictly increasing on $[0,\Phi_0]$).
+\end{proof}
+
+\paragraph{Proof of Theorem~\ref{M-thm:adapt_nonid} (Open-set dynamic policy non-identifiability and paradoxical tax collapse).}
+\begin{proof}
+At $(\Phi_1^*, 0)$, $\partial_{\Phi_1} R_1(\Phi_1^*, 0) < c_1/(J_1\kappa)$ ensures local stability along $\Phi_1$, while $R_2(\Phi_1^*, 0) < 0$ pins the projected slow-desk ODE at $\Phi_2 = 0$ on an open neighborhood of primitives, decoupling $y_{2,t}$ from $(\Delta F_t, x_t, \Delta p_t)$ and yielding $S_{\Delta p}^{\mathcal{P}_A} \equiv S_{\Delta p}^{\mathcal{P}_B}$. Under $\tau_{\mathrm{tx}} > 0$, $\mathcal{P}_A$ stays in Regime~I of Theorem~\ref{M-thm:adapt_phase} (with every equilibrium satisfying $\Phi_{1,A}^*(\tau_{\mathrm{tx}}) \le b_{\mathrm{strip}}(\tau_{\mathrm{tx}}) < \Phi_{1,\mathrm{wake}} < \Phi_1^*$ once $\tau_{\mathrm{tx}} > \underline{\tau}_{\mathrm{tx}}$). In $\mathcal{P}_B$, Cauchy--Schwarz yields $|R_1(\Phi_1, \Phi_2)| = |\E[\Delta p_{t-1}\Delta p_{t+1}]|/\E[\Delta p_{t-1}^2] \le 1$ everywhere on $\Sreg_2(a, r_2)$. Fix any $\delta_0 > 0$ (e.g., $\delta_0 = 0.05$) and define $b_{\mathrm{strip}}(\tau_{\mathrm{tx}}) := (1+\delta_0)\frac{J_1\kappa}{c_1+\tau_{\mathrm{tx}}} \to 0$ as $\tau_{\mathrm{tx}} \to \infty$. On $\{\Phi_1 \ge b_{\mathrm{strip}}(\tau_{\mathrm{tx}})\} \cap \Sreg_2$, $\frac{c_1+\tau_{\mathrm{tx}}}{J_1\kappa}\Phi_1 \ge 1 + \delta_0 > 1 \ge R_1$, so $\dot{\Phi}_1 \le -\delta_0 J_1\kappa\alpha_{\mathrm{lr}} V_1 \le -\delta_0 J_1\kappa\alpha_{\mathrm{lr}}\sigma_\varepsilon^2 < 0$ is bounded strictly away from zero. Two mutually exclusive outcomes follow for the trajectory starting at $(\Phi_1^*, 0)$: (a) \emph{early boundary arrival}, in which $(\Phi_1(t), \Phi_2(t))$ reaches $\partial\Sreg_2(a, r_2)$ in finite time while $\Phi_1(t) > b_{\mathrm{strip}}(\tau_{\mathrm{tx}})$, immediately establishing finite-time exit from $\Sreg_2$; or (b) \emph{strip entry}, in which $(\Phi_1(t), \Phi_2(t))$ remains inside $\Sreg_2$ until $\Phi_1(t)$ enters the vertical strip $S_{\mathrm{strip}} := \{|\Phi_1| \le b_{\mathrm{strip}}(\tau_{\mathrm{tx}})\} \cap \Sreg_2$ in finite time (bounded above by $(\Phi_1^* - b_{\mathrm{strip}})/(\delta_0 J_1\kappa\alpha_{\mathrm{lr}}\sigma_\varepsilon^2)$). In case~(b), $S_{\mathrm{strip}}$ is strictly positively invariant ($\dot{\Phi}_1 < 0$ at $+b_{\mathrm{strip}}$, $\dot{\Phi}_1 > 0$ at $-b_{\mathrm{strip}}$) while $w_{2,j} \ge 0$ enforces $\Phi_2(t) \ge 0$. For the 4D state $\mathbf{Z}_t = [\Delta F_t, x_t, y_{1,t+1}, y_{2,t+1}]^\top$, the transition matrix is $\mathbf{H}_2(\Phi_1, \Phi_2) = \bigl(\begin{smallmatrix}\rho_F & 0 & 0 & 0\\ 0 & a & \Phi_1 & \Phi_2\\ \rho_F & a-1 & \Phi_1 & \Phi_2\\ \rho_F & a-1 & \Phi_1 & r_2+\Phi_2\end{smallmatrix}\bigr)$, whose characteristic polynomial factors as $(\lambda-\rho_F)q_2(\lambda)$ with $q_2(\lambda)=\lambda^3+d_2\lambda^2+d_1\lambda+d_0$, $d_2 = -(a+r_2+\Phi_1+\Phi_2)$, $d_1 = ar_2+\Phi_1(1+r_2)+\Phi_2$, and $d_0 = -\Phi_1 r_2$. The cubic Jury conditions require $q_2(1) = (1-a)(1-r_2) > 0$ (automatic), $|d_0|<1$ (i.e., $|\Phi_1|<1/r_2$), $-q_2(-1)=(1+a)(1+r_2)+2\Phi_1(1+r_2)+2\Phi_2>0$, and $1-d_0^2 > |d_1-d_0 d_2|$, which for $\Phi_2\ge 0$ yields the upper edge $\Phi_2 < g_{\mathrm{Jury}}(\Phi_1) := \frac{1 - ar_2 - \Phi_1(1+r_2) + \Phi_1 r_2(a+r_2+\Phi_1-\Phi_1 r_2)}{1-\Phi_1 r_2}$ (whose numerator approaches $-(1-a)(1-r_2) < 0$ as $\Phi_1 \uparrow 1/r_2$, so $g_{\mathrm{Jury}}(\Phi_1) \to -\infty$; the opposite branch $d_1 - d_0 d_2 > -(1 - d_0^2)$ holds automatically on $\{|\Phi_1| \le b_0, \Phi_2 \ge 0\}$ for small $b_0$ since at $\Phi_1=0$ it reduces to $ar_2 + \Phi_2 > -1$, and at the left endpoint $\Phi_1 = -1/r_2$ the condition $-q_2(-1) > 0$ bounds $\Phi_2$ below while $g_{\mathrm{Jury}}$ bounds $\Phi_2$ above); hence $\Sreg_2(a, r_2)$ is bounded and $\overline{\Sreg_2} \cap \{|\Phi_1| \le b_0, \Phi_2 \ge 0\}$ is compact. Because $R_2(0, \Phi_2) > 0$ on $[0, 1-ar_2]$ and $R_2(0, 1-ar_2) = \Lambda_{\mathrm{ai}}(a, r_2) > 0$, continuity on this compact slice allows choosing $\underline{\tau}_{\mathrm{tx}}$ large enough that $b_{\mathrm{strip}}(\tau_{\mathrm{tx}}) < \min(b_0, \Phi_{1,\mathrm{wake}}, 1/r_2)$ and $R_{2,\min} := \inf_{\overline{S_{\mathrm{strip}}} \cap \{\Phi_2 \ge 0\}} R_2(\Phi_1, \Phi_2) > 0$, giving $m_{\mathrm{strip}} := \inf_{S_{\mathrm{strip}} \cap \{\Phi_2 > 0\}} R_2(\Phi_1, \Phi_2)/\Phi_2 > 0$ for all $\tau_{\mathrm{tx}} > \underline{\tau}_{\mathrm{tx}}$. Choosing $J_2 > \underline{J}_2(\tau_{\mathrm{tx}}) := \frac{c_2+\tau_{\mathrm{tx}}}{\kappa m_{\mathrm{strip}}}$ sets $\phi_{\mathrm{eff},2} := \frac{c_2+\tau_{\mathrm{tx}}}{J_2\kappa} < m_{\mathrm{strip}}$, whence $R_2 - \phi_{\mathrm{eff},2}\Phi_2 \ge \max\bigl(R_{2,\min}-\phi_{\mathrm{eff},2}\Phi_2,\, (m_{\mathrm{strip}}-\phi_{\mathrm{eff},2})\Phi_2\bigr) \ge \frac{R_{2,\min}(m_{\mathrm{strip}}-\phi_{\mathrm{eff},2})}{m_{\mathrm{strip}}} > 0$ uniformly on all of $S_{\mathrm{strip}} \cap \{\Phi_2 \ge 0\}$ (including as $\Phi_2 \to 0^+$). Since both $y_{1,t+1}$ and $y_{2,t+1}$ contain the independent contemporaneous shock $\zeta_t + \varepsilon_t$ (so $V_1, V_2 \ge \sigma_F^2 + \sigma_\varepsilon^2 > \sigma_\varepsilon^2 > 0$), $\dot{\Phi}_2$ is bounded strictly away from zero on the bounded set $S_{\mathrm{strip}} \cap \{\Phi_2 \ge 0\}$, ruling out interior equilibria and 2D limit cycles and forcing $(\Phi_1(t), \Phi_2(t))$ to exit $\Sreg_2$ in finite time. Thus in both cases~(a) and~(b), the deterministic ODE reaches $\partial\Sreg_2(a, r_2)$ in finite time. Conversely, for any fixed $J_2$, Cauchy--Schwarz bounds $|R_2(\Phi_1, \Phi_2)| \le (1-r_2)^{-1}$ on $\Sreg_2$, so choosing $\tau_{\mathrm{tx}}$ sufficiently large enforces $\phi_{\mathrm{eff},2} b_2 > (1-r_2)^{-1}$ on a small positively invariant box $\{|\Phi_1| \le b_{\mathrm{strip}}(\tau_{\mathrm{tx}}),\, 0 \le \Phi_2 \le b_2(\tau_{\mathrm{tx}})\} \subset \Sreg_2$, trapping all trajectories inside $\Sreg_2$ as $\tau_{\mathrm{tx}} \to \infty$.
+\end{proof}
+
+\paragraph{Proof of Theorem~\ref{M-thm:cara_underreact} (Imperfect-information CARA equilibrium and elimination of Schur-boundary escape).}
+\begin{proof}
+(i) Under rational Bayesian updating with $\tilde{y}_t \in \mathcal{F}_{t-1}^D \subset \mathcal{F}_t^D$, market clearing gives $\E_t^D[\Delta p_{t+1}] = A V I_t$. By the Law of Iterated Expectations, $\E[\tilde{y}_t \Delta p_{t+1}] = \E[\tilde{y}_t \E_t^D[\Delta p_{t+1}]] = A V \E[\tilde{y}_t I_t]$. At $M=0$, $A V = \kappa(1-\bar{a})$ and the Lyapunov identity of Proposition~\ref{M-prop:cara_return_ema}(iii) gives $\E[\tilde{y}_t I_t] = -\bar{a}\kappa\sigma_\xi^2/((1+\bar{a})(1-\bar{a}r))$, yielding the nonpositive bound for any dealer signal noise.
+
+(ii) Substituting the pricing law $x_t = -\kappa I_t + B_M \tilde{y}_{t+1} + g_D \Delta F_t$ (with $B_M = \kappa w/(1-r)$ and $g_D = \rho_D/(1-\rho_D)$) into $\Delta p_{t+1} = \Delta F_{t+1} + x_{t+1} - x_t$ together with $\Delta F_{t+1} = \rho_F \Delta F_t + \zeta_{t+1}$, $I_{t+1} = \bar{a} I_t - w \tilde{y}_{t+1} - \xi_{t+1}$, and $\tilde{y}_{t+2} = r\tilde{y}_{t+1} + \Delta p_{t+1}$, and solving linearly for $\Delta p_{t+1}$, yields
+\[
+  (1-B_M)\Delta p_{t+1} = \kappa(1-\bar{a})I_t + \frac{\rho_F-\rho_D}{1-\rho_D}\Delta F_t + \frac{1}{1-\rho_D}\zeta_{t+1} + \kappa\xi_{t+1}.
+\]
+Taking $\E_t[\cdot]$ gives~\eqref{M-eq:cara_ur_ret}. At $M=0$ ($B_M=0$), $\Delta F_t$ and $I_t$ are independent, so $\E[\tilde{y}_t \Delta p_{t+1}] = \E[\tilde{y}_t^F \delta_\rho \Delta F_{t+1}] + \E[\tilde{y}_t^I \kappa(1-\bar{a}) I_{t+1}]$, where $\delta_\rho := (\rho_F-\rho_D)/(1-\rho_D)$. Solving the $3\times 3$ stationary Lyapunov system for $[\Delta F_t, \kappa I_t, \tilde{y}_{t+1}]^\top$ (verified to zero remainder in \nolinkurl{verify_cara_underreaction_theorem.py}) yields the exact sum
+\[
+  \E[\tilde{y}_t \Delta p_{t+1}]\Big|_{M=0} = \frac{\rho_F(\rho_F-\rho_D)(1-\rho_D\rho_F)}{(1-\rho_D)^2(1-\rho_F^2)(1-r\rho_F)}\sigma_F^2 - \frac{\bar{a}(1-\bar{a})}{(1+\bar{a})(1-\bar{a}r)}\kappa^2\sigma_\xi^2.
+\]
+Setting this strictly positive yields~\eqref{M-eq:cara_ur_ign}.
+
+(iii) Rescaling $\tilde{I}_t := \kappa I_t$, the $3\times 3$ transition matrix for $[\Delta F_t, \tilde{I}_t, \tilde{y}_{t+1}]^\top$ has characteristic polynomial $(\lambda-\rho_F)q(\lambda)$, where $q(\lambda) = \lambda^2 - (\bar{a}+r)\lambda + \bar{a}r + B_M(1-\bar{a})(1-r)/(1-B_M)$ (Proposition~\ref{M-prop:cara_return_ema}(ii)). As $B_M \uparrow B_{\max}(\bar{a},r) = (1-\bar{a}r)/(2-\bar{a}-r)$, $\rho_F \in (0,1)$ remains strictly inside the unit circle while the complex-conjugate roots of $q(\lambda)$ approach $e^{\pm i\varphi}$ with $\cos\varphi = (\bar{a}+r)/2$. Consequently, the stationary variance $\E[\tilde{y}_t^2]$ diverges as a simple pole at frequencies $\omega = \pm\varphi$, concentrating all relative spectral mass of $\tilde{y}_t$ at $\pm\varphi$. Using the identity $\Delta p_{t+1} = \tilde{y}_{t+2} - r\tilde{y}_{t+1}$, we obtain
+\[
+  R_r(B_M) = \frac{\E[\tilde{y}_t(\tilde{y}_{t+2}-r\tilde{y}_{t+1})]}{\E[\tilde{y}_t^2]} \xrightarrow[B_M \uparrow B_{\max}]{} \cos(2\varphi) - r\cos\varphi = \frac{(\bar{a}+r)^2}{2} - 1 - \frac{r(\bar{a}+r)}{2} = \frac{\bar{a}^2+\bar{a}r-2}{2}.
+\]
+Because $\bar{a}, r \in [0,1)$, $\bar{a}^2 + \bar{a}r < 2$, so $\Lambda_{\mathrm{CARA}}(\bar{a},r) < 0$ strictly everywhere on $[0,1)^2$, independent of $(\rho_F, \rho_D, \sigma_F, \kappa\sigma_\xi)$.
+\end{proof}
+
+\section{Additional tables and figures from the main text}\label{app:moved_floats}
+
+To keep the main manuscript concise (at most one anchor figure and one anchor table per analytical section), this section collects the supporting assumptions matrix, harmonic-measure figure, verified-report value tables, adaptive-AI phase and crowding figures, Monte Carlo Lyapunov verification table, and static amplification-stakes table.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Model assumptions and observability boundaries across regimes.}\label{tab:assumptions}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Dimension & Baseline / positive benchmark & Extension or boundary when relaxed\\
+\midrule
+Signal \& units & Dollar pricing error $x_t = p_t - F_t$ ($F_t$ public to dealers/traders); minute-to-day additive flow & Returns $\Delta p_t = \Delta F_t + \Delta x_t$ carry the same rate in principle (Theorem~\ref{M-n:exactrate}) with far less Fisher information; continuous books break additivity (Online Supplement Section~\ref{sec:latency_batch})\\
+Feedback sign & Nonnegative weights $w_i \ge 0$, Schur stable $S < 1$; rates $r_i \in (0, \bar r]$ & A zero-memory group ($r_i=0$) is not distinguished from $a$; contrarians ($w_i<0$) require the full Nyquist condition, and halting a class whose flow and impact have opposite signs raises the budget (Online Supplement Sections~\ref{sec:mixed_sign} and~\ref{app:hetimpact})\\
+Impact \& preference & Common linear impact $\kappa$ (derived in Section~\ref{M-sec:equilibrium}); common, known desk preferences (Section~\ref{sec:realinstruments}) & With unknown class-specific impacts $\kappa_i$, classes with equal memories are not separated even with tags (Online Supplement Section~\ref{app:hetimpact}); with unobserved desk preferences that differ by class, pre-policy records do not identify a tax's effect (Online Supplement Section~\ref{app:lucas})\\
+Equilibrium branch & Principal low-impact dealer root: the largest root of the equilibrium condition, where its slope is positive (branch selection, Section~\ref{M-sec:equilibrium}) & Assumed, not tested; near a lower root, where the slope is negative, small cuts raise the post-cut budget (Theorem~\ref{M-n:eqcut}(ii)); longer-run dealer entry not modeled\\
+Time aggregation & Matched flow and trading frequency & Intraday loop can approach $S \uparrow 1$ with near-zero daily $R^2$ (Online Supplement Section~\ref{app:aggregation})\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_exactrate.pdf}
+\caption{Optimal minimax learning rate $h(z)$ versus simple truncation rate $\gamma(z)$ (Theorem~\ref{M-n:exactrate}). Panel~A compares both exponents across post-cut roots $z$ for memory bounds $\bar r \in \{0.5, 0.7\}$; Panel~B confirms that worst-case estimation errors scale as $T^{-h/2}$ and $T^{-\gamma/2}$.}
+\label{fig:exactrate_main}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Gross value of two verified class reports when added to prices versus used instead of prices (Figure~\ref{M-fig:intervention} benchmark, model loss units; ``none'' denotes $<10^{-6}$).}\label{tab:fee}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Price responses & Risk with prices alone & Prices kept, reports added & Prices given up for reports\\
+\midrule
+$2$ & $0.004807$ & $0.004017$ & $0.004017$ \\
+$10^5$ & $0.004778$ & $0.004048$ & $0.003988$ \\
+$10^6$ & $0.002370$ & $0.002008$ & $0.001581$ \\
+$2.03 \times 10^6$ & $0.001015$ & $0.000848$ & $0.000225$ \\
+$2.34 \times 10^6$ & $0.000790$ & $0.000658$ & none \\
+$3 \times 10^6$ & $0.000471$ & $0.000391$ & $-0.000318$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Value bounds for two verified reports paired with $1{,}000$ public pricing errors on the same realized market path (equal priors; smaller overlap means easier separation).}\label{tab:history}
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+Reporting noise $\tau$ & Affinity & Joint risk at most & Value at least & At a fee of $0.003$\\
+\midrule
+$0.005$ & $0.0552$ & $0.000612$ & $0.004193$ & gain of at least $0.001193$ \\
+$0.01$ & $0.1262$ & $0.001400$ & $0.003405$ & gain of at least $0.000405$ \\
+$0.02$ & $0.2887$ & $0.003200$ & $0.001604$ & not settled by the bound \\
+$0.04$ & $0.5564$ & $0.004807$ & $0$ & not settled by the bound \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_u1_phase.pdf}
+  \caption{Stability boundary $a_{\mathrm{crit}}(r)$ (Panel~A) and runaway adaptive feedback (Panel~B; Theorem~\ref{M-thm:adapt_phase}). Above $a_{\mathrm{crit}}(r)$, adding a second desk ($J=2$) pushes aggregate feedback $\Phi(t)$ to the instability boundary in finite time ($t^*=28.76$), whereas a single desk ($J=1$) settles at $\Phi^*=0.1981$.}
+  \label{fig:adapt_phase}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_u2_crowding.pdf}
+  \caption{Crowding under free entry (Panel~A) and critical desk cliffs for price-taking vs.\ Cournot learners (Panel~B; Theorem~\ref{M-thm:adapt_crowding}). In Panel~A, entry dissipates $100\%$ of rents and doubles pricing-error variance ($1.69 \to 3.57$).}
+  \label{fig:adapt_crowding}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Closed-form theory versus $400{,}000$-step Monte Carlo verification of the Section~\ref{M-sec:adaptive_ai} adaptive-learning invariants (20-block SEs).}
+  \label{tab:adapt_mc}
+  \small
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lcccccc}
+    \toprule
+    \textbf{Adaptive-AI Benchmark} & $(a, r, \rho_F)$ & $\Phi$ & \textbf{Exact $R_r(\Phi)$} & \textbf{MC $R_r(\Phi) \pm \mathrm{SE}$} & \textbf{Exact $\Lambda_{\mathrm{ai}}(a,r)$} & \textbf{Exact $C_+$} \\
+    \midrule
+    1-lag Regime~I & $(0.25, 0.00, 0.70)$ & $0.25$ & $+0.11593$ & $+0.11276 \pm 0.00215$ & $-0.21875$ & $1.6160$ \\
+    1-lag Regime~II & $(0.70, 0.00, 0.60)$ & $0.40$ & $+0.19332$ & $+0.19469 \pm 0.00149$ & $+0.44500$ & $2.1304$ \\
+    EMA($0.50$) Regime~II & $(0.50, 0.50, 0.60)$ & $0.30$ & $+0.09208$ & $+0.09021 \pm 0.00109$ & $+0.09375$ & $3.1140$ \\
+    EMA($0.85$) Regime~II & $(0.38, 0.85, 0.70)$ & $0.25$ & $+0.05818$ & $+0.05838 \pm 0.00051$ & $+0.00785$ & $15.4080$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Model amplification stakes: a price-chosen targeted halt versus a uniform cut across budgets $S \in [0.50, 0.99]$ in the two-class least-favorable pair of Figure~\ref{M-fig:intervention}.}
+\label{tab:stakes}
+\scriptsize\setlength{\tabcolsep}{2.8pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+& Feedback & Post-halt budget & & \multicolumn{3}{c}{Pricing-error variance} & \\
+\cmidrule(lr){5-7}
+Budget $S$ & share of $S$ & econ.~0 / econ.~1 & Ceiling & no action & halt: econ.~0 / econ.~1 & uniform cut & Scale $1/(2I_{\mathrm{KL}})$\\
+\midrule
+$0.50$ & $40\%$ & $0.394$ / $0.345$ & $0.370$ & $1.23$ & $1.151$ / $1.122$ & $1.133$ & $7.2 \times 10^{8}$\\
+$0.80$ & $63\%$ & $0.536$ / $0.413$ & $0.474$ & $2.07$ & $1.282$ / $1.166$ & $1.209$ & $8.0 \times 10^{7}$\\
+$0.90$ & $67\%$ & $0.583$ / $0.436$ & $0.509$ & $3.52$ & $1.349$ / $1.184$ & $1.243$ & $4.9 \times 10^{7}$\\
+$0.95$ & $68\%$ & $0.606$ / $0.447$ & $0.527$ & $6.44$ & $1.390$ / $1.193$ & $1.262$ & $3.8 \times 10^{7}$\\
+$0.99$ & $70\%$ & $0.625$ / $0.456$ & $0.541$ & $29.83$ & $1.426$ / $1.201$ & $1.279$ & $3.2 \times 10^{7}$\\
+\bottomrule
+\end{tabular}}
+
+\vspace{3pt}\parbox{\linewidth}{\footnotesize\emph{Notes:} Constructed two-class pair ($a=0.3$, $r_c=0.5$, $W=0.2$, $\Delta\eta=0.05$, $\kappa$ scaled to $S$, second-economy weights scaled by $1+O((\Delta\eta)^3)$; separate from the Taiwan diagnostics). The halt removes the class with the largest $w_i/(1-r_i)$, missing the midpoint ceiling in economy~0 and meeting it in economy~1; the uniform cut scales every class to $\theta = 0.349$ ($0.34885$ unrounded), hitting the ceiling in both economies (Figure~\ref{M-fig:intervention} uses the limiting ceiling $0.375$ and $\theta = 1/3$). Stationary variances have unit news variance (no-action and uniform-cut columns report economy~0). $I_{\mathrm{KL}}$ is the per-observation Kullback--Leibler divergence rate between the two economies; convergence to $I_{\mathrm{KL}}$ alone yields no exact finite-sample threshold (Online Supplement Section~\ref{app:nearcrit} gives a separate finite-sample bound).}
+\end{table}
 
 \pdfbookmark[1]{References}{supprefs}
 \begingroup\interlinepenalty=10000
