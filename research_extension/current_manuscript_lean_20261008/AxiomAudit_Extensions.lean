@@ -35,6 +35,9 @@ import CurrentProofs.DeepEconomicWelfareAndNoArbitrage
 import CurrentProofs.UnifiedCARAAdaptiveEquilibrium
 import CurrentProofs.MasterEquationFlashCrash
 import CurrentProofs.OptimalSupervisoryMechanism
+import CurrentProofs.FundingFoldMonotonicity
+import CurrentProofs.TwoStageIdentifiability
+import CurrentProofs.BenchmarkCertificateChecker
 
 -- 1. LQG Dynamic REE Theorems (8)
 #print axioms LQG_DREE.kalman_are_disc_pos
@@ -212,3 +215,33 @@ import CurrentProofs.OptimalSupervisoryMechanism
 #print axioms OptimalSupervisoryMechanism.falsification_proof_audit_ic
 #print axioms OptimalSupervisoryMechanism.zero_pii_information_privacy_equivalence
 #print axioms OptimalSupervisoryMechanism.pareto_trilemma_impossibility
+
+-- 27. Funding-Fold Monotonicity & Dealer-Funding Sensitivity (8)
+#print axioms FundingFoldMonotonicity.aeff_strict_mono_in_funding
+#print axioms FundingFoldMonotonicity.lambda_ret_strict_anti_in_funding
+#print axioms FundingFoldMonotonicity.kappa_minus_strict_mono_in_funding
+#print axioms FundingFoldMonotonicity.fold_budget_contracts_with_funding
+#print axioms FundingFoldMonotonicity.zero_funding_sensitivity_iff_unconstrained
+#print axioms FundingFoldMonotonicity.early_warning_margin_shrinks
+#print axioms FundingFoldMonotonicity.funding_stress_preserves_fold_pos_iff
+#print axioms FundingFoldMonotonicity.dealer_spread_widening_under_funding
+
+-- 28. Two-Stage Structural Whittle-GMM / Kalman Identifiability (8)
+#print axioms TwoStageIdentifiability.ar1_whittle_spectrum_injective
+#print axioms TwoStageIdentifiability.impact_kappa_identified_from_flow_cov
+#print axioms TwoStageIdentifiability.merged_budget_identified_from_k
+#print axioms TwoStageIdentifiability.calm_kappa_lipschitz_in_S_and_A
+#print axioms TwoStageIdentifiability.lambda_ret_lipschitz_in_theta
+#print axioms TwoStageIdentifiability.plugin_estimator_error_transfer
+#print axioms TwoStageIdentifiability.safe_certifiable_margin_preservation
+#print axioms TwoStageIdentifiability.cat_aggregation_preserves_identified_S
+
+-- 29. CertifyBench Executable Rational Certificate Checker (8)
+#print axioms BenchmarkCertificateChecker.cert_huber_deadband_sound
+#print axioms BenchmarkCertificateChecker.cert_ccid_partition_invariance
+#print axioms BenchmarkCertificateChecker.cert_fold_safety_sound
+#print axioms BenchmarkCertificateChecker.cert_audit_ic_sound
+#print axioms BenchmarkCertificateChecker.cert_static_ceiling_sound
+#print axioms BenchmarkCertificateChecker.cert_adaptive_policy_dominance
+#print axioms BenchmarkCertificateChecker.certifyBenchPass_decidable
+#print axioms BenchmarkCertificateChecker.certifyBenchPass_sound
