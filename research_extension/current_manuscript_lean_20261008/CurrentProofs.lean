@@ -165,3 +165,4 @@ import CurrentProofs.Paper1S21BlindProny
 import CurrentProofs.Paper1T82IngWei
 import CurrentProofs.Paper1AdaptiveAI_Core
 import CurrentProofs.Paper1AdaptiveAI_Dynamics
+import CurrentProofs.Paper1AdaptiveAI_Lyapunov

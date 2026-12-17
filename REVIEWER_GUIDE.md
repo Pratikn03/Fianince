@@ -6,11 +6,11 @@
 - **CI Workflow:** `.github/workflows/ci.yml`
 
 ## Delivered PDFs (`pdf_delivered/`)
-- `Paper1_JEDC_main.pdf` (**47 pages**): Main manuscript (Sections 1–9, including Section 6 adaptive-AI extension and Section 8 machine-checked verification).
+- `Paper1_JEDC_main.pdf` (**49 pages**): Main manuscript (Sections 1–9, including Section 6 adaptive-AI extension and Section 8 machine-checked verification).
 - `Paper1_JEDC_online_supplement.pdf` (**127 pages**): Self-contained Online Supplement with full proofs, extensions, empirical diagnostics, and the Lean 4 theorem-to-declaration audit table (Section S29).
 
 ## Formal Verification Scope
-- `CurrentProofs` (`research_extension/current_manuscript_lean_20261008/`): **1,501** core named declarations across `160` modules (including 24 Section 6 adaptive-AI declarations in `Paper1AdaptiveAI_Core.lean` and `Paper1AdaptiveAI_Dynamics.lean`) verified with zero `sorry` and standard axioms `[propext, Classical.choice, Quot.sound]`.
+- `CurrentProofs` (`research_extension/current_manuscript_lean_20261008/`): **1,516** core named declarations (`4,253` scanned constants, including 39 Section 6 adaptive-AI declarations in `Paper1AdaptiveAI_Core.lean`, `Paper1AdaptiveAI_Dynamics.lean`, and `Paper1AdaptiveAI_Lyapunov.lean`) verified with zero `sorry` and standard axioms `[propext, Classical.choice, Quot.sound]`.
 - Companion revision modules (`PublicationRevision35`–`103`) cover general finite positive Borel/Radon measures, unconditional expected $L^1$ minimax risk, infinite-series duality (`eq:exactdual`), conformal harmonic measure / Kakutani's identity, and stochastic-clock batch restoration (`Section S18`).
 
 ## Replication Commands
