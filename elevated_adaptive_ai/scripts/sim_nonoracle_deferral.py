@@ -189,13 +189,24 @@ def main():
                 "se": rv["se"],
             }
 
+        def _strat_se(d):
+            keys = sorted(set((r["a"], r["width"]) for r in subset))
+            nt = len(d)
+            vs = 0.0
+            for k in keys:
+                idx = [i for i, r in enumerate(subset) if (r["a"], r["width"]) == k]
+                wt = len(idx) / nt
+                v = float(np.var(d[idx], ddof=1)) if len(idx) > 1 else 0.0
+                vs += (wt ** 2) * (v / len(idx))
+            return math.sqrt(vs)
+
         rules_res["paired_known_cal_minus_ceil_cal"] = {
             "diff": float(np.mean(diff_kf_cal)),
-            "se": float(np.std(diff_kf_cal, ddof=1) / math.sqrt(len(diff_kf_cal))),
+            "stratified_se": float(_strat_se(diff_kf_cal)),
         }
         rules_res["paired_fitted_cal_minus_ceil_cal"] = {
             "diff": float(np.mean(diff_ef_cal)),
-            "se": float(np.std(diff_ef_cal, ddof=1) / math.sqrt(len(diff_ef_cal))),
+            "stratified_se": float(_strat_se(diff_ef_cal)),
         }
 
         summary["splits"][name] = {"N": len(subset), "rules": rules_res}
@@ -206,9 +217,9 @@ def main():
             print(f"  {rk:22s}: mean={rv['mean']:.5f} (0.49={rv['by_ceiling']['0.49']:.4f}, "
                   f"0.51={rv['by_ceiling']['0.51']:.4f}, 0.53={rv['by_ceiling']['0.53']:.4f})")
         print(f"  Paired Known-a(cal) - Ceil(cal): {rules_res['paired_known_cal_minus_ceil_cal']['diff']:+.5f} "
-              f"(SE {rules_res['paired_known_cal_minus_ceil_cal']['se']:.5f})")
+              f"(SE {rules_res['paired_known_cal_minus_ceil_cal']['stratified_se']:.5f})")
         print(f"  Paired Fitted-a(cal) - Ceil(cal): {rules_res['paired_fitted_cal_minus_ceil_cal']['diff']:+.5f} "
-              f"(SE {rules_res['paired_fitted_cal_minus_ceil_cal']['se']:.5f})")
+              f"(SE {rules_res['paired_fitted_cal_minus_ceil_cal']['stratified_se']:.5f})")
 
     with open("results_nonoracle_deferral.json", "w") as f:
         json.dump(summary, f, indent=2)

@@ -8,14 +8,14 @@
 
 [Read Main Manuscript](pdf_delivered/Paper1_JEDC_main.pdf) · [Read Online Supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) · [Reproduce Results](#replication) · [Cite](CITATION.cff)
 
-## Paper 1 · Uniform Cuts, Targeted Halts, and Adaptive AI Collapse: What Public Prices Identify under Static and Learning Feedback Trading
+## Paper 1 · What Public Prices Certify: Market-Wide Restrictions, Targeted Halts, and Adaptive Feedback
 
 Pratik Niroula, Prashant Niroula, and Sujan Khatiwada (December 2026)
 
 | Document | Contents | Pages |
 | --- | --- | ---: |
-| [Main Manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Model, kernel sufficiency, dealer equilibrium, minimax harmonic-measure rates, supervisory separation, return-feedback adaptive AI extension (Section 6), quantitative magnitudes, machine-checked verification (Section 8), and data-requirements diagnostics | 52 |
-| [Online Supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) | Complete proofs, equilibrium fragility, endogenous trading rules & real-world instruments, unknown dealer primitives, enforcement economics, bounded-order & non-oracle robustness (Sections S29–S30), empirical diagnostics, and Lean 4 audit table (Section S31) | 133 |
+| [Main Manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Model, kernel sufficiency, dealer equilibrium, minimax harmonic-measure rates, supervisory separation, return-feedback adaptive AI extension (Section 6), quantitative magnitudes, machine-checked verification (Section 8.1), and data-requirements diagnostics | 52 |
+| [Online Supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) | Complete proofs, equilibrium fragility, endogenous trading rules & real-world instruments, unknown dealer primitives, enforcement economics, bounded-order, linear-FTT & non-oracle robustness (Sections S29–S30), empirical diagnostics, and Lean 4 audit table (Section S31) | 134 |
 
 ### Data-Requirements Diagnostics
 
