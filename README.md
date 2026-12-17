@@ -14,7 +14,7 @@ Pratik Niroula, Prashant Niroula, and Sujan Khatiwada (December 2026)
 
 | Document | Contents | Pages |
 | --- | --- | ---: |
-| [Main Manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Model, kernel sufficiency, dealer equilibrium, minimax harmonic-measure rates, supervisory separation, return-feedback adaptive AI extension (Section 6), quantitative magnitudes, machine-checked verification (Section 8), and data-requirements diagnostics | 46 |
+| [Main Manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Model, kernel sufficiency, dealer equilibrium, minimax harmonic-measure rates, supervisory separation, return-feedback adaptive AI extension (Section 6), quantitative magnitudes, machine-checked verification (Section 8), and data-requirements diagnostics | 47 |
 | [Online Supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) | Complete proofs, equilibrium fragility, endogenous trading rules & real-world instruments, unknown dealer primitives, enforcement economics, empirical diagnostics, and Lean 4 audit table | 127 |
 
 ### Data-Requirements Diagnostics

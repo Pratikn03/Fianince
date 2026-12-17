@@ -6,7 +6,7 @@
 - **CI Workflow:** `.github/workflows/ci.yml`
 
 ## Delivered PDFs (`pdf_delivered/`)
-- `Paper1_JEDC_main.pdf` (**46 pages**): Main manuscript (Sections 1–9, including Section 6 adaptive-AI extension and Section 8 machine-checked verification).
+- `Paper1_JEDC_main.pdf` (**47 pages**): Main manuscript (Sections 1–9, including Section 6 adaptive-AI extension and Section 8 machine-checked verification).
 - `Paper1_JEDC_online_supplement.pdf` (**127 pages**): Self-contained Online Supplement with full proofs, extensions, empirical diagnostics, and the Lean 4 theorem-to-declaration audit table (Section S29).
 
 ## Formal Verification Scope
