@@ -14,8 +14,8 @@ Pratik Niroula, Prashant Niroula, and Sujan Khatiwada (December 2026)
 
 | Document | Contents | Pages |
 | --- | --- | ---: |
-| [Main Manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Model, kernel sufficiency, dealer equilibrium, minimax harmonic-measure rates, supervisory separation, return-feedback adaptive AI extension (Section 6), quantitative magnitudes, machine-checked verification (Section 8), and data-requirements diagnostics | 47 |
-| [Online Supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) | Complete proofs, equilibrium fragility, endogenous trading rules & real-world instruments, unknown dealer primitives, enforcement economics, empirical diagnostics, and Lean 4 audit table | 127 |
+| [Main Manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Model, kernel sufficiency, dealer equilibrium, minimax harmonic-measure rates, supervisory separation, return-feedback adaptive AI extension (Section 6), quantitative magnitudes, machine-checked verification (Section 8), and data-requirements diagnostics | 52 |
+| [Online Supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) | Complete proofs, equilibrium fragility, endogenous trading rules & real-world instruments, unknown dealer primitives, enforcement economics, bounded-order & non-oracle robustness (Sections S29–S30), empirical diagnostics, and Lean 4 audit table (Section S31) | 133 |
 
 ### Data-Requirements Diagnostics
 
@@ -24,7 +24,7 @@ Pratik Niroula, Prashant Niroula, and Sujan Khatiwada (December 2026)
 
 ### Formal Verification (Lean 4.34.1)
 
-The [Lean 4 audit receipt](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json) verifies **1516 named theorems** across `CurrentProofs` (`4,253` scanned constants, including 39 Section 6 adaptive-AI declarations in `Paper1AdaptiveAI_Core.lean`, `Paper1AdaptiveAI_Dynamics.lean`, and `Paper1AdaptiveAI_Lyapunov.lean`), with zero `sorry` placeholders and only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). In the baseline coverage matrix ([COVERAGE.md](COVERAGE.md)), 76 environments are mapped across Papers 1 and 2 (30 `full`, 27 `conditional`, and 19 `arithmetic`). See Main Section 8 and Online Supplement Section S29 for the full theorem-to-declaration audit mapping.
+The [Lean 4 audit receipt](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json) verifies **1528 named theorems** across `CurrentProofs` (`4,280` scanned constants, including 39 Section 6 adaptive-AI declarations in `Paper1AdaptiveAI_Core.lean`, `Paper1AdaptiveAI_Dynamics.lean`, and `Paper1AdaptiveAI_Lyapunov.lean`, plus 12 partial-closure theorems in `Paper1PartialClosures.lean`), with zero `sorry` placeholders and only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). In the baseline coverage matrix ([COVERAGE.md](COVERAGE.md)), 76 environments are mapped across Papers 1 and 2 (30 `full`, 27 `conditional`, and 19 `arithmetic`). See Main Section 8 and Online Supplement Section S31 for the full theorem-to-declaration audit mapping.
 
 ## Replication
 
