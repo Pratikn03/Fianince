@@ -22,6 +22,11 @@ import CurrentProofs.MartingaleVarianceCLT
 import CurrentProofs.Jury4DCubicExact
 import CurrentProofs.SqrtImpactAndVolTarget
 import CurrentProofs.TwoPeriodCARACarry
+import CurrentProofs.DeepMathlibKLAndPinsker
+import CurrentProofs.DeepFourierParsevalWhittle
+import CurrentProofs.DeepMatrixSchurAndRobbinsMonro
+import CurrentProofs.DeepSpectralBanachContraction
+import CurrentProofs.DeepLyapunovStability
 
 -- 1. LQG Dynamic REE Theorems (8)
 #print axioms LQG_DREE.kalman_are_disc_pos
@@ -108,3 +113,38 @@ import CurrentProofs.TwoPeriodCARACarry
 #print axioms TwoPeriodCARACarry.carry_multiplier_ge_one
 #print axioms TwoPeriodCARACarry.two_period_fold_contraction
 #print axioms TwoPeriodCARACarry.carry_var_sign_flip
+
+-- 14. Deep Mathlib KL, Binary Pinsker & 1D Gaussian KL (5)
+#print axioms DeepMathlibKLAndPinsker.kl_f_divergence_nonneg_finite
+#print axioms DeepMathlibKLAndPinsker.elementary_pinsker_two_point
+#print axioms DeepMathlibKLAndPinsker.gaussian_kl_1d_exact_algebra
+#print axioms DeepMathlibKLAndPinsker.gaussian_kl_1d_nonneg
+#print axioms DeepMathlibKLAndPinsker.gaussian_kl_1d_pos_of_ne
+
+-- 15. Deep AddCircle Fourier-Parseval & Infinite-Horizon Kernel Norms (6)
+#print axioms DeepFourierParsevalWhittle.ar_kernel_l2_tsum
+#print axioms DeepFourierParsevalWhittle.ar_kernel_cauchy_schwarz_l1
+#print axioms DeepFourierParsevalWhittle.parseval_addCircle_l2_norm
+#print axioms DeepFourierParsevalWhittle.ar_kernel_l2_energy_pos
+#print axioms DeepFourierParsevalWhittle.whittle_spectral_gap_tsum_bound
+#print axioms DeepFourierParsevalWhittle.whittle_kernel_energy_fisher_lower
+
+-- 16. Deep Matrix Schur Decay & O(1/t) Robbins-Monro Convergence (7)
+#print axioms DeepMatrixSchurAndRobbinsMonro.matrix_diagonal_power_decay
+#print axioms DeepMatrixSchurAndRobbinsMonro.similar_matrix_power_eq
+#print axioms DeepMatrixSchurAndRobbinsMonro.similar_matrix_power_decay
+#print axioms DeepMatrixSchurAndRobbinsMonro.similar_matrix_exponential_decay_bound
+#print axioms DeepMatrixSchurAndRobbinsMonro.robbins_monro_l2_recursion
+#print axioms DeepMatrixSchurAndRobbinsMonro.robbins_monro_quadratic_l2_recursion
+#print axioms DeepMatrixSchurAndRobbinsMonro.robbins_monro_inv_t_decay
+
+-- 17. Deep Banach ContractingWith Equilibrium & InnerProduct Geometry (4)
+#print axioms DeepSpectralBanachContraction.banach_equilibrium_contraction
+#print axioms DeepSpectralBanachContraction.banach_equilibrium_apriori_iterate
+#print axioms DeepSpectralBanachContraction.inner_product_spectral_cauchy_schwarz
+#print axioms DeepSpectralBanachContraction.orthogonal_decomposition_pythagoras
+
+-- 18. Deep Quadratic & Matrix-Bilinear Lyapunov Stability (3)
+#print axioms DeepLyapunovStability.quadratic_lyapunov_decay
+#print axioms DeepLyapunovStability.discrete_lyapunov_perturbation_bound
+#print axioms DeepLyapunovStability.lyapunov_matrix_bilinear_posdef
