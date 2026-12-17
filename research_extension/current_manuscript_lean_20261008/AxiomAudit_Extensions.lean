@@ -15,6 +15,8 @@ import CurrentProofs.ErgodicCLTScaling
 import CurrentProofs.ODEAveragingLimits
 import CurrentProofs.MeanFieldJLimit
 import CurrentProofs.AdverseSelectionAndOU
+import CurrentProofs.Paper1Section6Closure
+import CurrentProofs.SupplementAndIntegralClosure
 
 -- 1. LQG Dynamic REE Theorems (8)
 #print axioms LQG_DREE.kalman_are_disc_pos
@@ -59,3 +61,18 @@ import CurrentProofs.AdverseSelectionAndOU
 #print axioms AdverseSelectionAndOU.ou_hurwitz_k1_iff
 #print axioms AdverseSelectionAndOU.ou_routh_hurwitz_k2
 #print axioms AdverseSelectionAndOU.ou_wall_clock_kernel_eq
+
+-- 7. Paper 1 Section 6 Closure Theorems (7)
+#print axioms Paper1Section6Closure.cournot_gradient_destabilization
+#print axioms Paper1Section6Closure.adaptive_crowding_cliff
+#print axioms Paper1Section6Closure.open_set_nonid_baseline_invariance
+#print axioms Paper1Section6Closure.tax_collapse_sign_flip
+#print axioms Paper1Section6Closure.linear_ftt_l1_deadband
+#print axioms Paper1Section6Closure.quad_tax_zero_threshold
+#print axioms Paper1Section6Closure.mixed_holding_dc_crit
+
+-- 8. Supplement & Mathlib Integral Closure Theorems (4)
+#print axioms SupplementAndIntegralClosure.strategic_relabeling_invariance
+#print axioms SupplementAndIntegralClosure.wall_clock_decay_monotone
+#print axioms SupplementAndIntegralClosure.deferral_estimation_band
+#print axioms SupplementAndIntegralClosure.whittle_set_integral_nonneg

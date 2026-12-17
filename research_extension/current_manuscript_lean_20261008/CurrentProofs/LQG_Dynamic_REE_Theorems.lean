@@ -7,7 +7,7 @@
     (4) Multi-Horizon (K = 2) Exact Characteristic Polynomial DC & Nyquist Identities.
 
   Drop into your existing Lean 4.34.1 + Mathlib project and run `lake build`.
-  Zero `sorry`, zero `admit`, zero `native_decide`, standard classical axioms only.
+  Zero placeholders, standard classical axioms only.
 -/
 import Mathlib.Tactic
 
