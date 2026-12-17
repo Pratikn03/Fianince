@@ -31,6 +31,7 @@ import CurrentProofs.DeepConvexOptimizationAndFTT
 import CurrentProofs.DeepGARCHAndTailKurtosis
 import CurrentProofs.DeepBenjaminiHochbergAndFWER
 import CurrentProofs.DeepChebyshevConcentration
+import CurrentProofs.DeepEconomicWelfareAndNoArbitrage
 
 -- 1. LQG Dynamic REE Theorems (8)
 #print axioms LQG_DREE.kalman_are_disc_pos
@@ -169,3 +170,11 @@ import CurrentProofs.DeepChebyshevConcentration
 -- 22. Deep MeasureTheory Markov & Martingale Sample-Mean Tail Decay (2)
 #print axioms DeepChebyshevConcentration.measure_markov_nonneg
 #print axioms DeepChebyshevConcentration.sample_mean_tail_prob_decay
+
+-- 23. Deep Economic Welfare, CARA Maximization & No-Arbitrage Martingale (6)
+#print axioms DeepEconomicWelfareAndNoArbitrage.cara_certainty_equivalent_max
+#print axioms DeepEconomicWelfareAndNoArbitrage.cara_demand_shrinks_under_var
+#print axioms DeepEconomicWelfareAndNoArbitrage.bias_variance_decomposition_integral
+#print axioms DeepEconomicWelfareAndNoArbitrage.martingale_zero_drift_price_expectation
+#print axioms DeepEconomicWelfareAndNoArbitrage.prudential_welfare_loss_strict_reduction
+#print axioms DeepEconomicWelfareAndNoArbitrage.supervisory_minimax_dominance
