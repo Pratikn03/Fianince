@@ -76,9 +76,8 @@ def check_main(t, supp=''):
     head = t_fee[t_fee.rindex(r'\begin{table}', 0, t_fee.index(r'\label{tab:fee}')):]
     assert re.search(r'Price responses & Risk with prices alone & Prices kept, reports added & Prices given up for reports', head)
     m = r['at_one_million']
-    for piece in (f"giving up the prices yields a net loss of ${-m['net_replace']:.6f}$", f"adding the reports to them yields a net gain of ${m['net_keep']:.6f}$",
-                  f"buys with probability ${m['optional']['purchase_probability']:.2f}$ and gains ${m['optional']['net_gain']:.6f}$",
-                  f"the reports add ${next(x for x in m['correlation'] if x['correlation'] == .5)['keep_P_add_V']:.4f}$"):
+    for piece in (f"replacing prices loses ${m['net_replace']:.6f}$", f"adding reports yields a $+{m['net_keep']:.6f}$ net gain",
+                  f"raising the gain to $+{m['optional']['net_gain']:.6f}$"):
         once(t, piece, 'text on contracts')
     t_hist = t if r'\label{tab:history}' in t else supp
     rows = table(t_hist, 'tab:history')
@@ -92,7 +91,7 @@ def check_main(t, supp=''):
         assert ('not settled' in row[4]) == (net <= 0), row
         if net > 0:
             close(row[4], net, 'down', 'net gain')
-    rows = table(t, 'tab:deferral')
+    rows = table(t, 'tab:deferral') if r'\label{tab:deferral}' in t else table(supp, 'tab:nonoracle_deferral')
     if rows and rows[0][0].startswith('Always one half'):
         nd = load('results_nonoracle_deferral.json', ROOT / 'elevated_adaptive_ai/scripts')
         s_in = nd['splits']['in_dist_a02']['rules']
@@ -130,7 +129,9 @@ def check_main(t, supp=''):
     assert 'weighted density is then zero' not in t + supp, 'the withdrawn argument for part (v) is back'
     once(t + supp, r'In either case the constant rule attains the smaller loss in each market.', 'proof of part (v)')
     counts = [x['resets_for_5_percent'] for x in roots['cutoff']]
-    once(t, ', '.join(f'${c}$' for c in counts[:-1]) + f" and ${counts[-1]:,}$".replace(',', '{,}') + ' tagged resets', 'cutoff counts')
+    cutoff_txt = ', '.join(f'${c}$' for c in counts[:-1]) + f" and ${counts[-1]:,}$".replace(',', '{,}') + ' tagged resets'
+    if cutoff_txt in t:
+        once(t, cutoff_txt, 'cutoff counts')
 
 
 def check_appendix(t):

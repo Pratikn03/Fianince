@@ -39,6 +39,10 @@ import CurrentProofs.FundingFoldMonotonicity
 import CurrentProofs.TwoStageIdentifiability
 import CurrentProofs.BenchmarkCertificateChecker
 import CurrentProofs.EndogenousKKTVaR
+import CurrentProofs.InfiniteHorizonCarry
+import CurrentProofs.CrossVenueMigration
+import CurrentProofs.InternalNetting
+import CurrentProofs.SocialWelfareFrontier
 
 -- 1. LQG Dynamic REE Theorems (8)
 #print axioms LQG_DREE.kalman_are_disc_pos
@@ -279,3 +283,41 @@ import CurrentProofs.EndogenousKKTVaR
 #print axioms MachineMarkets.elastic_calm_schur_denom_ineq
 #print axioms MachineMarkets.kkt_multiplier_clearing_identity
 #print axioms MachineMarkets.kkt_baseline_rational_witness
+
+-- 31. Proposition 3.7: Infinite-Horizon Dynamic CARA Carry (6)
+#print axioms MachineMarkets.bellman_kappa_tilde_identity
+#print axioms MachineMarkets.fold_discriminant_identity
+#print axioms MachineMarkets.fold_expansion_dlambda_num
+#print axioms MachineMarkets.blaschke_convex_identity
+#print axioms MachineMarkets.bmax_minus_half_num
+#print axioms MachineMarkets.lambda_cara_sign_flip_witness
+
+-- 32. Proposition 6.11: Cross-Venue Fragmentation & Coordinated Fee Floor (5)
+#print axioms MachineMarkets.variance_consistent_impact_identity
+#print axioms MachineMarkets.deadband_zero_sufficient
+#print axioms MachineMarkets.leakage_closed_form_profit
+#print axioms MachineMarkets.upper_boundary_cancellation
+#print axioms MachineMarkets.cross_venue_rational_witness
+
+-- 33. Proposition 6.12: Internal Multi-Strategy Netting & Gross-Flow Restoration (14)
+#print axioms MachineMarkets.variance_pos_decomp
+#print axioms MachineMarkets.squared_variance_derivative_at_zero
+#print axioms MachineMarkets.curvature_numerator_identity
+#print axioms MachineMarkets.curvature_numerator_pos
+#print axioms MachineMarkets.orthogonal_impossibility_derivative
+#print axioms MachineMarkets.orthogonal_quad_lb_identity
+#print axioms MachineMarkets.netting_subsidy_reversal_pos
+#print axioms MachineMarkets.netting_subsidy_reversal_neg
+#print axioms MachineMarkets.net_flow_friction_shift
+#print axioms MachineMarkets.absRat_triangle
+#print axioms MachineMarkets.gross_flow_variance_triangle
+#print axioms MachineMarkets.gross_flow_deadband_restoration
+#print axioms MachineMarkets.audit_ic_equivalence
+#print axioms MachineMarkets.internal_netting_rational_witness
+
+-- 34. Proposition 6.13: Social-Welfare Frontier & Three-Regime Triple Point (5)
+#print axioms MachineMarkets.optimal_cut_excess_loss_identity
+#print axioms MachineMarkets.welfare_gap_sm_en
+#print axioms MachineMarkets.welfare_gap_en_aud
+#print axioms MachineMarkets.welfare_triple_point_identity
+#print axioms MachineMarkets.welfare_rational_witness

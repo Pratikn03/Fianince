@@ -26,10 +26,10 @@ Pratik Niroula, Prashant Niroula, and Sujan Khatiwada (December 2026)
 
 ### Formal Verification (Lean 4.34.1)
 
-The [Lean 4 audit receipt](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json) and [AxiomAudit_Extensions.lean](research_extension/current_manuscript_lean_20261008/AxiomAudit_Extensions.lean) verify **1,724 named zero-`sorry` declarations** across **194 `CurrentProofs/` modules** (zero `admit`, zero `native_decide`, standard classical axioms `[propext, Classical.choice, Quot.sound]` only):
+The [Lean 4 audit receipt](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json) and [AxiomAudit_Extensions.lean](research_extension/current_manuscript_lean_20261008/AxiomAudit_Extensions.lean) verify **1,754 named zero-`sorry` declarations** across **198 `CurrentProofs/` modules** (zero `admit`, zero `native_decide`, standard classical axioms `[propext, Classical.choice, Quot.sound]` only):
 - **1,489** static-regime declarations (89/89 ledger entries, `Paper1PartialClosures.lean`, 49 interval-arithmetic enclosures, and 27 executable rational decision-checker certificates);
 - **55** Section 6 / CARA / strip-corner declarations (`Paper1AdaptiveAI_{Core,Dynamics,Lyapunov,JuryAndLimits}.lean`, `Paper1CARAAndStrip.lean`);
-- **180** extension, analytic-limit, unified-equilibrium, continuum master-equation, optimal-mechanism, identifiability, and deep Mathlib foundation declarations across **30 modules** (including `LQG_Dynamic_REE_Theorems.lean`, `UnifiedCARAAdaptiveEquilibrium.lean`, `MasterEquationFlashCrash.lean`, `OptimalSupervisoryMechanism.lean`, `FundingFoldMonotonicity.lean`, `TwoStageIdentifiability.lean`, `BenchmarkCertificateChecker.lean`, and `EndogenousKKTVaR.lean`).
+- **210** extension, analytic-limit, unified-equilibrium, continuum master-equation, optimal-mechanism, identifiability, and deep Mathlib foundation declarations across **34 modules** (including `LQG_Dynamic_REE_Theorems.lean`, `UnifiedCARAAdaptiveEquilibrium.lean`, `MasterEquationFlashCrash.lean`, `OptimalSupervisoryMechanism.lean`, `FundingFoldMonotonicity.lean`, `TwoStageIdentifiability.lean`, `BenchmarkCertificateChecker.lean`, `EndogenousKKTVaR.lean`, `InfiniteHorizonCarry.lean`, `CrossVenueMigration.lean`, `InternalNetting.lean`, and `SocialWelfareFrontier.lean`).
 
 See Main Section 8.1 and Online Supplement Section S31 for the full theorem-to-declaration audit mapping.
 

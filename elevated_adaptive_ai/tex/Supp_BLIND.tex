@@ -48,7 +48,7 @@
 \date{\paperdate}
 
 \makeatletter\g@addto@macro\UrlBreaks{\do\_}\makeatother
-\graphicspath{{./}{../paper1_core/}{../paper1_note/}}
+\graphicspath{{./}}
 \externaldocument[M-]{Main_BLIND}
 \providecommand{\TV}{\mathrm{TV}}\providecommand{\supp}{\mathrm{supp}}
 \usepackage{tikz}
@@ -78,7 +78,7 @@ Theorems~\ref{M-n:passiveupper}, \ref{M-n:separation}, and~\ref{M-n:pilot} & Sec
 Theorem~\ref{M-n:exactrate}(i)--(iii) & Section~\ref{sec:exactrate} \\
 Main Section~\ref{M-sec:respond} (summary) & Proposition~\ref{n:relabelmain}, Theorems~\ref{n:crowding}, \ref{n:instruments} (Section~\ref{sec:responses}) \\
 Proposition~\ref{M-n:fee} & Proved in Section~\ref{app:inline_proofs}; markets in Section~\ref{app:revisiondecision} \\
-Main Section~\ref{M-sec:adaptive_ai} (Lemmas~\ref{M-lem:adapt_schur}--\ref{M-lem:adapt_ign}, Theorem~\ref{M-thm:cara_underreact}, Propositions~\ref{M-thm:lqg_kalman}--\ref{M-prop:endog_kkt_var}, Theorems~\ref{M-thm:unified_coevolution}--\ref{M-thm:opt_huber_fee}, Proposition~\ref{M-thm:opt_audit_trilemma}) & Reduced-form benchmark stated in Section~\ref{app:reduced_form_adapt} (Theorems~\ref{thm:adapt_phase}, \ref{thm:adapt_crowding}, \ref{thm:adapt_nonid}, Proposition~\ref{prop:adapt_cournot}); all proofs in Section~\ref{app:inline_proofs}; Lean~4.34.1 algebraic invariants, comparative statics, and rational certificates ($55$ core + $180$ extension declarations in Section~\ref{sec:lean_table}), SymPy algebra, and Python/Test~S4 replication; Remark~\ref{M-rem:huber_limits} quantified in Table~\ref{tab:minimax_r2} (Section~\ref{app:minimax_r2}) \\
+Main Section~\ref{M-sec:adaptive_ai} (Lemmas~\ref{M-lem:adapt_schur}--\ref{M-lem:adapt_ign}, Theorem~\ref{M-thm:cara_underreact}, Propositions~\ref{M-prop:inf_horizon_carry}, \ref{M-thm:lqg_kalman}--\ref{M-prop:endog_kkt_var}, Theorems~\ref{M-thm:unified_coevolution}--\ref{M-thm:opt_huber_fee}, Propositions~\ref{M-thm:opt_audit_trilemma}, \ref{M-prop:cross_venue_migration}, \ref{M-prop:internal_netting}, and~\ref{M-prop:welfare_frontier}) & Reduced-form benchmark stated in Section~\ref{app:reduced_form_adapt} (Theorems~\ref{thm:adapt_phase}, \ref{thm:adapt_crowding}, \ref{thm:adapt_nonid}, Proposition~\ref{prop:adapt_cournot}); all proofs in Section~\ref{app:inline_proofs}; Lean~4.34.1 algebraic invariants, comparative statics, and rational certificates ($55$ core + $210$ extension declarations in Section~\ref{sec:lean_table}), SymPy algebra, and Python/Test~S4 replication; Remark~\ref{M-rem:huber_limits} quantified in Table~\ref{tab:minimax_r2} (Section~\ref{app:minimax_r2}) \\
 \bottomrule\end{tabular}\end{table}
 
 
@@ -191,6 +191,19 @@ $T, L, \beta$ & Length of a passive record ($N$ counts experiments or observatio
 Reused locally & $\mathcal{S}_t$ (signal map, Section~\ref{sec:suff}); $\alpha$, $\gamma$, $\theta$, $v_t$, $r_t$, $H$, $q$ (Lemma~\ref{lem:micro}); $\gamma_j$ (autocovariances); $\lambda$ (feedback scale in Theorem~\ref{thm:fragility}, dealers' slope in Section~\ref{app:eqinv}, clock rate in Section~\ref{sec:latency_batch}); $A$, $V$ (Sections~\ref{app:eqinv} and~\ref{sec:exactrate}); $a$, $K$, $c$, $s$, $t$, $u$, $f$, $J$, $\chi$ (Lemmas~A and~B, the elliptic formula and the proofs of Section~\ref{sec:exactrate}); $h$ (revision period, Section~\ref{app:instrumentmap}); $r_c$, $\eta_{c,t}$ (class persistence and residual, Section~\ref{app:stationarity}); $K$, $T$, $S$, $B$ (Section~\ref{app:enforcement}); $L$ (rejection loss in Section~\ref{app:decisionfull}; $\mathcal{L}$ elsewhere); $\beta$ (discount or belief parameter in Section~\ref{app:lucas}). Each is defined where it is used. \\
 $\delta, \delta_0, n, J$ & Distance to the neighbor's memory, preferred distance, divergence exponent ($n = 4$), divergence $J = cN\delta^n$ in Section~\ref{sec:strategic} (distinct from desk count $J$ in Main Section~\ref{M-sec:adaptive_ai}) \\
 Main Sec.~\ref{M-sec:adaptive_ai} & Adaptive-AI symbols: desk count $J$ (or $J_1, J_2$), aggregate feedback gain $\Phi$ ($\Phi_1, \Phi_2$), learning step $\alpha_{\mathrm{lr}}$, persistent news $\rho_F$, additive tax $\tau_{\mathrm{tx}}$, effective friction $\phi_{\mathrm{eff}}$, Schur region $\Sreg(a,r)$, critical persistence $a_{\mathrm{crit}}(r)$, boundary limit $\Lambda_{\mathrm{ai}}(a,r)$, pole residue $C_+$, and 4D Jury edge $g_{\mathrm{Jury}}(\Phi_1)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Two nested regimes of the canonical three-equation feedback-market model Main~\eqref{M-eq:canonical} (relocated from Main Section~\ref{M-sec:model}).}\label{tab:regimes}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Regime & $(\alpha_{\mathrm{lr}},\, \rho_F,\, s_{t-1})$ & Liquidity / impact & Merged measure & Uniform-cut certifiability\\
+\midrule
+Regime~A: Static (Main Secs.~\ref{M-sec:model}--\ref{M-sec:supervision}) & $\alpha_{\mathrm{lr}}=0$, $\rho_F=0$, $s_{t-1}=x_{t-1}$ (Main Prop.~\ref{M-prop:cara_return_ema}: $\rho_F \in [0,1)$, $s_{t-1}=\Delta p_{t-1}$) & Fixed $(a,\kappa)$ or CARA dealer eq.\ (Main Thm.~\ref{M-n:thm_eqreduced}) & Fixed $M_t \equiv M$; budget $S = a + \kappa\int (1-r)^{-1}dM$ & Spacing-free from public prices; targeted halts cost $(\Delta\eta)^{-(4K-2)}$\\
+Regime~B: Adaptive (Main Sec.~\ref{M-sec:adaptive_ai}) & $\alpha_{\mathrm{lr}}>0$, $\rho_F \in (0,1)$, $s_{t-1}=\Delta p_{t-1}$ & Reduced-form $(a,\kappa)$ and endogenous news-only Kalman CARA eq.\ (Main Sec.~\ref{M-sec:unified_lqg_cara}) & Endogenous $M_t$; gain $\Phi_t = \kappa M_t([0,1))$ & Smooth financial transaction tax (FTT) can reverse; Elastic-Net ($L_1{+}L_2$) kink certifies\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -2750,11 +2763,11 @@ Intraday 5-minute LETF panel & $22{,}418$ bars & $5$-min tracking-error regressi
 
 \section{Formal verification and replication summary}\label{sec:lean_table}
 
-All machine-checked Lean~4.34.1 modules, SymPy symbolic scripts, Python simulation scripts, and auxiliary empirical figures are archived in the public replication repository\ifanonymous\ (redacted for blind review)\else\ (\url{https://github.com/Pratikn03/Fianince}, audited in \nolinkurl{formal_verification_receipt.json})\fi. Table~\ref{tab:lean_audit} summarizes the three-tier verification split across the manuscript ($1{,}724$ zero-\texttt{sorry} named declarations across $194$ \nolinkurl{CurrentProofs/} modules: $1{,}489$ static, $55$ core Section~6/CARA/strip, and $180$ extension declarations audited in \nolinkurl{AxiomAudit_Extensions.lean}); the full module-by-module ledger (\nolinkurl{LEDGER.csv}) and SHA-256 verification script (\nolinkurl{refresh_receipt_hashes.py}) are provided in the repository.
+All machine-checked Lean~4.34.1 modules, SymPy symbolic scripts, Python simulation scripts, and auxiliary empirical figures are archived in the public replication repository\ifanonymous\ (redacted for blind review)\else\ (\url{https://github.com/Pratikn03/Fianince}, audited in \nolinkurl{formal_verification_receipt.json})\fi. Table~\ref{tab:lean_audit} summarizes the three-tier verification split across the manuscript ($1{,}754$ zero-\texttt{sorry} named declarations across $198$ \nolinkurl{CurrentProofs/} modules: $1{,}489$ static, $55$ core Section~6/CARA/strip, and $210$ extension declarations audited in \nolinkurl{AxiomAudit_Extensions.lean}); the full module-by-module ledger (\nolinkurl{LEDGER.csv}) and SHA-256 verification script (\nolinkurl{refresh_receipt_hashes.py}) are provided in the repository.
 
 \begin{table}[!htbp]
 \centering\footnotesize
-\caption{Summary of machine-checked Lean~4.34.1, SymPy, and Python verification tiers (full 194-module ledger archived in the GitHub repository).}\label{tab:lean_audit}
+\caption{Summary of machine-checked Lean~4.34.1, SymPy, and Python verification tiers (full 198-module ledger archived in the GitHub repository).}\label{tab:lean_audit}
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}@{}}
 \toprule
@@ -2762,7 +2775,7 @@ Manuscript Scope & Lean~4.34.1 Scope (Zero \texttt{sorry}) & Analytic / Numerica
 \midrule
 Static regime (Main Secs.~\ref{M-sec:model}--\ref{M-sec:supervision}, Supp.\ Secs.~\ref{app:proofs}--\ref{app:primitives}) & $1{,}489$ declarations across $159$ modules ($89/89$ ledger entries, $49$ interval enclosures, $27$ rational checkers) & Paper proofs (Sections~\ref{app:proofs}--\ref{app:primitives}) and Python Monte Carlo / deferral scripts\\
 Adaptive AI \& news-only Kalman CARA (Main Sec.~\ref{M-sec:adaptive_ai}, Supp.\ Secs.~\ref{app:reduced_form_adapt}--\ref{app:inline_proofs}) & $55$ core Section~6/CARA/strip declarations across $5$ modules + algebraic invariants in \nolinkurl{LQG_Dynamic_REE_Theorems.lean} and \nolinkurl{UnifiedCARAAdaptiveEquilibrium.lean} & SymPy zero-remainder checks (\nolinkurl{verify_lqg_dree_sympy.py}) and ODE/CARA scripts (\nolinkurl{verify_unified_cara_adaptive_ode.py})\\
-Mechanism design \& extensions (Main Sec.~\ref{M-sec:optimal_mechanism}, Supp.\ extensions) & $180$ extension declarations across $30$ modules (\nolinkurl{OptimalSupervisoryMechanism.lean}, \nolinkurl{FundingFoldMonotonicity.lean}, \nolinkurl{TwoStageIdentifiability.lean}, \nolinkurl{BenchmarkCertificateChecker.lean}, \nolinkurl{EndogenousKKTVaR.lean}, \nolinkurl{AxiomAudit_Extensions.lean}) & Paper proofs (Section~\ref{app:inline_proofs}) and Elastic-Net ($L_1+L_2$) frontier script (\nolinkurl{verify_frontier2_optimal_mechanism.py})\\
+Mechanism design \& extensions (Main Sec.~\ref{M-sec:optimal_mechanism}, Supp.\ extensions) & $210$ extension declarations across $34$ modules (\nolinkurl{OptimalSupervisoryMechanism.lean}, \nolinkurl{FundingFoldMonotonicity.lean}, \nolinkurl{InfiniteHorizonCarry.lean}, \nolinkurl{EndogenousKKTVaR.lean}, \nolinkurl{CrossVenueMigration.lean}, \nolinkurl{InternalNetting.lean}, \nolinkurl{SocialWelfareFrontier.lean}, \nolinkurl{AxiomAudit_Extensions.lean}) & Paper proofs (Section~\ref{app:inline_proofs}) and Elastic-Net ($L_1+L_2$) frontier script (\nolinkurl{verify_frontier2_optimal_mechanism.py})\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -2987,6 +3000,23 @@ Because $\bar{a}, r \in [0,1)$, $\bar{a}^2 + \bar{a}r < 2$, so $\Lambda_{\mathrm
 \emph{(ii)} Independent informed flow $q_t^{\mathrm{AS}} \sim \mathcal{N}(0,\sigma_I^2)$ ($q_t^{\mathrm{AS}} \perp e_t$) adds $\lambda_{\mathrm{AS}}^2\sigma_I^2$ to $V_{\mathrm{news}}$, strictly lowering $S_{1,\mathrm{fold}}(A_{\mathrm{eff}})$ at every $A_{\mathrm{eff}} > 0$; for $S_1 < S_{1,\mathrm{fold}}(A; \lambda_{\mathrm{AS}})$, implicit differentiation of $S_{1,\mathrm{fold}}(A+2\lambda_{\mathrm{VaR}}^{\mathrm{fold}})=S_1$ yields $\partial\lambda_{\mathrm{VaR}}^{\mathrm{fold}}/\partial\lambda_{\mathrm{AS}} < 0$. In a fixed-signal Gaussian reset-probe experiment, inflating additive observation variance from $\sigma_e^2$ to $\sigma_e^2 + \lambda_{\mathrm{AS}}^2\sigma_I^2$ scales per-observation KL/Fisher information by $\sigma_e^2/(\sigma_e^2 + \lambda_{\mathrm{AS}}^2\sigma_I^2) < 1$. In passive closed-loop pricing errors, innovation-level informed flow cancels identically out of $f_1/f_0$ (factor $1$), while external additive observation noise strictly attenuates $f_1/f_0 - 1$ at every frequency by the data-processing inequality.
 \end{proof}
 
+\begin{proof}[Proof of Main Proposition~\ref{M-prop:inf_horizon_carry}]
+Full derivation mirrors Main Appendix~\ref{M-app:main_proofs}, and every cleared-denominator rational identity (effective impact $\tilde\kappa$, fold discriminant $\Lambda_{\mathrm{ret}}^{(\lambda)}$, $\partial S_{1,\mathrm{fold}}^{(\lambda)}/\partial\lambda > 0$, Blaschke convex identity~\eqref{M-eq:inf_carry_blaschke}, universal gap $B_{\max}^{(\lambda)}-\tfrac{1}{2}\ge 0$, and the sign-flip witness at $(\bar{a},r,\delta)=(\tfrac{3}{4},0,1)$) is verified identically in \nolinkurl{InfiniteHorizonCarry.lean} and \nolinkurl{verify_inf_horizon_carry.py} ($<10^{-15}$).
+\end{proof}
+
+\begin{proof}[Proof of Main Proposition~\ref{M-prop:cross_venue_migration}]
+Full derivation mirrors Main Appendix~\ref{M-app:main_proofs}, and the variance-consistent quadratic impact identity, effective deadband~\eqref{M-eq:cross_venue_deadband}, closed-form Venue~B leakage~\eqref{M-eq:cross_venue_leak}, upper-boundary cancellation, and exact rational witnesses are verified identically in \nolinkurl{CrossVenueMigration.lean} and \nolinkurl{verify_cross_venue_migration.py} (max numerical residual $8.67\times 10^{-19}$).
+\end{proof}
+
+\begin{proof}[Proof of Main Proposition~\ref{M-prop:internal_netting}]
+Full derivation mirrors Main Appendix~\ref{M-app:main_proofs}, and every cleared-denominator rational identity (strict variance positivity, folded-normal derivatives $f'(0)=\rho_{02}\mu_2$ and $f''(0)=(1-\rho_{02}^2)\mu_2\sigma_{y_2}/\sigma_0$, orthogonal impossibility, netting-subsidy reversal under $\rho_{02}C_2<0$, gross-flow triangle/deadband restoration, audit IC equivalence, and the Section~\ref{M-sec:optimal_mechanism} rational witness) is verified identically in \nolinkurl{InternalNetting.lean} and \nolinkurl{verify_internal_netting.py} ($<10^{-12}$, FOC residual $\le 2.78\times 10^{-17}$).
+\end{proof}
+
+\begin{proof}[Proof of Main Proposition~\ref{M-prop:welfare_frontier}]
+Full derivation mirrors Main Appendix~\ref{M-app:main_proofs}, and the excess-loss factorization~\eqref{M-eq:welfare_excess}, pairwise regime gaps, unique triple-point intersection~\eqref{M-eq:welfare_triple}, and rational switching ratios ($q_B^*=3/199$, $3681/10348$, $2389/2587$ for $\omega_d/\omega_v \in \{2,5,10\}$) are verified identically in \nolinkurl{SocialWelfareFrontier.lean} and \nolinkurl{verify_welfare_frontier.py} (max numerical residual $2.13\times 10^{-14}$).
+\end{proof}
+
+
 \begin{proof}[Proof of Main Proposition~\ref{M-prop:endog_kkt_var}]
 \emph{(i)} On the calm branch ($\Lambda_{\mathrm{ret}}(S_1, A_{\mathrm{eff}}) > 0$), $\kappa_-$ is the smaller root of $q(\kappa, A_{\mathrm{eff}}) := (A_{\mathrm{eff}}\sigma_\xi^2 + (1-\bar{a})S_1)\kappa^2 - (1-\bar{a})\kappa + A_{\mathrm{eff}}V_{\mathrm{news}} = 0$, where $\partial q/\partial\kappa\big|_{\kappa_-} = -\sqrt{\Lambda_{\mathrm{ret}}} < 0$ and $\partial q/\partial A_{\mathrm{eff}} = V_{\mathrm{news}} + \kappa_-^2\sigma_\xi^2 > 0$. Implicit differentiation yields $\partial\kappa_-/\partial A_{\mathrm{eff}} = (V_{\mathrm{news}} + \kappa_-^2\sigma_\xi^2)/\sqrt{\Lambda_{\mathrm{ret}}} > 0$. Differentiating $V(\kappa) = (V_{\mathrm{news}} + \kappa^2\sigma_\xi^2)/(1-\kappa S_1)^2$ with respect to $\kappa$ gives $\partial V/\partial\kappa = 2(\kappa\sigma_\xi^2 + S_1 V_{\mathrm{news}})/(1-\kappa S_1)^3 > 0$ because $\kappa_- S_1 = B_M < \tfrac{1}{2} < 1$, establishing~\eqref{M-eq:kkt_var_spiral}. With pure dealers ($\eta = 0$), $\theta_D \equiv 1$, so $\mathcal{U}(A_{\mathrm{eff}}) = V(\kappa_-(A_{\mathrm{eff}}))$ satisfies $\mathcal{U}'(A_{\mathrm{eff}}) = (\partial V/\partial\kappa_-)(\partial\kappa_-/\partial A_{\mathrm{eff}}) > 0$. Hence whenever $V(S_1, A) > c_{\mathrm{cap}}$, $\mathcal{U}(A + 2\lambda_{\mathrm{VaR}}) > V(S_1, A) > c_{\mathrm{cap}}$ across the entire calm branch, ruling out any calm-branch binding KKT equilibrium ($\lambda_{\mathrm{VaR}}^* > 0$).
 
@@ -3152,10 +3182,10 @@ This section collects the U.S.\ equity/ETF empirical diagnostics (Tests~6, 10, 1
 \toprule
 Test / Benchmark & Sample & Exact Verified Result and Scope Caveat\\
 \midrule
-Test~6 (Fisher-loss) & \texttt{SPY/ES=F}, \texttt{QQQ/NQ=F} (5m); ProShares (daily) & Upper-bound Whittle Fisher ratio $\mathcal{I}_x/\mathcal{I}_{\Delta p} = 2.08\times 10^6\times$ (\texttt{SPY/ES=F}), $3.77\times 10^4\times$ (\texttt{QQQ/NQ=F}), $1{,}117\times$ daily (near-unit-root basis sensitive to carry/dividend drift; Fig.~\ref{fig:test6_fisher}).\\
+Test~6 (Fisher-loss) & \texttt{SPY/ES=F}, \texttt{QQQ/NQ=F} (5m); ProShares (daily) & Upper-bound Whittle Fisher ratio $\mathcal{I}_x/\mathcal{I}_{\Delta p} = 2.08\times 10^6\times$ (\texttt{SPY/ES=F}), $3.77\times 10^4\times$ (\texttt{QQQ/NQ=F}), $1{,}117\times$ pooled daily ($483$--$11{,}971\times$ across ETFs; intraday near-unit-root basis $\hat{a}\approx 0.9992$ unadjusted for carry/dividend drift; daily leveraged ETFs show $\hat{a}<0$ bounce; Fig.~\ref{fig:test6_fisher}).\\
 Test~10 (VIX dealer fold) & FRED VIX + ProShares ($16{,}920$ obs) & Top-decile VIX ($\ge 26.70$) widens $|x_t|$ $+2.8537\text{ bps}$ ($p_{\mathrm{RW}}=0.0010$) and shifts AR(1) $-0.3264$ ($p_{\mathrm{RW}}=0.0010$): descriptive stress correlation (confounded with volatility-driven noise attenuation).\\
 Test~12 (OOS deferral) & ProShares LETFs ($2010$--$2019 \to 2020$--$2026$) & Real-data out-of-sample calibration yields $0\%$ daily deferral ($\hat\delta=0$), illustrating that daily public ETF bases cannot trigger intraday deferral (Fig.~\ref{fig:test12_oos}).\\
-Agents~A--C (Theory stress-tests) & SymPy / ODE / Elastic-Net ($L_1+L_2$) frontier & Zero-remainder symbolic verification of news-only Kalman CARA ignition (\nolinkurl{verify_lqg_dree_sympy.py}), $K=2$ co-evolving CARA tax reversal (\nolinkurl{verify_unified_cara_adaptive_ode.py}), and minimax $r_2$-interval Elastic-Net ($L_1+L_2$) deadband with same-sign order-splitting invariance (Table~\ref{tab:minimax_r2}).\\
+Agents~A--C (Theory stress-tests) & SymPy / ODE / Elastic-Net ($L_1+L_2$) frontier & Zero-remainder symbolic verification of news-only Kalman CARA ignition (\nolinkurl{verify_lqg_dree_sympy.py}), $K=2$ co-evolving CARA tax reversal (\nolinkurl{verify_unified_cara_adaptive_ode.py}), minimax $r_2$-interval Elastic-Net ($L_1+L_2$) deadband with same-sign order-splitting invariance (Table~\ref{tab:minimax_r2}), and v34 Tier-4 verification (\nolinkurl{verify_endogenous_kkt_var.py}, \nolinkurl{verify_inf_horizon_carry.py}, \nolinkurl{verify_cross_venue_migration.py}, \nolinkurl{verify_internal_netting.py}, \nolinkurl{verify_welfare_frontier.py}; Lean~4.34.1 modules \nolinkurl{EndogenousKKTVaR.lean}, \nolinkurl{InfiniteHorizonCarry.lean}, \nolinkurl{CrossVenueMigration.lean}, \nolinkurl{InternalNetting.lean}, \nolinkurl{SocialWelfareFrontier.lean}).\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -3163,7 +3193,7 @@ Agents~A--C (Theory stress-tests) & SymPy / ODE / Elastic-Net ($L_1+L_2$) fronti
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.90\textwidth]{fig_test6_fisher_decomposition.pdf}
-\caption{Test~6 empirical Fisher-loss decomposition: variance masking $(\sigma_F/\sigma_e)^2$ and first-differencing attenuation $(1-\hat a)/2$ on 5-minute index-futures bases.}\label{fig:test6_fisher}
+\caption{Test~6 empirical Fisher-loss proxy decomposition: variance masking $(\sigma_F/\sigma_e)^2$ and the differencing factor $(1-\hat a)/2$ across 5-minute index-futures bases (upper-bound Whittle proxy unadjusted for cost-of-carry, dividend basis, and close-time asynchronicity, where near-unit-root $\hat a \approx 0.9992$ reflects carry drift) and daily leveraged ETF--NAV premiums (where negative daily autocorrelation $\hat a \in [-0.16, -0.10]$ from bid-ask/NAV bounce yields $(1-\hat a)/2 > 0.5$, amplifying rather than attenuating high-frequency variance).}\label{fig:test6_fisher}
 \end{figure}
 
 \begin{figure}[!htbp]

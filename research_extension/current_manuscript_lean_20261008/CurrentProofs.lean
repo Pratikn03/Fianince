@@ -199,3 +199,7 @@ import CurrentProofs.FundingFoldMonotonicity
 import CurrentProofs.TwoStageIdentifiability
 import CurrentProofs.BenchmarkCertificateChecker
 import CurrentProofs.EndogenousKKTVaR
+import CurrentProofs.InfiniteHorizonCarry
+import CurrentProofs.CrossVenueMigration
+import CurrentProofs.InternalNetting
+import CurrentProofs.SocialWelfareFrontier

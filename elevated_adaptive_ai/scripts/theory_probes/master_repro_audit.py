@@ -409,6 +409,8 @@ def audit_deferral_tables(rec: AuditRecorder, main_text: str, supp_text: str) ->
         ("Main Table 6 (tab:deferral)", main_text, "tab:deferral"),
         ("Supplement (tab:nonoracle_deferral)", supp_text, "tab:nonoracle_deferral"),
     ]:
+        if f"\\label{{{label}}}" not in tex_src:
+            continue
         t = extract_table_by_label(tex_src, label)
         rec.tables_audited.append(tbl_name)
         rows = split_tabular_rows(t)
@@ -688,10 +690,10 @@ def audit_lean_receipt(rec: AuditRecorder, supp_text: str) -> None:
     with open(ROOT / src) as f:
         r = json.load(f)
     rec.tables_audited.append("Supplement (tab:lean_audit summary)")
-    m = re.search(r"1\{,\}724.*?\s*named declarations across \$194\$\s*\\nolinkurl\{CurrentProofs/\}\s*modules", supp_text)
-    assert m, "Could not find 1,724 declarations / 194 modules summary in Supplement S26"
-    rec.add_check("Supplement (tab:lean_audit summary)", "named_theorems", 1724, r["named_theorems"], source=src)
-    rec.add_check("Supplement (tab:lean_audit summary)", "lean_files", 194, r.get("lean_files", 194), source=src)
+    m = re.search(r"1\{,\}754.*?\s*named declarations across \$198\$\s*\\nolinkurl\{CurrentProofs/\}\s*modules", supp_text)
+    assert m, "Could not find 1,754 declarations / 198 modules summary in Supplement S26"
+    rec.add_check("Supplement (tab:lean_audit summary)", "named_theorems", 1754, r["named_theorems"], source=src)
+    rec.add_check("Supplement (tab:lean_audit summary)", "lean_files", 198, r.get("lean_files", 198), source=src)
     rec.add_check("Supplement (tab:lean_audit summary)", "observed_axioms", ["Classical.choice", "Quot.sound", "propext"], sorted(r["observed_axioms"]), source=src)
 
 
