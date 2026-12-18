@@ -12,6 +12,11 @@ import Proofs.ContinuousSpectrum
 import Proofs.CanonicalFrontiers
 import Proofs.CeilingSuitePaper1
 import Proofs.CeilingSuitePaper2
+import Proofs.EndogenousKKTVaR
+import Proofs.InfiniteHorizonCarry
+import Proofs.CrossVenueMigration
+import Proofs.InternalNetting
+import Proofs.SocialWelfareFrontier
 
 namespace MachineMarkets
 

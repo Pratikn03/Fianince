@@ -63,11 +63,12 @@ def verify_symbolic() -> None:
     print("[PASS] bmax_minus_half_num: 2*denom*(B_max - 1/2) = (1-delta)*a_bar*(1-a_bar*r) + r*(1-a_bar)^2")
 
     # 6. Lambda_CARA sign-flip witnesses
-    Lambda_CARA = 2 * a_bar**2 - 1
+    cos_phi = (a_bar + r + delta * a_bar * (1 - a_bar * r)) / 2
+    Lambda_CARA = 2 * cos_phi**2 - 1 - r * cos_phi
     lc_1 = Lambda_CARA.subs({a_bar: sp.Rational(3, 4), r: 0, delta: 1})
     bm_1 = B_max.subs({a_bar: sp.Rational(3, 4), r: 0, delta: 1})
     lc_2 = Lambda_CARA.subs({a_bar: sp.Rational(1, 2), r: 0, delta: 0})
-    assert lc_1 == sp.Rational(1, 8) and bm_1 == sp.Rational(1, 2) and lc_2 == sp.Rational(-1, 2)
+    assert lc_1 == sp.Rational(1, 8) and bm_1 == sp.Rational(1, 2) and lc_2 == sp.Rational(-7, 8)
     print(f"[PASS] lambda_cara_sign_flip_witness: (3/4,0,1) -> Lambda_CARA={lc_1}, B_max={bm_1}; (1/2,0,0) -> Lambda_CARA={lc_2}")
 
 
@@ -146,8 +147,9 @@ def verify_numerical() -> None:
     print(f"[PASS] Sign flip (a_bar=0.75, r=0, delta=1): Lambda_CARA={lam_cara_sf:.12f} > 0, B_max={bmax_sf:.12f}")
 
     # Sign flip comparison at a_bar = 0.50, r = 0, delta = 0
-    lam_cara_0 = 2.0 * 0.50**2 - 1.0
-    assert abs(lam_cara_0 - (-0.5)) < tol
+    cos_phi_0 = (0.50 + 0.0 + 0.0) / 2.0
+    lam_cara_0 = 2.0 * cos_phi_0**2 - 1.0
+    assert abs(lam_cara_0 - (-0.875)) < tol
     print(f"[PASS] Baseline (a_bar=0.50, r=0, delta=0): Lambda_CARA={lam_cara_0:.12f} < 0")
 
     print("\nALL SYMBOLIC AND NUMERICAL CHECKS PASSED (< 1e-12).")

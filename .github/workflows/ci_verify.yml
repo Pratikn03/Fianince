@@ -1,0 +1,74 @@
+name: Verify Paper 1 (v35.0.0)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  python-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install sympy numpy scipy
+      - name: Run all 5 Tier-4 symbolic & numerical verification scripts
+        run: |
+          python3 scripts/verify_endogenous_kkt_var.py
+          python3 scripts/verify_inf_horizon_carry.py
+          python3 scripts/verify_cross_venue_migration.py
+          python3 scripts/verify_internal_netting.py
+          python3 scripts/verify_welfare_frontier.py
+
+  lean-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.34.1
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.34.1
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Audit zero sorry/admit/axiom/native_decide/Mathlib
+        run: |
+          python3 - << 'EOF'
+          import pathlib, re, sys
+          mods = ["EndogenousKKTVaR", "InfiniteHorizonCarry", "CrossVenueMigration", "InternalNetting", "SocialWelfareFrontier"]
+          for m in mods:
+              p = pathlib.Path(f"lean_proofs/Proofs/{m}.lean")
+              if not p.is_file():
+                  sys.exit(f"Missing Lean module: {p}")
+              txt = p.read_text(encoding="utf-8")
+              bad = [w for w in ["sorry", "admit", "axiom", "native_decide", "Mathlib"] if re.search(rf"\b{w}\b", txt)]
+              if bad:
+                  sys.exit(f"Forbidden tokens in {p}: {bad}")
+          print("Lean static hygiene PASSED across all 5 modules.")
+          EOF
+      - name: Build umbrella Proofs library
+        working-directory: lean_proofs
+        run: lake build Proofs
+
+  blind-leak-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enforce double-blind anonymity on v35 blind TeX sources
+        run: |
+          python3 - << 'EOF'
+          import pathlib, re, sys
+          files = [
+              pathlib.Path("elevated_adaptive_ai/tex/Main_v35_BLIND.tex"),
+              pathlib.Path("elevated_adaptive_ai/tex/Supp_v35_BLIND.tex"),
+          ]
+          missing = [str(p) for p in files if not p.is_file()]
+          if missing:
+              sys.exit(f"ERROR: missing blind files: {missing}")
+          pat = re.compile(r"pratik|prashant|sujan|niroula|khatiwada|mnsu|mankato|tribhuvan|fianince|kirtipur|56001|certifybench", re.I)
+          for p in files:
+              hits = pat.findall(p.read_text(encoding="utf-8"))
+              if hits:
+                  sys.exit(f"BLIND LEAK in {p}: {hits}")
+          print("Blind-leak check PASSED: 0 leaks.")
+          EOF

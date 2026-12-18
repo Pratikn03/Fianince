@@ -91,3 +91,52 @@ clean:
 
 paper-suite:
 	sh reproduce_paper_suite.sh
+
+# --- v35.0.0 release targets (What Public Prices Certify) ---
+.PHONY: verify-python verify-lean v35-named v35-blind blind-check v35-check
+PDFLATEX ?= pdflatex -interaction=nonstopmode -halt-on-error
+LEAN_DIR ?= lean_proofs
+MANUSCRIPT_DIR ?= elevated_adaptive_ai/tex
+
+MAIN_TEX ?= Paper1_Elevated_Adaptive_AI_Main.tex
+SUPP_TEX ?= Paper1_Elevated_Adaptive_AI_Online_Supplement.tex
+BLIND_MAIN_TEX ?= Main_v35_BLIND.tex
+BLIND_SUPP_TEX ?= Supp_v35_BLIND.tex
+
+LEAN_MODULES := Proofs.EndogenousKKTVaR \
+	Proofs.InfiniteHorizonCarry \
+	Proofs.CrossVenueMigration \
+	Proofs.InternalNetting \
+	Proofs.SocialWelfareFrontier
+
+VERIFY_SCRIPTS := scripts/verify_endogenous_kkt_var.py \
+	scripts/verify_inf_horizon_carry.py \
+	scripts/verify_cross_venue_migration.py \
+	scripts/verify_internal_netting.py \
+	scripts/verify_welfare_frontier.py
+
+
+
+verify-python:
+	@for s in $(VERIFY_SCRIPTS); do echo "Running $$s..."; $(PYTHON) "$$s" || exit 1; done
+
+verify-lean:
+	cd $(LEAN_DIR) && $(LAKE) build $(LEAN_MODULES) Proofs
+
+v35-named:
+	cd $(MANUSCRIPT_DIR) && for i in 1 2 3; do $(PDFLATEX) $(MAIN_TEX) && $(PDFLATEX) $(SUPP_TEX); done && $(PDFLATEX) $(MAIN_TEX)
+
+v35-blind:
+	cd $(MANUSCRIPT_DIR) && for i in 1 2 3; do $(PDFLATEX) $(BLIND_MAIN_TEX) && $(PDFLATEX) $(BLIND_SUPP_TEX); done && $(PDFLATEX) $(BLIND_MAIN_TEX)
+
+blind-check:
+	@$(PYTHON) -c "import pathlib, re, sys; \
+	files = [pathlib.Path('$(MANUSCRIPT_DIR)/$(BLIND_MAIN_TEX)'), pathlib.Path('$(MANUSCRIPT_DIR)/$(BLIND_SUPP_TEX)')]; \
+	missing = [str(p) for p in files if not p.is_file()]; \
+	sys.exit('ERROR: missing blind files: ' + ', '.join(missing)) if missing else None; \
+	pat = re.compile(r'pratik|prashant|sujan|niroula|khatiwada|mnsu|mankato|tribhuvan|fianince|kirtipur|56001|certifybench', re.I); \
+	leaks = [(str(p), pat.findall(p.read_text(encoding='utf-8'))) for p in files]; \
+	bad = [(f, m) for f, m in leaks if m]; \
+	sys.exit('BLIND LEAK DETECTED: ' + str(bad)) if bad else print('Blind-leak check PASSED: 0 leaks across', len(files), 'files.')"
+
+v35-check: verify-python verify-lean blind-check

@@ -126,20 +126,27 @@ def carryBmax (a_bar r delta : Rat) : Rat :=
   ((1 - delta * a_bar) * (1 - a_bar * r)) /
     (2 - a_bar - r - delta * a_bar * (1 - a_bar * r))
 
-/-- Static CARA discriminant factor `Lambda_CARA(a_bar) = 2 * a_bar^2 - 1`. -/
-def lambdaCARA (a_bar : Rat) : Rat :=
-  2 * (a_bar * a_bar) - 1
+/-- Carry-adjusted Schur-boundary cosine `cos(phi^(lambda)) = (a_bar + r + delta*a_bar*(1 - a_bar*r))/2`. -/
+def cosPhiCarry (a_bar r delta : Rat) : Rat :=
+  (a_bar + r + delta * a_bar * (1 - a_bar * r)) / 2
 
-/-- Exact rational sign-flip witness:
-    at `a_bar = 3/4, r = 0, delta = 1`, `Lambda_CARA = 1/8 > 0` while `B_max = 1/2`;
-    at `a_bar = 1/2, r = 0, delta = 0`, `Lambda_CARA = -1/2 < 0`. -/
+/-- Carry-adjusted CARA momentum-covariance residue `Lambda_CARA^(lambda)(a_bar, r) = 2*cos^2 - 1 - r*cos`. -/
+def lambdaCARA (a_bar r delta : Rat) : Rat :=
+  let c := cosPhiCarry a_bar r delta
+  2 * (c * c) - 1 - r * c
+
+/-- Exact rational sign-flip witness (Proposition `prop:inf_horizon_carry`(iii)):
+    at `a_bar = 3/4, r = 0, delta = 1`, `cosPhi = 3/4`, `Lambda_CARA = 1/8 > 0`, `B_max = 1/2`;
+    at `a_bar = 1/2, r = 0, delta = 0`, `cosPhi = 1/4`, `Lambda_CARA = -7/8 < 0`. -/
 theorem lambda_cara_sign_flip_witness :
-    lambdaCARA (3 / 4) = 1 / 8 ∧
-    lambdaCARA (3 / 4) > 0 ∧
+    cosPhiCarry (3 / 4) 0 1 = 3 / 4 ∧
+    lambdaCARA (3 / 4) 0 1 = 1 / 8 ∧
+    lambdaCARA (3 / 4) 0 1 > 0 ∧
     carryBmax (3 / 4) 0 1 = 1 / 2 ∧
-    lambdaCARA (1 / 2) = -1 / 2 ∧
-    lambdaCARA (1 / 2) < 0 := by
-  unfold lambdaCARA carryBmax
+    cosPhiCarry (1 / 2) 0 0 = 1 / 4 ∧
+    lambdaCARA (1 / 2) 0 0 = -7 / 8 ∧
+    lambdaCARA (1 / 2) 0 0 < 0 := by
+  unfold lambdaCARA cosPhiCarry carryBmax
   decide +kernel
 
 end MachineMarkets

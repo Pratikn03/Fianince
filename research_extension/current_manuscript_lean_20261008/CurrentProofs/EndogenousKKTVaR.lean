@@ -4,7 +4,7 @@ namespace MachineMarkets
 
 /-!
 # Proposition `prop:endog_kkt_var`: Endogenous Complementary-Slackness VaR Equilibrium
-& Pure-Dealer VaR-Spiral Impossibility (Paper 1 v32)
+& Pure-Dealer VaR-Spiral Impossibility (Paper 1 v34)
 
 Formalizes the core algebraic identities, global Schur-stability denominator inequality,
 KKT multiplier clearing identities, and baseline rational witness for Proposition
@@ -61,9 +61,9 @@ theorem elastic_clearing_identity (kappa a_bar m S1 : Rat)
 theorem elastic_calm_schur_denom_ineq (a_bar S1 m eta : Rat)
     (h_meta : m * eta < 1)
     (h_S1 : S1 < eta * (1 - a_bar))
-    (h_eta : eta > 0)
+    (_h_eta : eta > 0)
     (h_m : m > 0)
-    (h_S1_nn : S1 ≥ 0)
+    (_h_S1_nn : S1 ≥ 0)
     (h_ab : 1 - a_bar > 0) :
     2 * m * S1 < 1 - a_bar + m * S1 := by
   have h1 : 0 < eta * (1 - a_bar) - S1 := by grind
