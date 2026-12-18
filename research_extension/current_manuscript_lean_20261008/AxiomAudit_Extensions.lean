@@ -38,6 +38,7 @@ import CurrentProofs.OptimalSupervisoryMechanism
 import CurrentProofs.FundingFoldMonotonicity
 import CurrentProofs.TwoStageIdentifiability
 import CurrentProofs.BenchmarkCertificateChecker
+import CurrentProofs.EndogenousKKTVaR
 
 -- 1. LQG Dynamic REE Theorems (8)
 #print axioms LQG_DREE.kalman_are_disc_pos
@@ -270,3 +271,11 @@ import CurrentProofs.BenchmarkCertificateChecker
 #print axioms BenchmarkCertificateChecker.cert_adaptive_policy_dominance
 #print axioms BenchmarkCertificateChecker.certifyBenchPass_decidable
 #print axioms BenchmarkCertificateChecker.certifyBenchPass_sound
+
+-- 30. Proposition prop:endog_kkt_var: Endogenous KKT VaR Equilibrium (6)
+#print axioms MachineMarkets.pure_dealer_dV_dk_num
+#print axioms MachineMarkets.pure_dealer_quad_dA_num
+#print axioms MachineMarkets.elastic_clearing_identity
+#print axioms MachineMarkets.elastic_calm_schur_denom_ineq
+#print axioms MachineMarkets.kkt_multiplier_clearing_identity
+#print axioms MachineMarkets.kkt_baseline_rational_witness

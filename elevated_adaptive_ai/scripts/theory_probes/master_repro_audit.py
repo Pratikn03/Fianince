@@ -668,7 +668,7 @@ def audit_r2_frontier_panel_c(rec: AuditRecorder, supp_text: str) -> None:
     src = "elevated_adaptive_ai/scripts/theory_probes/results_sec67_robust_r2_welfare.json"
     with open(ROOT / src) as f:
         d = json.load(f)
-    t = extract_table_by_label(supp_text, "tab:r2_frontier")
+    t = extract_table_by_label(supp_text, "tab:minimax_r2")
     rec.tables_audited.append("Supplement (tab:r2_frontier Panel C)")
     rows = [r for r in split_tabular_rows(t) if len(r) == 7]
     panel_c_rows = rows[-8:]
@@ -688,10 +688,10 @@ def audit_lean_receipt(rec: AuditRecorder, supp_text: str) -> None:
     with open(ROOT / src) as f:
         r = json.load(f)
     rec.tables_audited.append("Supplement (tab:lean_audit summary)")
-    m = re.search(r"1\{,\}718.*?\s*named declarations across \$193\$\s*\\nolinkurl\{CurrentProofs/\}\s*modules", supp_text)
-    assert m, "Could not find 1,718 declarations / 193 modules summary in Supplement S26"
-    rec.add_check("Supplement (tab:lean_audit summary)", "named_theorems", 1718, r["named_theorems"], source=src)
-    rec.add_check("Supplement (tab:lean_audit summary)", "lean_files", 193, r.get("lean_files", 193), source=src)
+    m = re.search(r"1\{,\}724.*?\s*named declarations across \$194\$\s*\\nolinkurl\{CurrentProofs/\}\s*modules", supp_text)
+    assert m, "Could not find 1,724 declarations / 194 modules summary in Supplement S26"
+    rec.add_check("Supplement (tab:lean_audit summary)", "named_theorems", 1724, r["named_theorems"], source=src)
+    rec.add_check("Supplement (tab:lean_audit summary)", "lean_files", 194, r.get("lean_files", 194), source=src)
     rec.add_check("Supplement (tab:lean_audit summary)", "observed_axioms", ["Classical.choice", "Quot.sound", "propext"], sorted(r["observed_axioms"]), source=src)
 
 
