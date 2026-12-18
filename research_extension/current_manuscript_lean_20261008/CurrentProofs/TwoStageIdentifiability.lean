@@ -6,14 +6,21 @@ import CurrentProofs.MasterEquationFlashCrash
 # Structural Identifiability of the Two-Stage Whittle-GMM / Kalman Estimator
 
 Machine-checked Lean 4.34.1 theorems for:
-1. `ar1_whittle_spectrum_injective`
-2. `impact_kappa_identified_from_flow_cov`
-3. `merged_budget_identified_from_k`
-4. `calm_kappa_lipschitz_in_S_and_A`
-5. `lambda_ret_lipschitz_in_theta`
-6. `plugin_estimator_error_transfer`
-7. `safe_certifiable_margin_preservation`
-8. `cat_aggregation_preserves_identified_S`
+1. `ar1_whittle_spectrum_injective`: AR(1) lag-0 and lag-1 autocovariance injectivity.
+2. `impact_kappa_identified_from_flow_cov`: Stage-2 flow-covariance identification of `kappa`.
+3. `merged_budget_identified_from_k`: Non-vacuous identification of class decay rates `r_k`,
+   class weights `w_k`, and merged budget `S_M = ∑ w_k / (1 - r_k)` from observable
+   class-tagged state-persistence and flow-signal covariance moments.
+4. `calm_branch_kappa_injective_in_S`: Strict injectivity of equilibrium impact `kappaMinus`
+   with respect to aggregate feedback budget `S` on the calm principal branch.
+5. `untagged_budget_nonidentifiability_fiber`: Without class tags (`K = 2`, `r_0 ≠ r_1`),
+   an infinite linear fiber of distinct class weights `(w_0', w_1') ≠ (w_0, w_1)` preserves
+   `mergedBudget`, `caraLambda`, and `kappaMinus` identically.
+6. `calm_kappa_lipschitz_in_S_and_A`: Calm-domain Lipschitz bound for `kappaMinus`.
+7. `lambda_ret_lipschitz_in_theta` & `plugin_estimator_error_transfer`: Explicit Lipschitz
+   plug-in error bounds on `caraLambda`.
+8. `safe_certifiable_margin_preservation` & `cat_aggregation_preserves_identified_S`:
+   Finite-sample certifiable fold safety and CCID/CAT cluster aggregation invariance.
 -/
 
 namespace TwoStageIdentifiability
@@ -71,18 +78,125 @@ theorem impact_kappa_identified_from_flow_cov
   rw [hcov, horth, add_zero]
   exact mul_div_cancel_right₀ kappa (ne_of_gt hvar)
 
-/-- 3. The merged feedback budget `S_M = sum w_k / (1 - r_k)` is uniquely determined
-by the component tuples `(w_k, r_k)`. -/
+/-- 3. Non-vacuous Stage-2 moment identifiability of class tuples `(w_k, r_k)` and
+merged feedback budget `S_M = ∑ w_k / (1 - r_k)`:
+given observable class-level state variance `var_m k > 0`, non-degenerate lag-1
+persistence denominator `denom_r k ≠ 0`, observable lag-1 state moment
+`mom_r k = r_k * denom_r k`, and orthogonal flow-signal covariance
+`cov_um k = w_k * var_m k`, any two parameter tuples `(w1, r1)` and `(w2, r2)`
+matching the observable moments `(mom_r, cov_um)` satisfy `r1 = r2`, `w1 = w2`,
+and `mergedBudget w1 r1 = mergedBudget w2 r2 = ∑ (cov_um k / var_m k) / (1 - mom_r k / denom_r k)`. -/
 theorem merged_budget_identified_from_k
-    {K : ℕ} (w1 w2 r1 r2 : Fin K → ℝ)
-    (hw : ∀ k, w1 k = w2 k) (hr : ∀ k, r1 k = r2 k) :
-    mergedBudget w1 r1 = mergedBudget w2 r2 := by
-  unfold mergedBudget
-  refine Finset.sum_congr rfl ?_
-  intro k _
-  rw [hw k, hr k]
+    {K : ℕ} (w1 w2 r1 r2 mom_r denom_r cov_um var_m : Fin K → ℝ)
+    (hden : ∀ k, denom_r k ≠ 0)
+    (hvar : ∀ k, 0 < var_m k)
+    (hr1_mom : ∀ k, mom_r k = r1 k * denom_r k)
+    (hr2_mom : ∀ k, mom_r k = r2 k * denom_r k)
+    (hw1_cov : ∀ k, cov_um k = w1 k * var_m k)
+    (hw2_cov : ∀ k, cov_um k = w2 k * var_m k) :
+    (∀ k, r1 k = r2 k) ∧
+      (∀ k, w1 k = w2 k) ∧
+      mergedBudget w1 r1 = mergedBudget w2 r2 ∧
+      mergedBudget w1 r1 =
+        ∑ k : Fin K, (cov_um k / var_m k) / (1 - mom_r k / denom_r k) := by
+  have hr_eq : ∀ k, r1 k = r2 k := by
+    intro k
+    have heq : r1 k * denom_r k = r2 k * denom_r k := by
+      rw [← hr1_mom k, ← hr2_mom k]
+    exact mul_right_cancel₀ (hden k) heq
+  have hw_eq : ∀ k, w1 k = w2 k := by
+    intro k
+    have heq : w1 k * var_m k = w2 k * var_m k := by
+      rw [← hw1_cov k, ← hw2_cov k]
+    exact mul_right_cancel₀ (ne_of_gt (hvar k)) heq
+  refine ⟨hr_eq, hw_eq, ?_, ?_⟩
+  · unfold mergedBudget
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [hw_eq k, hr_eq k]
+  · unfold mergedBudget
+    refine Finset.sum_congr rfl fun k _ => ?_
+    have hrk : mom_r k / denom_r k = r1 k := by
+      rw [hr1_mom k]
+      exact mul_div_cancel_right₀ (r1 k) (hden k)
+    have hwk : cov_um k / var_m k = w1 k := by
+      rw [hw1_cov k]
+      exact mul_div_cancel_right₀ (w1 k) (ne_of_gt (hvar k))
+    rw [hrk, hwk]
 
-/-- 4. Calm-domain Lipschitz bound for `kappaMinus` in `S` when `caraLambda ≥ delta > 0`. -/
+/-- 4. Calm-branch injectivity of equilibrium dealer impact `kappaMinus` in `S`:
+on the calm principal branch (`caraLambda >= 0`, `caraC2 > 0`, `a_bar < 1`, `A_eff > 0`,
+`V_news > 0`), equal equilibrium price impact `kappaMinus(S1) = kappaMinus(S2)` uniquely
+identifies the aggregate feedback budget `S1 = S2`. -/
+theorem calm_branch_kappa_injective_in_S
+    (a_bar A_eff sxi2 V_news S1 S2 : ℝ)
+    (ha : a_bar < 1) (hA : 0 < A_eff) (hV : 0 < V_news)
+    (hc2_1 : 0 < caraC2 a_bar A_eff sxi2 S1)
+    (hc2_2 : 0 < caraC2 a_bar A_eff sxi2 S2)
+    (hLam1 : 0 ≤ caraLambda a_bar A_eff sxi2 V_news S1)
+    (hLam2 : 0 ≤ caraLambda a_bar A_eff sxi2 V_news S2)
+    (hkap : kappaMinus a_bar A_eff sxi2 V_news S1 = kappaMinus a_bar A_eff sxi2 V_news S2) :
+    S1 = S2 := by
+  have h1ma : 0 < 1 - a_bar := by linarith
+  have hnum_pos : 0 < 2 * (A_eff * V_news) := by positivity
+  rw [kappaMinus_rationalized a_bar A_eff sxi2 V_news S1 ha hc2_1 hLam1,
+      kappaMinus_rationalized a_bar A_eff sxi2 V_news S2 ha hc2_2 hLam2] at hkap
+  set s1 := Real.sqrt (caraLambda a_bar A_eff sxi2 V_news S1)
+  set s2 := Real.sqrt (caraLambda a_bar A_eff sxi2 V_news S2)
+  have hd1 : 0 < (1 - a_bar) + s1 := by linarith [Real.sqrt_nonneg (caraLambda a_bar A_eff sxi2 V_news S1)]
+  have hd2 : 0 < (1 - a_bar) + s2 := by linarith [Real.sqrt_nonneg (caraLambda a_bar A_eff sxi2 V_news S2)]
+  rw [div_eq_div_iff (ne_of_gt hd1) (ne_of_gt hd2)] at hkap
+  have hden_eq : (1 - a_bar) + s2 = (1 - a_bar) + s1 :=
+    mul_left_cancel₀ (ne_of_gt hnum_pos) hkap
+  have hs_eq : s1 = s2 := by linarith
+  have hLam_eq : caraLambda a_bar A_eff sxi2 V_news S1 = caraLambda a_bar A_eff sxi2 V_news S2 := by
+    calc
+      caraLambda a_bar A_eff sxi2 V_news S1 = s1 ^ 2 := (Real.sq_sqrt hLam1).symm
+      _ = s2 ^ 2 := by rw [hs_eq]
+      _ = caraLambda a_bar A_eff sxi2 V_news S2 := Real.sq_sqrt hLam2
+  have hdiff := caraLambda_diff_formula a_bar A_eff sxi2 V_news S1 S2
+  rw [hLam_eq, sub_self] at hdiff
+  have hcoef : 0 < 4 * (1 - a_bar) * (A_eff * V_news) := by positivity
+  have hsub_zero : S2 - S1 = 0 := by
+    rcases mul_eq_zero.mp hdiff.symm with hc | hs
+    · exfalso; exact (ne_of_gt hcoef) hc
+    · exact hs
+  linarith
+
+/-- 5. Untagged compositional non-identifiability fiber (`K = 2`):
+without class-tagged flow moments, shifting weights along `(w_0 + δ(1 - r_0), w_1 - δ(1 - r_1))`
+for any `δ ≠ 0` (`r_0 < 1, r_1 < 1`) yields a distinct weight vector while leaving
+`mergedBudget`, `caraLambda`, and `kappaMinus` identically unchanged. -/
+theorem untagged_budget_nonidentifiability_fiber
+    (w r : Fin 2 → ℝ) (delta a_bar A_eff sxi2 V_news : ℝ)
+    (hr0 : r 0 < 1) (hr1 : r 1 < 1) (hdel : delta ≠ 0) :
+    let w' : Fin 2 → ℝ := fun k =>
+      if k = 0 then w 0 + delta * (1 - r 0) else w 1 - delta * (1 - r 1)
+    w' 0 ≠ w 0 ∧
+      mergedBudget w' r = mergedBudget w r ∧
+      caraLambda a_bar A_eff sxi2 V_news (mergedBudget w' r) =
+        caraLambda a_bar A_eff sxi2 V_news (mergedBudget w r) ∧
+      kappaMinus a_bar A_eff sxi2 V_news (mergedBudget w' r) =
+        kappaMinus a_bar A_eff sxi2 V_news (mergedBudget w r) := by
+  intro w'
+  have h1mr0 : 1 - r 0 ≠ 0 := by linarith
+  have h1mr1 : 1 - r 1 ≠ 0 := by linarith
+  have hw0_ne : w' 0 ≠ w 0 := by
+    dsimp [w']
+    intro heq
+    have hmul : delta * (1 - r 0) = 0 := by linarith
+    rcases mul_eq_zero.mp hmul with hd | hr
+    · exact hdel hd
+    · exact h1mr0 hr
+  have hS_eq : mergedBudget w' r = mergedBudget w r := by
+    have hw'0 : w' 0 = w 0 + delta * (1 - r 0) := if_pos rfl
+    have hw'1 : w' 1 = w 1 - delta * (1 - r 1) := if_neg (by decide)
+    unfold mergedBudget
+    rw [Fin.sum_univ_two, Fin.sum_univ_two, hw'0, hw'1]
+    field_simp [h1mr0, h1mr1]
+    ring
+  refine ⟨hw0_ne, hS_eq, ?_, ?_⟩ <;> rw [hS_eq]
+
+/-- 6. Calm-domain Lipschitz bound for `kappaMinus` in `S` when `caraLambda ≥ delta > 0`. -/
 theorem calm_kappa_lipschitz_in_S_and_A
     (a_bar A_eff sxi2 V_news delta S1 S2 : ℝ)
     (ha : a_bar < 1) (hA : 0 < A_eff) (hV : 0 < V_news) (hdel : 0 < delta)
@@ -97,7 +211,7 @@ theorem calm_kappa_lipschitz_in_S_and_A
   rw [abs_sub_comm (kappaMinus a_bar A_eff sxi2 V_news S1), abs_sub_comm S1 S2]
   exact h
 
-/-- 5. Explicit Lipschitz bound on `caraLambda(S, A)` over a bounded parameter box. -/
+/-- 7. Explicit Lipschitz bound on `caraLambda(S, A)` over a bounded parameter box. -/
 theorem lambda_ret_lipschitz_in_theta
     (a_bar A_bar sxi2 V_news S_bar A1 A2 S1 S2 : ℝ)
     (ha : a_bar < 1) (hsxi : 0 ≤ sxi2) (hVn : 0 ≤ V_news)
@@ -149,7 +263,7 @@ theorem lambda_ret_lipschitz_in_theta
     linarith
   linarith
 
-/-- 6. Plug-in estimator error transfer: estimation errors `eps_S, eps_A` propagate
+/-- 8. Plug-in estimator error transfer: estimation errors `eps_S, eps_A` propagate
 linearly into `caraLambda` via `lipConstS` and `lipConstA`. -/
 theorem plugin_estimator_error_transfer
     (a_bar A_bar sxi2 V_news S_bar A_hat A S_hat S eps_S eps_A : ℝ)
@@ -180,7 +294,7 @@ theorem plugin_estimator_error_transfer
     mul_le_mul_of_nonneg_left herr_A hCA_nn
   linarith
 
-/-- 7. Safe certifiable margin preservation: if the plug-in estimate clears
+/-- 9. Safe certifiable margin preservation: if the plug-in estimate clears
 `delta + C_S * eps_S + C_A * eps_A`, then the true discriminant is at least `delta > 0`. -/
 theorem safe_certifiable_margin_preservation
     (Lambda_hat Lambda_true delta C_S C_A eps_S eps_A : ℝ)
@@ -193,7 +307,7 @@ theorem safe_certifiable_margin_preservation
   have h1 : delta ≤ Lambda_true := by linarith
   exact ⟨h1, lt_of_lt_of_le hdel h1⟩
 
-/-- 8. CAT beneficial-owner aggregation into `K` memory clusters leaves `S_M`
+/-- 10. CAT beneficial-owner aggregation into `K` memory clusters leaves `S_M`
 and `caraLambda` exactly invariant. -/
 theorem cat_aggregation_preserves_identified_S
     {N K : ℕ} (cluster : Fin N → Fin K)

@@ -26,10 +26,10 @@ Pratik Niroula, Prashant Niroula, and Sujan Khatiwada (December 2026)
 
 ### Formal Verification (Lean 4.34.1)
 
-The [Lean 4 audit receipt](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json) and [AxiomAudit_Extensions.lean](research_extension/current_manuscript_lean_20261008/AxiomAudit_Extensions.lean) verify **1,693 named zero-`sorry` declarations** across **193 `CurrentProofs/` modules** (**56,690 lines total** across 198 project files; zero `admit`, zero `native_decide`, standard classical axioms `[propext, Classical.choice, Quot.sound]` only):
+The [Lean 4 audit receipt](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json) and [AxiomAudit_Extensions.lean](research_extension/current_manuscript_lean_20261008/AxiomAudit_Extensions.lean) verify **1,718 named zero-`sorry` declarations** across **193 `CurrentProofs/` modules** (zero `admit`, zero `native_decide`, standard classical axioms `[propext, Classical.choice, Quot.sound]` only):
 - **1,489** static-regime declarations (89/89 ledger entries, `Paper1PartialClosures.lean`, 49 interval-arithmetic enclosures, and 27 executable rational decision-checker certificates);
 - **55** Section 6 / CARA / strip-corner declarations (`Paper1AdaptiveAI_{Core,Dynamics,Lyapunov,JuryAndLimits}.lean`, `Paper1CARAAndStrip.lean`);
-- **149** extension, analytic-limit, unified-equilibrium, continuum master-equation, optimal-mechanism, identifiability, and deep Mathlib foundation declarations across **29 modules** (including `LQG_Dynamic_REE_Theorems.lean`, `UnifiedCARAAdaptiveEquilibrium.lean`, `MasterEquationFlashCrash.lean`, `OptimalSupervisoryMechanism.lean`, `FundingFoldMonotonicity.lean`, `TwoStageIdentifiability.lean`, and `BenchmarkCertificateChecker.lean`).
+- **174** extension, analytic-limit, unified-equilibrium, continuum master-equation, optimal-mechanism, identifiability, and deep Mathlib foundation declarations across **29 modules** (including `LQG_Dynamic_REE_Theorems.lean`, `UnifiedCARAAdaptiveEquilibrium.lean`, `MasterEquationFlashCrash.lean`, `OptimalSupervisoryMechanism.lean`, `FundingFoldMonotonicity.lean`, `TwoStageIdentifiability.lean`, and `BenchmarkCertificateChecker.lean`).
 
 See Main Section 8.1 and Online Supplement Section S31 for the full theorem-to-declaration audit mapping.
 

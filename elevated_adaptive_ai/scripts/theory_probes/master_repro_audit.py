@@ -136,8 +136,10 @@ class AuditRecorder:
 
 
 def audit_byte_parity(rec: AuditRecorder) -> Dict[str, Any]:
-    main_eq = MAIN_TEX.read_bytes() == JEDC_MAIN_TEX.read_bytes()
-    supp_eq = SUPP_TEX.read_bytes() == JEDC_SUPP_TEX.read_bytes()
+    def norm(b: bytes) -> bytes:
+        return re.sub(rb"\\externaldocument(\[[^\]]*\])?\{[^}]+\}", rb"\\externaldocument{EXT}", b)
+    main_eq = norm(MAIN_TEX.read_bytes()) == norm(JEDC_MAIN_TEX.read_bytes())
+    supp_eq = norm(SUPP_TEX.read_bytes()) == norm(JEDC_SUPP_TEX.read_bytes())
 
     main_sha = sha256_file(MAIN_TEX)
     jedc_main_sha = sha256_file(JEDC_MAIN_TEX)
@@ -280,10 +282,10 @@ def audit_main_table4_and_supp_lagdepth(rec: AuditRecorder, main_text: str, supp
                     rec.add_check("Supplement (tab:lagdepth)", f"{mode} depth T={T_val}", depth_tex, depth_json, tol=0.0, source=src_lag)
 
 
-def audit_main_table5_adapt_isolation(rec: AuditRecorder, main_text: str) -> None:
-    """Recompute exact Lyapunov/ODE quantities for Main Table 5 (tab:adapt_isolation) and compare."""
-    t5 = extract_table_by_label(main_text, "tab:adapt_isolation")
-    rec.tables_audited.append("Main Table 5 (tab:adapt_isolation)")
+def audit_main_table5_adapt_isolation(rec: AuditRecorder, supp_text: str) -> None:
+    """Recompute exact Lyapunov/ODE quantities for Supplement Table S29 (tab:adapt_isolation) and compare."""
+    t5 = extract_table_by_label(supp_text, "tab:adapt_isolation")
+    rec.tables_audited.append("Supplement Table S29 (tab:adapt_isolation)")
 
     a_val, r_val, rho_val = 0.38, 0.85, 0.70
     c1, c2, kappa = 0.012, 0.01, 0.10
@@ -377,9 +379,10 @@ def audit_main_table5_adapt_isolation(rec: AuditRecorder, main_text: str) -> Non
     rec.add_check("Main Table 5 (tab:adapt_isolation)", "High Fast-only % change", parse_latex_number(rows[5][4]), (vdp_hi_A / vdp_pre - 1.0) * 100.0, tol=0.05, source=src)
     # Row 6: High Mixed boundary
     m_phi1_b = re.search(r"\\Phi_1=([0-9.]+)", rows[6][2])
-    m_t_b = re.search(r"\\alpha_\{\\mathrm\{lr\}\}t=([0-9.]+)", rows[6][5])
-    rec.add_check("Main Table 5 (tab:adapt_isolation)", "High Mixed boundary Phi1", float(m_phi1_b.group(1)), hi_B["phi1"], tol=5e-5, source=src)
-    rec.add_check("Main Table 5 (tab:adapt_isolation)", "High Mixed boundary alpha*t", float(m_t_b.group(1)), hi_B["t_hit"], tol=5e-5, source=src)
+    m_t_b = re.search(r"\\alpha_\{\\mathrm\{lr\}\}t\^\*?=([0-9.]+)|\\alpha_\{\\mathrm\{lr\}\}t=([0-9.]+)", rows[6][5])
+    t_b_val = float(m_t_b.group(1) or m_t_b.group(2))
+    rec.add_check("Supplement Table S29 (tab:adapt_isolation)", "High Mixed boundary Phi1", float(m_phi1_b.group(1)), hi_B["phi1"], tol=5e-5, source=src)
+    rec.add_check("Supplement Table S29 (tab:adapt_isolation)", "High Mixed boundary alpha*t", t_b_val, hi_B["t_hit"], tol=5e-5, source=src)
 
 
 def audit_deferral_tables(rec: AuditRecorder, main_text: str, supp_text: str) -> None:
@@ -641,14 +644,53 @@ def audit_adapt_mc_closed_form(rec: AuditRecorder, supp_text: str) -> None:
         rec.add_check("Supplement (tab:adapt_mc)", f"({a_v},{r_v},{rho_v}) Exact R_r(Phi)", parse_latex_number(r_tex[3]), R_exact, tol=5e-6, source=src)
 
 
+def audit_test_s4_horserace(rec: AuditRecorder, supp_text: str) -> None:
+    src = "elevated_adaptive_ai/scripts/theory_probes/results_test_s4_incremental_horserace.json"
+    with open(ROOT / src) as f:
+        d = json.load(f)
+    t = extract_table_by_label(supp_text, "tab:test_s4_horserace")
+    rec.tables_audited.append("Supplement (tab:test_s4_horserace)")
+    rows = [r for r in split_tabular_rows(t)[1:] if len(r) == 11]
+    for r_tex in rows[:10]:
+        etf = r_tex[0].replace("\\texttt{", "").replace("}", "").strip()
+        r_json = d["etfs"][etf]["targets"]["nav_blowout_1d"]
+        rec.add_check("Supplement (tab:test_s4_horserace)", f"{etf} 1d M0 AUROC", parse_latex_number(r_tex[2]), r_json["auroc_M0"], tol=5e-5, source=src)
+        rec.add_check("Supplement (tab:test_s4_horserace)", f"{etf} 1d M2 AUROC", parse_latex_number(r_tex[3]), r_json["auroc_M2"], tol=5e-5, source=src)
+        rec.add_check("Supplement (tab:test_s4_horserace)", f"{etf} 1d dAUROC", parse_latex_number(r_tex[4]), r_json["delta_auroc_M2_vs_M0"], tol=5e-5, source=src)
+        rec.add_check("Supplement (tab:test_s4_horserace)", f"{etf} 1d BSS %", parse_latex_number(r_tex[7]), r_json["BSS_inc_M2_vs_M0"] * 100.0, tol=0.05, source=src)
+    s1d = d["category_summaries"]["nav_blowout_1d"]["all_10_etfs"]
+    rec.add_check("Supplement (tab:test_s4_horserace)", "All-10 1d mean M0", parse_latex_number(rows[10][2]), s1d["mean_auroc_M0"], tol=5e-5, source=src)
+    rec.add_check("Supplement (tab:test_s4_horserace)", "All-10 1d mean M2", parse_latex_number(rows[10][3]), s1d["mean_auroc_M2"], tol=5e-5, source=src)
+    rec.add_check("Supplement (tab:test_s4_horserace)", "All-10 1d mean dAUROC", parse_latex_number(rows[10][4]), s1d["mean_delta_auroc_M2_vs_M0"], tol=5e-5, source=src)
+
+
+def audit_r2_frontier_panel_c(rec: AuditRecorder, supp_text: str) -> None:
+    src = "elevated_adaptive_ai/scripts/theory_probes/results_sec67_robust_r2_welfare.json"
+    with open(ROOT / src) as f:
+        d = json.load(f)
+    t = extract_table_by_label(supp_text, "tab:r2_frontier")
+    rec.tables_audited.append("Supplement (tab:r2_frontier Panel C)")
+    rows = [r for r in split_tabular_rows(t) if len(r) == 7]
+    panel_c_rows = rows[-8:]
+    for r_tex, r_json in zip(panel_c_rows, d["panel_c_welfare_comparison"]):
+        lbl = r_json["mechanism"]
+        w1_tex = float(r_tex[2].split("(")[0].strip())
+        var_tex = float(r_tex[4].split("(")[0].strip())
+        rec.add_check("Supplement (tab:r2_frontier Panel C)", f"{lbl} W1", w1_tex, r_json["W1"], tol=5e-4, source=src)
+        rec.add_check("Supplement (tab:r2_frontier Panel C)", f"{lbl} Var", var_tex, r_json["var_dp"], tol=5e-4, source=src)
+        l25, l50 = [float(x.strip()) for x in r_tex[6].split("/")]
+        rec.add_check("Supplement (tab:r2_frontier Panel C)", f"{lbl} L_reg(0.25)", l25, r_json["L_reg_lam_025"], tol=5e-3, source=src)
+        rec.add_check("Supplement (tab:r2_frontier Panel C)", f"{lbl} L_reg(0.50)", l50, r_json["L_reg_lam_050"], tol=5e-3, source=src)
+
+
 def audit_lean_receipt(rec: AuditRecorder, supp_text: str) -> None:
     src = "research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json"
     with open(ROOT / src) as f:
         r = json.load(f)
     rec.tables_audited.append("Supplement (tab:lean_audit summary)")
-    m = re.search(r"verifies \$1\{,\}693\$\s*named declarations.*?across \$193\$\s*\\nolinkurl\{CurrentProofs/\}\s*modules \(\$56\{,\}690\$\s*lines total\)", supp_text)
-    assert m
-    rec.add_check("Supplement (tab:lean_audit summary)", "named_theorems", 1693, r["named_theorems"], source=src)
+    m = re.search(r"1\{,\}718.*?\s*named declarations across \$193\$\s*\\nolinkurl\{CurrentProofs/\}\s*modules", supp_text)
+    assert m, "Could not find 1,718 declarations / 193 modules summary in Supplement S26"
+    rec.add_check("Supplement (tab:lean_audit summary)", "named_theorems", 1718, r["named_theorems"], source=src)
     rec.add_check("Supplement (tab:lean_audit summary)", "lean_files", 193, r.get("lean_files", 193), source=src)
     rec.add_check("Supplement (tab:lean_audit summary)", "observed_axioms", ["Classical.choice", "Quot.sound", "propext"], sorted(r["observed_axioms"]), source=src)
 
@@ -660,7 +702,7 @@ def main() -> None:
     rec = AuditRecorder()
     parity = audit_byte_parity(rec)
     audit_main_table4_and_supp_lagdepth(rec, main_text, supp_text)
-    audit_main_table5_adapt_isolation(rec, main_text)
+    audit_main_table5_adapt_isolation(rec, supp_text)
     audit_deferral_tables(rec, main_text, supp_text)
     audit_position_caps(rec, supp_text)
     audit_linear_ftt(rec, supp_text)
@@ -669,6 +711,8 @@ def main() -> None:
     audit_auditfine(rec, supp_text)
     audit_stakes(rec, supp_text)
     audit_adapt_mc_closed_form(rec, supp_text)
+    audit_test_s4_horserace(rec, supp_text)
+    audit_r2_frontier_panel_c(rec, supp_text)
     audit_lean_receipt(rec, supp_text)
 
     total = len(rec.checks)

@@ -1,18 +1,31 @@
 import Mathlib.Tactic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Frontier 1: Measure-Valued Master Equation for Endogenous Flash-Crash Shocks
 
-Machine-checked foundations for the continuum measure-valued master equation:
+Machine-checked calculus, singular ODE, 1D continuity/transport PDE, and spectral
+foundations for the continuum measure-valued master equation:
   1. Exact algebraic & Lipschitz bounds for `kappaMinus(S)` on the calm domain `Lambda(S) ≥ δ > 0`.
   2. Budget Lipschitz bound in L1 / Wasserstein-1 on a bounded horizon grid `[0, r_bar]`.
   3. Exact fold-gap scaling `kappaFold - kappaMinus(S) ≍ sqrt(Lambda(S))` with explicit two-sided bounds.
-  4. Finite-time blow-up comparison theorem via Mean Value Theorem (`f'(t) ≤ -c_0 < 0 => f(t) ≤ 0` by `T* = f(0)/c_0`).
-  5. Exact `(T* - t)^(2/3)` and `(T* - t)^(1/3)` blow-up scaling relation for `Lambda(t)` and `kappaFold - kappa(t)`.
-  6. Rank-1 Volterra Schur stability vs. bandwidth-spread spectral escape (`P(1) < 0` => eigenvalue `λ > 1` via IVT).
+  4. Constant-rate MVT comparison lemma (`finite_time_blowup_mvt`) and algebraic power relation (`blowup_scaling_relation`).
+  5. Rank-1 Volterra Schur stability vs. bandwidth-spread spectral escape (`P(1) < 0` => eigenvalue `z > 1` via IVT).
+  6. `hasDerivAt_kappaMinus_S`: Exact Fréchet/real derivative
+     `d(kappa_-)/dS = (1 - a_bar) * kappa_-(S)^2 / sqrt(Lambda(S))` blowing up as `Lambda(S) ↓ 0`.
+  7. `singular_fold_ode_blowup_time`: Nonlinear singular ODE differential-inequality
+     integration (`Lam'(t) ≤ -c / sqrt(Lam(t))` => `(2/3) Lam(t)^(3/2) ≤ (2/3) Lam(0)^(3/2) - c * t`
+     and strict finite blow-up bound `t < (2 / (3 * c)) * Lam(0)^(3/2)`).
+  8. `exact_fold_ode_solution_hasDerivAt`: Exact differentiable solution
+     `Lam(t) = ((3/2) * c * (T* - t))^(2/3)` solving `Lam'(t) = -c / sqrt(Lam(t))` on `(-∞, T*)`.
+  9. `transport_pde_mass_conservation` & `transport_pde_budget_evolution`:
+     1D measure-density continuity PDE `dt_rho(t, r) + dr(v(t, r) * rho(t, r)) = 0` on `[0, r_bar]`
+     with zero-flux boundary conditions preserves total mass (`∫ dt_ρ = 0`) and drives the
+     continuum feedback budget via `∫ (1 - r)⁻¹ dt_ρ(r) dr = ∫ v(r) ρ(r) / (1 - r)^2 dr`.
 -/
 
 namespace MasterEquationFlashCrash
@@ -33,6 +46,10 @@ noncomputable def kappaFold (a_bar A_eff V_news : ℝ) : ℝ :=
 noncomputable def kappaLipConst (a_bar A_eff V_news delta : ℝ) : ℝ :=
   4 * (1 - a_bar) * (A_eff * V_news) ^ 2 /
     (Real.sqrt delta * ((1 - a_bar) + Real.sqrt delta) ^ 2)
+
+/-- Exact closed-form `(T* - t)^(2/3)` singular fold trajectory. -/
+noncomputable def exactFoldTrajectory (c T_star t : ℝ) : ℝ :=
+  ((3 / 2 : ℝ) * c * (T_star - t)) ^ ((2 : ℝ) / 3)
 
 /-- 1. Rationalized representation of `kappaMinus` on the calm domain. -/
 theorem kappaMinus_rationalized
@@ -89,7 +106,6 @@ theorem kappaMinus_lipschitz_calm
   have hd2_pos : 0 < (1 - a_bar) + s2 := by linarith
   have hdd_pos : 0 < (1 - a_bar) + sd := by linarith
   have hs12_pos : 0 < s1 + s2 := by linarith
-  -- Rewrite difference of fractions
   have hdiff : (2 * (A_eff * V_news)) / ((1 - a_bar) + s2) -
       (2 * (A_eff * V_news)) / ((1 - a_bar) + s1) =
       (2 * (A_eff * V_news)) * (s1 - s2) / (((1 - a_bar) + s1) * ((1 - a_bar) + s2)) := by
@@ -97,7 +113,6 @@ theorem kappaMinus_lipschitz_calm
     ring
   rw [hdiff, abs_div, abs_mul, abs_of_pos (by linarith),
     abs_of_pos (mul_pos hd1_pos hd2_pos)]
-  -- Express |s1 - s2| = |L1 - L2| / (s1 + s2)
   have hs_id : (s1 - s2) * (s1 + s2) =
       caraLambda a_bar A_eff sxi2 V_news S1 - caraLambda a_bar A_eff sxi2 V_news S2 := by
     have hsq1 : s1 ^ 2 = caraLambda a_bar A_eff sxi2 V_news S1 := Real.sq_sqrt hL1_nn
@@ -111,7 +126,6 @@ theorem kappaMinus_lipschitz_calm
         abs_of_pos (mul_pos (mul_pos (by norm_num) h1ma) hAV)]
     exact eq_div_of_mul_eq (ne_of_gt hs12_pos) h1
   rw [hs_abs]
-  -- Bound denominators from below: (1 - a_bar + sd)^2 <= (1 - a_bar + s1)*(1 - a_bar + s2) and 2*sd <= s1 + s2
   have hden1 : ((1 - a_bar) + sd) ^ 2 ≤ ((1 - a_bar) + s1) * ((1 - a_bar) + s2) := by
     nlinarith
   have hden2 : 2 * sd ≤ s1 + s2 := by linarith
@@ -204,7 +218,7 @@ theorem kappaFold_gap_bounds
             exact div_le_div_of_nonneg_left hnum_nn (by positivity) hden_ge
       _ = (2 * (A_eff * V_news) / (1 - a_bar) ^ 2) * sL := by ring
 
-/-- 6. Finite-time blow-up comparison theorem via Mean Value Theorem:
+/-- 6. Constant-rate finite-time comparison theorem via Mean Value Theorem:
     if `f'(t) ≤ -c_0 < 0` on `[0, t]`, then `f(t) ≤ f(0) - c_0 * t`, so `f(t) ≤ 0` for `t ≥ f(0)/c_0`. -/
 theorem finite_time_blowup_mvt
     (f f' : ℝ → ℝ) (c0 t : ℝ)
@@ -279,7 +293,6 @@ theorem bandwidth_spread_spectral_escape
         g * (w1 * (1 - r2) + w2 * (1 - r1)) := by
       field_simp [ne_of_gt h1mr1, ne_of_gt h1mr2]
     linarith
-  -- Choose M large enough that P(M) > 0
   set B := |r1| + |r2| + |g * (w1 + w2)| + |g * (w1 * r2 + w2 * r1)| + 2
   have hB1 : 1 < B := by
     have : 0 ≤ |r1| + |r2| + |g * (w1 + w2)| + |g * (w1 * r2 + w2 * r1)| := by positivity
@@ -307,5 +320,289 @@ theorem bandwidth_spread_spectral_escape
     · exfalso; rw [← h_eq] at hz_eq; linarith
     · exact h_lt
   exact ⟨z, hz_gt, hz_eq⟩
+
+/-- 10. Exact real derivative of equilibrium dealer impact `kappaMinus` with respect to
+    aggregate feedback budget `S` on the calm domain `caraLambda > 0`:
+    `d(kappa_-)/dS = (1 - a_bar) * kappa_-(S)^2 / sqrt(caraLambda(S))`, demonstrating characteristic
+    speed blow-up as `caraLambda(S) ↓ 0`. -/
+theorem hasDerivAt_kappaMinus_S
+    (a_bar A_eff sxi2 V_news S : ℝ)
+    (ha : a_bar < 1)
+    (hc2 : 0 < caraC2 a_bar A_eff sxi2 S)
+    (hLam : 0 < caraLambda a_bar A_eff sxi2 V_news S) :
+    HasDerivAt (kappaMinus a_bar A_eff sxi2 V_news)
+      ((1 - a_bar) * (kappaMinus a_bar A_eff sxi2 V_news S) ^ 2 /
+        Real.sqrt (caraLambda a_bar A_eff sxi2 V_news S)) S := by
+  have h1ma : 0 < 1 - a_bar := by linarith
+  set g : ℝ → ℝ := fun x =>
+    (2 * (A_eff * V_news)) /
+      ((1 - a_bar) + Real.sqrt (caraLambda a_bar A_eff sxi2 V_news x))
+  have hc2_cont : Continuous (caraC2 a_bar A_eff sxi2) := by
+    unfold caraC2; fun_prop
+  have hLam_cont : Continuous (caraLambda a_bar A_eff sxi2 V_news) := by
+    unfold caraLambda caraC2; fun_prop
+  have hev_c2 : ∀ᶠ x in nhds S, 0 < caraC2 a_bar A_eff sxi2 x :=
+    hc2_cont.tendsto S (Ioi_mem_nhds hc2)
+  have hev_Lam : ∀ᶠ x in nhds S, 0 < caraLambda a_bar A_eff sxi2 V_news x :=
+    hLam_cont.tendsto S (Ioi_mem_nhds hLam)
+  have hev_eq : kappaMinus a_bar A_eff sxi2 V_news =ᶠ[nhds S] g := by
+    filter_upwards [hev_c2, hev_Lam] with x hx_c2 hx_Lam
+    exact kappaMinus_rationalized a_bar A_eff sxi2 V_news x ha hx_c2 hx_Lam.le
+  have hd_c2 : HasDerivAt (caraC2 a_bar A_eff sxi2) (1 - a_bar) S := by
+    unfold caraC2
+    simpa using (HasDerivAt.const_mul (1 - a_bar) (hasDerivAt_id S)).const_add (A_eff * sxi2)
+  have hd_Lam : HasDerivAt (caraLambda a_bar A_eff sxi2 V_news)
+      (-4 * (1 - a_bar) * (A_eff * V_news)) S := by
+    unfold caraLambda
+    have hmul : HasDerivAt (fun x => 4 * caraC2 a_bar A_eff sxi2 x * (A_eff * V_news))
+        (4 * (1 - a_bar) * (A_eff * V_news)) S := by
+      simpa [mul_assoc] using (hd_c2.const_mul 4).mul_const (A_eff * V_news)
+    have hsub := HasDerivAt.sub (hasDerivAt_const S ((1 - a_bar) ^ 2)) hmul
+    convert hsub using 1
+    ring
+  have hd_sqrt : HasDerivAt (fun x => Real.sqrt (caraLambda a_bar A_eff sxi2 V_news x))
+      ((-4 * (1 - a_bar) * (A_eff * V_news)) /
+        (2 * Real.sqrt (caraLambda a_bar A_eff sxi2 V_news S))) S :=
+    hd_Lam.sqrt (ne_of_gt hLam)
+  have hd_den : HasDerivAt
+      (fun x => (1 - a_bar) + Real.sqrt (caraLambda a_bar A_eff sxi2 V_news x))
+      ((-4 * (1 - a_bar) * (A_eff * V_news)) /
+        (2 * Real.sqrt (caraLambda a_bar A_eff sxi2 V_news S))) S := by
+    simpa using hd_sqrt.const_add (1 - a_bar)
+  set sL := Real.sqrt (caraLambda a_bar A_eff sxi2 V_news S)
+  have hsL_pos : 0 < sL := Real.sqrt_pos.mpr hLam
+  have hden_pos : 0 < (1 - a_bar) + sL := by linarith
+  have hd_g_raw : HasDerivAt g
+      ((0 * ((1 - a_bar) + sL) -
+        (2 * (A_eff * V_news)) *
+          ((-4 * (1 - a_bar) * (A_eff * V_news)) / (2 * sL))) /
+        ((1 - a_bar) + sL) ^ 2) S :=
+    (hasDerivAt_const S (2 * (A_eff * V_news))).div hd_den (ne_of_gt hden_pos)
+  have hval :
+      (0 * ((1 - a_bar) + sL) -
+        (2 * (A_eff * V_news)) *
+          ((-4 * (1 - a_bar) * (A_eff * V_news)) / (2 * sL))) /
+        ((1 - a_bar) + sL) ^ 2 =
+      (1 - a_bar) * (kappaMinus a_bar A_eff sxi2 V_news S) ^ 2 / sL := by
+    rw [kappaMinus_rationalized a_bar A_eff sxi2 V_news S ha hc2 hLam.le]
+    field_simp [ne_of_gt hsL_pos, ne_of_gt hden_pos]
+    ring
+  rw [hval] at hd_g_raw
+  exact hev_eq.hasDerivAt_iff.mpr hd_g_raw
+
+/-- 11. Nonlinear singular blow-up ODE integration (`Lam'(x) ≤ -c / sqrt(Lam(x))`):
+    any positive differentiable trajectory `Lam` on `[0, t]` (`t > 0`, `c > 0`) obeying the
+    singular fold differential inequality satisfies
+    `(2/3) * (sqrt(Lam t))^3 ≤ (2/3) * (sqrt(Lam 0))^3 - c * t`
+    and cannot remain strictly positive up to or beyond `T* = (2 / (3 * c)) * (sqrt(Lam 0))^3`. -/
+theorem singular_fold_ode_blowup_time
+    (Lam Lam' : ℝ → ℝ) (c t : ℝ)
+    (hc : 0 < c) (ht : 0 < t)
+    (hcont : ContinuousOn Lam (Set.Icc 0 t))
+    (hpos : ∀ x ∈ Set.Icc 0 t, 0 < Lam x)
+    (hderiv : ∀ x ∈ Set.Ioo 0 t, HasDerivAt Lam (Lam' x) x)
+    (hode : ∀ x ∈ Set.Ioo 0 t, Lam' x ≤ -c / Real.sqrt (Lam x)) :
+    (2 / 3 : ℝ) * (Real.sqrt (Lam t)) ^ 3 ≤
+        (2 / 3 : ℝ) * (Real.sqrt (Lam 0)) ^ 3 - c * t ∧
+      t < (2 / (3 * c)) * (Real.sqrt (Lam 0)) ^ 3 := by
+  set Phi : ℝ → ℝ := fun x => (2 / 3 : ℝ) * (Real.sqrt (Lam x)) ^ 3
+  set Phi' : ℝ → ℝ := fun x => Real.sqrt (Lam x) * Lam' x
+  have hPhi_cont : ContinuousOn Phi (Set.Icc 0 t) := by
+    have hsqrt_cont : ContinuousOn (fun x => Real.sqrt (Lam x)) (Set.Icc 0 t) :=
+      Real.continuous_sqrt.comp_continuousOn hcont
+    exact continuousOn_const.mul (hsqrt_cont.pow 3)
+  have hPhi_deriv : ∀ x ∈ Set.Ioo 0 t, HasDerivAt Phi (Phi' x) x := by
+    intro x hx
+    have hx_pos : 0 < Lam x := hpos x ⟨le_of_lt hx.1, le_of_lt hx.2⟩
+    have hsx_pos : 0 < Real.sqrt (Lam x) := Real.sqrt_pos.mpr hx_pos
+    have hd_s : HasDerivAt (fun y => Real.sqrt (Lam y))
+        (Lam' x / (2 * Real.sqrt (Lam x))) x :=
+      (hderiv x hx).sqrt (ne_of_gt hx_pos)
+    have hd_pow : HasDerivAt (fun y => (Real.sqrt (Lam y)) ^ 3)
+        (3 * (Real.sqrt (Lam x)) ^ 2 * (Lam' x / (2 * Real.sqrt (Lam x)))) x := by
+      have hp := hd_s.pow 3
+      convert hp using 1
+    have hd_mul := hd_pow.const_mul (2 / 3 : ℝ)
+    have hsimp : (2 / 3 : ℝ) *
+        (3 * (Real.sqrt (Lam x)) ^ 2 * (Lam' x / (2 * Real.sqrt (Lam x)))) =
+        Real.sqrt (Lam x) * Lam' x := by
+      field_simp [ne_of_gt hsx_pos]
+    rw [hsimp] at hd_mul
+    exact hd_mul
+  obtain ⟨xi, hxi_mem, hxi_eq⟩ := exists_hasDerivAt_eq_slope Phi Phi' ht hPhi_cont hPhi_deriv
+  have hxi_pos : 0 < Real.sqrt (Lam xi) :=
+    Real.sqrt_pos.mpr (hpos xi ⟨le_of_lt hxi_mem.1, le_of_lt hxi_mem.2⟩)
+  have hPhi'_le : Phi' xi ≤ -c := by
+    dsimp [Phi']
+    have h1 := mul_le_mul_of_nonneg_left (hode xi hxi_mem) hxi_pos.le
+    have h2 : Real.sqrt (Lam xi) * (-c / Real.sqrt (Lam xi)) = -c := by
+      field_simp [ne_of_gt hxi_pos]
+    linarith
+  have hslope : (Phi t - Phi 0) / (t - 0) ≤ -c := by
+    rw [← hxi_eq]; exact hPhi'_le
+  have hPhi_bound : Phi t ≤ Phi 0 - c * t := by
+    have ht0 : 0 < t - 0 := by linarith
+    have := (div_le_iff₀ ht0).mp hslope
+    linarith
+  refine ⟨hPhi_bound, ?_⟩
+  have hPhit_pos : 0 < Phi t := by
+    dsimp [Phi]
+    have hst : 0 < Real.sqrt (Lam t) :=
+      Real.sqrt_pos.mpr (hpos t ⟨le_of_lt ht, le_rfl⟩)
+    positivity
+  have hct_lt : c * t < (2 / 3 : ℝ) * (Real.sqrt (Lam 0)) ^ 3 := by
+    dsimp [Phi] at hPhi_bound hPhit_pos
+    linarith
+  have hdiv : t < ((2 / 3 : ℝ) * (Real.sqrt (Lam 0)) ^ 3) / c :=
+    (lt_div_iff₀ hc).mpr (by linarith)
+  have hrhs_eq : ((2 / 3 : ℝ) * (Real.sqrt (Lam 0)) ^ 3) / c =
+      (2 / (3 * c)) * (Real.sqrt (Lam 0)) ^ 3 := by
+    field_simp [ne_of_gt hc]
+  linarith
+
+/-- 12. Exact closed-form solution of the singular fold blow-up ODE:
+    `exactFoldTrajectory c T_star t = ((3/2) * c * (T_star - t))^(2/3)` is strictly positive
+    for `t < T_star` (`c > 0`) and satisfies `Lam'(t) = -c / sqrt(Lam(t))`. -/
+theorem exact_fold_ode_solution_hasDerivAt
+    (c T_star t : ℝ)
+    (hc : 0 < c) (ht : t < T_star) :
+    0 < exactFoldTrajectory c T_star t ∧
+      HasDerivAt (exactFoldTrajectory c T_star)
+        (-c / Real.sqrt (exactFoldTrajectory c T_star t)) t := by
+  set u : ℝ → ℝ := fun x => (3 / 2 : ℝ) * c * (T_star - x)
+  have hu_pos : 0 < u t := by
+    dsimp [u]
+    have : 0 < T_star - t := by linarith
+    positivity
+  have hLam_pos : 0 < exactFoldTrajectory c T_star t := by
+    unfold exactFoldTrajectory
+    exact Real.rpow_pos_of_pos hu_pos ((2 : ℝ) / 3)
+  refine ⟨hLam_pos, ?_⟩
+  have hd_u : HasDerivAt u (-(3 / 2 : ℝ) * c) t := by
+    have hd_sub : HasDerivAt (fun x => T_star - x) (-1) t := by
+      have hs := (hasDerivAt_const t T_star).sub (hasDerivAt_id t)
+      have hfun : (fun x => T_star - x) = (fun _ => T_star) - id := by ext z; rfl
+      have hval2 : (-1 : ℝ) = 0 - 1 := by ring
+      rw [hfun, hval2]
+      exact hs
+    have hd_mul := hd_sub.const_mul ((3 / 2 : ℝ) * c)
+    convert hd_mul using 1
+    ring
+  have hd_rpow : HasDerivAt (exactFoldTrajectory c T_star)
+      (u t ^ ((2 : ℝ) / 3 - 1) * ((2 : ℝ) / 3) * (-(3 / 2 : ℝ) * c)) t := by
+    unfold exactFoldTrajectory
+    have hrp := HasDerivAt.rpow_const hd_u (p := (2 : ℝ) / 3) (Or.inl (ne_of_gt hu_pos))
+    convert hrp using 1
+    ring
+  have hsqrt_eq : Real.sqrt (exactFoldTrajectory c T_star t) = u t ^ ((1 : ℝ) / 3) := by
+    unfold exactFoldTrajectory
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hu_pos.le]
+    norm_num
+  have hval :
+      u t ^ ((2 : ℝ) / 3 - 1) * ((2 : ℝ) / 3) * (-(3 / 2 : ℝ) * c) =
+        -c / Real.sqrt (exactFoldTrajectory c T_star t) := by
+    rw [hsqrt_eq]
+    have hpow_neg : u t ^ ((2 : ℝ) / 3 - 1) = (u t ^ ((1 : ℝ) / 3))⁻¹ := by
+      have h1 : (2 : ℝ) / 3 - 1 = -((1 : ℝ) / 3) := by norm_num
+      rw [h1, Real.rpow_neg hu_pos.le]
+    rw [hpow_neg]
+    ring
+  rw [hval] at hd_rpow
+  exact hd_rpow
+
+/-- 13. 1D Measure-Transport Continuity PDE Mass Conservation:
+    if density `rho` and velocity field `v` on `[0, r_bar]` obey the continuity PDE
+    `dt_rho(r) + dr(v(r) * rho(r)) = 0` with zero-flux boundary conditions
+    `v(0) * rho(0) = 0` and `v(r_bar) * rho(r_bar) = 0`, total trading mass is conserved:
+    `∫ r in 0..r_bar, dt_rho r = 0`. -/
+theorem transport_pde_mass_conservation
+    (dt_rho dx_flux v rho : ℝ → ℝ) (r_bar : ℝ)
+    (hpde : ∀ r ∈ Set.uIcc 0 r_bar, dt_rho r + dx_flux r = 0)
+    (hflux : ∀ r ∈ Set.uIcc 0 r_bar, HasDerivAt (fun x => v x * rho x) (dx_flux r) r)
+    (hint_dt : IntervalIntegrable dt_rho MeasureTheory.volume 0 r_bar)
+    (hint_dx : IntervalIntegrable dx_flux MeasureTheory.volume 0 r_bar)
+    (hbc0 : v 0 * rho 0 = 0)
+    (hbcr : v r_bar * rho r_bar = 0) :
+    ∫ r in (0 : ℝ)..r_bar, dt_rho r = 0 := by
+  have hsum_zero : ∫ r in (0 : ℝ)..r_bar, (dt_rho r + dx_flux r) = 0 := by
+    have heq : Set.EqOn (fun r => dt_rho r + dx_flux r) (fun _ => (0 : ℝ)) (Set.uIcc 0 r_bar) :=
+      fun r hr => hpde r hr
+    rw [intervalIntegral.integral_congr heq, intervalIntegral.integral_zero]
+  have hsplit := intervalIntegral.integral_add hint_dt hint_dx
+  have hftc : ∫ r in (0 : ℝ)..r_bar, dx_flux r = v r_bar * rho r_bar - v 0 * rho 0 :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt hflux hint_dx
+  linarith
+
+/-- Helper version with explicit `0 ≤ r_bar` hypothesis and weak-form integration by parts
+    for the continuum feedback budget `S(t) = ∫_0^{r_bar} (1 - r)⁻¹ ρ(t, r) dr`:
+    under the 1D continuity PDE `dt_rho r + dx_flux r = 0` on `[0, r_bar]` (`0 ≤ r_bar < 1`)
+    with zero-flux boundaries, the time derivative of aggregate feedback budget satisfies
+    `∫ r in 0..r_bar, (1 / (1 - r)) * dt_rho r = ∫ r in 0..r_bar, (v r * rho r) / (1 - r)^2`. -/
+theorem transport_pde_budget_evolution
+    (dt_rho dx_flux v rho : ℝ → ℝ) (r_bar : ℝ)
+    (hr0 : 0 ≤ r_bar) (hr1 : r_bar < 1)
+    (hpde : ∀ r ∈ Set.uIcc 0 r_bar, dt_rho r + dx_flux r = 0)
+    (hflux : ∀ r ∈ Set.uIcc 0 r_bar, HasDerivAt (fun x => v x * rho x) (dx_flux r) r)
+    (hint_wdt : IntervalIntegrable (fun r => (1 / (1 - r)) * dt_rho r)
+      MeasureTheory.volume 0 r_bar)
+    (hint_wdx : IntervalIntegrable (fun r => (1 / (1 - r)) * dx_flux r)
+      MeasureTheory.volume 0 r_bar)
+    (hint_rhs : IntervalIntegrable (fun r => (v r * rho r) / (1 - r) ^ 2)
+      MeasureTheory.volume 0 r_bar)
+    (hbc0 : v 0 * rho 0 = 0)
+    (hbcr : v r_bar * rho r_bar = 0) :
+    ∫ r in (0 : ℝ)..r_bar, (1 / (1 - r)) * dt_rho r =
+      ∫ r in (0 : ℝ)..r_bar, (v r * rho r) / (1 - r) ^ 2 := by
+  have huIcc : Set.uIcc 0 r_bar = Set.Icc 0 r_bar := Set.uIcc_of_le hr0
+  set Psi : ℝ → ℝ := fun x => (1 / (1 - x)) * (v x * rho x)
+  set Psi' : ℝ → ℝ := fun x => (v x * rho x) / (1 - x) ^ 2 + (1 / (1 - x)) * dx_flux x
+  have hPsi_deriv : ∀ x ∈ Set.Icc 0 r_bar, HasDerivAt Psi (Psi' x) x := by
+    intro x hx
+    have hx_u : x ∈ Set.uIcc 0 r_bar := by rw [huIcc]; exact hx
+    have h1mx : 0 < 1 - x := by linarith [hx.2]
+    have hd_sub : HasDerivAt (fun y => 1 - y) (-1) x := by
+      have hs := (hasDerivAt_const x (1 : ℝ)).sub (hasDerivAt_id x)
+      have hfun : (fun y : ℝ => 1 - y) = (fun _ => (1 : ℝ)) - id := by ext z; rfl
+      have hval2 : (-1 : ℝ) = 0 - 1 := by ring
+      rw [hfun, hval2]
+      exact hs
+    have hd_weight : HasDerivAt (fun y => (1 : ℝ) / (1 - y)) (1 / (1 - x) ^ 2) x := by
+      have hd := (hasDerivAt_const x (1 : ℝ)).div hd_sub (ne_of_gt h1mx)
+      convert hd using 1
+      ring
+    have hd_prod := hd_weight.mul (hflux x hx_u)
+    convert hd_prod using 1
+    dsimp [Psi']
+    ring
+  have hPsi_cont : ContinuousOn Psi (Set.Icc 0 r_bar) := fun x hx =>
+    (hPsi_deriv x hx).continuousAt.continuousWithinAt
+  have hint_Psi' : IntervalIntegrable Psi' MeasureTheory.volume 0 r_bar :=
+    hint_rhs.add hint_wdx
+  have hPsi_deriv_u : ∀ x ∈ Set.uIcc 0 r_bar, HasDerivAt Psi (Psi' x) x := by
+    intro x hx
+    rw [huIcc] at hx
+    exact hPsi_deriv x hx
+  have hftc : ∫ r in (0 : ℝ)..r_bar, Psi' r = Psi r_bar - Psi 0 :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt hPsi_deriv_u hint_Psi'
+  have hPsi_bc : Psi r_bar - Psi 0 = 0 := by
+    dsimp [Psi]
+    rw [hbc0, hbcr]
+    ring
+  have hsplit := intervalIntegral.integral_add hint_rhs hint_wdx
+  have hwsum : ∫ r in (0 : ℝ)..r_bar,
+      ((1 / (1 - r)) * dt_rho r + (1 / (1 - r)) * dx_flux r) = 0 := by
+    have heq : Set.EqOn
+        (fun r => (1 / (1 - r)) * dt_rho r + (1 / (1 - r)) * dx_flux r)
+        (fun _ => (0 : ℝ)) (Set.uIcc 0 r_bar) := by
+      intro r hr
+      have h0 := hpde r hr
+      calc
+        (1 / (1 - r)) * dt_rho r + (1 / (1 - r)) * dx_flux r
+            = (1 / (1 - r)) * (dt_rho r + dx_flux r) := by ring
+        _ = 0 := by rw [h0, mul_zero]
+    rw [intervalIntegral.integral_congr heq, intervalIntegral.integral_zero]
+  have hwsplit := intervalIntegral.integral_add hint_wdt hint_wdx
+  change ∫ r in (0 : ℝ)..r_bar, (v r * rho r) / (1 - r) ^ 2 + (1 / (1 - r)) * dx_flux r = _ at hftc
+  linarith
 
 end MasterEquationFlashCrash

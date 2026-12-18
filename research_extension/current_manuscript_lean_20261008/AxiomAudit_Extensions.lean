@@ -196,7 +196,7 @@ import CurrentProofs.BenchmarkCertificateChecker
 #print axioms UnifiedCARAAdaptive.unified_k2_dormant_observational_eq
 #print axioms UnifiedCARAAdaptive.unified_k2_slow_horizon_leverage
 
--- 25. Frontier 1: Measure-Valued Master Equation & Flash-Crash Blow-Up (9)
+-- 25. Frontier 1: Measure-Valued Master Equation & Flash-Crash Blow-Up (14)
 #print axioms MasterEquationFlashCrash.kappaMinus_rationalized
 #print axioms MasterEquationFlashCrash.caraLambda_diff_formula
 #print axioms MasterEquationFlashCrash.kappaMinus_lipschitz_calm
@@ -206,15 +206,37 @@ import CurrentProofs.BenchmarkCertificateChecker
 #print axioms MasterEquationFlashCrash.blowup_scaling_relation
 #print axioms MasterEquationFlashCrash.rank1_schur_stable
 #print axioms MasterEquationFlashCrash.bandwidth_spread_spectral_escape
+#print axioms MasterEquationFlashCrash.hasDerivAt_kappaMinus_S
+#print axioms MasterEquationFlashCrash.singular_fold_ode_blowup_time
+#print axioms MasterEquationFlashCrash.exact_fold_ode_solution_hasDerivAt
+#print axioms MasterEquationFlashCrash.transport_pde_mass_conservation
+#print axioms MasterEquationFlashCrash.transport_pde_budget_evolution
 
--- 26. Frontier 2: Optimal Dynamic Supervisory Mechanism Design (7)
+-- 26. Frontier 2 & Section 6.3: Elastic-Net Supervisory Mechanism, Minimax r2 & Order Splitting (24)
 #print axioms OptimalSupervisoryMechanism.smooth_c2_zero_deriv_marginal_profit_unchanged
 #print axioms OptimalSupervisoryMechanism.smooth_c2_zero_deriv_wakes_dormant_desk
+#print axioms OptimalSupervisoryMechanism.smooth_fee_zero_margin_vulnerability
+#print axioms OptimalSupervisoryMechanism.kinked_fee_dormancy_immunity
 #print axioms OptimalSupervisoryMechanism.huber_L1_deadband_dormancy_immunity
+#print axioms OptimalSupervisoryMechanism.huber_L1_unique_zero_maximizer
 #print axioms OptimalSupervisoryMechanism.huber_L1_preserves_cara_liquidity_fold
 #print axioms OptimalSupervisoryMechanism.falsification_proof_audit_ic
+#print axioms OptimalSupervisoryMechanism.audit_deterrence_upfront_cost_ic
+#print axioms OptimalSupervisoryMechanism.audit_ic_upfront_cost
+#print axioms OptimalSupervisoryMechanism.audit_ic_min_prob
 #print axioms OptimalSupervisoryMechanism.zero_pii_information_privacy_equivalence
+#print axioms OptimalSupervisoryMechanism.anonymized_class_flow_sufficiency
+#print axioms OptimalSupervisoryMechanism.zero_pii_fisher_information_equality
+#print axioms OptimalSupervisoryMechanism.pareto_frontier_derived_from_ic
+#print axioms OptimalSupervisoryMechanism.supervisory_trilemma_impossibility
 #print axioms OptimalSupervisoryMechanism.pareto_trilemma_impossibility
+#print axioms OptimalSupervisoryMechanism.safe_budget_strictly_decreasing_in_margin
+#print axioms OptimalSupervisoryMechanism.minimax_r2_interval_deadband_immunity
+#print axioms OptimalSupervisoryMechanism.minimax_r2_interval_tightness
+#print axioms OptimalSupervisoryMechanism.minimax_r2_interval_fold_safety
+#print axioms OptimalSupervisoryMechanism.l1_kink_split_invariant_nonneg
+#print axioms OptimalSupervisoryMechanism.l1_kink_split_invariant_nonpos
+#print axioms OptimalSupervisoryMechanism.l2_quad_split_attenuation
 
 -- 27. Funding-Fold Monotonicity & Dealer-Funding Sensitivity (8)
 #print axioms FundingFoldMonotonicity.aeff_strict_mono_in_funding
@@ -226,18 +248,21 @@ import CurrentProofs.BenchmarkCertificateChecker
 #print axioms FundingFoldMonotonicity.funding_stress_preserves_fold_pos_iff
 #print axioms FundingFoldMonotonicity.dealer_spread_widening_under_funding
 
--- 28. Two-Stage Structural Whittle-GMM / Kalman Identifiability (8)
+-- 28. Two-Stage Structural Whittle-GMM / Kalman Identifiability (10)
 #print axioms TwoStageIdentifiability.ar1_whittle_spectrum_injective
 #print axioms TwoStageIdentifiability.impact_kappa_identified_from_flow_cov
 #print axioms TwoStageIdentifiability.merged_budget_identified_from_k
+#print axioms TwoStageIdentifiability.calm_branch_kappa_injective_in_S
+#print axioms TwoStageIdentifiability.untagged_budget_nonidentifiability_fiber
 #print axioms TwoStageIdentifiability.calm_kappa_lipschitz_in_S_and_A
 #print axioms TwoStageIdentifiability.lambda_ret_lipschitz_in_theta
 #print axioms TwoStageIdentifiability.plugin_estimator_error_transfer
 #print axioms TwoStageIdentifiability.safe_certifiable_margin_preservation
 #print axioms TwoStageIdentifiability.cat_aggregation_preserves_identified_S
 
--- 29. CertifyBench Executable Rational Certificate Checker (8)
+-- 29. CertifyBench Executable Rational Certificate Checker (9)
 #print axioms BenchmarkCertificateChecker.cert_huber_deadband_sound
+#print axioms BenchmarkCertificateChecker.cert_huber_unique_zero_argmax
 #print axioms BenchmarkCertificateChecker.cert_ccid_partition_invariance
 #print axioms BenchmarkCertificateChecker.cert_fold_safety_sound
 #print axioms BenchmarkCertificateChecker.cert_audit_ic_sound
