@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Symbolic SymPy verification for Proposition 2.11 (prop:mf_dynamic_state):
+Symbolic SymPy verification for the state-contingent fee proposition (prop:mf_dynamic_state):
 Dynamic state-contingent fee separation witness with bounded i.i.d. Rademacher
 public signals z_{t-1} in {-1, +1} and binary public regime Z_{t-1} in {0, 1}.
 """
@@ -37,7 +37,7 @@ def main() -> None:
     assert sp.simplify(W_base - W_bar - sp.Rational(1, 2) * beta1**2) == 0
     assert sp.simplify(W_bar - W_dyn - sp.Rational(1, 4) * beta1**2) == 0
 
-    print("Proposition 2.11 symbolic verification: ALL 6 IDENTITIES PASSED (0 residual)")
+    print("State-contingent fee proposition (prop:mf_dynamic_state), symbolic verification: ALL 6 IDENTITIES PASSED (0 residual)")
     print(f"  W_base = {W_base}, W_bar = {W_bar}, W_dyn = {W_dyn}, |rho_1| = {rho1_mag} == g1")
 
 

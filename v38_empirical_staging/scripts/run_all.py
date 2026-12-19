@@ -22,7 +22,8 @@ SCRIPTS = [
     "scripts/theory_weaker_conditions/check_B_firstorder.py",
     "scripts/theory_weaker_conditions/check_C_atom.py",
     "scripts/theory_weaker_conditions/check_D_adversarial.py",
-    "scripts/verify_prop_2_11_dynamic_state.py",
+    "scripts/theory_h1/h1_checks.py",
+    "scripts/verify_dynamic_state_fee.py",
     "scripts/supervisory_protocol_template.py",
 ]
 
