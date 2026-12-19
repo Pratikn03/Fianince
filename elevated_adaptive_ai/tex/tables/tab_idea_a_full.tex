@@ -1,0 +1,27 @@
+\begin{table}[!tbp]
+\centering
+\caption{Classifying Tick Size Pilot G3 vs.\ G2 stocks: all feature sets, windows and balance tests.}
+\label{tab:idea_a_full}
+\scriptsize\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Nov 2016--Apr 2017 & Placebo: Apr--Sep 2016 & After pilot: Oct 2018--Mar 2019 \\
+\midrule
+Public daily prices and volume (P) & $0.400$ ($p=0.854$) & $0.456$ ($p=0.694$) & $0.389$ ($p=0.952$) \\
+P plus NBBO spread and depth & $0.483$ ($p=0.605$) & $0.500$ ($p=0.498$) & $0.415$ ($p=0.893$) \\
+Order-level records (O) & $0.935$ ($p=0.001$) & $0.600$ ($p=0.084$) & $0.483$ ($p=0.604$) \\
+O without NBBO features & $0.969$ ($p=0.001$) & $0.644$ ($p=0.017$) & $0.445$ ($p=0.800$) \\
+P and O together & $0.960$ ($p=0.001$) & $0.528$ ($p=0.333$) & $0.531$ ($p=0.347$) \\
+\midrule
+AUROC(O) $-$ AUROC(P) & $+0.535$ $[+0.392, +0.674]$ & $+0.143$ $[-0.018, +0.309]$ & $+0.095$ $[-0.071, +0.269]$ \\
+AUROC(P+NBBO) $-$ AUROC(P) & $+0.083$ $[-0.091, +0.250]$ & $+0.044$ $[-0.118, +0.214]$ & $+0.026$ $[-0.064, +0.121]$ \\
+AUROC(O) $-$ AUROC(P+NBBO) & $+0.452$ $[+0.312, +0.593]$ & $+0.099$ $[-0.085, +0.267]$ & $+0.068$ $[-0.089, +0.233]$ \\
+\midrule
+Stocks kept, G2 / G3 & $167$ / $186$ & $166$ / $183$ & $166$ / $185$ \\
+Assigned, G2 / G3 & $399$ / $395$ & $399$ / $395$ & $346$ / $337$ \\
+Survival balance, Fisher $p$ & $0.153$ & $0.198$ & $0.078$ \\
+\bottomrule
+\end{tabular}}
+\par\vspace{3pt}\noindent\parbox{\linewidth}{\scriptsize\emph{Notes:} Held-out test AUROC with one-sided permutation $p$ (1{,}000 label shuffles within the training set) in parentheses; differences with stock-level bootstrap 95\% intervals (2{,}000 draws). Split by stock (60/20/20, stratified, seed 20261218); logistic regression or gradient boosting selected on the validation set; settings fixed in a written pre-analysis plan before training. NBBO spread and depth are measured at order receipt at FINRA-reported venues and CHX, not from a continuous consolidated quote. Public daily data are from Yahoo Finance, which lacks many delisted stocks; every feature set uses the same matched sample. Holm--Bonferroni multiplicity-adjusted $p$-values across the $15$ window-by-feature-set tests: $p_{\mathrm{Holm}} = 0.015$ for all three pilot order-level arms (O, O without NBBO, P and O together), $p_{\mathrm{Holm}} = 0.204$ for placebo O without NBBO ($p = 0.017$), $p_{\mathrm{Holm}} = 0.924$ for placebo O ($p = 0.084$), and $p_{\mathrm{Holm}} = 1.000$ for all remaining $10$ tests.}
+\end{table}
