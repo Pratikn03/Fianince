@@ -19,6 +19,8 @@ def collect_hashes(root: Path):
         lean_hashes["Proofs.lean"] = sha256_file(root / "lean_verification" / "Proofs.lean")
     for p in sorted(lean_proofs_dir.glob("*.lean")):
         lean_hashes[f"Proofs/{p.name}"] = sha256_file(p)
+    for p in sorted((lean_proofs_dir / "Formal").glob("*.lean")):
+        lean_hashes[f"Proofs/Formal/{p.name}"] = sha256_file(p)
     if (root / "lean_verification" / "CurrentProofs.lean").exists():
         lean_hashes["CurrentProofs.lean"] = sha256_file(root / "lean_verification" / "CurrentProofs.lean")
     for p in sorted((root / "lean_verification" / "CurrentProofs").glob("*.lean")):
@@ -46,7 +48,7 @@ def collect_hashes(root: Path):
 
 def count_theorems(root: Path) -> int:
     n = 0
-    for d in ("Proofs", "CurrentProofs"):
+    for d in ("Proofs", "Proofs/Formal", "CurrentProofs"):
         for p in (root / "lean_verification" / d).glob("*.lean"):
             n += len(re.findall(r"^\s*(?:@\[[^\]]*\]\s*)?(?:theorem|lemma)\s", p.read_text(), re.M))  # public only; private helpers excluded
     return n

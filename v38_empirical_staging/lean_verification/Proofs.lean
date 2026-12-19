@@ -4,3 +4,12 @@ import Proofs.CrossVenueMigration
 import Proofs.InternalNetting
 import Proofs.SocialWelfareFrontier
 import Proofs.CertifiableMarketDesign
+import Proofs.Formal.MF_SmoothClarke
+import Proofs.Formal.MF_NettingAtom
+import Proofs.Formal.MF_Trilemma
+import Proofs.Formal.MF_NewAtom
+import Proofs.Formal.MF_NewFirstOrder
+import Proofs.Formal.MF_NewRichness
+import Proofs.Formal.MF_Gaps
+import Proofs.Formal.MF_Probes
+import Proofs.Formal.MF_TrilemmaWitness
