@@ -18,7 +18,7 @@ def count_dir(paths):
     priv = sum(len(PRIV.findall(p.read_text())) for p in files)
     return files, pub, priv
 out = {}
-bf, bp, bv = count_dir([ROOT / "lean_verification" / "Proofs", ROOT / "lean_verification" / "CurrentProofs"])
+bf, bp, bv = count_dir([ROOT / "lean_verification" / "Proofs", ROOT / "lean_verification" / "Proofs" / "Formal", ROOT / "lean_verification" / "CurrentProofs"])
 out["bundle"] = {"modules": len(bf), "public_theorems": bp, "private_helpers": bv,
                  "modules_list": [str(p.relative_to(ROOT / "lean_verification")) for p in bf]}
 core = REPO / "research_extension" / "current_manuscript_lean_20261008"

@@ -4040,6 +4040,15 @@
   ],
   "statement": "∀ {Ω : Type u_1} {ι : Type u_2} [inst : MeasurableSpace Ω] [inst_1 : Fintype ι] {a κ v : ℝ} {q r : ι → ℝ} {P : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure P] {e x : ℤ → Ω → ℝ} {y : ι → ℤ → Ω → ℝ}, Paper1Revision95D.PositiveLoop a κ q r → 0 ≤ v → Paper1Revision95D.WhiteShocks P e v → Paper1Revision85.StationaryLoop P Finset.univ q (fun (i : ι) => 1 - r i) a κ e x y → ∀ rbar < 1, (∀ (i : ι), r i ≤ rbar) → 0 ≤ rbar → ∀ (t : ℤ) (L : ℕ), 1 ≤ L → (∀ (c : Fin L → ℝ), 0 ≤ Paper1Revision95D.arExcess P x v t L c) ∧ ⨅ (c : Fin L → ℝ), Paper1Revision95D.arExcess P x v t L c ≤ v * (κ * ∑ i : ι, q i * (1 - r i)) ^ 2 / ((1 - (a + κ * ∑ i : ι, q i)) ^ 2 * (1 - rbar ^ 2)) * rbar ^ (2 * L)"
  },
+ "Paper1Revision95D.appendix_T8_2_ii_rate": {
+  "sha256": "308e95572f18cadb3fce92c40c49c4b00eb32fc9bd3faa79605c7ae3149a4c7a",
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "statement": "∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure P] {ι : Type u_2} [inst_2 : Fintype ι] {a κ : ℝ} {q r : ι → ℝ}, Paper1Revision95D.PositiveLoop a κ q r → ∀ {rbar : ℝ}, 0 < rbar → rbar < 1 → (∀ (i : ι), r i ≤ rbar) → ∀ {v : NNReal}, 0 < (↑v : ℝ) → ∀ {e x : ℤ → Ω → ℝ} {y : ι → ℤ → Ω → ℝ}, Paper1Revision85.StationaryLoop P Finset.univ q (fun (i : ι) => 1 - r i) a κ e x y → Paper1Revision84.GaussianShocks P e v → ∀ {c ε R_cut : ℝ}, 1 / 2 < c * Real.log (1 / rbar) → 0 < ε → 2 ≤ R_cut → Filter.Tendsto (fun (T : ℕ) => (↑T : ℝ) / ((↑v : ℝ) * (↑(CurrentMM.ingWeiLag c T) : ℝ)) * (∫ (ω : Ω), (x ((↑T : ℤ) + 1) ω - CurrentMM.ingWeiPred x c ε R_cut (↑v : ℝ) T ω) ^ 2 ∂P - (↑v : ℝ))) Filter.atTop (nhds 1)"
+ },
  "Paper1Revision95D.appendix_T8_3": {
   "sha256": "db7b5e663036257f6143d3120e0474ad78903dd49643d45a3114b00352afb212",
   "axioms": [
@@ -7126,6 +7135,11 @@
   ],
   "statement": "∀ {P : List ℚ} {n depth l : ℕ} {C : Paper1Revision96C.LinCert l}, Paper1Revision96C.ywCheck P n depth l C = Bool.true → P.length = n + 1 ∧ depth < n ∧ (Paper1Revision30.lagGram l fun (h : ℕ) => Paper1Revision29.recordCovariance n h (depth - h) (Paper1Revision96C.record (Paper1Revision96C.changes P) n)).PosDef ∧ ‖Paper1Revision30.recordYuleWalker n depth l (Paper1Revision96C.record (Paper1Revision96C.changes P) n) - Paper1Revision96C.realVector C.phi‖ ≤ (↑C.e : ℝ) ∧ ∀ (j : Fin l), |(Paper1Revision30.recordYuleWalker n depth l (Paper1Revision96C.record (Paper1Revision96C.changes P) n)).ofLp j - (↑(C.phi j) : (fun (x : Fin l) => ℝ) j)| ≤ (↑C.e : (fun (x : Fin l) => ℝ) j)"
  },
+ "CurrentMM.MinEigFloor": {
+  "sha256": "4073076acb7e9da58fe24ef4176e91b359e8b7644779a7a0f7aeac84f30bb536",
+  "axioms": null,
+  "statement": "{L : ℕ} → Matrix (Fin L) (Fin L) ℝ → ℝ → Prop := fun {L : ℕ} (M : Matrix (Fin L) (Fin L) ℝ) (floor : ℝ) => ∀ (u : Fin L → ℝ), floor * u ⬝ᵥ u ≤ u ⬝ᵥ M.mulVec u"
+ },
  "CurrentMM.ObservationRecord": {
   "sha256": "3d1724186eef8dc4bdcd09441af99e1ba4d40f683abbb1956d2ebb774757d1e8",
   "axioms": null,
@@ -7251,10 +7265,45 @@
   "axioms": null,
   "statement": "ℕ → ℕ → ℝ := fun (L k : ℕ) => 2 * (↑k : ℝ) / (2 * (↑L : ℝ) + 1) - 1"
  },
+ "CurrentMM.ingWeiFit": {
+  "sha256": "54f20b6215a033235ebe4e12ee6d9278ca186a4f08232c0f0ea056a0ff876c42",
+  "axioms": null,
+  "statement": "{Ω : Type u_1} → (ℤ → Ω → ℝ) → (c : ℝ) → ℝ → ℝ → ℝ → (T : ℕ) → Ω → Fin (CurrentMM.ingWeiLag c T) → ℝ := fun {Ω : Type u_1} (x : ℤ → Ω → ℝ) (c ε R_cut v : ℝ) (T : ℕ) (ω : Ω) => if CurrentMM.ingWeiGoodEvent x c ε R_cut v T ω then (CurrentMM.sampleGram x c ε T ω)⁻¹.mulVec (CurrentMM.sampleScore x c ε T ω) else 0"
+ },
+ "CurrentMM.ingWeiGoodEvent": {
+  "sha256": "3958bc1616f5cd767306cac786e9b59b91842d547a2ddc51f199a135686ee43f",
+  "axioms": null,
+  "statement": "{Ω : Type u_1} → (ℤ → Ω → ℝ) → ℝ → ℝ → ℝ → ℝ → ℕ → Ω → Prop := fun {Ω : Type u_1} (x : ℤ → Ω → ℝ) (c ε R_cut v : ℝ) (T : ℕ) (ω : Ω) => CurrentMM.MinEigFloor (CurrentMM.sampleGram x c ε T ω) (v / 8) ∧ CurrentMM.vecNorm ((CurrentMM.sampleGram x c ε T ω)⁻¹.mulVec (CurrentMM.sampleScore x c ε T ω)) ≤ R_cut"
+ },
+ "CurrentMM.ingWeiLag": {
+  "sha256": "a6e08e5afcb8f33b6785a998c64c7e20c5e8e6802db53eb52271a3307773cbd2",
+  "axioms": null,
+  "statement": "ℝ → ℕ → ℕ := fun (c : ℝ) (T : ℕ) => ⌈c * Real.log (↑T : ℝ)⌉₊"
+ },
+ "CurrentMM.ingWeiOrigin": {
+  "sha256": "24a649e9aa2845ce82154d7115d68c5ca9c6721a98c7a4d1805ac62c375f6d44",
+  "axioms": null,
+  "statement": "ℝ → ℕ → ℕ := fun (ε : ℝ) (T : ℕ) => ⌊(↑T : ℝ) ^ (1 / (2 + ε))⌋₊"
+ },
+ "CurrentMM.ingWeiPred": {
+  "sha256": "dc3d64906b7929ca31bd7a6a58c6d4cfd18b74dba884901f3fca24e0bc04610e",
+  "axioms": null,
+  "statement": "{Ω : Type u_1} → (ℤ → Ω → ℝ) → ℝ → ℝ → ℝ → ℝ → ℕ → Ω → ℝ := fun {Ω : Type u_1} (x : ℤ → Ω → ℝ) (c ε R_cut v : ℝ) (T : ℕ) (ω : Ω) => CurrentMM.ingWeiFit x c ε R_cut v T ω ⬝ᵥ CurrentMM.lagVec x (CurrentMM.ingWeiLag c T) (↑T : ℤ) ω"
+ },
+ "CurrentMM.ingWeiSampleSize": {
+  "sha256": "b97800df01be1397f3de802e94a35673e6fa135cc296148858a10f48923a6fdc",
+  "axioms": null,
+  "statement": "ℝ → ℕ → ℕ := fun (ε : ℝ) (T : ℕ) => T - CurrentMM.ingWeiOrigin ε T"
+ },
  "CurrentMM.instMeasurableSpaceObservationRecord": {
   "sha256": "83dd76fc239a02eac0d9912959cef4743d5c6b4bb6c8f0860a7c7c9dc8525671",
   "axioms": null,
   "statement": "(T : ℕ) → MeasurableSpace (CurrentMM.ObservationRecord T) := fun (T : ℕ) => CurrentMM.observationRecordMeasurable T"
+ },
+ "CurrentMM.lagVec": {
+  "sha256": "cf1b41b259c958d34d13e3b3d0938bd00af882224e1a7cfe7068602e456f4a67",
+  "axioms": null,
+  "statement": "{Ω : Type u_1} → (ℤ → Ω → ℝ) → (L : ℕ) → ℤ → Ω → Fin L → ℝ := fun {Ω : Type u_1} (x : ℤ → Ω → ℝ) (L : ℕ) (t : ℤ) (ω : Ω) (i : Fin L) => x (t - (↑(↑i : ℕ) : ℤ)) ω"
  },
  "CurrentMM.linPopKernel": {
   "sha256": "0cedb07fa7a1334822afb5f9c6d77d7bc5774536d716b288245f0e290effbc82",
@@ -7376,6 +7425,16 @@
   "axioms": null,
   "statement": "(motive : (x : ℕ) → (Fin x → ℝ) → (Fin x → ℝ) → NNReal → Sort u_1) → (x : ℕ) → (x_1 x_2 : Fin x → ℝ) → (x_3 : NNReal) → ((x x_4 : Fin 0 → ℝ) → (x_5 : NNReal) → motive 0 x x_4 x_5) → ((n : ℕ) → (m0 m1 : Fin (n + 1) → ℝ) → (v : NNReal) → motive n.succ m0 m1 v) → motive x x_1 x_2 x_3 := fun (motive : (x : ℕ) → (Fin x → ℝ) → (Fin x → ℝ) → NNReal → Sort u_1) (x : ℕ) (x_1 x_2 : Fin x → ℝ) (x_3 : NNReal) (h_1 : (x x_4 : Fin 0 → ℝ) → (x_5 : NNReal) → motive 0 x x_4 x_5) (h_2 : (n : ℕ) → (m0 m1 : Fin (n + 1) → ℝ) → (v : NNReal) → motive n.succ m0 m1 v) => Nat.casesOn (motive := fun (x : ℕ) => (x_4 x_5 : Fin x → ℝ) → motive x x_4 x_5 x_3) x (fun (x x_4 : Fin Nat.zero → ℝ) => h_1 x x_4 x_3) (fun (n : ℕ) (x x_4 : Fin n.succ → ℝ) => h_2 n x x_4 x_3) x_1 x_2"
  },
+ "CurrentMM.sampleGram": {
+  "sha256": "03c65971c568d14f543dc250a20c476fe054e561fca909c68dae37a5b4fdf0fe",
+  "axioms": null,
+  "statement": "{Ω : Type u_1} → (ℤ → Ω → ℝ) → (c : ℝ) → ℝ → (T : ℕ) → Ω → Matrix (Fin (CurrentMM.ingWeiLag c T)) (Fin (CurrentMM.ingWeiLag c T)) ℝ := fun {Ω : Type u_1} (x : ℤ → Ω → ℝ) (c ε : ℝ) (T : ℕ) (ω : Ω) (i j : Fin (CurrentMM.ingWeiLag c T)) => (∑ t ∈ Finset.Ico (CurrentMM.ingWeiOrigin ε T) T, x ((↑t : ℤ) - (↑(↑i : ℕ) : ℤ)) ω * x ((↑t : ℤ) - (↑(↑j : ℕ) : ℤ)) ω) / (↑(CurrentMM.ingWeiSampleSize ε T) : ℝ)"
+ },
+ "CurrentMM.sampleScore": {
+  "sha256": "6f364d2726110b5d844a4b199644975b29c80aeca36dd5cec04fb4ef54a646b4",
+  "axioms": null,
+  "statement": "{Ω : Type u_1} → (ℤ → Ω → ℝ) → (c : ℝ) → ℝ → (T : ℕ) → Ω → Fin (CurrentMM.ingWeiLag c T) → ℝ := fun {Ω : Type u_1} (x : ℤ → Ω → ℝ) (c ε : ℝ) (T : ℕ) (ω : Ω) (i : Fin (CurrentMM.ingWeiLag c T)) => (∑ t ∈ Finset.Ico (CurrentMM.ingWeiOrigin ε T) T, x ((↑t : ℤ) - (↑(↑i : ℕ) : ℤ)) ω * x ((↑t : ℤ) + 1) ω) / (↑(CurrentMM.ingWeiSampleSize ε T) : ℝ)"
+ },
  "CurrentMM.taggedFlowImpulse": {
   "sha256": "4e42b74a0ab11e82e8bd5f37a66ca75486eeceed9a2500fb7bcca5c35ca1d951",
   "axioms": null,
@@ -7420,6 +7479,11 @@
   "sha256": "4611693abc4ee7db0c3b46a2fb0846b8b8697a756e63227a5e9feb50663e26d6",
   "axioms": null,
   "statement": "{K : ℕ} → ℝ → (Fin K → ℝ) → Polynomial ℝ := fun {K : ℕ} (κ : ℝ) (r : Fin K → ℝ) => (Polynomial.C : ℝ → Polynomial ℝ) κ * CurrentMM.tfDenRev r"
+ },
+ "CurrentMM.vecNorm": {
+  "sha256": "4fc37b1e2e90d2ae67b5c11701a457e38fe5eeee4b1a03c54909486be86858e2",
+  "axioms": null,
+  "statement": "{L : ℕ} → (Fin L → ℝ) → ℝ := fun {L : ℕ} (u : Fin L → ℝ) => √(u ⬝ᵥ u)"
  },
  "Paper1Revision25.lagEnd": {
   "sha256": "7050e537ea70535cc31374959c212886754e0274244176060dff213ce6cf55b2",
@@ -13275,14 +13339,5 @@
   "sha256": "3161376a2c0450cb58e1ef50ed42cb4e06d2c991ee3df7eff7570eb6cb655804",
   "axioms": null,
   "statement": "(T : ℝ) → (ℤ → ℝ) → ℤ → C(AddCircle T, ℂ) := fun (T : ℝ) (γ : ℤ → ℝ) (k : ℤ) => (↑(γ k) : ℂ) • fourier k"
- },
- "Paper1Revision95D.appendix_T8_2_ii_rate": {
-  "sha256": "7494e6638e433db04ad5835df94d391a0d63376b8b8bcee1c5b6e75446849b54",
-  "statement": "∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}\n  [MeasureTheory.IsProbabilityMeasure P] {ι : Type u_2} [inst_2 : Fintype ι] {a κ : ℝ} {q r : ι → ℝ},\n  Paper1Revision95D.PositiveLoop a κ q r →\n    ∀ {rbar : ℝ},\n      0 < rbar →\n        rbar < 1 →\n          (∀ (i : ι), r i ≤ rbar) →\n            ∀ {v : NNReal},\n              0 < ↑v →\n                ∀ {e x : ℤ → Ω → ℝ} {y : ι → ℤ → Ω → ℝ},\n                  Paper1Revision85.StationaryLoop P Finset.univ q (fun i => 1 - r i) a κ e x y →\n                    Paper1Revision84.GaussianShocks P e v →\n                      ∀ {c ε R_cut : ℝ},\n                        1 / 2 < c * Real.log (1 / rbar) →\n                          0 < ε →\n                            2 ≤ R_cut →\n                              Filter.Tendsto\n                                (fun T =>\n                                  ↑T / (↑v * ↑(CurrentMM.ingWeiLag c T)) *\n                                    (∫ (ω : Ω), (x (↑T + 1) ω - CurrentMM.ingWeiPred x c ε R_cut (↑v) T ω) ^ 2 ∂P - ↑v))\n                                Filter.atTop (nhds 1)",
-  "axioms": [
-   "propext",
-   "Classical.choice",
-   "Quot.sound"
-  ]
  }
 }

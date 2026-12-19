@@ -31,6 +31,8 @@ The [Lean 4 audit receipt](research_extension/current_manuscript_lean_20261008/f
 - **55** Section 6 / CARA / strip-corner declarations (`Paper1AdaptiveAI_{Core,Dynamics,Lyapunov,JuryAndLimits}.lean`, `Paper1CARAAndStrip.lean`);
 - **210** extension, analytic-limit, unified-equilibrium, continuum master-equation, optimal-mechanism, identifiability, and deep Mathlib foundation declarations across **34 modules** (including `LQG_Dynamic_REE_Theorems.lean`, `UnifiedCARAAdaptiveEquilibrium.lean`, `MasterEquationFlashCrash.lean`, `OptimalSupervisoryMechanism.lean`, `FundingFoldMonotonicity.lean`, `TwoStageIdentifiability.lean`, `BenchmarkCertificateChecker.lean`, `EndogenousKKTVaR.lean`, `InfiniteHorizonCarry.lean`, `CrossVenueMigration.lean`, `InternalNetting.lean`, and `SocialWelfareFrontier.lean`).
 
+In total the receipt lists 1754 named theorems. In the baseline coverage matrix ([COVERAGE.md](COVERAGE.md)), 76 environments are mapped across Papers 1 and 2 (30 `full`, 27 `conditional`, and 19 `arithmetic`).
+
 See Main Section 8.1 and Online Supplement Section S31 for the full theorem-to-declaration audit mapping.
 
 ## Replication
