@@ -19,8 +19,8 @@ python3 scripts/refresh_receipt_hashes.py --check
 
 - `Paper1_Elevated_Adaptive_AI_Main.tex` & `.pdf` — Named Main Paper
 - `Paper1_Elevated_Adaptive_AI_Online_Supplement.tex` & `.pdf` — Named Online Supplement
-- `Main_v38_BLIND.tex` & `.pdf` — Double-Blind Main Paper (zero author/repo metadata)
-- `Supp_v38_BLIND.tex` & `.pdf` — Double-Blind Online Supplement (zero author/repo metadata)
+- `Main_v39_BLIND.tex` & `.pdf` — Double-Blind Main Paper (zero author/repo metadata)
+- `Supp_v39_BLIND.tex` & `.pdf` — Double-Blind Online Supplement (zero author/repo metadata)
 - `figures/` — All 21 PDF vector figures included in the Main Paper and Online Supplement
 - `lean_verification/Proofs/` — Six Lean 4.34.1 modules (`CertifiableMarketDesign.lean`, `EndogenousKKTVaR.lean`, `InfiniteHorizonCarry.lean`, `CrossVenueMigration.lean`, `InternalNetting.lean`, `SocialWelfareFrontier.lean`), `Proofs.lean`, `lean-toolchain`, and `formal_verification_receipt.json`
 - `scripts/` — All Python verification/simulation scripts, cached JSON outputs, and `run_all.py`

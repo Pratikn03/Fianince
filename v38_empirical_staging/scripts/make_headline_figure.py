@@ -1,23 +1,28 @@
 #!/usr/bin/env python3
-"""Headline figure for the Certification Trilemma (Theorem 2.8, label thm:mf_trilemma).
+"""Headline figure: netting law (thm:mf_netting_atom) and fee-design corollary (thm:mf_trilemma).
+
+Headline figure: panels ordered so the netting law is panel (a).
+Data sources and every plotted number are unchanged; only panel order, panel letters,
+panel titles and one cell's wording ("trilemma proof") differ.
 
 Every number drawn is read at run time from the repository's existing benchmark output
     scripts/frontier_benchmark_results.json
 (produced by scripts/run_frontier_benchmark.py; reported in Table tab:mf_frontier_bench).
 Nothing is simulated or recomputed here, except two ratios formed from those stored values
-(Panel b: netted half-width divided by the stored gross half-width at p_atom = 1).
+(Panel a: netted half-width divided by the stored gross half-width at p_atom = 1).
 
-Panel (a): the trilemma as a 2x2 fee-design grid.
+Panel (a): netting law (thm:mf_netting_atom) -- share of the gross L1 kink that survives
+    firm-level netting, as a function of p_atom = P(u0 = 0): Monte Carlo vs closed form.
+Panel (b): the corollary (thm:mf_trilemma) as a 2x2 fee-design grid.
     rows    = property (A) holds (smooth, tau'(0)=0) / fails (linear kink)
     columns = property (B) holds (firm-level netted) / fails (gross sleeve-level)
     cells   = benchmark outcome for the dormant twin P_B (40 paired seeds).
     The smooth-and-netted cell was not run in the benchmark and is shown as such.
     Theorem numbers are deliberately not printed in the figure (they would go stale);
     the caption carries the \ref{}s.
-Panel (b): Theorem 2.7 (thm:mf_netting_atom, netting/atom law) -- share of the gross L1 kink that survives
-    firm-level netting, as a function of p_atom = P(u0 = 0): Monte Carlo vs closed form.
 
-Usage: python3 make_headline_figure.py [path/to/frontier_benchmark_results.json]
+Usage: python3 make_headline_figure.py [path/to/frontier_benchmark_results.json] [out.pdf]
+    (a PNG is written next to the PDF)
 """
 from __future__ import annotations
 
@@ -31,8 +36,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import Rectangle  # noqa: E402
 
+# Same input as the original script (which reads it from its own scripts/ folder).
 HERE = Path(__file__).resolve().parent
-DEFAULT_JSON = HERE / "frontier_benchmark_results.json"
+REPO_SCRIPTS = HERE
+DEFAULT_JSON = REPO_SCRIPTS / "frontier_benchmark_results.json"
 OUT_PDF = HERE.parent / "figures" / "fig_headline.pdf"
 
 # Okabe-Ito colorblind-safe palette; fills also differ in lightness and hatching,
@@ -64,6 +71,7 @@ def gap_label(gap: float) -> str:
 
 def main() -> None:
     src = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_JSON
+    out_pdf = Path(sys.argv[2]) if len(sys.argv) > 2 else OUT_PDF
     d = load(src)
     R = d["regimes"]
     smooth, net, gross, none = R["smooth_quad"], R["net_l1"], R["gross_l1"], R["none"]
@@ -80,12 +88,14 @@ def main() -> None:
     })
 
     fig = plt.figure(figsize=(7.2, 3.1))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.32, 1.0], wspace=0.30,
-                          left=0.135, right=0.985, top=0.86, bottom=0.15)
-    axa = fig.add_subplot(gs[0, 0])
-    axb = fig.add_subplot(gs[0, 1])
+    # Netting-law panel on the left as (a); fee-design grid on the right as (b).
+    # Variable names keep the original roles: axa = grid, axb = netting law.
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.32], wspace=0.42,
+                          left=0.07, right=0.995, top=0.86, bottom=0.15)
+    axb = fig.add_subplot(gs[0, 0])
+    axa = fig.add_subplot(gs[0, 1])
 
-    # ---------------- Panel (a): 2x2 trilemma grid ----------------
+    # ---------------- Panel (b): 2x2 fee-design grid (corollary) ----------------
     axa.set_xlim(0, 2)
     axa.set_ylim(0, 2)
     axa.set_aspect("auto")
@@ -126,7 +136,7 @@ def main() -> None:
 
     # top-left: smooth + netted -- not run in the benchmark
     cell(0, 1, "na", "not simulated",
-         ["(A) alone already", "excludes (C):", "first step of the", "trilemma proof"])
+         ["(A) alone already", "excludes (C)", "(Corollary,", "under (H1)-(H2))"])
     # top-right: smooth quadratic fee on gross sleeve flow
     cell(1, 1, "fail", "twin awakens",
          [r"quadratic, $\tau_{\mathrm{quad}}=0.28$",
@@ -147,10 +157,10 @@ def main() -> None:
           f"Var$(x_t)$ vs. $\\mathcal{{P}}_A$: {gross['overshoot_pct']:.1f}%",
           gap_label(gap)])
 
-    axa.set_title("(a) Fee design vs. dormant twin $\\mathcal{P}_B$ (40 paired seeds)",
+    axa.set_title("(b) Certification limits vs. dormant twin $\\mathcal{P}_B$ (40 paired seeds)",
                   fontsize=8.6, loc="left", pad=6)
 
-    # ---------------- Panel (b): netting/atom law ----------------
+    # ---------------- Panel (a): netting/atom law ----------------
     gross_hw = next(r for r in atom if r["p0"] == 1.0)["theo_halfwidth"]
     p = [r["p0"] for r in atom]
     emp = [r["emp_halfwidth"] / gross_hw for r in atom]
@@ -174,11 +184,12 @@ def main() -> None:
     axb.legend(loc="upper left", bbox_to_anchor=(0.0, 0.80), fontsize=7.0, frameon=False, handlelength=1.8)
     for s in ("top", "right"):
         axb.spines[s].set_visible(False)
-    axb.set_title("(b) Netting shrinks the kink to a $p_{\\mathrm{atom}}$ share",
+    axb.set_title("(a) Netting shrinks the kink to a $p_{\\mathrm{atom}}$ share",
                   fontsize=8.6, loc="left", pad=6)
 
-    fig.savefig(OUT_PDF)
-    print(f"wrote {OUT_PDF}")
+    fig.savefig(out_pdf)
+    fig.savefig(out_pdf.with_suffix(".png"), dpi=220)
+    print(f"wrote {out_pdf} and {out_pdf.with_suffix('.png')}")
     print("no-fee reference: wake", none["wake_rate_PB"], "overshoot", none["overshoot_pct"])
     # caption numbers (not drawn): no-fee post Var(x_t) of P_A vs the three fees
     print("post Var(x_t) P_A: none %.4f | fees %.4f-%.4f" % (

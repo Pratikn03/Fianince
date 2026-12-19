@@ -194,7 +194,7 @@ def simulate_market(
 
 
 def verify_clarke_atom_law(seed: int = 20261218):
-    """Verify exact Clarke subdifferential half-width p_atom * E[|s| | u0 = 0] via Monte Carlo."""
+    """Verify exact subdifferential half-width p_atom * E[|s| | u0 = 0] via Monte Carlo."""
     rng = np.random.default_rng(seed)
     N = 200_000
     y = rng.standard_t(df=4, size=N) / np.sqrt(2.0)
@@ -317,10 +317,10 @@ def main():
     p0s = [r["p0"] for r in clarke_rows]
     emp_hw = [r["emp_halfwidth"] for r in clarke_rows]
     theo_hw = [r["theo_halfwidth"] for r in clarke_rows]
-    ax1.plot(p0s, theo_hw, "-", color="#1f2937", lw=2.0, label=r"Exact Clarke law: $p_{\mathrm{atom}}\,\mathbb{E}[|s| \mid u_0=0]$")
+    ax1.plot(p0s, theo_hw, "-", color="#1f2937", lw=2.0, label=r"Exact netting law: $p_{\mathrm{atom}}\,\mathbb{E}[|s| \mid u_0=0]$")
     ax1.scatter(p0s, emp_hw, color="#dc2626", s=45, zorder=5, label="Monte Carlo ($N=2\\times 10^5$, $t_4$)")
     ax1.set_xlabel(r"Background-flow zero-atom mass $p_{\mathrm{atom}} = \mathbb{P}(u_0 = 0)$", fontsize=9)
-    ax1.set_ylabel(r"Clarke subdifferential half-width at $w=0$", fontsize=9)
+    ax1.set_ylabel(r"Subdifferential half-width at $w=0$", fontsize=9)
     ax1.set_title("(a) Model-Free Kink Shrinkage Law", fontsize=10)
     ax1.legend(frameon=False, fontsize=8)
     ax1.grid(alpha=0.25)

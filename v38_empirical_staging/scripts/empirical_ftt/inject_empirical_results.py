@@ -20,7 +20,7 @@ def main() -> None:
         print("ERROR: Missing empirical outputs. Run scripts/empirical_ftt/run_all_empirical.py first:", missing, file=sys.stderr)
         sys.exit(1)
 
-    for tex_name in ["Paper1_Elevated_Adaptive_AI_Main.tex", "Main_v38_BLIND.tex"]:
+    for tex_name in ["Paper1_Elevated_Adaptive_AI_Main.tex", "Main_v39_BLIND.tex"]:
         tex_path = ROOT / tex_name
         if not tex_path.exists():
             continue

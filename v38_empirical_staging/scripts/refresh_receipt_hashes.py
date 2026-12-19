@@ -37,9 +37,9 @@ def collect_hashes(root: Path):
         "Paper1_Elevated_Adaptive_AI_Main.tex",
         "Paper1_Elevated_Adaptive_AI_Online_Supplement.tex",
         "Paper1_Repository_Technical_Companion.tex",
-        "Main_v38_BLIND.tex",
-        "Supp_v38_BLIND.tex",
-        "Companion_v38_BLIND.tex",
+        "Main_v39_BLIND.tex",
+        "Supp_v39_BLIND.tex",
+        "Companion_v39_BLIND.tex",
     ]:
         cand = root / name
         if cand.exists():
