@@ -1,0 +1,1037 @@
+\documentclass[11pt,letterpaper]{article}
+\newif\ifanonymous
+\newif\ifempiricalready
+\empiricalreadytrue\anonymoustrue  % named copy; the double-blind copies are separate generated files
+
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multicol}
+\usepackage{caption}
+\usepackage{placeins}
+\captionsetup{font=small}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{fancyhdr}
+\usepackage{xr-hyper}
+\usepackage{hyperref}
+\externaldocument[S-]{Paper1_Elevated_Adaptive_AI_Online_Supplement}
+\graphicspath{{./}{figures/}}
+
+\definecolor{accentblue}{RGB}{24, 62, 114}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  filecolor=black,
+  citecolor=accentblue,
+  urlcolor=accentblue,
+  pdftitle={What Public Prices Certify: Distribution-Free Bounds and Parametric Theory for Adaptive Market Design},
+  pdfauthor={\ifanonymous Redacted for blind review\else Pratik Niroula, Prashant Niroula, Sujan Khatiwada\fi}
+}
+
+\setlength{\parskip}{2.5pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\linespread{1.03}
+\emergencystretch=3em
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape \ifanonymous[redacted for blind review]\else Niroula, Niroula and Khatiwada\fi}
+\fancyhead[R]{\small\scshape What Public Prices Certify}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\small\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Sreg}{\mathcal{S}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\clarke}{\partial^{\mathrm{C}}}
+\newcommand{\principlebox}[2]{%
+  \vspace{5pt}\noindent\colorbox{accentblue!7}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{accentblue}#1:}\hspace{0.4em}#2\vspace{3pt}%
+    }%
+  }\vspace{5pt}%
+}
+
+\input{paperdate}
+\setlength{\textfloatsep}{12pt plus 2pt minus 4pt}\setlength{\floatsep}{10pt plus 2pt minus 2pt}\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\hypersetup{bookmarksnumbered=true, pdflang={en-US}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\thispagestyle{empty}
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+\begin{center}
+  {\Large\bfseries What Public Prices Certify:\\[2pt]Distribution-Free Bounds and Parametric Theory for Adaptive Market Design\par}
+  \vspace{0.4em}
+  {\large \ifanonymous[redacted for blind review]\else Pratik Niroula\footnote{Corresponding author. Department of Computer Information Science, Minnesota State University, Mankato, MN 56001, USA. Email: \texttt{pratik.niroula@mnsu.edu}.} \qquad
+  Prashant Niroula\footnote{Faculty of Management, Tribhuvan University, Kirtipur, Nepal. Email: \texttt{prashantniroula20@gmail.com}.} \qquad
+  Sujan Khatiwada\footnote{Department of Electrical, Computer and Robotics Engineering, Minnesota State University, Mankato, MN 56001, USA. Email: \texttt{sujan.khatiwada@mnsu.edu}.}\fi}
+  \vspace{0.25em}
+
+  {\normalsize \paperdate}
+\end{center}
+
+\begin{abstract}\small
+\noindent
+Market-design theory typically assumes regulators know which trading strategies are active or can infer them from public prices. When algorithmic firms maintain dormant adaptive sleeves or re-route order flow, that premise fails: public prices certify only what is invariant across observationally equivalent markets, and order-level information is needed for the rest. Without Gaussian shocks, CARA utility, or linear impact, we prove a distribution-free Certification Trilemma for static fees that combine a symmetric linear kink with a smooth convex part: a smooth fee with zero slope at zero awakens a dormant strategy whenever it turns that strategy's marginal profit positive, which observationally identical markets cannot reveal in advance, and a firm-level netted linear fee loses its protective kink when continuous background flow has no atom at zero. When such dormant twins exist and their awakening breaches the safety bound, price-certifiable safety against them requires a non-vanishing linear kink on gross, sleeve-level flows, and a gross kink large enough to lock every twin delivers it whenever it makes the observed market safe. Specializing to a canonical LQG--CARA economy sharpens this boundary into spacing-free uniform cuts versus an exponential wall for targeted halts, severe Fisher-information loss without fundamental anchors, and forward-looking dealer liquidity folds. In the randomized SEC Tick Size Pilot, aggregates of FINRA order records identify which stocks faced a trade-at routing rule almost perfectly (classifier AUROC $0.94$), whereas public daily prices do not ($0.40$).
+\end{abstract}
+\setcounter{footnote}{0}\renewcommand{\thefootnote}{\arabic{footnote}}
+{\footnotesize\noindent\textbf{Keywords:} algorithmic trading; feedback trading; aggregate response; observational equivalence; adaptive learning; dynamic rational expectations; market stability; market supervision.\\
+\noindent\textbf{JEL Classification:} C32, C61, C62, D83, D84, G12, G14, G18.}
+
+\newpage
+\hypersetup{pageanchor=true}
+\setcounter{page}{1}
+
+\section{Introduction}
+
+Financial market design has historically assumed that regulators know the structural primitives of market participants---preferences, impact elasticities, and the set of active strategies (Kyle, 1985; Glosten and Milgrom, 1985; Budish et al., 2015). In modern algorithmic and AI-driven markets, that assumption breaks down: exchanges observe public prices and aggregate order flow, while trading firms maintain libraries of adaptive strategies, many of which sit \emph{dormant} ($u_{k,t} \equiv 0$) under the pre-intervention tape. Our central message is that public prices certify only properties that are invariant across observationally equivalent markets: they can certify a market-wide restriction, but they cannot reveal dormant strategies or recomposed order flow, so safety against them needs order-level information, either records that reveal them or fees assessed on sleeve-level flow, such as a gross kink, whose effect does not depend on knowing them. We prove this without distributional assumptions (Section~\ref{sec:mf_paradigm}), quantify it in a parametric economy (Sections~\ref{sec:model}--\ref{sec:adaptive_ai}), and test one empirical implication, that order-level records reveal a recomposition of order flow that public prices do not, in the randomized SEC Tick Size Pilot (Section~\ref{sec:tsp}).\footnote{Section~\ref{sec:mf_paradigm} gives self-contained inline proofs of all four model-free theorems; Online Supplement Section~\ref{S-app:main_proofs} proves three headline parametric results and Online Supplement Section~\ref{S-app:moved_main_proofs} proves the rest; extended robustness checks, notation tables, and public-data diagnostics appear in the accompanying Online Supplement.}
+
+A simple two-market example illustrates the baseline static divide (Figure~\ref{fig:intervention}). In both markets, two groups of algorithms trade on past pricing errors---deviations of price from a public fundamental benchmark such as an ETF's net asset value or an index future's spot basis. Each market's shock amplification is summarized by an aggregate \emph{feedback budget} ($0.5007$ in the first, $0.5006$ in the second; values below $1$ keep shocks decaying, whereas $1$ or above causes runaway amplification). Suppose the regulator enforces a safety ceiling of $0.375$. A uniform cut trimming every desk's response to one-third brings both markets safely to $0.367$. Halting only the largest group leaves $0.395$ in the first market (a breach) and $0.345$ in the second (safe)---even though the two markets generate nearly identical price histories. Public prices reflect only \emph{aggregate} flow, so separating $K$ groups with nearby memory rates (half-spacing $\Delta\eta$) requires samples exploding as $(\Delta\eta)^{-(4K-2)}$, whereas calibrating a uniform cut needs only the aggregate budget at a spacing-free rate. Analogous splits arose in the 6 May 2010 Flash Crash and 15 October 2014 Treasury flash rally, where prices flagged aggregate stress in minutes while diagnosing participant roles required account-level records (CFTC and SEC, 2010; Kirilenko et al., 2017; U.S.\ Department of the Treasury et al., 2015).
+
+Once firms hold dormant adaptive strategies and net order flow internally, even this static safe harbor breaks down. We first establish a \textbf{distribution-free framework for price-certifiable market design} (Section~\ref{sec:mf_paradigm}) requiring no Gaussian shocks, no CARA preferences, and no linear price impact. Two populations are \emph{public-price equivalent} when they generate identical pre-intervention tapes. Because dormant sleeves leave zero footprint before a rule change, we prove a \textbf{Certification Trilemma} for static fees combining a symmetric linear kink with a smooth convex part (Theorem~\ref{thm:mf_trilemma}): under stated richness and safety conditions, price-certifiable safety against dormant twins (C) is incompatible both with zero first-order distortion at zero flow ($\tau'(0)=0$; (A)) and with firm-level netted billing (B), so no static fee rule achieves all three. A smooth fee charges nothing at entry and awakens any dormant sleeve whose marginal profit it turns positive; a firm-level netted linear ($L_1$) fee loses its protective Clarke subdifferential kink whenever continuous background flow has zero probability mass at the origin ($p_{\mathrm{atom}} := \Prob(u_0 = 0) = 0$). Under these conditions, dormancy-proof safety requires a non-vanishing $L_1$ kink enforced on \emph{gross, sleeve-level flows}, and a gross kink with slope at least the twins' normalized profitability bound $\bar{g}$ delivers it whenever it makes the observed market safe.
+
+\principlebox{Main result (Certification Trilemma, Theorem~\ref{thm:mf_trilemma})}{%
+Prices cannot tell a market from an identical one also holding strategies switched off without a fee (``dormant twins'', Definition~\ref{def:mf_equiv}). Fix a safety bound $\bar{\mathcal W}$ the observed market breaches without a fee, $\mathcal W(\mathcal P_A;0)>\bar{\mathcal W}$, and static fees $\tau(u)=\tau_{\mathrm{lin}}|u|+\tau_{\mathrm{smooth}}(u)$, $\tau_{\mathrm{smooth}}$ convex, $C^1$, $\tau_{\mathrm{smooth}}(0)=\tau_{\mathrm{smooth}}'(0)=0$, charged on gross sleeve flow or on a firm's netted flow when its other flow has no probability mass at exactly zero ($p_{\mathrm{atom}}=0$). Sleeves are price-taking, locally profit-seeking (Section~\ref{sec:mf_paradigm}, Assumption~\ref{ass:mf_profit_seeking}); twin sleeves have post-fee normalized marginal profit at most $\bar g$ (Theorem~\ref{thm:mf_clarke_char}; integrability per Theorem~\ref{thm:mf_trilemma}). Assume (H1) any twin's awakening breaches $\bar{\mathcal W}$; (H2) for each non-zero fee some twin's sleeve has marginal profit $\le0$ without it and $>0$ with it (if netted, above the netted marginal fee); (H3) some gross fee with kink $\tau_{\mathrm{lin}}\ge\bar g$ makes the observed market safe. Then price-certifiable safety against dormant twins (C) fails under $\tau'(0)=0$ (A) and under firm-level netting (B), while the (H3) fee, a kink of at least $\bar g$ on each strategy's own gross flow, keeps twins off and attains (C).}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_headline.pdf}
+  \caption{The Certification Trilemma (Theorem~\ref{thm:mf_trilemma}) in the endogenous Student-$t_4$, square-root-impact benchmark of Section~\ref{sec:mf_benchmark_protocol} (Table~\ref{tab:mf_frontier_bench}; $40$ paired seeds). Panel~(a): rows drop or keep property~(A), zero first-order distortion; columns drop or keep property~(B), firm-level netting. Each cell reports whether the dormant slow sleeve of the (approximately, see the note to Table~\ref{tab:mf_frontier_bench}) publicly equivalent twin $\mathcal{P}_B$ wakes up after the fee is introduced (a seed counts as awake if the slow sleeve's mean post-period weight exceeds $0.05$). Among the three fees, only the gross sleeve-level $L_1$ kink, which drops both~(A) and~(B), keeps it dormant on every seed, with a certifiability gap at floating-point zero. With no fee the twin also stays dormant ($0\%$ wake rate), but the observed market is itself unsafe (post-period $\Var(x_t)=2.94$ for $\mathcal{P}_A$, versus $0.65$--$0.75$ under the fees), which is why the theorem assumes $\mathcal{W}(\mathcal{P}_A;0)>\bar{\mathcal{W}}$. The smooth quadratic fee (assessed on gross sleeve flow) wakes the twin on every seed and raises $\Var(x_t)$ by $45.0\%$ over the regulator's forecast for $\mathcal{P}_A$. The netted $L_1$ fee also wakes it on every seed, but here the variance overshoot is only $1.3\%$, so whether that breaches a given safety bound is exactly what hypothesis~(H1) assumes rather than shows. The smooth-and-netted cell was not simulated; the theorem's first step already excludes~(C) once~(A) holds. Panel~(b): Theorem~\ref{thm:mf_netting_atom}. The share of the gross kink's half-width that survives firm-level netting equals $p_{\mathrm{atom}}=\Prob(u_0=0)$ (line), as confirmed by Monte Carlo ($N=2\times10^{5}$, Student-$t_4$ signal, Student-$t_5$ background flow; markers). The signal is drawn independently of the atom, so the conditional-mean condition of Theorem~\ref{thm:mf_netting_atom}(iii) holds. With continuous background flow the share is zero.}
+  \label{fig:headline}
+\end{figure}
+
+Specializing these primitives to a canonical LQG--CARA feedback economy (Sections~\ref{sec:model}--\ref{sec:adaptive_ai}) gives exact finite-sample and equilibrium magnitudes. Pricing errors certify uniform cuts at spacing-free rates while targeted halts hit the $(\Delta\eta)^{-(4K-2)}$ minimax wall, and dropping the fundamental anchor loses $2{,}900$--$20{,}400\times$ Fisher information (Table~\ref{tab:returnsvserrors}). With online learning, forward-looking dealers remove single-horizon explosive escape but move fragility onto a VaR-constrained liquidity fold, a smooth tax reverses across observationally identical twins, and an Elastic-Net ($L_1+L_2$) kink on gross sleeve flow keeps dormant desks off. In a heavy-tailed (Student-$t_4$) square-root-impact benchmark with firm-wide netting, a smooth quadratic fee produces a $+45.0\%$ variance overshoot ($100\%$ awakening), whereas a gross sleeve-level $L_1$ kink keeps awakening at $0\%$ (Section~\ref{sec:mf_benchmark_protocol}). A reduced-form diagnostic around the 2012 French and 2013 Italian transaction taxes finds no decline in French treated turnover relative to pre-announcement levels (no pre-announcement baseline is estimated for Italy) and cannot test the sleeve-level mechanism (Section~\ref{sec:ftt_did}). In the randomized SEC Tick Size Pilot, by contrast, order-level records identify stocks whose order flow a trade-at rule recomposed, while public daily prices do not (Section~\ref{sec:tsp}).
+
+\textbf{Gaps.} Heterogeneous-agent and market-design studies either assume strong group separation (Brock and Hommes, 1998; Boswijk et al., 2007; Lux and Zwinkels, 2018) or treat the destabilizing class as known (Budish et al., 2015; Colliard and Hoffmann, 2017; Clayton and Coppola, 2026); positive-feedback and dealer-inventory models (De Long et al., 1990; Grossman and Miller, 1988; Brunnermeier and Pedersen, 2009; Hendershott and Menkveld, 2014) do not couple forward-looking dealers with online-adapting algorithms; and work on learning algorithms in markets studies collusion (Section~\ref{sec:literature}). None characterizes what public prices certify when firms hold dormant sleeves and net flows internally.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=.76\linewidth]{fig_intervention_revision.pdf}
+  \caption{Market-wide cut vs.\ targeted halt (Panel~A) and sample cost with vs.\ without class reports (Panel~B). Panel~A shows two nearly identical markets where a uniform cut meets the $0.375$ safety ceiling in both, while halting the largest group breaches it in one. Panel~B shows that separating the two markets at $5\%$ error takes $2.03 \times 10^6$ idealized shock-response tests from prices alone versus $2$ verified class reports (parameters in the Online Supplement).}
+  \label{fig:intervention}
+\end{figure}
+
+\textbf{Main contributions.}
+\begin{enumerate}
+  \item \emph{Distribution-free bounds} (Section~\ref{sec:mf_paradigm}). Without Gaussianity, CARA utility, or linear impact, we formalize public-price equivalence ($\sim_{\mathrm{pub}}$) and prove four laws: smooth-fee impossibility (Theorem~\ref{thm:mf_smooth_imposs}); Clarke-subdifferential dormancy-proofing, sufficient and under richness necessary (Theorem~\ref{thm:mf_clarke_char}); a netting law under which the $L_1$ kink vanishes when $p_{\mathrm{atom}}=0$ and, when the signal's mean size is the same with and without background flow, scales linearly in $p_{\mathrm{atom}}$ (Theorem~\ref{thm:mf_netting_atom}); and the Certification Trilemma (Theorem~\ref{thm:mf_trilemma}), whose richness conditions we derive from primitives, showing that price-taking is needed only to first order and quantifying the atom case (Online Supplement Section~\ref{S-app:fp_weaker}).
+  \item \emph{The static supervisory divide} (Sections~\ref{sec:model}--\ref{sec:supervision}). Prices depend on trader composition only through the merged feedback kernel, at fixed impact and in CARA dealer equilibrium (Theorems~\ref{n:suff}--\ref{n:ident}; Online Supplement Theorems~\ref{S-n:thm_inventory}--\ref{S-n:thm_eqreduced}). Uniform cuts are certified at spacing-free rates (Theorems~\ref{n:passiveupper}, \ref{n:separation}; Online Supplement Theorems~\ref{S-n:eqcut}, \ref{S-n:exactrate}), targeted halts face an exact $(\Delta\eta)^{-(4K-2)}$ wall (Theorem~\ref{n:cost}), and pilots or verified reports bypass it (Theorem~\ref{n:pilot}; Online Supplement Proposition~\ref{S-n:fee}).
+  \item \emph{Parametric instances of the trilemma} (Section~\ref{sec:adaptive_ai}). With online learning and forward-looking CARA dealers, a smooth tax reverses across observationally identical twins (Online Supplement Theorem~\ref{S-thm:unified_coevolution}); an Elastic-Net ($L_1+L_2$) kink on gross sleeve flow locks dormant desks (Theorem~\ref{thm:opt_huber_fee}), and firm-level netting erases it in closed form (Proposition~\ref{prop:internal_netting}); a non-Gaussian square-root-impact benchmark confirms the trilemma's predictions (Section~\ref{sec:mf_benchmark_protocol}).
+  \item \emph{Evidence} (Section~\ref{sec:magnitudes}). A reduced-form transaction-tax diagnostic and a classifier test in the randomized SEC Tick Size Pilot; Online Supplement Table~\ref{S-tab:summary} summarizes all results.
+\end{enumerate}
+
+
+
+
+
+\textbf{Roadmap.} Section~\ref{sec:literature} reviews related literature. Section~\ref{sec:mf_paradigm} proves the four distribution-free theorems, including the trilemma. Sections~\ref{sec:model}--\ref{sec:supervision} specialize to a canonical feedback economy and derive the static identification limits and supervisory rules; Section~\ref{sec:adaptive_ai} gives the parametric instances of the trilemma and the non-Gaussian benchmark; Section~\ref{sec:magnitudes} reports the empirical evidence; Section~\ref{sec:conclusion} concludes. Proofs not given inline are in Online Supplement Sections~\ref{S-app:main_proofs} and~\ref{S-app:moved_main_proofs}.
+
+\subsection{Related literature: what is new}\label{sec:literature}
+
+\paragraph{Identification and the Lucas critique.}\label{sec:lit_agg}
+Identification asks what observables reveal about structure (Koopmans, 1949; Rothenberg, 1971); observationally equivalent models can differ in policy implications (Sargent, 1976), and reduced forms shift with policy (Lucas, 1976). Partial identification works with identified sets (Manski, 2003; Tamer, 2010) and with decisions and robust control over them (Manski, 2000, 2004; Hansen and Sargent, 2001); Blackwell (1953) and Le Cam (1964) rank experiments. McKay and Wolf (2023) and Beraja (2023) give counterfactual-equivalence conditions, with related ideas in Heckman and Vytlacil (2005) and Chetty (2009). Our hidden object is a zero-footprint strategy, so its equivalence class $\sim_{\mathrm{pub}}$ holds pathwise and does not shrink with data (Definition~\ref{def:mf_equiv}); awakening, not changed expectations, breaks counterfactual equivalence; and rather than bound a parameter we characterize the class-invariant fees (Definition~\ref{def:mf_certifiable}; Theorems~\ref{thm:mf_smooth_imposs}--\ref{thm:mf_trilemma}).
+
+\paragraph{Market microstructure.}\label{sec:lit_het}
+Kyle (1985) and Glosten and Milgrom (1985) give a market maker only anonymous order flow; we pose it for a regulator who cannot see strategy composition. Fee work studies fee levels and the maker--taker split under per-share fees (Colliard and Foucault, 2012; Foucault et al., 2013; Malinova and Park, 2015), and tick-size work shows that a coarser grid shifts liquidity provision toward fast traders (Yao and Ye, 2018; O'Hara et al., 2019); neither asks which curvature at zero, or which netting level, makes a fee certifiable. Order- and account-level data separate liquidity provision, speed and direction (Hendershott et al., 2011; Menkveld, 2013; Brogaard et al., 2014; Kirilenko et al., 2017; Baron et al., 2019; van Kervel and Menkveld, 2019); we prove that public data cannot replace them when strategies are dormant.
+
+\paragraph{Transaction taxes and the Tick Size Pilot.}\label{sec:lit_policy}
+Swedish taxes on each brokered purchase and sale lowered prices and turnover, not volatility, and moved trading to London (Umlauf, 1993; see Matheson, 2011). The 2012 French tax lowered trading and quote updating (Capelle-Blancard and Havrylchyk, 2016; Meyer et al., 2015), with no support for a composition channel (Colliard and Hoffmann, 2017); the 2013 Italian tax widened spreads (Cappelletti et al., 2017). The French and Italian taxes fall on daily net acquisitions; the Swedish tax was a gross-billed linear kink, but per brokered trade, not per sleeve, and avoidable abroad. None varied the billing base (the netting level), so none, nor our diagnostic (Section~\ref{sec:ftt_did}), tests Theorem~\ref{thm:mf_netting_atom}. Tick Size Pilot studies measure effects on liquidity, prices and venues (Griffith and Roseman, 2019; Chung et al., 2020; Albuquerque et al., 2020; Comerton-Forde et al., 2019); our test (Section~\ref{sec:tsp}) concerns routing, not dormancy.
+
+\paragraph{Algorithmic and AI trading.}\label{sec:lit_tools}\label{sec:lit_adapt}
+Learning algorithms can reach supracompetitive outcomes without communicating (Calvano et al., 2020; Klein, 2021; Banchio and Mantegazza, 2023), and adoption raises margins in the field (Assad et al., 2024). Q-learning market makers struggle to learn competitive pricing (Colliard et al., 2026), and AI speculators can collude, reducing liquidity and price informativeness (Dou et al., 2025). Dan\'{\i}elsson et al.\ (2022) name ``unknown unknowns'' among AI's systemic risks; Clayton and Coppola (2026) forecast intermediaries' trading from holdings. Our sleeves do not collude; we formalize unknown unknowns as dormant members of $\sim_{\mathrm{pub}}$, with a design condition that is sufficient and, under richness, necessary (Theorem~\ref{thm:mf_clarke_char}).
+
+\paragraph{Mechanism design and robust regulation.}
+Baron and Myerson (1982) screen a regulated firm's cost reports, Weitzman (1974) compares prices and quantities, and robust design weakens the designer's knowledge (Bergemann and Morris, 2005; Carroll, 2019). Closest, in our view, is Carroll (2015): worst-case evaluation over unknown actions makes the optimal contract linear. Dormant sleeves have nothing to report; our robust fee is a non-vanishing linear kink at zero, which netting erases (Theorem~\ref{thm:mf_netting_atom}). Audit extensions use deterrence and manipulable-signal models (Becker, 1968; Bond and Goldstein, 2015; Frankel and Kartik, 2019; Perez-Richet and Skreta, 2022).
+
+\section{Distribution-free bounds for certifiable market design}\label{sec:mf_paradigm}
+
+\noindent Before specializing to linear-quadratic-Gaussian (LQG) dynamics or CARA dealer equilibria, we strip market-microstructure regulation down to its model-free core. This section establishes the structural limits of public-price supervision under arbitrary nonlinear price impact, heavy-tailed non-Gaussian shocks, and general locally profit-seeking adaptive or reinforcement-learning trading sleeves.
+
+\principlebox{Core Certification Principle}{Public prices certify only properties invariant across the observational equivalence class $\sim_{\mathrm{pub}}$. A $C^1$ fee with $\tau'(0)=0$ charges dormant adaptive sleeves nothing at entry, and a netted $L_1$ fee loses its kink when continuous background flow has $p_{\mathrm{atom}} := \Prob(u_0=0) = 0$. Within static convex fees, and under the conditions of Theorem~\ref{thm:mf_trilemma}, price-certifiable safety against dormant twins requires a non-vanishing Clarke subdifferential at zero enforced on \emph{gross sleeve-level flows}.}
+
+\subsection{Canonical primitives: equivalence and \texorpdfstring{$\epsilon$}{epsilon}-price-certifiability}\label{sec:mf_primitives}
+
+Time is discrete, $t \in \{0, 1, 2, \dots\}$. Let $(\Omega, \mathcal{F}, \Prob)$ carry a fundamental process $(F_t)$ and an exogenous liquidity-flow process $(\xi_t)$ with an arbitrary (possibly heavy-tailed, non-Gaussian, serially dependent) joint distribution.
+
+\begin{definition}[Canonical adaptive market population]\label{def:mf_population}
+A \emph{market population} $\mathcal{P} = (\Phi_{\mathrm{imp}}, \mathcal{K}, \{\psi_k\}_{k\in\mathcal{K}})$ consists of:
+\begin{enumerate}
+  \item a public price-formation map $p_t = \Phi_{\mathrm{imp}}(F_t, Q_t, \mathcal{H}_{t-1})$ that is strictly increasing in aggregate order flow $Q_t$ and measurable with respect to past public history $\mathcal{H}_{t-1} := \sigma(p_s, Q_s : s \le t-1)$ (nesting linear impact, concave square-root impact $\kappa \sgn(Q_t)|Q_t|^{\alpha_{\mathrm{imp}}}$, and nonlinear limit-order-book clearing);
+  \item a finite set of strategy sleeves $\mathcal{K} = \{0, 1, \dots, K\}$ submitting causal orders $u_{k,t} = \psi_k(\mathcal{H}_{t-1}; \tau) \in \R$, with aggregate order flow $Q_t = \xi_t + \sum_{k\in\mathcal{K}} u_{k,t}$;
+  \item for each adaptive sleeve $k \ge 1$, a nonnegative scalar exposure weight $w_k \ge 0$ scaling a public-history signal $s_{k,t} \in \mathcal{H}_{t-1}$, which may take either sign, with $\E_{\Prob}[|s_{k,t}|] \in (0,\infty)$ under each public law $\Prob$ considered, via $u_{k,t} = w_k s_{k,t}$ (all of Section~\ref{sec:mf_paradigm} uses this nonnegative-exposure convention), where $w_k$ adapts to maximize expected net profit
+  \begin{equation}\label{eq:mf_sleeve_obj}
+    \Pi_k(w_k; \Prob_{\tau}) := \Pi_k^{\mathrm{gross}}(w_k; \Prob_{\tau}) - \E_{\Prob_\tau}\!\left[\tau_{\mathrm{eff}}(u_{k,t})\right],
+  \end{equation}
+  with $\Pi_k^{\mathrm{gross}}(\cdot; \Prob_\tau)$ locally $C^1$ at $w_k = 0$ representing expected gross trading profit minus intrinsic execution friction, and $\tau_{\mathrm{eff}}$ the regulatory fee actually borne by sleeve $k$. The sleeve takes the public law $\Prob_\tau$ as given at the margin: its own entry does not shift $\Prob_\tau$ to first order in $w_k$.
+\end{enumerate}
+\end{definition}
+
+A sleeve $k \in \mathcal{K}$ is \emph{dormant} under regime $\tau$ if $w_k = 0$ is locally optimal on the feasible set $\R_+$, i.e.\ its right-hand directional derivative satisfies $D_+\Pi_k(0; \Prob_\tau) \le 0$, and it then submits $u_{k,t} \equiv 0$ a.s. Because $\Pi_k^{\mathrm{gross}}$ is $C^1$ at zero, $D_+\Pi_k(0;\Prob_\tau) = g_k(\Prob_\tau) - \lim_{w \downarrow 0} w^{-1}\E_{\Prob_\tau}[\tau_{\mathrm{eff}}(w s_{k,t})]$; nonsmoothness enters only through the fee, whose Clarke generalized subdifferential $\clarke$ (Clarke, 1990) governs this limit below.
+
+\begin{definition}[Public-price equivalence]\label{def:mf_equiv}
+Two market populations $\mathcal{P}_A$ and $\mathcal{P}_B$ are \emph{public-price equivalent}, written $\mathcal{P}_A \sim_{\mathrm{pub}} \mathcal{P}_B$, if under the baseline regime ($\tau \equiv 0$) they induce the identical probability law on the public tape:
+\begin{equation}\label{eq:mf_pub_equiv}
+  \operatorname{Law}_{\mathcal{P}_A}\!\left((p_t, Q_t)_{t \ge 1}\right)
+  \;=\;
+  \operatorname{Law}_{\mathcal{P}_B}\!\left((p_t, Q_t)_{t \ge 1}\right).
+\end{equation}
+\end{definition}
+
+Whenever $\mathcal{P}_B$ appends any collection of dormant sleeves ($u_{k,t} \equiv 0$ at $\tau \equiv 0$) to $\mathcal{P}_A$, $\mathcal{P}_A \sim_{\mathrm{pub}} \mathcal{P}_B$ holds \emph{pathwise}, so no finite or infinite public price-and-volume dataset can separate $\mathcal{P}_A$ from $\mathcal{P}_B$.
+
+\begin{definition}[$\epsilon$-Price-certifiability]\label{def:mf_certifiable}
+Let $\mathcal{W}(\mathcal{P}; \mathcal{R}) \in \R$ be any regulator-chosen stability or welfare functional (such as stationary pricing-error variance $\Var(x_t)$, tail drawdown, or social loss) evaluated after applying regulatory rule $\mathcal{R}$ to population $\mathcal{P}$. Rule $\mathcal{R}$ is \emph{$\epsilon$-price-certifiable} on a class $\mathfrak{P}$ if
+\begin{equation}\label{eq:mf_certifiable}
+  \sup_{\substack{\mathcal{P}_A, \mathcal{P}_B \in \mathfrak{P} \\ \mathcal{P}_A \sim_{\mathrm{pub}} \mathcal{P}_B}}
+  \left|\mathcal{W}(\mathcal{P}_A; \mathcal{R}) - \mathcal{W}(\mathcal{P}_B; \mathcal{R})\right|
+  \;\le\; \epsilon.
+\end{equation}
+If $\epsilon = 0$, the intervention is \emph{exactly price-certifiable}: public pre-intervention data uniquely determine its post-intervention outcome.
+\end{definition}
+
+\begin{assumption}[Local profit-seeking awakening]\label{ass:mf_profit_seeking}
+An adaptive sleeve $k$ at $w_k = 0$ activates ($w_k > 0$) whenever the right-hand directional derivative of its expected net objective~\eqref{eq:mf_sleeve_obj} at $w_k = 0$ is strictly positive:
+\[
+  D_+ \Pi_k(0; \Prob_\tau) := \lim_{w \downarrow 0} \frac{\Pi_k(w; \Prob_\tau) - \Pi_k(0; \Prob_\tau)}{w} > 0.
+\]
+Conversely, it remains at $w_k = 0$, submitting $u_{k,t} \equiv 0$ a.s., whenever $D_+ \Pi_k(0; \Prob_\tau) \le 0$.
+\end{assumption}
+
+Assumption~\ref{ass:mf_profit_seeking} describes learners that move along the expected-profit gradient: deterministic or mean-field projected gradient ascent on $\Pi_k$, mirror descent with a mirror map whose gradient is finite at $w_k = 0$, stochastic approximation in its averaged (mean-ODE) limit, and policy-gradient reinforcement learning in its expected-gradient limit; it places no restriction on utility functions or shock distributions. It does not describe multiplicative-weights learners started at $w_k = 0$, which never leave zero, nor noisy finite-step learners whose exploration moves $w_k$ off zero even when $D_+\Pi_k \le 0$; such learners leave a footprint on the tape, so the pathwise equivalence above applies only to their averaged limit.
+
+\subsection{Four distribution-free laws of certifiable market design}\label{sec:mf_theorems}
+
+Let $g_k(\Prob_\tau) := \partial_{w_k} \Pi_k^{\mathrm{gross}}(0; \Prob_\tau)$ denote the pre-fee marginal profitability of sleeve $k$ at dormancy under the post-intervention public law $\Prob_\tau$; where a single representative dormant sleeve is appended to $\mathcal{P}_A$, we index it by $k = 2$ without loss of generality.
+
+\begin{theorem}[Model-free impossibility of smooth flow fees]\label{thm:mf_smooth_imposs}
+Let $\tau : \R \to [0,\infty)$ be any $C^1$ static fee schedule with $\tau(0) = 0$ and vanishing marginal cost at zero, $\tau'(0) = 0$, satisfying the local dominance bound $|\tau(u)/u| \le C(1 + |u|^q)$ for some $C > 0$, $q \ge 0$ with $\E_{\Prob_\tau}[|s_{2,t}|^{q+1}] < \infty$. Suppose $\tau$ alters the equilibrium public law of $\mathcal{P}_A$ from $\Prob_0$ to $\Prob_\tau$ such that there exists a public-history signal $s_{2,t}$, traded with nonnegative exposure $w_2 \ge 0$, with
+\[
+  g_2(\Prob_0) \le 0 < g_2(\Prob_\tau).
+\]
+Then the twin population $\mathcal{P}_B = \mathcal{P}_A \cup \{s_{2,t}\}$ satisfies $\mathcal{P}_A \sim_{\mathrm{pub}} \mathcal{P}_B$, yet under $\tau$ sleeve $2$ strictly awakens ($D_+\Pi_2(0; \Prob_\tau) = g_2(\Prob_\tau) > 0$). Consequently, $\tau$ fails exact price-certifiability on any class containing $(\mathcal{P}_A, \mathcal{P}_B)$ whenever sleeve-$2$ activation moves $\mathcal{W}$.
+\end{theorem}
+
+\begin{proof}
+Because $g_2(\Prob_0) \le 0$ and $\tau \equiv 0$ pre-intervention, $D_+\Pi_2(0;\Prob_0) = g_2(\Prob_0) \le 0$, so by Assumption~\ref{ass:mf_profit_seeking} sleeve $2$ stays identically at $u_{2,t} \equiv 0$ under $\Prob_0$. Hence $\mathcal{P}_A$ and $\mathcal{P}_B$ generate identical paths $(p_t, Q_t)$ pre-intervention, establishing $\mathcal{P}_A \sim_{\mathrm{pub}} \mathcal{P}_B$. Post-intervention, for $w > 0$,
+\[
+  \frac{\E_{\Prob_\tau}[\tau(w s_{2,t})]}{w}
+  = \E_{\Prob_\tau}\!\left[\frac{\tau(w s_{2,t})}{w s_{2,t}}\, s_{2,t}\, \ind_{\{s_{2,t} \neq 0\}}\right].
+\]
+By $\tau'(0) = 0$, the integrand converges pointwise to $0$ as $w \downarrow 0$, and for $w \in (0,1]$ it is dominated by $C(|s_{2,t}| + |s_{2,t}|^{q+1}) \in L^1(\Prob_\tau)$. By the Dominated Convergence Theorem, $\lim_{w \downarrow 0} w^{-1} \E_{\Prob_\tau}[\tau(w s_{2,t})] = 0$. Therefore $D_+ \Pi_2(0; \Prob_\tau) = g_2(\Prob_\tau) > 0$, so sleeve $2$ awakens by Assumption~\ref{ass:mf_profit_seeking}.
+\end{proof}
+
+Theorem~\ref{thm:mf_smooth_imposs} requires neither Gaussian shocks, nor CARA dealers, nor linear impact: \emph{differentiability with $\tau'(0)=0$ is itself the vulnerability.} Next we characterize the exact static schedules that close it.
+
+\begin{theorem}[Clarke-subdifferential characterization of dormancy-proof gross-flow fees]\label{thm:mf_clarke_char}
+Consider a convex, locally Lipschitz static fee $\tau : \R \to [0,\infty)$ with $\tau(0) = 0$, assessed on \emph{gross sleeve-level flow} $u_{k,t} = w_k s_{k,t}$, with post-intervention public law $\Prob_\tau$. For $\bar{g} > 0$ let $\mathfrak{P}_{\mathrm{dorm}}(\mathcal{P}_A; \bar{g})$ be the class consisting of $\mathcal{P}_A$ and of all twins $\mathcal{P}_B \sim_{\mathrm{pub}} \mathcal{P}_A$ obtained by appending sleeves that are dormant at $\tau \equiv 0$, have nonnegative exposure $w_k \ge 0$, satisfy $\E_{\Prob_\tau}[\tau(\pm \delta_0 s_{k,t})] < \infty$ for some $\delta_0 > 0$ and $\mu_k := \E_{\Prob_\tau}[|s_{k,t}|] > 0$, and have normalized post-intervention marginal profitability $|g_k(\Prob_\tau)| / \mu_k \le \bar{g}$. Because $g_k$ and $\mu_k$ are evaluated under $\Prob_\tau$, the class is defined relative to the rule's post-intervention law, and Definition~\ref{def:mf_certifiable} is applied with $\mathfrak{P} = \mathfrak{P}_{\mathrm{dorm}}(\mathcal{P}_A; \bar{g})$ for that rule. Consider the \emph{richness condition}
+\begin{itemize}
+  \item[(R)] for each sign $\sigma \in \{+1, -1\}$, the class contains a twin whose appended sleeve has $\sigma s_{k,t} \ge 0$ a.s.\ and $g_k(\Prob_\tau) = \bar{g}\mu_k$.
+\end{itemize}
+Then: \emph{(Sufficiency)} if its Clarke subdifferential at zero satisfies~\eqref{eq:mf_clarke_nec_suff} below, $\tau$ keeps every appended sleeve in $\mathfrak{P}_{\mathrm{dorm}}(\mathcal{P}_A; \bar{g})$ locked at $w_k = 0$, so $\mathcal{W}(\mathcal{P}_B; \tau) = \mathcal{W}(\mathcal{P}_A; \tau)$ on the class (exact $0$-price-certifiability); \emph{(Necessity)} under~(R), conversely, if $\tau$ keeps every appended sleeve in the class locked, then
+\begin{equation}\label{eq:mf_clarke_nec_suff}
+  [-\bar{g},\, \bar{g}] \;\subseteq\; \clarke \tau(0) \;=\; \left[\tau'_-(0),\, \tau'_+(0)\right].
+\end{equation}
+In particular, the minimal-distortion symmetric fee achieving~\eqref{eq:mf_clarke_nec_suff} has linear $L_1$ kink $\tau'_+(0) = -\tau'_-(0) = \bar{g}$, i.e., $\tau(u) = \bar{g}|u| + \tau_{\mathrm{smooth}}(u)$ with $\tau_{\mathrm{smooth}}'(0) = 0$.
+\end{theorem}
+
+\begin{proof}
+Since $\tau$ is convex with $\tau(0) = 0$, its left and right derivatives $\tau'_-(0) \le 0 \le \tau'_+(0)$ exist and $\clarke \tau(0) = [\tau'_-(0), \tau'_+(0)]$. For $w \in (0, \delta_0]$, convexity makes $w^{-1}\tau(w s)$ monotone nondecreasing in $w$ and integrable at $w = \delta_0$; by monotone convergence,
+\[
+  \lim_{w \downarrow 0} \frac{\E[\tau(w s)]}{w}
+  = \E\!\left[\tau'_+(0)\, s_+ + (-\tau'_-(0))\, s_-\right],
+\]
+where $s_+ := \max(s,0)$ and $s_- := \max(-s,0)$; this is the marginal fee that enters $D_+\Pi_k(0)$.
+
+\emph{Sufficiency.} If $[-\bar{g}, \bar{g}] \subseteq [\tau'_-(0), \tau'_+(0)]$, then $\tau'_+(0) \ge \bar{g}$ and $-\tau'_-(0) \ge \bar{g}$, so for every admissible signal $s$ with $\E[|s|] = \mu_k$ the marginal fee is at least $\bar{g} \E[s_+ + s_-] = \bar{g} \mu_k \ge g_k(\Prob_\tau)$. Hence $D_+\Pi_k(0) \le 0$, and by Assumption~\ref{ass:mf_profit_seeking} every appended sleeve stays at $w_k = 0$, so $\mathcal{P}_B$ behaves as $\mathcal{P}_A$ under $\tau$ and $\mathcal{W}(\mathcal{P}_B; \tau) = \mathcal{W}(\mathcal{P}_A; \tau)$.
+
+\emph{Necessity.} Suppose $\tau'_+(0) < \bar{g}$. By~(R), the class contains a twin whose appended sleeve has $s_{k,t} \ge 0$ and $g_k(\Prob_\tau) = \bar{g} \mu_k$; its marginal fee is $\tau'_+(0)\mu_k < \bar{g}\mu_k$, so $D_+\Pi_k(0) = (\bar{g} - \tau'_+(0))\mu_k > 0$ and the sleeve awakens. If instead $-\tau'_-(0) < \bar{g}$, the twin with $s_{k,t} \le 0$ (so $s_+ = 0$, $s_- = |s|$) and $g_k(\Prob_\tau) = \bar{g}\mu_k$ has marginal fee $-\tau'_-(0)\mu_k < \bar{g}\mu_k$ and awakens. Hence locking the whole class forces $\tau'_+(0) \ge \bar{g}$ and $-\tau'_-(0) \ge \bar{g}$, i.e.~\eqref{eq:mf_clarke_nec_suff}.
+\end{proof}
+
+Why must the fee in Theorem~\ref{thm:mf_clarke_char} be assessed on \emph{gross sleeve-level flow} rather than a multi-strategy firm's \emph{netted} order flow? Our third theorem gives a completely distribution-free answer in six lines of dominated convergence.
+
+\begin{theorem}[Model-free multi-strategy netting law and atom-zero kink annihilation]\label{thm:mf_netting_atom}
+Suppose a multi-strategy desk nets a dormant sleeve's flow $w s$ against an active background flow $u_0$ before paying a linear $L_1$ fee $\tau_{\mathrm{lin}} |u_0 + w s|$ ($\tau_{\mathrm{lin}} > 0$), where $(u_0, s)$ has an \textbf{arbitrary} joint distribution satisfying $\E[|u_0|] < \infty$ and $\E[|s|] < \infty$. Define the zero-atom mass $p_{\mathrm{atom}} := \Prob(u_0 = 0) \in [0,1]$ and expected net $L_1$ cost $f(w) := \E[|u_0 + w s|]$. Then:
+\begin{enumerate}
+  \item[(i)] \emph{Exact Clarke subdifferential.} $f$ is convex and globally Lipschitz with exact Clarke subdifferential at $w = 0$:
+  \begin{equation}\label{eq:mf_exact_clarke_netting}
+    \clarke f(0)
+    \;=\;
+    \E\!\left[\sgn(u_0)\, s\, \ind_{\{u_0 \neq 0\}}\right]
+    \;+\;
+    p_{\mathrm{atom}}\,\E\!\left[|s| \;\middle|\; u_0 = 0\right]\, [-1,\, 1],
+  \end{equation}
+  where the second term vanishes when $p_{\mathrm{atom}} = 0$.
+  \item[(ii)] \emph{Universal kink annihilation.} Whenever the background flow has no probability atom at zero ($p_{\mathrm{atom}} = 0$, e.g., any continuous distribution), $f$ is differentiable at $w = 0$ with $f'(0) = \E[\sgn(u_0)\, s]$, so the netted $L_1$ deadband collapses to zero identically and fails dormancy-proofing against every sleeve with $g_2(\Prob_\tau) > \tau_{\mathrm{lin}} \E[\sgn(u_0) s]$.
+  \item[(iii)] \emph{Linear kink shrinkage.} If $\mu_s := \E[|s|] > 0$ and, when $p_{\mathrm{atom}} > 0$, $\E[|s|\mid u_0=0] = \mu_s$, netting reduces the effective $L_1$ deadband half-width by $(1-p_{\mathrm{atom}})\tau_{\mathrm{lin}} \mu_s$, which is strictly positive unless $p_{\mathrm{atom}} = 1$ ($u_0 = 0$ a.s.), when the gross deadband $\tau_{\mathrm{lin}} \mu_s$ is recovered. Without the conditional-mean condition the netted half-width is $\tau_{\mathrm{lin}}\E[|s|\ind_{\{u_0=0\}}]$, which need not be linear in $p_{\mathrm{atom}}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For every $w > 0$, decompose the difference quotient as
+\[
+  \frac{|u_0 + w s| - |u_0|}{w}
+  \;=\;
+  \frac{|u_0 + w s| - |u_0|}{w}\,\ind_{\{u_0 \neq 0\}}
+  \;+\;
+  |s|\,\ind_{\{u_0 = 0\}}.
+\]
+By the reverse triangle inequality, $|(|u_0 + w s| - |u_0|)/w| \le |s| \in L^1$. On $\{u_0 \neq 0\}$, once $0 < w < |u_0|/|s|$ (or $s=0$) the quotient equals $\sgn(u_0) s$ pointwise. Applying the Dominated Convergence Theorem gives the exact right derivative
+\[
+  f'_+(0) \;=\; \E\!\left[\sgn(u_0)\, s\, \ind_{\{u_0 \neq 0\}}\right] + p_{\mathrm{atom}}\,\E\!\left[|s| \;\middle|\; u_0 = 0\right].
+\]
+Replacing $w$ by $-w$ ($w \downarrow 0$) yields $f'_-(0) = \E[\sgn(u_0)\, s\, \ind_{\{u_0 \neq 0\}}] - p_{\mathrm{atom}}\,\E[|s| \mid u_0 = 0]$. Because $f$ is convex and finite on $\R$, $\clarke f(0) = [f'_-(0), f'_+(0)]$, proving~\eqref{eq:mf_exact_clarke_netting}. Parts~(ii) and~(iii) follow immediately by setting $p_{\mathrm{atom}} = 0$ and comparing half-widths $p_{\mathrm{atom}} \tau_{\mathrm{lin}} \mu_s$ against $\tau_{\mathrm{lin}} \mu_s$.
+\end{proof}
+
+Combining Theorems~\ref{thm:mf_smooth_imposs}--\ref{thm:mf_netting_atom} yields the central structural limit of market design under public-price observability.
+
+\begin{theorem}[Model-free certification trilemma]\label{thm:mf_trilemma}
+Fix an observed population $\mathcal{P}_A$ and a safety bound $\bar{\mathcal{W}}$ with $\mathcal{W}(\mathcal{P}_A; 0) > \bar{\mathcal{W}}$. Consider static rules $\mathcal{R}$ that charge a fee $\tau(u) = \tau_{\mathrm{lin}}|u| + \tau_{\mathrm{smooth}}(u)$ ($\tau_{\mathrm{lin}} \ge 0$; $\tau_{\mathrm{smooth}}$ convex and $C^1$ with $\tau_{\mathrm{smooth}}(0) = \tau_{\mathrm{smooth}}'(0) = 0$ and the local dominance bound of Theorem~\ref{thm:mf_smooth_imposs}), assessed either on gross sleeve-level flow or on a firm's netted flow $u_0 + w s$, where the firm's background flow $u_0$ has $p_{\mathrm{atom}} = 0$. Fix $\bar{g} > 0$ and write $\mathfrak{P}_{\mathcal{R}} := \mathfrak{P}_{\mathrm{dorm}}(\mathcal{P}_A; \bar{g})$ for the class of Theorem~\ref{thm:mf_clarke_char} at the law $\Prob_\tau$ of rule $\mathcal{R}$. Assume:
+\begin{itemize}
+  \item[(H1)] \emph{Awakening breaches:} whenever an appended sleeve of some $\mathcal{P}_B \in \mathfrak{P}_{\mathcal{R}}$ awakens under $\mathcal{R}$, $\mathcal{W}(\mathcal{P}_B; \mathcal{R}) > \bar{\mathcal{W}}$;
+  \item[(H2)] \emph{Richness:} for every rule with $\tau \not\equiv 0$, $\mathfrak{P}_{\mathcal{R}}$ contains a twin whose appended sleeve satisfies $g_2(\Prob_0) \le 0 < g_2(\Prob_\tau)$ and, under netted assessment, $g_2(\Prob_\tau) > \E[\tau'(u_0)\, s_2]$ with $\E[\tau(u_0 \pm \delta_0 s_2)] < \infty$ for some $\delta_0 > 0$ (the netted condition reads $g_2(\Prob_\tau) > \tau_{\mathrm{lin}}\E[\sgn(u_0)\, s_2]$ for pure $L_1$, and holds whenever $u_0 \perp s_2$, $\E[s_2] = 0$, and $g_2(\Prob_\tau) > 0$);
+  \item[(H3)] \emph{A gross kink makes the observed population safe:} some gross-assessed fee $\tau^\ast$ in this class with $\tau^\ast_{\mathrm{lin}} \ge \bar{g}$ achieves $\mathcal{W}(\mathcal{P}_A; \tau^\ast) \le \bar{\mathcal{W}}$.
+\end{itemize}
+Consider the properties
+\begin{enumerate}
+  \item[(A)] \textbf{Zero first-order flow distortion:} $\tau_{\mathrm{lin}} = 0$, i.e.\ $\tau'(0) = 0$;
+  \item[(B)] \textbf{Zero sleeve-level attribution:} the fee is assessed on firm-level netted flow;
+  \item[(C)] \textbf{Price-certifiable safety against dormant twins:} $\mathcal{W}(\mathcal{P}_B; \mathcal{R}) \le \bar{\mathcal{W}}$ for every $\mathcal{P}_B \in \mathfrak{P}_{\mathcal{R}}$.
+\end{enumerate}
+Then (C) is incompatible with (A) and incompatible with (B); in particular, no static rule in this class satisfies (A), (B), and (C) together. Conversely, the gross-assessed fee $\tau^\ast$ of (H3) satisfies (C), so (C) can hold only when both (A) and (B) are dropped, and then it does hold for $\tau^\ast$.
+\end{theorem}
+
+\begin{proof}
+\emph{(A) excludes (C).} Under (A), $\tau = \tau_{\mathrm{smooth}}$ is $C^1$ with $\tau'(0) = 0$. If $\tau \equiv 0$, then $\mathcal{P}_A \in \mathfrak{P}_{\mathcal{R}}$ and $\mathcal{W}(\mathcal{P}_A; 0) > \bar{\mathcal{W}}$ violate (C). Otherwise (H2) supplies a twin whose sleeve has $g_2(\Prob_0) \le 0 < g_2(\Prob_\tau)$. Under gross assessment, the monotone-convergence formula in the proof of Theorem~\ref{thm:mf_clarke_char} (with $\tau'_\pm(0) = 0$, using the integrability in its class) gives a zero marginal fee, so $D_+\Pi_2(0) = g_2(\Prob_\tau) > 0$ and the sleeve awakens; under netted assessment, convexity makes $(\tau(u_0 + w s_2) - \tau(u_0))/w$ nondecreasing in $w$, so monotone convergence and the integrability in (H2) give the marginal fee $\E[\tau'(u_0) s_2] < g_2(\Prob_\tau)$, and the sleeve again awakens. By (H1), (C) fails.
+
+\emph{(B) excludes (C).} If $\tau_{\mathrm{lin}} = 0$, the previous step applies. If $\tau_{\mathrm{lin}} > 0$ under netted assessment, then since $p_{\mathrm{atom}} = 0$, Theorem~\ref{thm:mf_netting_atom}(ii) and the same monotone-convergence argument show that $\E[\tau(u_0 + w s_2)]$ is differentiable at $w = 0$ with derivative $\E[\tau'(u_0) s_2]$, where $\tau'(u_0) = \tau_{\mathrm{lin}}\sgn(u_0) + \tau_{\mathrm{smooth}}'(u_0)$ exists a.s. By (H2) this is below $g_2(\Prob_\tau)$, so the sleeve awakens and, by (H1), (C) fails.
+
+\emph{The gross kink attains (C).} For $\tau^\ast$ of (H3), $\clarke\tau^\ast(0) = [-\tau^\ast_{\mathrm{lin}}, \tau^\ast_{\mathrm{lin}}] \supseteq [-\bar{g}, \bar{g}]$, so the sufficiency part of Theorem~\ref{thm:mf_clarke_char} keeps every appended sleeve of every $\mathcal{P}_B \in \mathfrak{P}_{\mathcal{R}}$ at $w = 0$. Hence $\mathcal{W}(\mathcal{P}_B; \tau^\ast) = \mathcal{W}(\mathcal{P}_A; \tau^\ast) \le \bar{\mathcal{W}}$ by (H3).
+\end{proof}
+
+\textbf{Which conditions can be weakened.} Suppose marginal gross profit is linear in the signal, every bounded public-history signal is admissible, and the baseline and post-intervention public laws are equivalent; then (R) and (H2) reduce to explicit conditions on predicted returns (Online Supplement Proposition~\ref{S-prop:fp_richness}): with a first-order efficient baseline, (R) holds whenever $\bar g$ is below both the largest post-intervention predicted unit gain and the largest predicted unit loss. With an efficient baseline, (H2) fails under gross assessment only if the intervention creates no public-history predictability, and under netting only if predicted returns are a multiple $\theta\in[0,1]$ of the firm's expected marginal netted fee (Online Supplement Corollary~\ref{S-cor:fp_efficient}). Price-taking is needed only to first order: if the signal's law is continuous in the sleeve's own exposure and own impact vanishes at zero flow, the marginal-fee formula and the gross-assessment parts of Theorems~\ref{thm:mf_smooth_imposs}--\ref{thm:mf_trilemma} are unchanged, fees that are smooth in each public state with zero marginal fee at zero flow inherit Theorem~\ref{thm:mf_smooth_imposs}'s impossibility, and the netted branch is unchanged when the sleeve bears only its incremental netted fee, whereas a sleeve maximizing firm-level profit must also count the induced shifts in both the fee and the gross profit of the firm's other flow (Online Supplement Proposition~\ref{S-prop:fp_firstorder}). With an atom at zero, twins that are independent of the background flow and mean-zero force a netted kink of at least $\bar g/p_{\mathrm{atom}}$ instead of $\bar g$, so against them the netting branch weakens gradually as $p_{\mathrm{atom}}$ rises; but when the background flow is public-history measurable, twins that trade only while it is active face no atom term and defeat netted assessment for any $p_{\mathrm{atom}}<1$ unless predicted returns on the active set are such a multiple $\theta\in[0,1]$ of the marginal netted fee; fee-saving twins that offset the background book awaken under netting whenever the firm's other flow is active with positive probability (Online Supplement Proposition~\ref{S-prop:fp_atom}). The results do not relax: the gradient-following learners of Assumption~\ref{ass:mf_profit_seeking}; the richness of the admissible signal class, which a regulator able to pin it to a finite verifiable list would defeat; equivalence of the baseline and post-intervention public laws; stationarity; convexity of netted fees; fees with memory of a sleeve's own past flow; first-order intrinsic kinks such as a half-spread; and state-dependent fees combined with own impact.
+
+\textbf{How the two halves fit together.} Section~\ref{sec:mf_paradigm} proves \emph{when} a regulatory class fails price-certifiability in full model-free generality. To establish exact finite-sample constants, dealer repricing, and fee-design thresholds, we now specialize these primitives to our canonical LQG--CARA feedback economy in two deliberate stages: Sections~\ref{sec:model}--\ref{sec:supervision} temporarily hold strategy weights fixed ($\alpha_{\mathrm{lr}}=0$) to pin down the exact \emph{best-case} statistical boundary even before adaptation turns on, and Section~\ref{sec:adaptive_ai} then activates online learning and CARA dealer balance sheets to derive the exact liquidity-fold, Elastic-Net deadband, and social-welfare frontier.
+
+\section{Parametric specialization: canonical model, kernel sufficiency, and dealer equilibrium}\label{sec:model}
+
+\noindent We now instantiate the model-free primitives of Section~\ref{sec:mf_paradigm} inside one canonical three-equation feedback economy ($\Phi_{\mathrm{imp}}$ linear in aggregate flow with impact $\kappa$, exponential-memory sleeves $\tilde{y}_{i,t}$, and Gaussian innovations) nesting our static regime (Sections~\ref{sec:model}--\ref{sec:supervision}) and adaptive-learning regime (Section~\ref{sec:adaptive_ai}) via the merged feedback measure $M_t$, then establish kernel sufficiency at fixed impact and in competitive CARA dealer equilibrium.
+
+\subsection{Canonical three-equation economy, merged measure, and regime map}\label{sec:model_setup}
+
+Time is discrete, $t = 0, 1, 2, \dots$, at minute-to-day horizons where orders aggregate additively (dollar price $p_t = F_t + x_t$, fundamental $F_t$, pricing error $x_t$, making CARA linear demand exact). Across the paper, $K \ge 1$ algorithmic groups with memory rates $r_i \in [0, 1)$ and weights $w_{i,t} \in \R$ evolve under
+\begin{equation}\label{eq:canonical}
+\begin{aligned}
+  \text{(Fundamental)} &\quad \Delta F_t = \rho_F \Delta F_{t-1} + \zeta_t, \qquad \rho_F \in [0,1), \\
+  \text{(Pricing error)} &\quad x_t = a x_{t-1} + \kappa \sum_{i=1}^K u_{i,t} + \kappa v_t + \varepsilon_t, \qquad a \in [0,1),\; \kappa > 0, \\
+  \text{(Feedback flow)} &\quad \tilde{y}_{i,t} = r_i \tilde{y}_{i,t-1} + s_{t-1}, \qquad u_{i,t} = w_{i,t}\tilde{y}_{i,t}, \qquad w_{i,t+1} = w_{i,t} + \alpha_{\mathrm{lr}}\,\hat{g}_{i,t},
+\end{aligned}
+\end{equation}
+with independent innovations $\zeta_t \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0,\sigma_F^2)$ and $\varepsilon_t \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0,\sigma_\varepsilon^2)$, observer probe $v_t$ ($v_t \equiv 0$ passively), public signal $s_{t-1} \in \{x_{t-1}, \Delta p_{t-1}\}$, and slow-timescale learning rate $\alpha_{\mathrm{lr}} \ge 0$ (stochastic gradient $\hat{g}_{i,t}$, projected onto $w_{i,t}\ge 0$ when constrained, with rescaled time $s = \alpha_{\mathrm{lr}} t$; Section~\ref{sec:adaptive_ai}). The pricing-error recursion is the discrete-time Obizhaeva--Wang (2013) exponential transient-impact propagator (whose positive-feedback calm-regime impulse response $\upsilon_m$ remains positive-definite and manipulation-free, Gatheral, 2010; Alfonsi et al., 2012, whereas dynamic execution rules such as Bank and Vo\ss{}, 2019 and Neuman and Vo\ss{}, 2022 trade on target-holding changes rather than myopic flows). At each date $t$, the population is summarized by its \emph{merged feedback measure} $M_t := \sum_{i=1}^K w_{i,t}\delta_{r_i}$ (summing weights at identical rates) and \emph{feedback kernel} $k_{m,t} := \int r^m\,dM_t(r) = \sum_{i=1}^K w_{i,t} r_i^m$. Equation~\eqref{eq:canonical} nests two regimes (mapped with full notation in Online Supplement Tables~\ref{S-tab:regimes} and~\ref{S-tab:notation}): \emph{Regime~A (Static, Sections~\ref{sec:model}--\ref{sec:supervision})} sets $\alpha_{\mathrm{lr}}=0$, $\rho_F=0$, $s_{t-1}=x_{t-1}$ (and return-EMA $\rho_F \in [0,1)$, $s_{t-1}=\Delta p_{t-1}$ in Online Supplement Proposition~\ref{S-prop:cara_return_ema} and Online Supplement Proposition~\ref{S-prop:inf_horizon_carry}), with fixed $M_t \equiv M$ and spacing-free uniform-cut certification; \emph{Regime~B (Adaptive, Section~\ref{sec:adaptive_ai})} sets $\alpha_{\mathrm{lr}}>0$, $\rho_F \in (0,1)$, $s_{t-1}=\Delta p_{t-1}$, where smooth taxes can reverse via dormant desks and an Elastic-Net ($L_1+L_2$) kink restores certification.
+
+\textbf{Static-regime specialization (Sections~\ref{sec:model}--\ref{sec:supervision}).} Setting $\alpha_{\mathrm{lr}} = 0$, $\rho_F = 0$, and $s_{t-1} = x_{t-1}$ fixes $M_t \equiv M$. Defining adaptation rates $\eta_i := 1 - r_i \in (0,1)$, intensities $q_i := w_i/\eta_i$ ($q_i \ge 0$ in the positive-feedback baseline), and normalized EMAs $y_{i,t} := \eta_i \tilde{y}_{i,t+1}$ gives $u_{i,t} = q_i y_{i,t-1}$ and the normalized reduced form
+\begin{equation}\label{eq:baseline}
+  x_t = a x_{t-1} + \kappa \sum_{i=1}^K q_i y_{i,t-1} + \kappa v_t + \varepsilon_t,
+  \qquad
+  y_{i,t} = (1 - \eta_i) y_{i,t-1} + \eta_i x_t.
+\end{equation}
+Online Supplement Lemma~\ref{S-lem:micro} shows that both steady-state Kalman trend-trackers (Muth, 1960) and $L_2$-regularized online gradient desks satisfy~\eqref{eq:baseline}. Because \emph{flow} rather than holding responds to the signal,~\eqref{eq:baseline} covers leveraged-ETF rebalancing, stop-loss cascades, and benchmark-tracking or trend-chasing flows (related to Boswijk et al., 2007, where agents extrapolate deviations from a known fundamental, though choosing holdings); for inventory-mean-reverting position targeters, the cumulative flow kernel sums to zero and the scalar budget below is no longer the stability statistic (stress tests in the replication archive show naive budgets triggering $32.33\%$--$79.67\%$ false alarms and DC-corrected budgets exhibiting a period-2 blind spot at $0.6428$). Arbitrage is netted into $a \in [0,1)$; with mixed signs ($w_i < 0$ alongside $w_i > 0$ for $K \ge 3$), uniform cuts can destabilize an initially stable market (Online Supplement Sections~\ref{S-sec:mixed_sign} and~\ref{S-app:hetimpact}).
+
+With merged measure $M = \sum_{i=1}^K w_i \delta_{r_i}$ (zero-memory limit $r_i = 0$ used in Online Supplement Remark~\ref{S-rem:obs} and Section~\ref{sec:targeted}), the \emph{feedback kernel} and \emph{feedback budget} are
+\begin{equation}\label{eq:kernel}
+  k_m = \sum_{i=1}^K w_i r_i^m = \int r^m \, dM(r), \qquad m = 0, 1, 2, \dots,
+\end{equation}
+\begin{equation}\label{eq:budget}
+  S = a + \kappa \sum_{i=1}^K q_i = a + \kappa \sum_{m=0}^\infty k_m,
+\end{equation}
+using $\sum_{m=0}^\infty w_i r_i^m = w_i/(1-r_i) = q_i$. Under positive feedback ($q_i \ge 0$),~\eqref{eq:baseline} is Schur stable if and only if $S < 1$ ($S \ge 1$ never arises in the dealer equilibrium of Online Supplement Section~\ref{S-app:moved_equilibrium}; Online Supplement Theorem~\ref{S-thm:fragility}); with contrarians ($q_i < 0$), exact stability requires all roots of $1 - \Gamma(z) = 0$, $\Gamma(z) = z(a + \kappa\sum_{m\ge 0} k_m z^m)$, to lie outside $|z| \le 1$ (Online Supplement Section~\ref{S-sec:mixed_sign}).
+
+\enlargethispage{1.5pt}\textbf{Observation regimes, boundaries, and proof map.} Lower bounds grant known $(a,\kappa)$, the noise law, and observed $x_t$, holding \emph{a fortiori} under raw prices $p_t = F_t + x_t$ (Online Supplement Remark~\ref{S-rem:obs}). Reset probing ($v_t \neq 0$ from zero state) serves strictly as a theoretical information floor, not an actionable policy.\footnote{Live probing is barred for private traders under anti-manipulation statutes (15~U.S.C.\ \S\S\,78i(a)(2), 78j(b) / Rule~10b-5; 7~U.S.C.\ \S\S\,9(1), 9(3), 13(a)(2) / 17~CFR~\S\S\,180.1--180.2; EU MAR Arts.~12, 15) and for regulators by \emph{ultra vires} and appropriations limits.} Positive-definite linear impact is common across groups in the baseline ($w_i \ge 0$ for positive bounds; Theorem~\ref{n:suff} allows arbitrary signs, De Long et al., 1990), and Online Supplement Table~\ref{S-tab:assumptions} maps each assumption to its extension. Online Supplement Sections~\ref{S-app:main_proofs} and~\ref{S-app:moved_main_proofs} prove all core main-text results; extended proofs and reduced-form adaptive benchmarks (Online Supplement Theorems~\ref{S-thm:adapt_phase}, \ref{S-thm:adapt_crowding}, \ref{S-thm:adapt_nonid}; Online Supplement Proposition~\ref{S-prop:adapt_cournot}) appear in the Online Supplement (Online Supplement Table~\ref{S-tab:mainmap}, Online Supplement Section~\ref{S-app:inline_proofs}).
+
+\subsection{Kernel sufficiency and exact identification}\label{sec:sufficiency}
+
+Embed the feedback population in a Kyle (1985) strategic market with asset value $\bar v$, noise orders $z_t$, public history $\mathcal{H}_{t-1}$ (prices, signals, and exogenous public variables through $t-1$), strategic insider orders $X_t(\bar v, \mathcal{H}_{t-1})$, and dealer pricing $\mathcal{P}_t(\mathcal{H}_{t-1}, Y_t)$ given total flow $Y_t = X_t + z_t + f_t$. Fixed feedback groups update on a causal public signal $s_t = \mathcal{S}_t(p_0, \dots, p_t; F_0, \dots, F_t)$ and submit aggregate flow $f_t = \sum_{m < t} k_m s_{t-1-m}$, with arbitrary causal maps $(X, \mathcal{P}, \mathcal{S})$.
+
+Kernel sufficiency is the closed-loop counterpart of classic aggregation results for dynamic models (Granger, 1980; Lewbel, 1994; Pesaran and Chudik, 2014).
+
+\begin{theorem}[The kernel is sufficient]\label{n:suff}
+If two feedback-group configurations satisfy $k_m = k'_m$ for all $m < T$, then for every strategy profile $(X, \mathcal{P})$ and every realization of $(\bar v, z)$ and of the exogenous public variables, the price path, total order-flow path, insider trades and realized profit, and cumulative dealer inventory ($-\sum_{s \le t} Y_s$) coincide on all dates $t \le T$. For games that end by date $T$, the two games share identical strategy sets and payoff functions, and hence identical equilibria under any solution concept defined from public histories and payoffs. With equal kernels at every lag, the statement holds for every horizon. The same holds for any finite population whose individual flows are causal linear time-invariant functions of the public signal, with $k$ the sum of individual kernels. Group-level quantities, such as the weight of the largest group, are not invariant.
+\end{theorem}
+
+Theorem~\ref{n:suff} (proved by induction in Online Supplement Section~\ref{S-app:moved_main_proofs}) shows that the kernel sequence $k$ settles every game outcome and equilibrium whenever aggregate feedback flow is linear in past public signals (nonlinear rules lie outside the theorem; Section~\ref{sec:limitations}). Conversely, with $(a,\kappa)$ known, noiseless probe responses identify $M$ by minimal realization (Kalman, 1963; Ho and Kalman, 1966):
+
+\begin{theorem}[What prices identify]\label{n:ident}
+In model~\eqref{eq:baseline}, fix known $(a, \kappa)$, $x_{-1} = 0$, and zero initial group states, and compare noiseless probe responses---the deterministic price paths $x_0, x_1, \dots$ generated by~\eqref{eq:baseline} with $\varepsilon_t \equiv 0$ across arbitrary finite probe sequences $\{v_t\}$ (Online Supplement Section~\ref{S-sec:model} and Online Supplement Theorem~\ref{S-thm:merged}). Two economies produce identical price responses to every probe sequence if and only if their measures $M$ coincide.
+\end{theorem}
+
+\subsection{Endogenous price impact in dealer equilibrium}\label{sec:equilibrium_summary}
+
+Online Supplement Section~\ref{S-app:moved_equilibrium} endogenizes impact and persistence with competitive CARA dealers who carry a fraction $\bar a$ of inventory. The equilibrium depends on the trader population only through the Stieltjes transform $S_M$ of the merged measure, and positive feedback raises both price impact and the impact of an unexpected shock (Online Supplement Theorem~\ref{S-n:thm_inventory}). The equilibrium pricing error follows~\eqref{eq:baseline} with effective persistence $\bar a/D$ and effective impact $\kappa/D$, so kernel sufficiency and the composition barrier of Section~\ref{sec:cost} carry over to equilibrium (Online Supplement Theorem~\ref{S-n:thm_eqreduced}). Under feedback on raw returns, merged-measure invariance survives, every calm-branch equilibrium is Schur stable, and full-information dealers suppress zero-feedback momentum ignition (Online Supplement Proposition~\ref{S-prop:cara_return_ema}; infinite-horizon carry in Online Supplement Proposition~\ref{S-prop:inf_horizon_carry}). Here dealers with risk aversion $A > 0$ carry an exogenous fraction $\bar a \in [0,1)$ of inventory overnight, $S_M(D) = \int (D - r)^{-1}\,dM(r)$, $\kappa_-$ is the low-impact root, and the principal damping root $D$ is the largest root of $D = 1 - \kappa_-(D)S_M(D)$ on $(\max(D_{\min}, \max_i r_i), 1]$ with $D_{\min} \equiv \bar a + 2A\sigma_F\sigma_\xi$; the effective merged measure is $\tilde M = \Upsilon_D M$ with $\Upsilon_D(r) = (D - \bar a)/(D - r)$.
+
+
+\section{Identification limits: aggregate budgets versus trader composition}\label{sec:cost}
+
+\noindent While public pricing errors identify $M$ asymptotically (Theorem~\ref{n:ident}, and $\tilde M = \Upsilon_D M$ in Online Supplement Theorem~\ref{S-n:thm_eqreduced}(iii)), finite samples create a sharp divide: when $K$ memory rates cluster within half-width $\Delta\eta$, matching moments $0,\dots,2K-2$ suppresses the observable kernel gap to $O((\Delta\eta)^{2K-1})$, squaring to a per-observation Kullback--Leibler (KL) divergence of order $(\Delta\eta)^{4K-2}$.
+
+\subsection{The composition barrier for closely spaced trader groups}\label{sec:barrier}
+
+\begin{theorem}[The cost of composition]\label{n:cost}
+Fix $K \ge 2$, a center memory rate $r_c \in (0,1)$, total merged weight $W > 0$, and small $\Delta\eta>0$ with $r_c+\Delta\eta[-1,1]\subset(0,1)$. Fix known $(a,\kappa)$ with $a+\kappa W/(1-r_c-\Delta\eta)$ bounded below one by a common positive margin over the spacings considered.
+\begin{enumerate}
+  \item[(i)] \emph{Passive price observation.} Let prices be observed passively as the stationary output of~\eqref{eq:baseline} driven by i.i.d.\ Gaussian news $\varepsilon_t \sim N(0, \sigma^2)$. There exist two $K$-group economies, with rates in $r_c + \Delta\eta[-1,1]$, positive weights, and total merged weight $W$, whose merged measures match all moments of order $0, \dots, 2K-2$. Their Kullback--Leibler divergence rate per observation is of exact order $(\Delta\eta)^{4K-2}$ for small $\Delta\eta$, and their divergence over $T$ observations is at most $CT(\Delta\eta)^{4K-2}$. Telling them apart with both Type~I and Type~II testing error probabilities at most $1/4$ takes $T \ge c (\Delta\eta)^{-(4K-2)}$ passive observations (with $c > 0$ free of $\Delta\eta$ and $\sigma^2$).
+  \item[(ii)] \emph{Active probing is no cheaper.} Suppose the supervisor can run $N$ independent reset experiments recording the noisy impulse response with Gaussian observation noise of variance $\sigma^2$. The same pair has impulse-response gap $O((\Delta\eta)^{2K-1})$, of that exact order when the lag-$2K$ impulse-response coefficient $\upsilon_{2K}$ (the price response $2K$ periods after a unit probe) is recorded. Telling them apart with both errors at most $1/4$ needs $N \ge c \sigma^2 (\Delta\eta)^{-(4K-2)}$ experiments.
+  \item[(iii)] \emph{Matching upper bound.} On any compact class of rescaled rates $s_i = (r_i - r_c)/\Delta\eta$ with pairwise gaps at least $\vartheta$ ($\vartheta$-separated) and weights in $[w_{\min}, W]$ ($w_{\min} > 0$), apply Prony's method (Katz et al., 2024) to the first $2K$ kernel values, reconstructed from impulse responses through $\upsilon_{2K}$. It recovers every rescaled offset $s_i$ and every weight to any fixed accuracy at fixed confidence with $O(\sigma^2(\Delta\eta)^{-(4K-2)})$ reset experiments, which matches the lower bound on parameter families containing the hard pair.
+\end{enumerate}
+\end{theorem}
+
+The $(\Delta\eta)^{-(4K-2)}$ barrier maps finite-mixture and super-resolution minimax rates (Donoho, 1992; Heinrich and Kahn, 2018; Batenkov et al., 2021; Polyanskiy and Wu, 2026) onto a closed-loop price series; what is new is that mapping from trader composition to the rate, not the rate technique. Online Supplement Theorem~\ref{S-n:exactrate} builds on analytic continuation and functional minimax theory (Donoho, 1994; Grabovsky and Hovsepyan, 2020, 2021). Near the wall, composition is weakly identified and standard inference fails (Andrews and Cheng, 2012).
+
+
+\textbf{Proof sketch (Online Supplement Section~\ref{S-app:main_proofs}; Online Supplement Section~\ref{S-app:proofs}).} On $r_c + \Delta\eta[-1,1]$, $K$-point Gauss--Legendre and Gauss--Radau quadratures match all moments through $2K-2$, leaving an $O((\Delta\eta)^{2K-1})$ kernel and predictor gap that yields an $O(T(\Delta\eta)^{4K-2})$ KL bound via a Hermitian Toeplitz sandwich and Pinsker's inequality for~(i)--(ii); for~(iii), Prony's nonsingular rescaled-offset Jacobian amplifies kernel error by at most $(\Delta\eta)^{-(2K-1)}$. Halving $\Delta\eta$ multiplies required sample size by $64$ ($K=2$) or $1{,}024$ ($K=3$), and the scaling extends to non-Gaussian i.i.d.\ news and finite-sample resampling (Online Supplement Lemma~\ref{S-lem:nongauss}; Online Supplement Section~\ref{S-app:noiseposthoc}).
+
+\subsection{Aggregate attainment from a single passive price record}\label{sec:passive}
+
+Without probes ($v_t \equiv 0$),~\eqref{eq:baseline} is the infinite-order autoregression $x_t - a x_{t-1} = \kappa \sum_{j \ge 0} k_j x_{t-1-j} + \varepsilon_t$, whose coefficients directly reveal $\kappa k_j$ from one stationary pricing-error record.
+
+\textbf{Setting for Theorem~\ref{n:passiveupper}.} Fix known $(a, \kappa)$ with $a \ge 0$, $\kappa > 0$, and a margin $\mathfrak{m} \in (0, 1)$. Consider positive economies ($w_i \ge 0$) with budget $S \le 1 - \mathfrak{m}$, memory rates at most $\bar r \in (0, 1)$ and total merged weight at most $\bar W$, observed through one stationary record $x_{1-L}, \dots, x_T$ of~\eqref{eq:baseline} with $v_t \equiv 0$ and i.i.d.\ $N(0, \sigma^2)$ news. Let $\kappa\hat k \in \R^L$ be the least-squares coefficients of $x_t - a x_{t-1}$ on $(x_{t-1}, \dots, x_{t-L})$, and $\hat S = a + \kappa\sum_{j < L} \hat k_j$.
+
+\begin{theorem}[One passive pricing-error record attains the rates]\label{n:passiveupper}
+In this setting, for $\beta \in (0, 1/2)$, integer $L \ge 1$, and $T \ge 128 L^2 / (\mathfrak{m}^4 \beta)$, with probability at least $1 - 2\beta$,
+\[
+  \|\hat k - (k_0, \dots, k_{L-1})\|_2 \le \frac{8\sqrt{L}}{\kappa}\Bigl(\frac{2\sqrt2}{\mathfrak{m}^2\sqrt{T\beta}} + \frac{\rho_L}{\mathfrak{m}^2}\Bigr),
+  \qquad \rho_L = \frac{\kappa \bar W \bar r^L}{1 - \bar r},
+\]
+and $|\hat S - S| \le \kappa\sqrt{L}\, \|\hat k - (k_0, \dots, k_{L-1})\|_2 + \rho_L$. The news variance $\sigma^2$ does not enter because in a passive autoregression it scales regressors $x_{t-j}$ and innovations $\varepsilon_t$ proportionally, leaving the signal-to-noise ratio unchanged.
+\begin{enumerate}
+  \item[(i)] \emph{The budget.} Let $\ell = \log(1/\bar r)$, $C_1 = 8\kappa\bar W/\{(1 - \bar r)\mathfrak{m}^2\}$ and $C_2 = \kappa\bar W/(1 - \bar r)$. For any $\epsilon > 0$, with $L \ge (2/\ell)\log\{2(2C_1/\ell + C_2)/\epsilon\}$, $|\hat S - S| \le \epsilon$ with probability at least $1 - 2\beta$ once $T \ge \max\{128L^2/(\mathfrak{m}^4\beta),\ 2048L^2/(\mathfrak{m}^4\beta\epsilon^2)\}$, whatever the number of groups and their spacing.
+  \item[(ii)] \emph{Composition.} Consider the compact class of Theorem~\ref{n:cost}(iii): rates $r_i = r_c + \Delta\eta\, s_i$ with $s$ $\vartheta$-separated, weights in $[w_{\min}, \bar{W}]$, $w_{\min} > 0$, and half-width $\Delta\eta \le \Delta\eta_0$. On this class, Prony's method applied directly to $\hat k_0, \dots, \hat k_{2K-1}$ (which does not require $(r_c, \Delta\eta)$ as inputs) recovers every rescaled offset $s_i = (r_i - r_c)/\Delta\eta$ and weight $w_i$ to accuracy $\epsilon \in (0, \epsilon_0]$---and hence every raw rate $r_i$ to accuracy $\epsilon\Delta\eta$---with probability at least $1 - 2\beta$ once $L \ge 2K$ is of order $\log(1/(\epsilon\Delta\eta))$ and
+  \[
+    T \ge C \epsilon^{-2} \beta^{-1} (\Delta\eta)^{-(4K-2)} \log\frac{1}{\epsilon\Delta\eta}.
+  \]
+\end{enumerate}
+The constants $C$ and $\epsilon_0$ in~(ii) depend only on $(\kappa, \mathfrak{m}, \bar r, \bar W, K, r_c, \Delta\eta_0)$ and the class. Through the threshold $T \ge 128 L^2/(\mathfrak{m}^4\beta)$, $C$ is of order $\mathfrak{m}^{-4}\log^2(1/\mathfrak{m})$ in the stability margin (so proven worst-case thresholds grow sharply as $S \uparrow 1$ and $\mathfrak{m} \downarrow 0$; Online Supplement Section~\ref{S-app:proofs} gives a tighter logarithmic-$\beta$ sub-exponential version, while Prony constants $C, \epsilon_0$ are asymptotic in $K$ and $\vartheta$).
+\end{theorem}
+
+With Berk's (1974) long autoregression, positivity bounds the spectrum uniformly so tap error is free of $\Delta\eta$ (confirmed numerically in Online Supplement Section~\ref{S-app:proofs}). Four extensions in the Online Supplement sharpen this divide: (i)~the $(\Delta\eta)^{4K-2}$ passive KL bound persists as $S \uparrow 1$ once budgets are matched (Online Supplement Proposition~\ref{S-prop:nearcrit}); (ii)~tick-grid rounding cannot raise Gaussian KL divergence (Online Supplement Theorem~\ref{S-thm:mpv}, Online Supplement Section~\ref{S-app:microfoundations}); (iii)~a linear functional $\int g\,dM$ is parametrically learnable iff $g$ has square-summable Taylor coefficients on $[0,\bar r]$ (Online Supplement Section~\ref{S-app:proofs}); and (iv)~accurate out-of-sample forecasting coexists with unidentified composition (Ing and Wei, 2005; Online Supplement Theorems~\ref{S-n:dual}, \ref{S-n:irr}, and~\ref{S-n:uniformlog}).
+
+\section{Supervisory policy, equilibrium calibration, and verified reports}\label{sec:supervision}
+
+\noindent We now map Section~\ref{sec:cost}'s identification divide onto supervisory decisions across fixed-impact, dealer-equilibrium, raw-return, and verified-reporting regimes.
+
+\subsection{Policy instruments and supervisory separation}\label{sec:instruments}\label{sec:separation}\label{sec:targeted}
+
+A uniform cut scales every group's weight by $\theta \in [0, 1]$ at fixed dealer capacity---exact for a quadratic flow charge under common known preferences (Online Supplement Section~\ref{S-sec:realinstruments}), whereas levies impairing dealer capacity $A^{-1}$ can invert a cut near a liquidity fold (Online Supplement Theorems~\ref{S-n:thm_inventory}, \ref{S-n:eqcut}(ii); Online Supplement Corollary~\ref{S-cor:posthaltflip}(i); unobserved preference shifts require post-change records, Online Supplement Section~\ref{S-app:lucas}). Selective class halts (on market-wide halts and circuit breakers, Greenwald and Stein, 1991; Lee et al., 1994) and class-targeted pilots are analytical benchmarks constrained in live venues by omnibus custody, firm-level kill/access rules (EU RTS~6 Arts.~12, 15; SEC Rule~15c3-5), magnet-run risk (Subrahmanyam, 1994), statutory fair-access, non-discrimination, and rulemaking mandates (Exchange Act \S\S\,6(b), 6(d)(3), 19(b), 36; Reg~NMS Rule~610(c); Reg~ATS Rule~301(b)(5); MiFID~II Arts.~18, 48, 53), privacy limits on beneficial-owner audit trails (EU GDPR; SEC CAT/CAIS February~2025 PII relief retaining pseudonymized CCIDs), and anti-manipulation bars on live probing (Section~\ref{sec:model_setup}; detailed legal mapping in Online Supplement Section~\ref{S-app:instrumentmap}). Against this baseline, we quantify what public prices versus verified \emph{class tags} certify.
+
+\textbf{Setting for Theorem~\ref{n:separation}.} Fix $K \ge 2$, known $(a, \kappa)$, $\bar r \in (0, 1)$, merged weight $\le \bar W$, ceiling $\bar s \in (a, 1)$, and positive budget $S \le 1 - \mathfrak{m}$ ($\mathfrak{m} > 0$ free of $\Delta\eta$; constants depend on $\mathfrak{m}$). Records are either one stationary Gaussian pricing-error series (passive) or $N$ noisy reset impulse responses of variance $\sigma^2$ (proved in Online Supplement Section~\ref{S-app:moved_main_proofs}; extended details in Online Supplement Sections~\ref{S-app:headline} and~\ref{S-app:proofs}).
+
+\begin{theorem}[The supervisory separation]\label{n:separation}
+Assume this setting. \emph{In one passive record of length $T$:}
+\begin{enumerate}
+  \item[(i)] \emph{Uniform cuts need only the aggregate.} With impact and persistence held fixed, whether scaling all feedback by $\theta \in [0, 1]$ meets $\bar s$ depends on the population only through the budget $S$. If $S \le 1 - \mathfrak{m}$ for a fixed margin $\mathfrak{m}$, for any $\epsilon \in (0, 1)$ and $\beta \in (0, 1/2)$, the record estimates $S$ to accuracy $\epsilon$ with probability at least $1 - 2\beta$ once $T \ge C\epsilon^{-2}\beta^{-1}\{1 + \log(1/\epsilon)\}^2$. Here $C$ depends only on $(\kappa, \mathfrak{m}, \bar r, \bar W)$, not on the number of groups or the spacing of their memory rates.
+  \item[(ii)] \emph{Targeted restrictions need composition.} For halting either the largest group ($q_i = w_i/(1-r_i)$) or all memories below a cutoff, pairs of $K$-group economies inside width $3\Delta\eta$ satisfy $\bar s$ in one and breach it in the other over a nonempty ceiling interval, yet deciding which with both errors $\le 1/4$ requires $T \ge c\,(\Delta\eta)^{-(4K-2)}$. Conversely, on Theorem~\ref{n:cost}(iii)'s compact classes, that length up to logarithms recovers composition and decides any ceiling uniformly bounded away from the post-restriction budget. For a cutoff $r_{\mathrm{cut}} \in (0, \bar r)$ (Proposition~\ref{n:target}(iii)), require $\min_i|r_i-r_{\mathrm{cut}}|\ge\nu_{\mathrm{c}}\Delta\eta$, and in either decision require $|S_{\mathrm{post}}-\bar s|\ge\mu_{\mathrm{s}}$ for fixed $\nu_{\mathrm{c}},\mu_{\mathrm{s}}>0$; for sufficiently small margins these conditions cover the ceiling midway between the two post-restriction budgets of the least-favorable pairs of Proposition~\ref{n:target}.
+\end{enumerate}
+\emph{In $N$ reset records:}
+\begin{enumerate}
+  \item[(iii)] \emph{The same separation.} If $S \le 1 - \mathfrak{m}$, the summed impulse response, for any $\epsilon \in (0, 1/2]$ and $\beta \in (0, 1/2]$, estimates $S$ to accuracy $\epsilon$ with probability at least $1 - \beta$ from $N = O(\sigma^2 \kappa^{-2} \epsilon^{-2} \log(1/\epsilon) \log(1/\beta))$ records at depth $O(\log(1/\epsilon))$, with constants depending only on $(a, \kappa, \mathfrak{m}, \bar r, \bar W)$, while the targeted decisions of~(ii) require $N \ge c\, \sigma^2 (\Delta\eta)^{-(4K-2)}$ records.
+  \item[(iv)] \emph{Verified tags remove the spacing penalty for weights.} Suppose each class's flow is also recorded at the first two response dates. Then, over any compact family of $K$-group economies on $r_c + \Delta\eta[-1,1]$ with positive weights bounded away from zero, $\vartheta$-separated rescaled offsets, and common impact $\kappa$ (Online Supplement Theorem~\ref{S-thm:discvalue}), the number of experiments needed to recover class weights to a fixed accuracy below half the weight gap of the hard pair does not grow as $\Delta\eta \to 0$. When the admissible rescaled offsets vary freely over a compact $\vartheta$-separated class, recovering memory rates to accuracy $c_0 \Delta\eta$ below half the node gap still requires order $(\Delta\eta)^{-2}$.
+\end{enumerate}
+\end{theorem}
+
+Operationally, if $\hat S$ carries confidence half-width $\epsilon$ at fixed $(a,\kappa)$, the post-cut budget $a + \theta(S - a)$ has error at most $\theta\epsilon$ on the same event. That yields a direct three-case supervisory rule: certify compliance when $a + \theta(\hat S + \epsilon - a) \le \bar s$; certify breach when $a + \theta(\hat S - \epsilon - a) > \bar s$; and otherwise defer action rather than risking a false clearance or unwarranted restriction. Uniform cuts stay spacing-free in dealer equilibrium (Online Supplement Theorem~\ref{S-n:eqcut}), and common-impact tags settle weights at $O(1)$ as $\Delta\eta \to 0$ (class-specific impacts break this at tied memories: Online Supplement Section~\ref{S-app:hetimpact}).
+
+\paragraph{What tags settle depends on the target.} Verified class flows remove the spacing penalty for \emph{named} and \emph{largest}-class halts under common impact (whereas anonymous prices cannot identify a named-class halt at all: swapping owner labels in market~1 of Figure~\ref{fig:intervention} leaves the price law identical while flipping the post-halt budget from $0.455$ to $0.345$ across $0.375$; Online Supplement Propositions~\ref{S-prop:tagtargets}, \ref{S-n:interv}; Online Supplement Corollary~\ref{S-cor:robustuniform}). For a \emph{memory-cutoff} halt, however, every tagged record still shifts only by $O(\Delta\eta)$ across the cutoff, so classification requires order $(\Delta\eta)^{-2}$ tagged records (far below $(\Delta\eta)^{-6}$ from prices alone, yet not spacing-free; worked two-class test in Online Supplement Proposition~\ref{S-prop:tagtargets}).
+
+\paragraph{Targeted halts.}
+
+\textbf{Setting for Proposition~\ref{n:target}.} Fix $(a, \kappa)$, dealers, and rules; a supervisor enforces budget ceiling $S \le \bar s \in (a, 1)$ in a positive market with total merged weight $W > 0$ (with contrarians, uniform scaling lowers $S$ when net feedback is positive and preserves small-gain stability).
+
+\begin{proposition}[Market-wide versus targeted action]\label{n:target}
+\leavevmode
+\begin{enumerate}
+  \item[(i)] \emph{Uniform cut.} Scaling all feedback activity uniformly by $\theta \in [0, 1]$ meets the ceiling if and only if $a + \theta(S - a) \le \bar{s}$, which depends on the population solely through the aggregate budget $S$ (and thus the kernel).
+  \item[(ii)] \emph{Targeted halt (worst-case lower bound).} Halting the largest group ($q_i = w_i/(1-r_i)$) fails on the following family: for every $K \ge 2$ and small $\Delta\eta$, uniformly stable pairs matched through moment $2K-2$ have budgets within $O((\Delta\eta)^{2K-1})$ yet largest-group contributions $\kappa q_i$ differing by a fixed margin, separating compliance across an interval of ceilings $\bar s$. Telling the pair apart with both errors $\le 1/4$ takes the sample sizes of Theorem~\ref{n:separation}(ii)--(iii).
+  \item[(iii)] \emph{Restriction by horizon.} Halting memories below $r_{\mathrm{cut}} \in (0,1)$ fails in the same way: inside $[r_{\mathrm{cut}}-\Delta\eta, r_{\mathrm{cut}}+2\Delta\eta]$, pairs matched through moment $2K-2$ remove at least $\kappa W/K^2$ of the budget in one economy and nothing in the other, with the same sample sizes.
+\end{enumerate}
+\end{proposition}
+
+\textbf{Uniform-cut primitives and equilibrium capacity.} Because zero-memory groups coincide with $a$ (Online Supplement Theorem~\ref{S-thm:merged}(i)), calibrating a uniform cut requires known $(a, \bar r)$ (plus $\kappa$ for resets); with $a$ unknown, an upper bound on the budget after the cut remains (Online Supplement Section~\ref{S-app:primitives}). Separately, halts cutting dealer risk-bearing capacity can push endogenous impact past the fold (Online Supplement Corollary~\ref{S-cor:posthaltflip}).
+
+\paragraph{When persistence is uncertain.} If simultaneous $(1-\alpha)$ intervals $[S_L,S_U]$ and $[a_L,a_U]$ cover $(S,a)$ at fixed impact, the post-cut interval $[\,\theta S_L+(1-\theta)a_L,\ \theta S_U+(1-\theta)a_U\,]$ certifies compliance when its upper end is $\le \bar s$, declares breach when its lower end exceeds $\bar s$, and abstains otherwise with error $\le \alpha$ even for data-dependent $\theta$ (combining Theorem~\ref{n:passiveupper}(i) with an external $a$-interval; zero-memory traders leave a population interval even at $T=\infty$, Online Supplement Section~\ref{S-app:primitives}, while dealer equilibrium uses the branch-specific bounds of Online Supplement Theorem~\ref{S-n:eqcut}).
+
+\subsection{Uniform cuts in dealer equilibrium}\label{sec:eqcut_summary}
+
+In dealer equilibrium a uniform cut enters the post-cut budget only through the dealers' damping root, two populations that share every pre-cut equilibrium object can differ after the cut, and on a lower equilibrium branch a cut can raise the budget (Online Supplement Theorem~\ref{S-n:eqcut}(i)--(ii)). One passive pricing-error record learns the post-cut budget at a rate free of the number of groups and of their spacing (Online Supplement Theorem~\ref{S-n:eqcut}(iv)); the locally minimax exponent is $h(D_\theta)/2$, set by a harmonic measure, and raw prices alone attain the same exponents (Online Supplement Theorem~\ref{S-n:exactrate}). Unknown primitives, smooth charges, and the Lucas-critique boundary are treated in Online Supplement Section~\ref{S-sec:eqcutsec}. Notation used in Sections~\ref{sec:returnsvserrors}--\ref{sec:pilots}: $D_\theta$ is the post-cut principal root, the largest root of $F(D;\theta) = D - 1 + \theta\,\kappa_-(D)S_M(D)$; $\mu > 0$ is a margin with pre-cut root $D \ge \max(D_{\min},\bar r)+\mu$; $\gamma(z) = \log(z/\bar r)/\log(1/\bar r)$ and $\gamma = \gamma(\bar r+\mu)$; and $h(z)$ is the harmonic measure of the unit circle at $z$ in $\{|w|<1\}\setminus[0,\bar r]$.
+
+\subsection{Pricing errors versus raw returns}\label{sec:returnsvserrors}
+
+Although raw prices suffice asymptotically (Online Supplement Theorem~\ref{S-n:exactrate}(i)), finite return records $\Delta p_t = \Delta F_t + \Delta x_t$ lose orders of magnitude of information through variance masking ($(\sigma_F/\sigma_e)^2 \approx 21$ in Table~\ref{tab:returnsvserrors}, versus $400$--$2{,}500$ in liquid equity ETFs) compounded by first-differencing attenuation ($|1-e^{i\omega}|^2 = 4\sin^2(\omega/2)$). Together, returns carry $2{,}900$--$20{,}400\times$ less Fisher information than pricing errors: $1{,}000$ pricing errors achieve $0.007$ median error while $32$ million returns miss $0.01$ even at an oracle lag depth (Online Supplement Section~\ref{S-sec:exactrate}). Practical finite-sample supervision therefore requires an observable fundamental anchor (ETF NAV or spot-futures basis); live 5-minute \texttt{SPY/ES=F} and \texttt{QQQ/NQ=F} checks yield Whittle Fisher ratios of $3.77\times 10^4$--$2.08\times 10^6\times$ (Online Supplement Table~\ref{S-tab:tests5_13}; daily ProShares NAV premiums yield $483$--$11{,}971\times$, pooled $1{,}117\times$; Online Supplement Section~\ref{S-sec:taiwan} and Online Supplement Table~\ref{S-tab:tests5_13}).
+
+\begin{table}[!t]
+\centering
+\caption{Estimating a $50\%$ equilibrium uniform cut from pricing errors versus raw returns (Online Supplement Theorems~\ref{S-n:eqcut}(iv) and~\ref{S-n:exactrate}(i); $1{,}000$ pricing errors outperform $32$ million returns).}
+\label{tab:returnsvserrors}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Metric (200 replications) & Pricing errors $x_t$ (Thm.~\ref{S-n:eqcut}(iv)) & Returns $\Delta p_t$ (Thm.~\ref{S-n:exactrate}(i))\\
+\midrule
+Theoretical rate (up to logs) & $T^{-0.298}$ truncation ($\gamma(\bar r+\mu)/2$, Thm.~\ref{S-n:eqcut}(iv)); $T^{-0.467}$ local minimax ($h(D_\theta)/2$, Thm.~\ref{S-n:exactrate}(ii)--(iii); total-variation radius $(\log T)^{-4}$, $K$ unrestricted) & Same asymptotic exponents; $1/20{,}400$ to $1/2{,}900$ of the Fisher information (depths $L \in \{8, 13, 20\}$)\\
+Root success rate & $100\%$ for all $T \ge 1{,}000$ ($0\%$ fallback) & $27\%$ at $T = 500{,}000$ ($73\%$ fallback); $60\%$ at $8$ million ($40\%$ fallback); $77\%$ at $32$ million ($23\%$ fallback)\\
+Conditional median absolute error of the post-cut budget (runs with a root) & $T=1{,}000$: $0.0070$ $[0.0062,0.0081]$; $T=125{,}000$: $0.0010$ $[0.0008,0.0012]$; $T=500{,}000$: $0.0007$ $[0.0006,0.0008]$ & $T=500{,}000$ ($54$ of $200$ runs): $0.082$ $[0.049,0.114]$; $T=8$ million: $0.054$ $[0.045,0.060]$; $T=32$ million: $0.025$ $[0.018,0.030]$\\
+All-run median absolute error (fallback runs included) & Identical to conditional median ($0\%$ fallback) & $T=500{,}000$: $0.088$ (the fallback's error); $T=8$ million: $0.088$ $[0.076,0.088]$; $T=32$ million: $0.033$ $[0.028,0.048]$\\
+Record for median error $0.01$ & $500$--$1{,}000$ observations ($0.011$ at $500$; $0.0070$ at $1{,}000$) & Not reached at $32$ million\\
+Lag depth computable from declared bounds (returns) & Not applicable & At $32$ million, with bounds set to their true values: a root in $38\%$ of runs at depth $310$ and $10\%$ at the simpler bound's depth $4{,}589$, versus $77\%$ at the oracle depth $42$; all-run median error is $0.088$ in both cases (Online Supplement Section~\ref{S-sec:exactrate})\\
+\bottomrule
+\end{tabularx}
+
+\vspace{2pt}\parbox{\linewidth}{\footnotesize The simulated estimators are the truncation estimators of Online Supplement Theorems~\ref{S-n:eqcut}(iv) and~\ref{S-n:exactrate}(i) at calibration $\bar r = 0.629$, $\mu = 0.2$, and $D_\theta = 0.9529$. When no root is found, or the Yule--Walker matrix is not positive definite, the estimator returns the fallback $0.4$, whose error is $0.088$. Brackets are 95\% distribution-free intervals. Fisher ratios hold $(\sigma_e^2, \sigma_F^2)$ fixed over $z \in \{D_\theta, 0.75\}$, with $\sigma_e^2$ the innovation variance of the pricing error (Online Supplement Theorem~\ref{S-n:exactrate}; oracle return depth in Online Supplement Section~\ref{S-sec:exactrate}). The returns column uses the true closed-loop radius to set the lag depth, an oracle choice; the last row replaces it by depths computed from bounds.}
+\end{table}
+
+
+
+\subsection{Ex post pilots, strategic routing, and the value of verified reports}\label{sec:pilots}\label{sec:respond}\label{sec:fee}
+
+Whereas Proposition~\ref{n:target}(ii)--(iii) prices pre-policy prediction, a live pilot removes group set $R$ from the kernel directly, letting the supervisor observe the before-and-after amplification drop and bypass the ex ante spacing wall.
+
+\textbf{Setting for Theorem~\ref{n:pilot}.} Fix known $(a,\kappa)$, $w_i \ge 0$, $\bar r < 1$, total weight $\le \bar W$, and budgets $\le 1-\mathfrak{m}$ across regimes. A restriction removes group set $R$ ($M = M_R + M_{\bar R}$) leaving remaining rules unchanged, evaluated via $N_0$ pre-pilot and $N_1$ pilot noisy tap records---independent noisy observations of the kernel taps $k_m + \zeta_{m,j}$ with variance $\sigma^2$ (hence $\kappa^2$ scaling versus $\kappa^{-2}$ in impulse responses) or one passive record per regime.
+
+\begin{theorem}[A pilot learns what prediction cannot]\label{n:pilot}
+Assume this setting. In parts~(i)--(iii), the restriction also leaves impact and persistence unchanged.
+\begin{enumerate}
+  \item[(i)] \emph{Before.} Without a pilot ($N_1 = 0$), deciding whether the restriction meets a ceiling is subject to the lower bound of Theorem~\ref{n:separation}(iii), with $N_0$ tap records in place of $N$ and another constant $c$ (pairs of Proposition~\ref{n:target}(ii)--(iii)).
+  \item[(ii)] \emph{The effect.} The taps before the restriction minus the taps during the pilot are the moments of $M_R$. The restriction's budget effect $\kappa \int (1 - r)^{-1}\, dM_R$ is therefore estimated to accuracy $\epsilon$ with probability at least $1 - \beta$ from $N_0 = N_1 = O(\sigma^2 \kappa^2 \epsilon^{-2} \log(1/\epsilon) \log(1/\beta))$ records, or from one passive record in each regime of length $O(\epsilon^{-2}\beta^{-1}\log^2(1/\epsilon))$ with probability $1 - 4\beta$, whatever the number of groups and their spacing.
+  \item[(iii)] \emph{Composition across the cut.} With $K_R$ halted and $K_{\bar R}$ retained groups ($K_R + K_{\bar R} = K$), recovering $M_{\bar R}$ from pilot data and $M_R$ from differences drops the exponent from $4K - 2$ to $\max\{4K_R - 2, 4K_{\bar R} - 2\}$ on compact classes (probabilities $1 - \beta$ for resets and $1 - 4\beta$ passively). With one group per side ($w \ge w_{\min} > 0$), the tap estimators $\hat w = \hat k_0$ and $\hat r = \hat k_1/\hat k_0$ achieve absolute accuracy $\epsilon$ in $O(\sigma^2\epsilon^{-2}w_{\min}^{-2})$ records, free of $\Delta\eta$.
+  \item[(iv)] \emph{In the dealer equilibrium.} Let impact and persistence be the equilibrium objects of Online Supplement Theorem~\ref{S-n:thm_inventory}, with principal roots $D$ before and $D'$ during a pilot long enough to reach the post-restriction equilibrium. The pilot record is a record of that equilibrium. Under the hypotheses of Online Supplement Theorem~\ref{S-n:eqcut}(iv) at both roots (effective budget at most $1 - \mathfrak{m}$, $D' \ge \max(D_{\min}, \bar r) + \mu$), it therefore estimates the post-restriction effective budget directly, by the sum of its autoregressive coefficients, at the rate of Theorem~\ref{n:passiveupper}(i), whatever the composition. Because halting a group also shifts the dealers' equilibrium damping root from $D$ to $D'$, it reweights how dealers price the remaining groups; consequently, writing $\Upsilon_D(r) = (D - \bar a)/(D - r)$ and letting $\tilde k_m := \int r^m \Upsilon_D(r)\,dM(r)$ and $\tilde k'_m := \int r^m \Upsilon_{D'}(r)\,dM_{\bar R}(r)$ denote the pre-pilot and pilot reduced-form effective kernels, the naive before-minus-after difference $\tilde k_m - \tilde k'_m$ is no longer the removed groups' kernel. Instead, for each fixed $m \ge 0$ the removed groups' effective moments are
+  \[
+    \int r^m \Upsilon_D\, dM_R = \tilde k_m - \frac{D - \bar a}{D' - \bar a}\Bigl\{\tilde k'_m + (D' - D) \sum_{n \ge 0} \frac{\tilde k'_{m+n}}{D^{n+1}}\Bigr\},
+  \]
+  with $D$ and $D'$ identified from each record's leading autoregressive coefficient (Online Supplement Theorem~\ref{S-n:eqcut}(iv)). The correction's weights grow like $D^{-n}$. Under the same hypotheses with both records of length at least $T$, the resulting rate is $(\log T)^{3/2}T^{-\gamma/2}$---matching Online Supplement Theorem~\ref{S-n:eqcut}(iv) up to a $(\log T)^{1/2}$ factor: slower than parametric, yet independent of memory spacing.
+\end{enumerate}
+\end{theorem}
+
+Pilots thus reverse the ex ante barrier post hoc whenever retained rules stay fixed (as in the SEC Tick Size and Reg~SHO pilots; Diether et al., 2009; Securities and Exchange Commission, 2015; simulation confirms flat pilot error, slope $0.02$, versus $-2.8$ for Prony). Online Supplement Section~\ref{S-sec:responses} (and Online Supplement Sections~\ref{S-app:relabel}, \ref{S-app:enforcement}, \ref{S-app:decisionfull}, \ref{S-app:instrumentmap}) further shows that strategic account routing erodes class tags unless owner-linked audits or fines cover routing gains (Online Supplement Proposition~\ref{S-n:relabelmain}), untagged groups fearing detection crowd toward neighbors and break fixed price tests (Online Supplement Theorem~\ref{S-n:crowding}), and uniform scaling is minimax without tags, while kinked instruments restore the $(\Delta\eta)^{-(4K-2)}$ barrier (Online Supplement Theorem~\ref{S-n:instruments}).
+
+\paragraph{The Bayes value of a verified report.} Online Supplement Proposition~\ref{S-n:fee} (Online Supplement Section~\ref{S-app:moved_fee}) applies Blackwell (1953) to the choice between a common throttle and a designated-class halt across two markets. Buying a verified class report alongside the public price record is worth the fall in Bayes risk $\mathcal R(\mathcal E_P) - \mathcal R(\mathcal E_P, \mathcal E_V) \in [0, \tfrac12\underline b]$, so no fee $\psi \ge \underline b/2$ is worth paying; replacing the prices by the report can lower value; buying after reading the prices is worth at least as much as committing in advance; and every record is worthless when one action dominates in both markets. Verified reports are complements to prices: in the calibration of Online Supplement Section~\ref{S-app:revisiondecision} (Tables~\ref{S-tab:fee}--\ref{S-tab:history}), prices alone leave risk near the no-record floor and the reports alone are worth zero, yet combining both records lowers expected loss net of the fee.
+
+Online Supplement Sections~\ref{S-app:relabel}--\ref{S-app:enforcement} further derive the audit-and-fine value ratio relative to truthful reporting (Online Supplement Proposition~\ref{S-prop:auditfine}) and the repeated-surveillance deterrence discount threshold (Online Supplement Propositions~\ref{S-prop:repeated}, \ref{S-prop:deterrence}) when labels can be manipulated. Across Sections~\ref{sec:model}--\ref{sec:supervision}, however, uniform cuts remain protected because desk weights stay fixed post-policy; Section~\ref{sec:adaptive_ai} removes that safeguard.
+
+\section{Parametric instances of the trilemma: adaptive learning, dormancy-proof fees, and a non-Gaussian benchmark}\label{sec:adaptive_ai}
+
+We now activate Regime~B of~\eqref{eq:canonical} (Online Supplement Tables~\ref{S-tab:regimes}, \ref{S-tab:notation}, and~\ref{S-tab:adapt_isolation}): $\alpha_{\mathrm{lr}} > 0$, persistent news ($\rho_F \in (0,1)$), public return-EMA feedback ($s_{t-1} = \Delta p_{t-1}$), gradual news absorption (required for ignition by Online Supplement Proposition~\ref{S-prop:cara_return_ema}(iii)), and strictly causal next-period flow P\&L.
+
+\subsection{Adaptive learning and the dealer liquidity fold}\label{sec:adapt_summary}
+
+Online Supplement Section~\ref{S-sec:adapt_setup} sets out the strictly causal adaptive dynamics, with an exact Schur stability region (Online Supplement Lemma~\ref{S-lem:adapt_schur}) and an exact zero-feedback ignition threshold under which random-walk fundamentals never ignite momentum learning (Online Supplement Lemma~\ref{S-lem:adapt_ign}). With forward-looking competitive CARA dealers, noisy news filtering alone never ignites momentum learning, dealer under-reaction yields an exact ignition threshold, and the desk's profitability ratio has a universal negative limit at the Schur boundary, so a single-horizon CARA market can collapse only at the dealer liquidity fold, never through reflexive escape (Online Supplement Theorem~\ref{S-thm:cara_underreact}).
+
+\subsection{Smooth-tax reversal across observationally identical twins}\label{sec:unified_summary}
+
+Online Supplement Section~\ref{S-sec:unified_lqg_cara} nests both regimes in one news-only Kalman CARA equilibrium with VaR-constrained dealers and slow-timescale learning (Kalman pricing, the VaR fold, and an endogenous VaR multiplier: Online Supplement Propositions~\ref{S-thm:lqg_kalman}, \ref{S-thm:lqg_var_fold}, and~\ref{S-prop:endog_kkt_var}). Along the calm branch, dealer impact, conditional variance, and the feedback multiplier rise with aggregate feedback; under positive ignition, tightening a VaR shadow price brings the averaged dynamics into a neighborhood of the liquidity fold in finite time; and a uniform smooth quadratic tax that stabilizes a market $\mathcal P_A$ can wake dormant slow desks in a twin $\mathcal P_B$ with the same pre-tax price law, which then reaches the fold neighborhood or settles at higher impact and variance (Online Supplement Theorem~\ref{S-thm:unified_coevolution}). In the calibration of that section, a tax $\tau_{\mathrm{tx}}=1.50$ cuts $\Var(\Delta p_t)$ by $38.09\%$ in $\mathcal P_A$ yet raises it by $11.34\%$ to $13.14\%$ in $\mathcal P_B$. This is the parametric counterpart of the smooth-fee impossibility (Theorem~\ref{thm:mf_smooth_imposs}). Section~\ref{sec:optimal_mechanism} uses that section's notation: a fast class $k=1$ and a dormant slow-horizon class $k=2$ with aggregate weights $W_k$, signals $\tilde{y}_{k,t} = r_k \tilde{y}_{k,t-1} + \Delta p_{t-1}$ with standard deviation $\sigma_{y_k}$, covariance $C_k := \Cov(\tilde{y}_{k,t},\Delta p_{t+1})$ and ratio $R_k := C_k/\sigma_{y_k}^2$, Stieltjes sum $S_1 := \sum_k W_k/(1-r_k)$, liquidity-fold margin $\Lambda_{\mathrm{ret}}(S_1)$ (Online Supplement Proposition~\ref{S-prop:cara_return_ema}(ii)) with fold ceiling $S_{1,\mathrm{fold}}$, a calm-branch equilibrium $(W_1^*,0)$, and $W_{1,\mathrm{tax}}^{*,A}$ the fast-desk weight after the tax in $\mathcal P_A$; the calibration has $(r_1,r_2)=(0,0.80)$ and $W_1^*=2.209$.
+
+\subsection{Dormancy-proof Elastic-Net (\texorpdfstring{$L_1+L_2$}{L1+L2}) fees, pseudonymized audits, and supervisory trade-offs}\label{sec:optimal_mechanism}
+
+\noindent Desks below take signed positions on their signals; a signed exposure on $y$ is equivalent to two nonnegative-exposure sleeves on $+y$ and $-y$ in the convention of Section~\ref{sec:mf_paradigm}, so thresholds in $|C_2|$ are Theorem~\ref{thm:mf_clarke_char} applied to both. We now specialize the model-free Clarke-subdifferential, netting, and trilemma theorems of Section~\ref{sec:mf_paradigm} (Theorems~\ref{thm:mf_smooth_imposs}--\ref{thm:mf_trilemma}) into the co-evolving CARA equilibrium of Online Supplement Theorem~\ref{S-thm:unified_coevolution}, obtaining closed-form Elastic-Net ($L_1+L_2$) deadband thresholds (connecting to Constantinides, 1986; Davis and Norman, 1990), cross-venue migration bounds, Gaussian multi-strategy netting formulas, and an explicit social-welfare triple point.
+
+\begin{theorem}[Dormancy-proof Elastic-Net ($L_1+L_2$) sufficient threshold]\label{thm:opt_huber_fee}
+Consider the $K=2$ co-evolving CARA--adaptive economy of Online Supplement Theorem~\ref{S-thm:unified_coevolution} starting at $(W_1^*, 0)$ on the calm branch ($S_{1,0} = W_1^*/(1-r_1) < S_{1,\mathrm{fold}}$).
+\begin{enumerate}
+  \item[(i)] \emph{CARA specialization of smooth-fee vulnerability (Theorem~\ref{thm:mf_smooth_imposs}).} For any smooth $C^2$ fee $\tau \in C^2(\R)$ with vanishing marginal cost at zero ($\tau'(0)=0$) and polynomial derivative growth ($|\tau'(u)| \le C(1+|u|^p)$ for some $p \ge 1$), $\partial_{w_2}\E[\pi_2]|_{w_2=0} = C_2$ identically; hence if $\tau$ shifts the fast-desk steady state to $W_{1,\mathrm{tax}}^{*,A}$ with $R_2(W_{1,\mathrm{tax}}^{*,A},0)>0$, dormant slow desks retain a strictly positive entry gradient at $w_2 = 0$ and awaken.
+  \item[(ii)] \emph{Sufficient Elastic-Net ($L_1+L_2$) deadband threshold.} Under the Elastic-Net ($L_1+L_2$) fee $\tau(u) = \tau_{\mathrm{lin}}|u| + \tfrac{1}{2}\tau_{\mathrm{quad}} u^2$ ($\tau_{\mathrm{lin}} > 0$, $\tau_{\mathrm{quad}} \ge 0$), setting
+  \begin{equation}\label{eq:opt_kink_thresh}
+    \tau_{\mathrm{lin}} > \underline{\tau}_{\mathrm{lin}}^* := \sup_{W_1 \in [0, W_1^*]} \frac{|C_2(W_1,0)|}{\E[|\tilde{y}_{2,t}|]} = \sqrt{\frac{\pi}{2}}\,\sup_{W_1 \in [0, W_1^*]} \sigma_{y_2}|R_2(W_1,0)|
+  \end{equation}
+  locks all standalone dormant slow-horizon desks strictly inside the $L_1$ no-trade deadband ($W_{2,s} \equiv 0$ in the projected mean-field differential inclusion and static best-response equilibrium, with at most $O(\alpha_{\mathrm{lr}})$ discrete stochastic excursions unless soft-thresholded), keeps $[0, W_1^*]$ positively invariant for $W_{1,s}$ under positive ignition ($R_1(0,0) \ge 0$), and preserves $\Lambda_{\mathrm{ret}}(S_{1,s}) \ge \Lambda_{\mathrm{ret}}(S_{1,0}) > 0$ (\emph{Proof:} Online Supplement Section~\ref{S-app:main_proofs}).
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Numerical illustration.} In Online Supplement Section~\ref{S-sec:unified_lqg_cara}'s calibration ($\tau_{\mathrm{quad}}=1.50$), the global threshold is $\underline{\tau}_{\mathrm{lin}}^* = 0.2451$ (Figure~\ref{fig:opt_mechanism_main}, Panel~A; local post-tax threshold $0.2264$): setting $\tau_{\mathrm{lin}}=0.2573$ eliminates the $+13.14\%$ reversal, keeps $W_{2,\mathrm{end}}=0$, cuts $\Var(\Delta p_t)$ by $-48.95\%$, and lifts $\Lambda_{\mathrm{ret}}$ $7.69\times$ while contracting $W_1: 2.209 \to 0.278$ (taking $|C_2|$ in~\eqref{eq:opt_kink_thresh} guards against both momentum and contrarian entry).
+
+\begin{proposition}[Falsification-proof audit, pseudonymized kernel sufficiency, and supervisory trade-off]\label{thm:opt_audit_trilemma}
+Let account relabeling across classes yield routing gain $g_{\mathrm{route}} > 0$ at upfront falsification cost $c_R \ge 0$, audited with probability $p_{\mathrm{aud}} \in [0,1]$ under feasible fine $\bar{f} \ge g_{\mathrm{route}} - c_R$ ($\bar{f} > 0$, ensuring $p_{\mathrm{aud}}^* \le 1$).
+\begin{enumerate}
+  \item[(i)] \emph{Audit deterrence and pseudonymized sufficiency.} Truthful reporting weakly dominates relabeling whenever
+  \begin{equation}\label{eq:opt_audit_ic}
+    g_{\mathrm{route}} - c_R - p_{\mathrm{aud}} \bar{f} \le 0 \quad\Longleftrightarrow\quad p_{\mathrm{aud}} \ge p_{\mathrm{aud}}^*(c_R,\bar{f}) := \max\!\left\{0,\,\frac{g_{\mathrm{route}} - c_R}{\bar{f}}\right\}
+  \end{equation}
+  (if $c_R$ is instead an audit-contingent compliance penalty incurred only upon detection, $p_{\mathrm{aud}}^* = g_{\mathrm{route}}/(\bar{f} + c_R)$). Moreover, when accounts within each verified strategy class $G_g$ share a common memory rate $r_g$, pseudonymized class-aggregated sufficient statistics preserve the exact merged feedback kernel $k_m = \sum_g (\sum_{i\in G_g} w_i) r_g^m$, achieving the identical spacing-free identification rate as full beneficial-owner disclosure without revealing natural-person identities.
+  \item[(ii)] \emph{CARA fold-safety instantiation of the Certification Trilemma (Theorem~\ref{thm:mf_trilemma}).} Suppose the target fold-safety floor is non-trivial relative to the pre-tax calm-branch equilibrium ($\delta > \Lambda_{\mathrm{ret}}(S_{1,0}) > 0$). Within the single-venue, price-only smooth-fee class ($\tau'(0)=0$, $p_{\mathrm{aud}}=0$), no static schedule simultaneously achieves zero flow distortion, zero audit burden, and global dormancy-proof fold safety ($\Lambda_{\mathrm{ret}}(S_{1,s}) \ge \delta$) across all observationally equivalent dormant-desk populations (\emph{Proof:} Online Supplement Section~\ref{S-app:moved_main_proofs}).
+\end{enumerate}
+\end{proposition}
+
+\begin{remark}[Minimax $r_2$-robustness, order-splitting invariance, and deployment boundaries]\label{rem:huber_limits}
+Theorem~\ref{thm:opt_huber_fee} and Proposition~\ref{thm:opt_audit_trilemma} establish sufficiency within the single-venue Elastic-Net ($L_1+L_2$) and randomized-audit class rather than global welfare optimality across all mechanisms, and three quantitative boundaries govern practical calibration (Figure~\ref{fig:opt_mechanism_main}, Panel~B; Online Supplement Table~\ref{S-tab:minimax_r2}). First, because $\underline{\tau}_{\mathrm{lin}}^*(r_2) = \sqrt{\pi/2}\sup_{W_1}|C_2(W_1,0)|/\sigma_{y_2}$ places $\sigma_{y_2} \propto (1-r_2)^{-1/2}$ in the denominator while $|C_2|$ grows more slowly in $r_2$, the required kink threshold decreases monotonically in $r_2$ (from $0.3157$ at $r_2=0.50$ to $0.2451$ at $r_2=0.80$ and $0.1380$ at $r_2=0.95$); guarding minimax-robustly against \emph{any} unobserved dormant horizon $r_2 \in [0.50,0.95]$ therefore attains its worst case at $r_2=0.50$ ($\underline{\tau}_{\mathrm{lin}}^{\mathrm{rob}} = 0.3157$), amplifying fast-desk contraction ($-63.5\%$ at $r_2=0.95$, $-82.1\%$ at $r_2=0.80$, and $-97.8\%$ at $r_2=0.50$). Second, splitting an order into $N$ same-sign child orders attenuates $\tau_{\mathrm{quad}}u^2$ as $1/N$ yet leaves $\sum_{j=1}^N \tau_{\mathrm{lin}}|u_j| = \tau_{\mathrm{lin}}|u|$ identically invariant (machine-checked in the accompanying Lean~4 formalization); at $\tau_{\mathrm{lin}}=0.3220$, $W_2 \equiv 0$ stays locked across $N \in [1,50]$ and $r_2 \in [0.50,0.95]$ ($\Var(\Delta p_t)$ $-50.9\%$ to $-51.3\%$, $\Lambda_{\mathrm{ret}}$ $8.46\times$--$8.61\times$). Third, this minimax calibration is a single-venue \emph{cost-of-ignorance benchmark} rather than a deployable exchange fee: extending $r_2$ down to $0.30$ shuts down $W_1$ ($-100\%$), dealers are assumed exempt from $\tau(u)$, and live deployment faces cross-venue migration, multi-strategy netting around $u_0 \neq 0$, welfare-weighting trade-offs (formalized in Propositions~\ref{prop:cross_venue_migration}--\ref{prop:internal_netting} below, Online Supplement Proposition~\ref{S-prop:welfare_frontier}, and Online Supplement Section~\ref{S-app:minimax_r2}), and statutory fee/penalty limits. Fourth, to translate these dimensionless thresholds into live market magnitudes, anchoring unit fundamental volatility $\sigma_F = 1$ to a large-cap equity/ETF benchmark of $\sigma_F^{\mathrm{real}} = 15\text{ bps}$ per 15-minute intraday bar (or $100\text{ bps}$ daily) maps the benchmark linear kink $\underline{\tau}_{\mathrm{lin}}^* = 0.2451$ to $\approx 3.7\text{ bps}$ per dollar traded at the intraday bar scale (or $24.5\text{ bps}$ daily). Because an always-on fee of that size severely contracts normal-times fast-desk volume ($-63.5\%$ to $-97.8\%$), operational deployment naturally favors a \emph{state-contingent (stress-triggered) sleeve-ID deadband}: setting $\tau_{\mathrm{lin}} = 0$ in calm regimes and activating $\tau_{\mathrm{lin}} > \underline{\tau}_{\mathrm{lin}}^*$ on gross sleeve flows only when public ETF--NAV basis stress or dealer funding/VaR fold indicators breach a pre-announced threshold.
+\end{remark}
+
+\begin{proposition}[Cross-venue fragmentation threshold and coordinated fee floor]\label{prop:cross_venue_migration}
+Augment the Elastic-Net setting of Theorem~\ref{thm:opt_huber_fee} with an unregulated shadow Venue~B imposing per-unit migration cost $c_{\mathrm{mig}} > 0$ and optional coordinated linear fee $\tau_{\mathrm{lin},B} \ge 0$, coupled to Venue~A price discovery through correlation parameter $\gamma \in (0,1]$. Each desk $k \in \{1,2\}$ chooses split weights $(w_{k,A}, w_{k,B}) \in \R^2$ under variance-consistent quadratic friction $\frac{c_k}{2}[(w_{k,A} + \gamma w_{k,B})^2 + (1-\gamma^2)w_{k,B}^2]\sigma_{y_k}^2$, yielding consolidated weights $W_k^{\mathrm{eff}} := W_{k,A} + \gamma W_{k,B}$ and $S_1^{\mathrm{eff}} := \sum_{k=1}^2 W_k^{\mathrm{eff}}/(1-r_k)$.
+\begin{enumerate}
+  \item[(i)] \emph{Effective deadband and unilateral survival.} Let $\mu_2 := \E[|\tilde{y}_{2,t}|] = \sqrt{2/\pi}\,\sigma_{y_2}$. Dormant slow desks remain locked at $(w_{2,A}, w_{2,B}) = (0,0)$ whenever
+  \begin{equation}\label{eq:cross_venue_deadband}
+    \tau_{\mathrm{lin}}^{\mathrm{eff}} := \min\!\left\{\tau_{\mathrm{lin}},\,\frac{c_{\mathrm{mig}} + \tau_{\mathrm{lin},B}}{\gamma}\right\} \ge \frac{|C_2(W_1^{\mathrm{eff}}, 0)|}{\mu_2}.
+  \end{equation}
+  In particular, under a unilateral Venue~A fee ($\tau_{\mathrm{lin},B} = 0$) and nonnegative fast-desk ignition ($R_1(0,0) \ge 0$), global dormancy ($W_{2,A} \equiv W_{2,B} \equiv 0$) and positive invariance of $[0, W_1^*]$ for $W_1^{\mathrm{eff}}$ hold whenever $\tau_{\mathrm{lin}} > \underline{\tau}_{\mathrm{lin}}^*$ and $c_{\mathrm{mig}} > \gamma\underline{\tau}_{\mathrm{lin}}^*$.
+  \item[(ii)] \emph{Unilateral migration breach and leakage closed form.} If $c_{\mathrm{mig}} < \gamma |C_2(W_1^{\mathrm{eff}}, 0)|/\mu_2$, no unilateral Venue~A schedule $(\tau_{\mathrm{lin}}, \tau_{\mathrm{quad}})$ prevents slow-desk entry on Venue~B: with Venue~A blocked ($w_{2,A}=0$, e.g.\ under any $\tau_{\mathrm{lin}} \ge |C_2|/\mu_2$; providing a strict lower bound otherwise), the optimal Venue~B weight, expected profit, and effective feedback leakage satisfy
+  \begin{equation}\label{eq:cross_venue_leak}
+    \begin{aligned}
+      w_{2,B}^* &= \operatorname{sgn}(C_2)\frac{\gamma|C_2| - c_{\mathrm{mig}}\mu_2}{c_2\sigma_{y_2}^2}, \qquad
+      \E[\pi_2(0, w_{2,B}^*)] = \frac{(\gamma|C_2| - c_{\mathrm{mig}}\mu_2)^2}{2 c_2\sigma_{y_2}^2} > 0, \\
+      \Delta S_{1,2}^{\mathrm{leak}} &= \frac{\gamma J_2}{(1-r_2)c_2\sigma_{y_2}^2}(\gamma|C_2| - c_{\mathrm{mig}}\mu_2)_+ > 0.
+    \end{aligned}
+  \end{equation}
+  \item[(iii)] \emph{Coordinated fee floor.} Imposing a coordinated Venue~B linear floor $\tau_{\mathrm{lin},B} > (\gamma\underline{\tau}_{\mathrm{lin}}^* - c_{\mathrm{mig}})_+$ restores~\eqref{eq:cross_venue_deadband} and locks global dormancy identically.
+\end{enumerate}
+\end{proposition}
+\noindent\emph{Proof.} See Online Supplement Section~\ref{S-app:moved_main_proofs} (and Online Supplement Section~\ref{S-app:inline_proofs}). At the Section~\ref{sec:optimal_mechanism} benchmark $\underline{\tau}_{\mathrm{lin}}^* = 0.2451$, dormancy survives at $(\gamma, c_{\mathrm{mig}}) = (0.80, 0.22 > 0.1961)$, breaches unilaterally at $(\gamma, c_{\mathrm{mig}}) = (0.50, 0.05 < 0.12255)$, and is restored by $\tau_{\mathrm{lin},B} = 0.08 > 0.07255$.
+
+\begin{proposition}[Closed-form Gaussian netting specialization of Theorem~\ref{thm:mf_netting_atom}]\label{prop:internal_netting}
+Specializing Theorem~\ref{thm:mf_netting_atom}(ii) ($p_{\mathrm{atom}} = 0$) inside the Elastic-Net ($L_1+L_2$) setting of Theorem~\ref{thm:opt_huber_fee}, suppose a multi-strategy desk runs an active baseline strategy generating zero-mean Gaussian flow $u_{0,t} \sim \mathcal{N}(0, \sigma_0^2)$ with $\sigma_0 > 0$, jointly Gaussian with the dormant slow-horizon signal $\tilde{y}_{2,t} \sim \mathcal{N}(0, \sigma_{y_2}^2)$ ($\sigma_{y_2} > 0$) with correlation $\rho_{02} := \operatorname{Corr}(u_{0,t}, \tilde{y}_{2,t}) \in (-1,1)$. The desk nets its slow-horizon sleeve flow $u_{2,t} = w_2\tilde{y}_{2,t}$ internally into $u_t = u_{0,t} + w_2\tilde{y}_{2,t}$ before paying the net-flow Elastic-Net fee $\tau_{\mathrm{net}}(u) = \tau_{\mathrm{lin}}|u| + \tfrac{1}{2}\tau_{\mathrm{quad}}u^2$ ($\tau_{\mathrm{lin}} > 0$, $\tau_{\mathrm{quad}} \ge 0$), while incurring sleeve-specific quadratic trading friction $\tfrac{c_2}{2}w_2^2\sigma_{y_2}^2$ ($c_2 > 0$). Let $\mu_0 := \sqrt{2/\pi}\,\sigma_0$ and $\mu_2 := \sqrt{2/\pi}\,\sigma_{y_2}$.
+\begin{enumerate}
+  \item[(i)] \emph{Smoothness of net-flow $L_1$ fee and kink annihilation.} Because $u_{0,t} + w_2\tilde{y}_{2,t} \sim \mathcal{N}(0, V_u(w_2))$ with $V_u(w_2) := \sigma_0^2 + 2\rho_{02}\sigma_0\sigma_{y_2}w_2 + \sigma_{y_2}^2 w_2^2 \ge (1-\rho_{02}^2)\sigma_0^2 > 0$, the expected linear fee satisfies the exact closed-form identity
+  \begin{equation}\label{eq:netting_folded_norm}
+    f(w_2) := \E\!\left[|u_{0,t} + w_2\tilde{y}_{2,t}|\right] = \sqrt{\frac{2}{\pi}}\sqrt{\sigma_0^2 + 2\rho_{02}\sigma_0\sigma_{y_2}w_2 + \sigma_{y_2}^2 w_2^2},
+  \end{equation}
+  which is strictly convex and $C^\infty(\R)$ for every $\sigma_0 > 0$ (annihilating the sharp kink $\mu_2|w_2|$ present only at $\sigma_0 = 0$), with exact derivatives at $w_2 = 0$:
+  \begin{equation}\label{eq:netting_derivs}
+    f'(0) = \rho_{02}\mu_2, \qquad
+    f''(0) = \frac{(1-\rho_{02}^2)\mu_2\sigma_{y_2}}{\sigma_0} > 0.
+  \end{equation}
+  \item[(ii)] \emph{Net-flow dormancy impossibility and netting-subsidy reversal.} Letting $\E[\pi_2^{\mathrm{net}}(w_2)] := w_2 C_2(W_1,0) - \tfrac{c_2}{2}w_2^2\sigma_{y_2}^2 - \E[\tau_{\mathrm{net}}(u_{0,t} + w_2\tilde{y}_{2,t}) - \tau_{\mathrm{net}}(u_{0,t})]$ denote incremental slow-sleeve expected profit, the first-order derivative at $w_2 = 0$ is
+  \begin{equation}\label{eq:netting_foc0}
+    \left.\frac{\partial \E[\pi_2^{\mathrm{net}}]}{\partial w_2}\right|_{w_2=0} = C_2(W_1, 0) - \tau_{\mathrm{lin}}\rho_{02}\mu_2 - \tau_{\mathrm{quad}}\rho_{02}\sigma_0\sigma_{y_2}
+  \end{equation}
+  (if quadratic trading friction $c_2$ is instead assessed on net flow $\tfrac{c_2}{2}\E[(u_{0,t}+w_2\tilde{y}_{2,t})^2]$, the cost derivative shifts by $+c_2\rho_{02}\sigma_0\sigma_{y_2}$, replacing $\tau_{\mathrm{quad}}$ with $\tau_{\mathrm{quad}} + c_2$ in~\eqref{eq:netting_foc0}). Consequently:
+  \begin{enumerate}
+    \item[(a)] \emph{Orthogonal impossibility ($\rho_{02} = 0$).} $\partial_{w_2}\E[\pi_2^{\mathrm{net}}]|_{w_2=0} = C_2(W_1, 0)$ is identically independent of $(\tau_{\mathrm{lin}}, \tau_{\mathrm{quad}})$, so no finite net-flow Elastic-Net fee can lock dormant slow desks at $w_2 = 0$ whenever $C_2(W_1, 0) \neq 0$.
+    \item[(b)] \emph{Zero deadband and netting-subsidy reversal ($\rho_{02} \neq 0$).} Because $\E[\pi_2^{\mathrm{net}}]$ is $C^1$ at $w_2 = 0$, the no-trade deadband collapses to a measure-zero hyperplane; whenever $\rho_{02} C_2(W_1, 0) < 0$, raising $\tau_{\mathrm{lin}} > 0$ strictly \emph{increases} the awakening gradient in the profitable direction, acting as a net-flow fee subsidy.
+    \item[(c)] \emph{Awakening weight and exact profit lower bound ($\rho_{02} = 0$, $C_2 \neq 0$).} Writing $K_{\mathrm{net}} := \tau_{\mathrm{lin}}\mu_2\sigma_{y_2}/\sigma_0 + (c_2 + \tau_{\mathrm{quad}})\sigma_{y_2}^2 > 0$ and $\tilde{w}_2 := C_2 / K_{\mathrm{net}}$, the unique maximizer $w_2^*$ satisfies $|w_2^*| > |\tilde{w}_2|$ (with $w_2^* = \tilde{w}_2 + O(C_2^3)$ as $C_2 \to 0$) and the exact global strictly positive profit lower bound
+    \begin{equation}\label{eq:netting_profit_lb}
+      \E[\pi_2^{\mathrm{net}}(w_2^*)] \ge \E[\pi_2^{\mathrm{net}}(\tilde{w}_2)] \ge \frac{C_2^2}{2 K_{\mathrm{net}}} = \frac{C_2^2}{2\bigl(\tau_{\mathrm{lin}}\mu_2\sigma_{y_2}/\sigma_0 + (c_2 + \tau_{\mathrm{quad}})\sigma_{y_2}^2\bigr)} > 0.
+    \end{equation}
+  \end{enumerate}
+  \item[(iii)] \emph{Gross-flow sleeve restoration and audit IC.} Assessing the Elastic-Net fee on un-netted strategy-sleeve gross flows, $\tau_{\mathrm{gross}}(u_0, u_2) := \tau_{\mathrm{lin}}(|u_0| + |u_2|) + \tfrac{1}{2}\tau_{\mathrm{quad}}(u_0^2 + u_2^2)$, eliminates all dependence on $(\sigma_0, \rho_{02})$, restores the sharp subdifferential kink $[-\tau_{\mathrm{lin}}\mu_2, +\tau_{\mathrm{lin}}\mu_2]$ at $w_2 = 0$, and locks global dormancy ($w_2 \equiv 0$) whenever $\tau_{\mathrm{lin}} > \underline{\tau}_{\mathrm{lin}}^*$. Under pseudonymized strategy-sleeve reporting with concealment cost $c_R \ge 0$ and feasible fine $\bar{f} \ge g_{\mathrm{net}} - c_R$ ($\bar{f} > 0$), truthful gross-flow separation weakly dominates hidden internal netting whenever
+  \begin{equation}\label{eq:netting_audit_ic}
+    p_{\mathrm{aud}} \ge p_{\mathrm{aud}}^{\mathrm{net}} := \max\!\left\{0,\,\frac{g_{\mathrm{net}} - c_R}{\bar{f}}\right\},
+  \end{equation}
+  where the expected netting fee-saving gain $g_{\mathrm{net}} := \E[\tau_{\mathrm{gross}}(u_0, u_2) - \tau_{\mathrm{net}}(u_0 + u_2)] = \tau_{\mathrm{lin}}(\mu_0 + \mu_2|w_2| - f(w_2)) - \tau_{\mathrm{quad}}\rho_{02}\sigma_0\sigma_{y_2}w_2$ is strictly positive whenever $w_2 \neq 0$ and $\rho_{02}w_2 \le 0$ (and bounded above by $\tau_{\mathrm{lin}}(\mu_0 + \mu_2|w_2| - f(w_2)) + \tau_{\mathrm{quad}}(-\rho_{02}\sigma_0\sigma_{y_2}w_2)_+$).
+\end{enumerate}
+\end{proposition}
+\noindent\emph{Proof.} See Online Supplement Section~\ref{S-app:moved_main_proofs}. At the Section~\ref{sec:optimal_mechanism} benchmark ($\underline{\tau}_{\mathrm{lin}}^* = 0.2451$, $\tau_{\mathrm{lin}} = 0.2573$, $\tau_{\mathrm{quad}} = 1.50$, $c_2 = 0.05$, $\sigma_0 = \sigma_{y_2} = 1$, $C_2 = \underline{\tau}_{\mathrm{lin}}^*\mu_2 = 0.1956$), gross-flow assessment locks $w_2 = 0$, whereas net-flow assessment awakens $w_2^* = 0.1115$ ($\tilde{w}_2 = 0.1114$, $\E[\pi_2^{\mathrm{net}}] = 0.01090 > 0.01089$) at $\rho_{02}=0$ and jumps to $w_2^* = 0.5955$ ($\partial_{w_2}\E[\pi_2^{\mathrm{net}}]|_0 = 1.0482$, a $+0.8526$ subsidy; $\E[\pi_2^{\mathrm{net}}] = 0.3147$) at $\rho_{02}=-0.50$; audit deterrence requires $p_{\mathrm{aud}} \ge 0.0665$ at $(c_R, \bar{f}) = (0.005, 0.25)$ for $\rho_{02}=0$ ($g_{\mathrm{net}} = 0.0216$) and $p_{\mathrm{aud}} \ge 0.5853$ at $(c_R, \bar{f}) = (0.01, 1.0)$ for $\rho_{02}=-0.50$ ($g_{\mathrm{net}} = 0.5953$).
+
+\paragraph{Welfare frontier.} Online Supplement Proposition~\ref{S-prop:welfare_frontier} (Online Supplement Section~\ref{S-app:moved_welfare}) attaches supervisory weights to return variance, flow distortion, displacement, and audit cost. It endogenizes the uniform-cut ceiling $\bar{s}^* = 1 - (2\omega_v\sigma_\varepsilon^2/c_d)^{1/3}$ with an exact excess-loss identity, and shows that under interiority conditions the smooth tax, the Elastic-Net fee, and pseudonymized auditing partition the space of dormant-population priors $q_B$ and audit costs $c_{\mathrm{aud}}$ into three convex regions meeting at a unique triple point; at the benchmark, the triple-point prior is $q_B^* = 3/199$, $3681/10348$, and $2389/2587$ for $\omega_d/\omega_v \in \{2, 5, 10\}$.
+
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.84\textwidth]{fig_frontier2_optimal_mechanism.pdf}
+\caption{Dormancy-proof Elastic-Net ($L_1+L_2$) fee mechanism in the co-evolving CARA--adaptive economy (Online Supplement Theorem~\ref{S-thm:unified_coevolution} and Theorem~\ref{thm:opt_huber_fee}; Remark~\ref{rem:huber_limits}). Panel~A compares return variance $\Var(\Delta p_t)$ and liquidity-fold margin $\Lambda_{\mathrm{ret}}$ across pre-tax, smooth $C^2$ tax ($\tau_{\mathrm{tx}}=1.50$), and the global supremum Elastic-Net threshold ($\tau_{\mathrm{lin}}=0.2573 > \underline{\tau}_{\mathrm{lin}}^*=0.2451$, $\tau_{\mathrm{quad}}=1.50$), showing elimination of the $\mathcal{P}_B$ reversal. Panel~B plots the exact minimax $r_2$-robustness liquidity-cost frontier ($\underline{\tau}_{\mathrm{lin}}^*(r_2)$ versus fast-desk contraction $-\Delta W_1$ across $r_2 \in [0.50, 0.98]$; Online Supplement Table~\ref{S-tab:minimax_r2}).}\label{fig:opt_mechanism_main}
+\end{figure}
+
+\subsection{Endogenous non-Gaussian square-root-impact benchmark and exchange protocol}\label{sec:mf_benchmark_protocol}
+
+Having derived closed-form parametric thresholds inside Sections~\ref{sec:model}--\ref{sec:optimal_mechanism}, we now stress-test the model-free laws of Section~\ref{sec:mf_paradigm} (Theorems~\ref{thm:mf_smooth_imposs}--\ref{thm:mf_trilemma}) outside the LQG--CARA domain via a reproducible multi-agent benchmark (\nolinkurl{scripts/run_frontier_benchmark.py}) with \emph{zero} ad hoc crowding penalties and exact next-period return P\&L:
+\begin{itemize}
+  \item \textbf{Heavy-tailed non-Gaussian shocks:} Fundamental innovations $\zeta_t$ and noise flow $\xi_t$ are drawn i.i.d.\ from Student-$t_4$ (infinite excess kurtosis, unit-variance scaled), and background desk flow $u_{0,t}$ is drawn from a zero-inflated Student-$t_5$ mixture with atom mass $p_{\mathrm{atom}} = \Prob(u_{0,t}=0) \in \{0, 0.25, 0.50, 0.75, 1.0\}$.
+  \item \textbf{Purely endogenous square-root impact and next-period P\&L:} Pricing errors evolve as $x_t = 0.25\, x_{t-1} + \kappa \sgn(Q_t)\sqrt{|Q_t|} - 0.65\,\Delta F_t$ ($\kappa = 0.85$, $\rho_F = 0.72$), where $Q_t = \xi_t + u_{0,t} + u_{1,t} + u_{2,t}$. Each sleeve $k \in \{1,2\}$ trades $u_{k,t} = w_k y_{k,t-1}$ and earns realized next-period profit $\pi_{k,t} = u_{k,t}\Delta p_{t+1} - \frac{c_k}{2}u_{k,t}^2 - \tau(\cdot)$ ($c_1 = 0.012, c_2 = 0.005$); pre-intervention, aggressive fast-sleeve impact ($w_1 \approx 2.71$) endogenously induces next-period mean reversion that keeps the slow sleeve ($r_2 = 0.85$) strictly unprofitable at $w_2 = 0$.
+  \item \textbf{Adaptive sleeves and symmetric firm-wide netting:} Fast ($r_1 = 0.15$) and dormant slow ($r_2 = 0.85$, initialized at $w_2 = 0$) sleeves update via Huber-clipped online projected gradient ascent over $T = 5{,}800$ periods ($T_{\mathrm{burn}} = 200$, $T_{\mathrm{pre}} = 1{,}450$; slow batch window $B = 250$) across $40$ paired seeds comparing $\mathcal{P}_A$ (no dormant sleeve) against $\mathcal{P}_B$. Under \emph{Netted $L_1$}, both sleeves net symmetrically against total firm flow $u_{\mathrm{net},t} = u_{0,t} + u_{1,t} + u_{2,t}$.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Endogenous Model-Free Certifiability Benchmark ($40$ Paired Seeds, Student-$t_4$ Shocks, $\sqrt{|Q|}$ Impact, Symmetric Netting).}\label{tab:mf_frontier_bench}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Regime ($t \ge 1450$) & Post $\Var(x_t)$ ($\mathcal{P}_A$) & Post $\Var(x_t)$ ($\mathcal{P}_B$) & Cert.\ Gap $|\Delta \Var|$ & Overshoot & Post $\bar{w}_2$ ($\mathcal{P}_B$) & Wake Rate \\
+\midrule
+No fee ($\tau \equiv 0$) & $2.9436$ & $2.9520$ & $0.00841$ & $+0.28\%$ & $0.0037$ & $0\%$ \\
+Smooth quad.\ ($\tau_{\mathrm{quad}} = 0.28$) & $0.6764$ & $0.9809$ & $0.30450$ & $+45.02\%$ & $0.8314$ & $100\%$ \\
+Netted $L_1$ ($\tau_{\mathrm{lin}} = 0.45, p_{\mathrm{atom}}=0$) & $0.6520$ & $0.6608$ & $0.01382$ & $+1.34\%$ & $0.3011$ & $100\%$ \\
+Gross sleeve $L_1$ ($\tau_{\mathrm{lin}} = 0.45$) & $0.7474$ & $0.7474$ & $0.00000$ & $0.00\%$ & $0.0000$ & $0\%$ \\
+\bottomrule
+\end{tabular}}
+\vspace{2pt}\footnotesize\textit{Note:} Pre-intervention ($200 \le t < 1450$), $\mathcal{P}_A$ and $\mathcal{P}_B$ exhibit mean $\Var(x_t) = 3.0663$ vs.\ $3.0671$ (mean pre-intervention $\bar{w}_2 = 0.0005$; on the worst seed the twin's pre-intervention weight reaches $0.068$ and the pre-period variance gap $0.020$, so public-price equivalence holds only approximately in simulation). Post-intervention metrics are evaluated on $t \in [3250, 5800]$; gross sleeve $L_1$ achieves an exact floating-point certifiability gap of $2.8\times 10^{-18}$ and $0\%$ awakening across all $40$ seeds.
+\end{table}
+
+Table~\ref{tab:mf_frontier_bench} and Online Supplement Figure~\ref{S-fig:mf_certifiability} confirm every model-free prediction purely endogenously. Under no fee, aggressive fast-sleeve trading keeps the slow sleeve dormant ($0\%$ awakening, $\bar{w}_2 = 0.0037$). Imposing a smooth quadratic fee ($\tau_{\mathrm{quad}} = 0.28$) cuts $\Var(x_t)$ in $\mathcal{P}_A$ from $2.9436$ to $0.6764$, yet relieving fast-sleeve overshoot flips slow-sleeve expected next-period profit strictly positive, awakening the dormant sleeve on $100\%$ of seeds ($\bar{w}_2 = 0.8314$) and opening a large certifiability gap of $0.30450$---a $+45.02\%$ variance overshoot relative to the regulator's $\mathcal{P}_A$ forecast. A firm-level netted $L_1$ fee ($\tau_{\mathrm{lin}} = 0.45, p_{\mathrm{atom}} = 0$) also loses its kink at zero and awakens the slow sleeve on $100\%$ of seeds ($\bar{w}_2 = 0.3011$, gap $0.01382$). Enforcing the identical $L_1$ rate on \emph{gross sleeve-level flow} locks dormancy on $100\%$ of seeds ($0\%$ wake rate, $\bar{w}_2 = 0.0000$) and eliminates the certifiability gap to $0.00000$ ($0.00\%$ overshoot).
+
+
+
+Online Supplement Section~\ref{S-app:moved_benchmark} shows the benchmark's variance gaps and awakening weights by regime (Online Supplement Figure~\ref{S-fig:mf_certifiability}) and a Monte Carlo check of Theorem~\ref{thm:mf_netting_atom}'s half-width formula, with a dynamic $p_{\mathrm{atom}}$ sweep (Online Supplement Figure~\ref{S-fig:mf_atom_kink}).
+
+\paragraph{Pseudonymized sleeve-ID gross-flow deadband protocol.}
+Under the conditions of Theorem~\ref{thm:mf_trilemma}, exchanges do \emph{not} need beneficial-owner identities, proprietary alpha signals, or inventory disclosures to achieve price-certifiable safety against dormant twins. They need only one minimal piece of metadata: a \emph{pseudonymized strategy-sleeve identifier} on each order message, aligned with European venue order-record Algo-IDs under MiFID~II RTS~24 (distinct from T+1 post-trade reporting under RTS~22 Field~59) and implemented in the United States via a proposed strategy-sleeve hash extension to existing account-level SEC CAT Firm Designated IDs (FDIDs), as summarized in Table~\ref{tab:mf_protocol}.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Exchange Implementation Protocol Mapped to Regulatory Infrastructure.}\label{tab:mf_protocol}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Protocol Component & Operational Rule & Regulatory Field Mapping \\
+\midrule
+1.\ Sleeve Tagging & Each algorithmic sleeve $k$ attaches an immutable, salted cryptographic hash $h(\text{firm}, \text{sleeve\_id})$ to every order/cancel message. & EU MiFID~II RTS~24 (Commission Delegated Reg.\ (EU) 2017/580, venue order-book Algo-ID; distinct from T+1 RTS~22 Field~59); U.S.\ proposed strategy-sleeve hash extension to account-level SEC CAT \emph{FDID}. \\
+2.\ Gross Assessment & The exchange assesses the $L_1$ deadband fee $\tau_{\mathrm{lin}} |u_{k,t}|$ (or its stress-triggered variant, Remark~\ref{rem:huber_limits}) per sleeve hash $h_k$ before firm-level clearing-house netting. & Venue matching-engine billing ledger (pre-clearing, per Algo-ID). \\
+3.\ Anti-Splitting Audit & Periodic randomized audits verify that distinct economic sleeves are not merged under a single hash (deterring artificial netting via $p_{\mathrm{atom}} \to 0$). & MiFID~II RTS~6 annual algo-governance self-assessment; SEC Rule~15c3-5 / CAT audit trail. \\
+4.\ Privacy Guarantee & Public tape remains anonymous; exchanges observe only hashed sleeve IDs, preserving proprietary alpha confidentiality. & Zero public disclosure of beneficial owner or cross-venue positions. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\section{Quantitative magnitudes and empirical evidence}\label{sec:magnitudes}
+
+\noindent Complementing the non-Gaussian benchmark of Section~\ref{sec:mf_benchmark_protocol}, adaptive-AI Lyapunov invariants, bounded-order amplification ($2.3\times$--$23.47\times$), and linear-FTT stabilization ($5.74 \to 2.44$) are documented in Online Supplement Section~\ref{S-app:reduced_form_adapt} (Online Supplement Table~\ref{S-tab:adapt_isolation}) and Tables~\ref{S-tab:adapt_mc}, \ref{S-tab:position_caps}, and~\ref{S-tab:linear_ftt}. Here we synthesize the static-regime stakes, finite-sample thresholding trade-offs, and public-data empirical bounds, with full tables and figures in Online Supplement Sections~\ref{S-app:nonoracle_deferral}, \ref{S-app:moved_floats}, and~\ref{S-app:crypto_causal}.
+
+\paragraph{Stakes and thresholding.} Two calibrated exercises, reported in full in Online Supplement Section~\ref{S-app:moved_magnitudes} (with Tables~\ref{S-tab:stakes}, \ref{S-tab:nonoracle_deferral}, \ref{S-tab:deferraldetail}--\ref{S-tab:simplerules}, and~\ref{S-tab:tests5_13}), connect the bounds to practice. Scaling the least-favorable pair of Figure~\ref{fig:intervention} across budgets $S \in [0.50, 0.99]$ puts feedback at $40\%$--$70\%$ of the budget; a price-chosen halt that misses the ceiling still removes $53\%$ of feedback, and the asymptotic separation scale $1/(2I_{\mathrm{KL}})$ of $3.2 \times 10^7$ to $7.2 \times 10^8$ observations lies beyond feasible daily samples. In finite samples the bottleneck shifts from group spacing to estimating baseline persistence $a$ (Online Supplement Section~\ref{S-app:primitives}): across $800$ archived records, estimating $a$ yields $299$ budget-estimate misses above $0.02$ where knowing $a$ yields none, and under out-of-sample persistence shifts the price-only \emph{Fitted $a$} rule ($0.41313$) beats \emph{Ceiling-only} ($0.46823$; Online Supplement Section~\ref{S-app:nonoracle_deferral}). Because daily public data cannot replace institutional records for these designs, the diagnostics, the transaction-tax diagnostic, and the Tick Size Pilot test below are read as feasibility and falsification evidence.
+
+\paragraph{Public-data diagnostics.} Online Supplement Section~\ref{S-sec:taiwan} reports public-data checks on U.S.\ equities and ETFs and archives the TWSE (2013--2016) and CFTC exercises as negative diagnostics. They show why daily public tapes cannot replace institutional records: upper-bound Whittle ratios of pricing-error to return information reach $2.08\times 10^6$ on 5-minute \texttt{SPY/ES=F} data (unadjusted for carry, dividend basis, and close-time asynchronicity), daily leveraged-ETF tracking returns are dominated by bid-ask and NAV bounce, and a funding-augmented fold proxy is dominated by $20$-day realized volatility on $10$ of $10$ ProShares ETFs.
+
+\subsection{Reduced-form diagnostic: intraday-exempt transaction taxes (Runs~1--3)}\label{sec:ftt_did}
+
+As a reduced-form, market-level diagnostic motivated by intraday-netting exemptions, we run difference-in-differences (DiD) specifications around two European transaction taxes that taxed end-of-day net acquisitions while exempting intraday round-trips: the French Financial Transaction Tax (effective August~1, 2012; 0.20\% on French-domiciled equities with market capitalization above EUR~1B on January~1, 2012) and the Italian Financial Transaction Tax (effective March~1, 2013; 0.12\% on regulated-market Italian equities, exempting issuers with average November~2012 capitalization below EUR~500M). The French reform also introduced a levy on high-frequency order cancellations on the same date. For firm $i$ on trading day $t$, we estimate
+\begin{equation}\label{eq:ftt_did}
+  Y_{i,t} = \alpha_i + \gamma_t + \beta\,(\mathrm{Treated}_i \times \mathrm{Post}_t) + \varepsilon_{i,t},
+\end{equation}
+with firm and trading-day fixed effects $(\alpha_i, \gamma_t)$ and Cameron--Gelbach--Miller two-way clustered standard errors at the firm and trading-day levels. Outcomes span five public microstructure series: log daily turnover ($\log(\mathrm{Volume}_{i,t}\cdot \mathrm{Close}_{i,t})$), open-to-close intraday volatility ($|\log(C_{i,t}/O_{i,t})|$ in bps), Garman--Klass range volatility (bps), the Corwin--Schultz high-low bid-ask spread estimator (bps), and the intraday-to-total return variance share. Theorem~\ref{thm:mf_netting_atom} concerns netting across sleeves inside one firm; it does not predict the level of daily turnover or volatility. Daily turnover also measures total volume, including the exempt intraday round-trips, so it cannot separate intraday from net-position trading, and any proportional tax would be expected to lower it. We therefore read these estimates as descriptive evidence on whether the taxes left visible footprints in public daily data, not as a test of the theorem.
+
+\ifempiricalready
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=0.80\linewidth]{figures/fig_ftt_event_study.pdf}
+  \caption{Run~3: pooled weekly event study (one two-way fixed-effects regression, weeks $-12$ to $+12$ around August~1, reference week $-1$, 95\% intervals) of treated French firms vs.\ DE/NL peers in 2012 (FTT) and in the same 2011 window (no tax). Placebos and baselines: Online Supplement Table~\ref{S-tab:run3_placebos} and Online Supplement Figure~\ref{S-fig:ftt_placebo_battery}.}
+  \label{fig:ftt_empirical_runs}
+\end{figure}
+
+\FloatBarrier
+\paragraph{Findings.} Measured from a February--July 2012 base, daily log turnover of French treated firms falls relative to German and Dutch peers by $-0.130$ (SE $0.046$, $p = 0.005$), and by $-0.113$ (SE $0.039$, $p = 0.004$) in the stacked FR+IT panel (Online Supplement Tables~\ref{S-tab:run1_french_ftt}--\ref{S-tab:run2_italian_ftt}), whose French cohort uses the same February--July 2012 base; we estimate no pre-announcement baseline for Italy, whose pre-period overlaps the autumn~2012 legislative passage of its tax. That base, however, starts after the January~29, 2012 announcement, when treated turnover had already risen. Against the pre-announcement base (August~2011--January~2012), a three-period model gives an announcement-period coefficient of $+0.121$ (SE $0.038$, $p = 0.002$) and an implementation-period coefficient of $-0.008$ (SE $0.055$, $p = 0.88$), and the clean-baseline estimate that drops February--July 2012 is $-0.007$ (SE $0.055$, $p = 0.90$; Online Supplement Table~\ref{S-tab:run3_placebos}). Relative to pre-announcement levels, the daily data therefore show no decline in treated turnover; the $-0.130$ estimate reflects the reversal of the announcement-period rise. The pooled weekly event study (Figure~\ref{fig:ftt_empirical_runs}) rejects parallel pre-trends jointly ($F = 1.96$, $p = 0.044$), and its drop in weeks $0$--$3$ ($-0.19$ to $-0.31$) coincides with a dip of similar size in the same calendar weeks of 2011, when no tax applied ($-0.22$ and $-0.23$ in weeks $2$--$3$); that 2011 window is itself unsettled (its own leads are jointly significant, $F = 7.21$, $p < 0.001$, and August~2011 saw a market sell-off), so it shows that comparable August dips occur rather than isolating a seasonal effect. A placebo dated November~1, 2011, before the announcement, is null ($-0.002$, SE $0.039$). Against domestic untreated firms the turnover estimates are imprecise and unstable across baselines ($-0.077$, SE $0.138$, from the February~2012 base; $+0.637$, SE $0.219$, against the pre-announcement base); only $7$ French domestic controls survive, and $8$ of the $31$ French and Italian domestic controls have a stale open (equal to the prior close) on more than $15\%$ of days, against a $4\%$ median for treated firms. No volatility, spread, or variance-share estimate is significant at the $5\%$ level in any specification (stacked panel: open-to-close $-2.87$~bps, SE $4.43$; Garman--Klass $-3.29$~bps, SE $4.14$; Corwin--Schultz $-0.10$~bps, SE $2.43$; intraday variance share $-0.008$, SE $0.011$); the intervals cannot rule out moderate declines, so these nulls are not evidence for the theorem. Coverage is partial: $54$ of the $109$ firms on the July~2012 French list are in our universe ($53$ with usable data), large delisted or merged constituents such as Peugeot, Lafarge, Technip, Essilor, EDF, Alcatel-Lucent, and Areva are not in our universe, and Yahoo has no data for Rallye; in Italy, $31$ taxed firms have usable data, with Banco Popolare represented by Banco BPM's continuation series, no Recordati data before late 2013, and Pirelli's 2013 listing unavailable (the official Italian list names exempt rather than taxed issuers, so no Italian coverage ratio is given). Daily public data thus show no French turnover contraction relative to pre-announcement levels, and they cannot test the sleeve-level mechanism of Theorem~\ref{thm:mf_netting_atom}, which requires venue order records such as MiFIR RTS~24 data or the U.S.\ Consolidated Audit Trail.
+\else
+\begin{table}[htbp]
+\centering
+\caption{Run~1 (pending local execution): French FTT (August~1, 2012; EUR~1B cutoff) difference-in-differences.}
+\label{tab:run1_french_ftt}
+\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Outcome variable & Treated FR vs.\ Domestic FR ($<$EUR~1B) & Treated FR vs.\ Foreign Peers (DE/NL) \\
+\midrule
+Log daily turnover & \emph{[Pending Run 1]} & \emph{[Pending Run 1]} \\
+Open-to-close vol (bps) & \emph{[Pending Run 1]} & \emph{[Pending Run 1]} \\
+Garman--Klass vol (bps) & \emph{[Pending Run 1]} & \emph{[Pending Run 1]} \\
+Corwin--Schultz spread (bps) & \emph{[Pending Run 1]} & \emph{[Pending Run 1]} \\
+Intraday variance share & \emph{[Pending Run 1]} & \emph{[Pending Run 1]} \\
+\midrule
+Firm \& trading-day FE & Yes & Yes \\
+Firm-days (firms) & -- & -- \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\noindent\parbox{\linewidth}{\scriptsize\emph{Notes:} Staging table populated automatically by \texttt{scripts/empirical\_ftt/run1\_french\_ftt\_did.py} and \texttt{inject\_empirical\_results.py} over February~1, 2012--January~31, 2013 with two-way clustered SEs.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Run~2 (pending local execution): Italian FTT (March~1, 2013; EUR~500M cutoff) and stacked FR+IT DiD.}
+\label{tab:run2_italian_ftt}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Outcome variable & IT vs.\ Domestic ($<$EUR~500M) & IT vs.\ Foreign (DE/NL) & Pooled FR+IT Stacked \\
+\midrule
+Log daily turnover & \emph{[Pending Run 2]} & \emph{[Pending Run 2]} & \emph{[Pending Run 2]} \\
+Open-to-close vol (bps) & \emph{[Pending Run 2]} & \emph{[Pending Run 2]} & \emph{[Pending Run 2]} \\
+Garman--Klass vol (bps) & \emph{[Pending Run 2]} & \emph{[Pending Run 2]} & \emph{[Pending Run 2]} \\
+Corwin--Schultz spread (bps) & \emph{[Pending Run 2]} & \emph{[Pending Run 2]} & \emph{[Pending Run 2]} \\
+Intraday variance share & \emph{[Pending Run 2]} & \emph{[Pending Run 2]} & \emph{[Pending Run 2]} \\
+\midrule
+Cohort-firm \& cohort-day FE & Yes & Yes & Yes \\
+Firm-days (cohort-firms) & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\noindent\parbox{\linewidth}{\scriptsize\emph{Notes:} Staging table populated automatically by \texttt{scripts/empirical\_ftt/run2\_italian\_ftt\_did.py} over September~1, 2012--August~31, 2013 and cohort-stacked FR+IT panels.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Run~3 (pending local execution): Event-study pre-trends, placebos, and survivorship coverage audit.}
+\label{tab:run3_placebos}
+\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Specification & Log daily turnover & Open-to-close vol (bps) \\
+\midrule
+Fake-date placebo (Feb~1, 2012; pre-FTT only) & \emph{[Pending Run 3]} & \emph{[Pending Run 3]} \\
+Announcement window (Jan~29, 2012) & \emph{[Pending Run 3]} & \emph{[Pending Run 3]} \\
+Fake-cutoff placebo (DE/NL control split) & \emph{[Pending Run 3]} & \emph{[Pending Run 3]} \\
+\midrule
+Universe coverage (loaded / requested) & \multicolumn{2}{c}{\emph{[Pending Run 3 audit]}} \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\noindent\parbox{\linewidth}{\scriptsize\emph{Notes:} Staging table populated automatically by \texttt{scripts/empirical\_ftt/run3\_placebos\_and\_event\_study.py}. Executing \texttt{inject\_empirical\_results.py} fills Online Supplement Tables~\ref{S-tab:run1_french_ftt}--\ref{S-tab:run2_italian_ftt} and Table~\ref{tab:run3_placebos} and Figure~\ref{fig:ftt_empirical_runs} with live outputs.}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \fbox{\parbox{0.92\linewidth}{\centering\vspace{1.2em}\textbf{Figure Placeholder (Pending Run~3 Local Execution)}\\[4pt]\footnotesize Weekly event-study leads/lags ($\tau \in [-12,+12]$ weeks around August~1, 2012) and placebo battery (\texttt{figures/fig\_ftt\_event\_study.pdf}, \texttt{figures/fig\_ftt\_placebo\_battery.pdf}) will be embedded here automatically when \texttt{scripts/empirical\_ftt/inject\_empirical\_results.py} runs.\vspace{1.2em}}}
+  \caption{Staging placeholder for Run~3 dynamic event-study and placebo diagnostics.}
+  \label{fig:ftt_empirical_runs}
+\end{figure}
+\fi
+
+\FloatBarrier
+\subsection{Randomized evidence: the SEC Tick Size Pilot}\label{sec:tsp}
+
+The SEC/FINRA Tick Size Pilot (October~2016--September~2018) randomized about $2{,}400$ small-capitalization stocks into a control group and three test groups: G1 quoted in \$0.05 increments, G2 also traded in \$0.05 increments, and G3 additionally subject to a trade-at rule that routes executions toward displayed liquidity. We use FINRA's public Appendix~B.I market-quality files, which report order-level aggregates for FINRA-reported venues and the Chicago Stock Exchange together with each stock's assigned group, and keep each of the $2{,}397$ assigned stocks until it stops trading (Online Supplement Section~\ref{S-app:tsp}). Two-way fixed-effects DiD estimates with CGM standard errors (Table~\ref{tab:tsp_main}, Panel~A) reproduce the pilot's design: at these venues, log quoted spreads rise by $0.20$--$0.22$ for all three groups at the October~2016 phase-in and fall by $0.15$--$0.21$ when the pilot ends; NBBO depth rises by $0.77$--$0.91$ log points and reverses; and only G3, the trade-at group, loses executions at these venues ($-0.38$ log points, reversed by $+0.39$). A pre-pilot placebo dated July~1, 2016, run for dollar spreads, depth, executed shares and orders, is null for every outcome and group (smallest $p = 0.19$), although a weekly event study in levels finds some significant pre-period weeks for G3 (Online Supplement Section~\ref{S-app:tsp}). The log specifications were added after the dollar-level results, which are dominated by wide-spread stocks where the tick does not bind (Online Supplement Table~\ref{S-tab:tsp_full}).
+
+\input{tables/tab_tsp_main.tex}
+
+The pilot tests one implication of this paper's central claim. G2 and G3 face the same \$0.05 price grid, so their public prices look alike, but the trade-at rule recomposes G3's order flow. The order-level features include executed shares and orders at the reporting venues, which the rule moves mechanically (Panel~A), so the order-level classifier partly detects the rule's direct footprint; and the plan was written after these DiD results were known. Following a written pre-analysis plan fixed before training (Online Supplement Section~\ref{S-app:tsp}; not filed with an external registry), we train classifiers on a training split of stocks, and evaluate them on held-out stocks, to tell G3 from G2 using public daily price and volume features (P), the same plus NBBO spread and depth at order receipt (P+NBBO), or order-level records (O). From November~2016 to April~2017, order-level records separate the groups almost perfectly (test AUROC $0.935$, permutation $p = 0.001$), while public prices do not ($0.400$ for P and $0.483$ for P+NBBO); the gap AUROC(O)$-$AUROC(P) is $+0.535$ (95\% interval $+0.39$ to $+0.67$). After the pilot ends, no feature set separates the groups (O: $0.483$). In the placebo window the primary statistic AUROC(O)$-$AUROC(P) has one-sided $p = 0.042$ (Online Supplement Table~\ref{S-tab:idea_a_full}). Two further caveats apply: free daily data have no history for more than half of the stocks (survival $42\%$ for G2 and $47\%$ for G3, Fisher $p = 0.15$), leaving $71$ test stocks; and in the pre-pilot placebo window the execution-only order features already reach AUROC $0.644$ ($p = 0.017$), although the pre-specified primary feature sets do not (O\textsubscript{exec} is a pre-specified secondary set). The evidence is consistent with the claim that public prices do not certify order-flow composition that order records reveal, for one specific recomposition: a routing rule rather than dormant adaptive strategies.
+
+\FloatBarrier
+\section{Conclusion and limitations}\label{sec:conclusion}
+
+\noindent Starting from distribution-free bounds for price-certifiable market design (Section~\ref{sec:mf_paradigm}) and specializing to one canonical model~\eqref{eq:canonical}, public prices draw a sharp supervisory boundary: without Gaussianity, CARA preferences, or linear impact, smooth fees ($\tau'(0)=0$) and continuous-background netted $L_1$ fees ($p_{\mathrm{atom}}=0$) fail price-certifiable safety against dormant twins under the richness and safety conditions of Theorem~\ref{thm:mf_trilemma}, which a gross sleeve-level $L_1$ kink with slope at least $\bar{g}$ then restores (Theorems~\ref{thm:mf_smooth_imposs}--\ref{thm:mf_trilemma}, confirmed in our endogenous Student-$t_4$ square-root-impact benchmark and MiFID~II RTS~24 / proposed SEC~CAT protocol in Section~\ref{sec:mf_benchmark_protocol}). Inside the parametric economy: in the static regime, pricing errors certify uniform cuts at spacing-free rates on the calm dealer branch while targeted halts hit a $(\Delta\eta)^{-(4K-2)}$ barrier and raw returns lose $2{,}900$--$20{,}400\times$ Fisher information (Sections~\ref{sec:model}--\ref{sec:supervision}); under online adaptation, forward-looking CARA dealers eliminate $K{=}1$ Schur escape yet shift fragility onto the VaR liquidity fold and preserve a $K{=}2$ smooth-tax reversal (Online Supplement Sections~\ref{S-sec:adapt_setup}--\ref{S-sec:unified_lqg_cara}); and an Elastic-Net ($L_1+L_2$) deadband fee paired with pseudonymized class-aggregated audits restores dormancy-proof stability and kernel sufficiency, with explicit cross-venue migration and social-welfare frontiers (Section~\ref{sec:optimal_mechanism}). Daily public data show no decline in French treated turnover relative to pre-announcement levels around the 2012 French transaction tax, no significant change in volatility or spreads in France or Italy, and no way to test the sleeve-level mechanism (Section~\ref{sec:ftt_did}); no pre-announcement baseline is estimated for the 2013 Italian tax. In the randomized SEC Tick Size Pilot, order-level records separate stocks whose order flow a trade-at rule recomposed, while public daily prices do not (Section~\ref{sec:tsp}).
+
+\subsection{Replication and machine-checked algebraic checks}\label{sec:lean_verification}
+
+{\sloppy All symbolic and numerical verification scripts for the main theorems, the endogenous non-Gaussian benchmark, and machine-checked Lean~4.34.1 algebraic and rational identity checks (standard axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; zero \texttt{sorry}/\texttt{admit}/\texttt{native\_decide}) are archived in the replication package (\nolinkurl{scripts/run_all.py}, \nolinkurl{lean_verification/formal_verification_receipt.json}\ifanonymous, external repository link redacted for blind review\else, \url{https://github.com/Pratikn03/Fianince}\fi) and itemized in Online Supplement Section~\ref{S-sec:lean_table}. A reusable Python package, \texttt{certify} (\nolinkurl{toolkit/certify_pkg}, Apache-2.0), implements the public-price equivalence check, the netted half-width, the dormancy test, the benchmark of Section~\ref{sec:mf_benchmark_protocol}, and the cut-versus-halt calculator; its 28 tests reproduce Table~\ref{tab:mf_frontier_bench} and the introduction's two-market example. Lean~4 checks cleared-denominator finite algebraic identities, comparative-static signs, and exact rational witnesses. It does not prove Theorems~\ref{thm:mf_smooth_imposs}--\ref{thm:mf_trilemma}: their dominated-convergence and Clarke-subdifferential arguments are proved analytically in Section~\ref{sec:mf_paradigm}, and \nolinkurl{CertifiableMarketDesign.lean} checks only the arithmetic of the closed-form netted half-width $p_{\mathrm{atom}}\mu$ once Theorem~\ref{thm:mf_netting_atom}(i) is granted. Three Lean sources are involved, with counts computed from the sources (\nolinkurl{scripts/count_lean_declarations.py}; Online Supplement Table~\ref{S-tab:lean_audit}): the replication bundle (14 modules, 134 public theorems, built by \texttt{lake build}); the repository's core manuscript project ($1{,}754$ named declarations in $198$ modules, with its own axiom-audit receipt); and the repository's publication-revision files ($694$ Lean files), which carry the steps the Online Supplement marks as machine-checked, such as Lemmas~A and~B, the Toeplitz eigenvalue step, the Chebyshev and sub-exponential tail steps, and the batch-restoration results. Schur-boundary derivations, arbitrary-$K$ stability, asymptotic minimax rates, Whittle's formula and the Toeplitz sandwich, the Brownian-motion form of harmonic measure, and stochastic-approximation limits are proved analytically in Section~\ref{sec:mf_paradigm} and the Online Supplement. Machine checking certifies formal algebraic consistency, not economic or empirical validity.\par}
+
+\subsection{Open research agenda}\label{sec:open_agenda}
+
+The model-free primitives of Section~\ref{sec:mf_paradigm} ($\sim_{\mathrm{pub}}$, zero-atom mass $p_{\mathrm{atom}}$, and the Certification Trilemma) open four concrete directions for follow-up theoretical and empirical research:
+\begin{enumerate}
+  \item \emph{Dynamic state-contingent fees and order-to-trade ratio (OTR) caps.} Extending Theorems~\ref{thm:mf_smooth_imposs}--\ref{thm:mf_trilemma} from static flow fees $\tau(u)$ to history-dependent, volatility-triggered deadbands (Remark~\ref{rem:huber_limits}) and MiFID~II Art.~48(6) OTR caps would quantify how much calm-market liquidity distortion can be saved while preserving dormancy-proofing under stress.
+  \item \emph{Discrete-tick limit order books and position-targeting institutions.} In live limit order books, discrete tick and lot grids induce endogenous $p_{\mathrm{atom}} > 0$ (Theorem~\ref{thm:mf_netting_atom}(iii)), while market makers and statistical-arbitrage funds run inventory-mean-reverting position-targeting rules rather than flow-only extrapolation; embedding both into the $\sim_{\mathrm{pub}}$ equivalence class is an immediate theoretical next step.
+  \item \emph{Multi-asset and decentralized-exchange (DeFi/AMM) cross-pool netting.} Extending Proposition~\ref{prop:internal_netting} to multi-asset portfolio netting and constant-function automated market makers---where routers net order flow across pools before touching liquidity curves---tests the Certification Trilemma in programmable-fee venues.
+  \item \emph{Order-level identification of $p_{\mathrm{atom}}$.} Our daily transaction-tax diagnostics (Section~\ref{sec:ftt_did}) cannot separate intraday from net-position flow. Re-running them, extending the Tick Size Pilot test of Section~\ref{sec:tsp} from venue aggregates to account-level records, and exploiting the 2018 MiFID~II RTS~24 Algo-ID rollout, on order-level CAT or RTS~24 records, would give a direct test of Theorem~\ref{thm:mf_netting_atom}.
+\end{enumerate}
+
+\subsection{Limitations}\label{sec:limitations}
+
+\paragraph{Modeling and mechanism boundaries.} The distribution-free framework of Section~\ref{sec:mf_paradigm} relies on local profit-seeking awakening (Assumption~\ref{ass:mf_profit_seeking}) and static flow-based fee schedules; in live markets, discrete tick-size and lot-size grids can induce non-zero background zero-atom mass $p_{\mathrm{atom}} > 0$ that partially preserves netted kinks (Theorem~\ref{thm:mf_netting_atom}(iii)), while history-dependent dynamic fees remain an open extension. In the parametric economy of Sections~\ref{sec:model}--\ref{sec:optimal_mechanism}, our bounds represent best-case supervisory observability: static uniform-cut guarantees assume i.i.d.\ Gaussian shocks, positive linear flow rules (excluding position targeters), common linear impact, exogenous dealer carry $\bar a$, known $S_M$, and principal-branch selection, while adaptive-regime extensions leave non-geometric $N$-period carry with state-contingent VaR multipliers, $t+1$ unwind impact in~\eqref{S-eq:adapt_pnl}, binding position caps (tested in Online Supplement Section~\ref{S-app:position_caps}), and nonlinear cascade dynamics to future work (with ODE averaging requiring $\alpha_{\mathrm{lr}}=o(J^{-1})$, Online Supplement Remark~\ref{S-rem:adapt_layer}). Likewise, the Elastic-Net threshold (Theorem~\ref{thm:opt_huber_fee}) is a single-venue cost-of-ignorance benchmark that severely contracts fast-desk activity and, while invariant to same-sign order splitting, requires un-netted gross-flow sleeve assessment and cross-venue coordination against internal multi-strategy netting and shadow-venue migration (Remark~\ref{rem:huber_limits}; Propositions~\ref{prop:cross_venue_migration}--\ref{prop:internal_netting}). Relaxing the structural observability and friction assumptions (unobserved fundamentals, unknown persistence $a$, heterogeneous impacts, unobserved preferences, continuous-book non-additivity, internal netting, and cross-venue leakage) degrades price-based certification and keeps our positive uniform-cut bounds upper limits; by contrast, Gaussian noise minimizes Fisher information at fixed variance, so non-Gaussian innovations can increase likelihood-based Fisher information even though the $(\Delta\eta)^{-(4K-2)}$ moment-matching barrier extends to smooth finite-Fisher-information densities (Online Supplement Lemma~\ref{S-lem:nongauss}).
+
+\paragraph{Horizon, empirical, and institutional boundaries.} Discrete-time aggregation abstracts from sub-millisecond continuous-book races (Online Supplement Section~\ref{S-sec:latency_batch} resolves stochastic-clock batch restoration positively for batch-indexed decay and negatively for wall-clock decay), daily data do not bound intraday feedback, and unknown persistence $a$ or unobserved fundamentals materially degrade finite-sample screening (Section~\ref{sec:returnsvserrors} and Online Supplement Section~\ref{S-sec:deferral}). Our equity/ETF diagnostics (Online Supplement Section~\ref{S-sec:taiwan}; Online Supplement Sections~\ref{S-app:stationarity}, \ref{S-app:crypto_causal}) establish data requirements rather than causal identification: ProShares credit and inverse-equity ETF correlations (\texttt{UJB}, \texttt{IGHG}, and \texttt{SQQQ}) are dominated by $20$-day volatility (and by lagged $|x_{t-1}|$ on \texttt{UJB} and \texttt{IGHG} from stale-NAV autocorrelation), degrade in March~2020, and yield nulls on \texttt{SJB}, \texttt{HYHG}, and the remaining equity/Treasury LETFs (\texttt{TBT}, \texttt{TQQQ}, \texttt{SSO}, \texttt{SDS}), while flagship unlevered credit ETFs (\texttt{LQD}/\texttt{HYG}/\texttt{TLT}) require institutional NAV feeds and joint testing requires regulated account-level audit trails (e.g.\ SEC CAT). Finally, live deployment faces statutory fair-access and non-discrimination rules, order-mimicry and cross-venue leakage under pilots, liquidity-provision trade-offs, and privacy safeguards; existing U.S.\ MWCB (NYSE Rule~7.12 / Nasdaq Rule~4121), LULD bands, Exchange Act \S~12(k), and Form~PF (17~CFR~\S~279.9) target extreme price moves and lagged fund risk rather than real-time horizon composition.
+
+\vspace{0.5em}\noindent\begin{minipage}{\linewidth}
+\pdfbookmark[1]{Declarations}{decl}\section*{Declarations}
+\begingroup\small\setlength{\parskip}{4pt}
+
+\textbf{Author contributions (CRediT).} \ifanonymous Redacted for double-blind review.\else All authors contributed substantively to the mathematical derivations, proof verification, and manuscript preparation, and approved the final version.\fi
+
+\textbf{Funding.} This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\textbf{Declaration of competing interest.} The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\textbf{Data availability.} This paper is primarily theoretical; all symbolic/numerical verification scripts, the endogenous non-Gaussian benchmark, Lean~4 algebraic identity modules, and SHA-256 verification receipt are bundled directly in the self-contained replication archive (\nolinkurl{scripts/run_all.py}), while auxiliary public-data diagnostic scripts (Tests~1--2, 6, 10, 12, and~S4) and \ifanonymous the accompanying benchmark suite\else the \nolinkurl{CertifyBench} v1.0 suite\fi\ are archived in the full repository (\ifanonymous repository link redacted for blind review\else\url{https://github.com/Pratikn03/Fianince}\fi).
+
+\textbf{Declaration of generative AI and AI-assisted technologies.} During the preparation of this work, the authors used generative AI tools (Claude, ChatGPT, Gemini, and Kimi) solely to assist with auxiliary software and simulation coding scripts, Lean~4 formalization code, data-download scripts, and literature search. All mathematical derivations, theorem proofs, verification of results, economic modeling, and manuscript writing were performed, checked, and verified directly by the human authors, who take full responsibility for all content of the article.
+\par\endgroup
+\end{minipage}
+
+
+\vspace{0.8em}
+
+\pdfbookmark[1]{References}{mainrefs}\section*{References}
+\begingroup\interlinepenalty=10000
+\begin{list}{}{\footnotesize\linespread{1.05}\selectfont\setlength{\leftmargin}{1.4em}\setlength{\itemindent}{-1.4em}\setlength{\itemsep}{1.5pt}\setlength{\parsep}{0pt}}
+
+\item Albuquerque, R., Song, S., Yao, C., 2020. The price effects of liquidity shocks: A study of the SEC's tick size experiment. \emph{Journal of Financial Economics} 138(3), 700--724.
+\item Alfonsi, A., Schied, A., Slynko, A., 2012. Order book resilience, price manipulation, and the positive portfolio problem. \emph{SIAM Journal on Financial Mathematics} 3(1), 511--533.
+
+\item Andrews, D.W.K., Cheng, X., 2012. Estimation and inference with weak, semi-strong, and strong identification. \emph{Econometrica} 80(5), 2153--2211.
+
+\item Assad, S., Clark, R., Ershov, D., Xu, L., 2024. Algorithmic pricing and competition: Empirical evidence from the German retail gasoline market. \emph{Journal of Political Economy} 132(3), 723--771.
+\item Banchio, M., Mantegazza, G., 2023. Artificial intelligence and spontaneous collusion. Working paper, arXiv:2202.05946.
+
+\item Bank, P., Vo\ss{}, M., 2019. Optimal investment with transient price impact. \emph{SIAM Journal on Financial Mathematics} 10(3), 723--768.
+
+\item Baron, D.P., Myerson, R.B., 1982. Regulating a monopolist with unknown costs. \emph{Econometrica} 50(4), 911--930.
+\item Baron, M., Brogaard, J., Hagstr\"{o}mer, B., Kirilenko, A., 2019. Risk and return in high-frequency trading. \emph{Journal of Financial and Quantitative Analysis} 54(3), 993--1024.
+\item Batenkov, D., Goldman, G., Yomdin, Y., 2021. Super-resolution of near-colliding point sources. \emph{Information and Inference: A Journal of the IMA} 10(2), 515--572.
+
+\item Becker, G.S., 1968. Crime and punishment: An economic approach. \emph{Journal of Political Economy} 76(2), 169--217.
+
+\item Beraja, M., 2023. A semistructural methodology for policy counterfactuals. \emph{Journal of Political Economy} 131(1), 190--201.
+
+\item Bergemann, D., Morris, S., 2005. Robust mechanism design. \emph{Econometrica} 73(6), 1771--1813.
+\item Berk, K.N., 1974. Consistent autoregressive spectral estimates. \emph{Annals of Statistics} 2(3), 489--502.
+
+\item Blackwell, D., 1953. Equivalent comparisons of experiments. \emph{Annals of Mathematical Statistics} 24(2), 265--272.
+
+\item Bond, P., Goldstein, I., 2015. Government intervention and information aggregation by prices. \emph{Journal of Finance} 70(6), 2777--2812.
+
+
+\item Boswijk, H.P., Hommes, C.H., Manzan, S., 2007. Behavioral heterogeneity in stock prices. \emph{Journal of Economic Dynamics and Control} 31(6), 1938--1970.
+
+\item Brock, W.A., Hommes, C.H., 1998. Heterogeneous beliefs and routes to chaos in a simple asset pricing model. \emph{Journal of Economic Dynamics and Control} 22(8--9), 1235--1274.
+
+\item Brogaard, J., Hendershott, T., Riordan, R., 2014. High-frequency trading and price discovery. \emph{Review of Financial Studies} 27(8), 2267--2306.
+
+\item Brunnermeier, M.K., Pedersen, L.H., 2009. Market liquidity and funding liquidity. \emph{Review of Financial Studies} 22(6), 2201--2238.
+
+\item Budish, E., Cramton, P., Shim, J., 2015. The high-frequency trading arms race: Frequent batch auctions as a market design response. \emph{Quarterly Journal of Economics} 130(4), 1547--1621.
+
+\item Calvano, E., Calzolari, G., Denicol\`o, V., Pastorello, S., 2020. Artificial intelligence, algorithmic pricing, and collusion. \emph{American Economic Review} 110(10), 3267--3297.
+
+\item Capelle-Blancard, G., Havrylchyk, O., 2016. The impact of the French securities transaction tax on market liquidity and volatility. \emph{International Review of Financial Analysis} 47, 166--178.
+\item Cappelletti, G., Guazzarotti, G., Tommasino, P., 2017. The stock market effects of a securities transaction tax: Quasi-experimental evidence from Italy. \emph{Journal of Financial Stability} 31, 81--92.
+\item Carroll, G., 2015. Robustness and linear contracts. \emph{American Economic Review} 105(2), 536--563.
+\item Carroll, G., 2019. Robustness in mechanism design and contracting. \emph{Annual Review of Economics} 11, 139--166.
+\item CFTC and SEC (Commodity Futures Trading Commission and Securities and Exchange Commission), 2010. Findings regarding the market events of May 6, 2010. Report of the staffs of the CFTC and SEC to the Joint Advisory Committee on Emerging Regulatory Issues, 30 September 2010.
+
+\item Chetty, R., 2009. Sufficient statistics for welfare analysis: A bridge between structural and reduced-form methods. \emph{Annual Review of Economics} 1, 451--488.
+
+\item Chung, K.H., Lee, A.J., R\"{o}sch, D., 2020. Tick size, liquidity for small and large orders, and price informativeness: Evidence from the Tick Size Pilot Program. \emph{Journal of Financial Economics} 136(3), 879--899.
+\item Clarke, F.H., 1990. \emph{Optimization and Nonsmooth Analysis}. SIAM, Philadelphia.
+
+\item Clayton, C., Coppola, A., 2026. The optimal use of AI in financial regulation. NBER Working Paper 35227.
+
+\item Colliard, J.-E., Foucault, T., 2012. Trading fees and efficiency in limit order markets. \emph{Review of Financial Studies} 25(11), 3389--3421.
+\item Colliard, J.-E., Foucault, T., Lovo, S., 2026. Algorithmic pricing and liquidity in securities markets. \emph{Review of Financial Studies}, forthcoming. doi:10.1093/rfs/hhag010.
+
+\item Colliard, J.-E., Hoffmann, P., 2017. Financial transaction taxes, market composition, and liquidity. \emph{Journal of Finance} 72(6), 2685--2716.
+
+\item Comerton-Forde, C., Gr\'{e}goire, V., Zhong, Z., 2019. Inverted fee structures, tick size, and market quality. \emph{Journal of Financial Economics} 134(1), 141--164.
+\item Constantinides, G.M., 1986. Capital market equilibrium with transaction costs. \emph{Journal of Political Economy} 94(4), 842--862.
+\item Dan\'{\i}elsson, J., Macrae, R., Uthemann, A., 2022. Artificial intelligence and systemic risk. \emph{Journal of Banking and Finance} 140, 106290.
+\item Davis, M.H.A., Norman, A.R., 1990. Portfolio selection with transaction costs. \emph{Mathematics of Operations Research} 15(4), 676--713.
+\item De Long, J.B., Shleifer, A., Summers, L.H., Waldmann, R.J., 1990. Positive feedback investment strategies and destabilizing rational speculation. \emph{Journal of Finance} 45(2), 379--395.
+
+\item Diether, K.B., Lee, K.-H., Werner, I.M., 2009. It's SHO time! Short-sale price tests and market quality. \emph{Journal of Finance} 64(1), 37--73.
+
+\item Donoho, D.L., 1992. Superresolution via sparsity constraints. \emph{SIAM Journal on Mathematical Analysis} 23(5), 1309--1331.
+
+\item Donoho, D.L., 1994. Statistical estimation and optimal recovery. \emph{Annals of Statistics} 22(1), 238--270.
+
+\item Dou, W.W., Goldstein, I., Ji, Y., 2025. AI-powered trading, algorithmic collusion, and price efficiency. NBER Working Paper 34054.
+
+
+
+\item Foucault, T., Kadan, O., Kandel, E., 2013. Liquidity cycles and make/take fees in electronic markets. \emph{Journal of Finance} 68(1), 299--341.
+\item Frankel, A., Kartik, N., 2019. Muddled information. \emph{Journal of Political Economy} 127(4), 1739--1776.
+
+\item Gatheral, J., 2010. No-dynamic-arbitrage and market impact. \emph{Quantitative Finance} 10(7), 749--759.
+
+\item Glosten, L.R., Milgrom, P.R., 1985. Bid, ask and transaction prices in a specialist market with heterogeneously informed traders. \emph{Journal of Financial Economics} 14(1), 71--100.
+
+\item Grabovsky, Y., Hovsepyan, N., 2020. Explicit power laws in analytic continuation problems via reproducing kernel Hilbert spaces. \emph{Inverse Problems} 36(3), 035001.
+
+\item Grabovsky, Y., Hovsepyan, N., 2021. Optimal error estimates for analytic continuation in the upper half-plane. \emph{Communications on Pure and Applied Mathematics} 74(1), 140--171.
+
+\item Granger, C.W.J., 1980. Long memory relationships and the aggregation of dynamic models. \emph{Journal of Econometrics} 14(2), 227--238.
+
+\item Greenwald, B.C., Stein, J.C., 1991. Transactional risk, market crashes, and the role of circuit breakers. \emph{Journal of Business} 64(4), 443--462.
+
+\item Griffith, T.G., Roseman, B.S., 2019. Making cents of tick sizes: The effect of the 2016 U.S.\ SEC tick size pilot on limit order book liquidity. \emph{Journal of Banking and Finance} 101, 104--121.
+\item Grossman, S.J., 1988. An analysis of the implications for stock and futures price volatility of program trading and dynamic hedging strategies. \emph{Journal of Business} 61(3), 275--298.
+
+\item Grossman, S.J., Miller, M.H., 1988. Liquidity and market structure. \emph{Journal of Finance} 43(3), 617--633.
+
+\item Hansen, L.P., Sargent, T.J., 2001. Robust control and model uncertainty. \emph{American Economic Review} 91(2), 60--66.
+\item Heckman, J.J., Vytlacil, E., 2005. Structural equations, treatment effects, and econometric policy evaluation. \emph{Econometrica} 73(3), 669--738.
+\item Heinrich, P., Kahn, J., 2018. Strong identifiability and optimal minimax rates for finite mixture estimation. \emph{Annals of Statistics} 46(6A), 2844--2870.
+
+\item Hendershott, T., Jones, C.M., Menkveld, A.J., 2011. Does algorithmic trading improve liquidity? \emph{Journal of Finance} 66(1), 1--33.
+
+\item Hendershott, T., Menkveld, A.J., 2014. Price pressures. \emph{Journal of Financial Economics} 114(3), 405--423.
+
+\item Ho, B.L., Kalman, R.E., 1966. Effective construction of linear state-variable models from input/output functions. \emph{Regelungstechnik} 14, 545--548.
+
+
+\item Ing, C.-K., Wei, C.-Z., 2005. Order selection for same-realization predictions in autoregressive processes. \emph{Annals of Statistics} 33(5), 2423--2474.
+
+
+\item Kalman, R.E., 1963. Mathematical description of linear dynamical systems. \emph{Journal of the Society for Industrial and Applied Mathematics, Series A: Control} 1(2), 152--192.
+
+\item Katz, R., Diab, N., Batenkov, D., 2024. On the accuracy of Prony's method for recovery of exponential sums with closely spaced exponents. \emph{Applied and Computational Harmonic Analysis} 73, 101687.
+
+
+
+\item Kirilenko, A., Kyle, A.S., Samadi, M., Tuzun, T., 2017. The Flash Crash: High-frequency trading in an electronic market. \emph{Journal of Finance} 72(3), 967--998.
+
+\item Klein, T., 2021. Autonomous algorithmic collusion: Q-learning under sequential pricing. \emph{RAND Journal of Economics} 52(3), 538--558.
+\item Koopmans, T.C., 1949. Identification problems in economic model construction. \emph{Econometrica} 17(2), 125--144.
+
+\item Kyle, A.S., 1985. Continuous auctions and insider trading. \emph{Econometrica} 53(6), 1315--1335.
+
+\item Le Cam, L., 1964. Sufficiency and approximate sufficiency. \emph{Annals of Mathematical Statistics} 35(4), 1419--1455.
+\item Lee, C.M.C., Ready, M.J., Seguin, P.J., 1994. Volume, volatility, and New York Stock Exchange trading halts. \emph{Journal of Finance} 49(1), 183--214.
+
+\item Lewbel, A., 1994. Aggregation and simple dynamics. \emph{American Economic Review} 84(4), 905--918.
+
+\item Lucas, R.E., Jr., 1976. Econometric policy evaluation: A critique. \emph{Carnegie-Rochester Conference Series on Public Policy} 1, 19--46.
+
+\item Lux, T., Zwinkels, R.C.J., 2018. Empirical validation of agent-based models. In: Hommes, C.H., LeBaron, B.\ (Eds.), \emph{Handbook of Computational Economics}, Vol.~4. Elsevier, Amsterdam, pp.~437--488.
+
+\item Malinova, K., Park, A., 2015. Subsidizing liquidity: The impact of make/take fees on market quality. \emph{Journal of Finance} 70(2), 509--536.
+\item Manski, C.F., 2000. Identification problems and decisions under ambiguity: Empirical analysis of treatment response and normative analysis of treatment choice. \emph{Journal of Econometrics} 95(2), 415--442.
+
+\item Manski, C.F., 2003. \emph{Partial Identification of Probability Distributions}. Springer, New York.
+\item Manski, C.F., 2004. Statistical treatment rules for heterogeneous populations. \emph{Econometrica} 72(4), 1221--1246.
+
+\item Matheson, T., 2011. Taxing financial transactions: Issues and evidence. IMF Working Paper 11/54, International Monetary Fund, Washington, DC.
+\item McKay, A., Wolf, C.K., 2023. What can time-series regressions tell us about policy counterfactuals? \emph{Econometrica} 91(5), 1695--1725.
+
+\item Menkveld, A.J., 2013. High frequency trading and the new market makers. \emph{Journal of Financial Markets} 16(4), 712--740.
+\item Meyer, S., Wagener, M., Weinhardt, C., 2015. Politically motivated taxes in financial markets: The case of the French financial transaction tax. \emph{Journal of Financial Services Research} 47(2), 177--202.
+\item Muth, J.F., 1960. Optimal properties of exponentially weighted forecasts. \emph{Journal of the American Statistical Association} 55(290), 299--306.
+
+\item Neuman, E., Vo\ss{}, M., 2022. Optimal signal-adaptive trading with temporary and transient price impact. \emph{SIAM Journal on Financial Mathematics} 13(2), 551--575.
+
+
+
+\item Obizhaeva, A.A., Wang, J., 2013. Optimal trading strategy and supply/demand dynamics. \emph{Journal of Financial Markets} 16(1), 1--32.
+
+\item O'Hara, M., Saar, G., Zhong, Z., 2019. Relative tick size and the trading environment. \emph{Review of Asset Pricing Studies} 9(1), 47--90.
+\item Perez-Richet, E., Skreta, V., 2022. Test design under falsification. \emph{Econometrica} 90(3), 1109--1142.
+
+\item Pesaran, M.H., Chudik, A., 2014. Aggregation in large dynamic panels. \emph{Journal of Econometrics} 178(2), 273--285.
+
+\item Polyanskiy, Y., Wu, Y., 2026. Dualizing Le Cam's method for functional estimation I: General theory. \emph{Annals of Statistics} 54(1), 1--24.
+
+\item Rothenberg, T.J., 1971. Identification in parametric models. \emph{Econometrica} 39(3), 577--591.
+
+\item Sargent, T.J., 1976. The observational equivalence of natural and unnatural rate theories of macroeconomics. \emph{Journal of Political Economy} 84(3), 631--640.
+
+\item Securities and Exchange Commission, 2015. Joint industry plans; Order approving the National Market System plan to implement a Tick Size Pilot Program. Release No.\ 34-74892, 6 May 2015.
+
+\item Subrahmanyam, A., 1994. Circuit breakers and market volatility: A theoretical perspective. \emph{Journal of Finance} 49(1), 237--254.
+
+\item Tamer, E., 2010. Partial identification in econometrics. \emph{Annual Review of Economics} 2, 167--195.
+\item U.S.\ Department of the Treasury, Board of Governors of the Federal Reserve System, Federal Reserve Bank of New York, U.S. Securities and Exchange Commission, U.S. Commodity Futures Trading Commission, 2015. Joint staff report: The U.S. Treasury market on October 15, 2014. 13 July 2015.
+
+\item Umlauf, S.R., 1993. Transaction taxes and the behavior of the Swedish stock market. \emph{Journal of Financial Economics} 33(2), 227--240.
+\item van Kervel, V., Menkveld, A.J., 2019. High-frequency trading around large institutional orders. \emph{Journal of Finance} 74(3), 1091--1137.
+
+
+\item Weitzman, M.L., 1974. Prices vs.\ quantities. \emph{Review of Economic Studies} 41(4), 477--491.
+\item Yao, C., Ye, M., 2018. Why trading speed matters: A tale of queue rationing under price controls. \emph{Review of Financial Studies} 31(6), 2157--2183.
+\end{list}
+\endgroup
+
+\end{document}

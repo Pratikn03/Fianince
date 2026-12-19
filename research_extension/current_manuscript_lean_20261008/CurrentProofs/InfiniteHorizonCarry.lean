@@ -5,8 +5,8 @@ namespace MachineMarkets
 /-!
 # Proposition `prop:inf_horizon_carry`: Infinite-Horizon Dynamic CARA Carry
 
-Formalizes the cleared-denominator polynomial ring identities, fold discriminant
-and expansion derivative, Blaschke convex combination, Schur upper-bound shift
+Formalizes the cleared-denominator polynomial ring identities, the fold discriminant,
+strict monotonicity of the fold ceiling in carry, Blaschke convex combination, Schur upper-bound shift
 `B_max - 1/2`, and rational sign-flip witnesses for Proposition
 `prop:inf_horizon_carry` over `Rat` with zero external dependencies and complete proofs.
 -/
@@ -61,32 +61,42 @@ theorem fold_discriminant_identity (a_bar lam S1 V_news sig_xi2 A kt : Rat) :
   unfold carryQuad lambdaRetLam
   grind
 
-/-- Cleared-denominator fold-expansion derivative identity and strict positivity:
-    `4 * A * V_news * (1 - a_bar) * (1 + lam)^2 * dSfold_dlam
-       = (1 - a_bar)^2 * (1 + lam)^2 + 4 * A^2 * V_news * sig_xi2 > 0`
-    for strictly positive parameters `A, V_news, 1 - a_bar, 1 + lam, sig_xi2 > 0`. -/
-theorem fold_expansion_dlambda_num (a_bar lam V_news sig_xi2 A dSfold_dlam : Rat)
-    (h_A : A > 0)
-    (h_V : V_news > 0)
-    (h_ab : 1 - a_bar > 0)
-    (h_lam : 1 + lam > 0)
-    (h_sig : sig_xi2 > 0)
-    (h_deriv :
-      4 * A * V_news * (1 - a_bar) * ((1 + lam) * (1 + lam)) * dSfold_dlam =
-        ((1 - a_bar) * (1 - a_bar)) * ((1 + lam) * (1 + lam)) +
-          4 * (A * A) * V_news * sig_xi2) :
-    4 * A * V_news * (1 - a_bar) * ((1 + lam) * (1 + lam)) * dSfold_dlam =
-      ((1 - a_bar) * (1 - a_bar)) * ((1 + lam) * (1 + lam)) +
-        4 * (A * A) * V_news * sig_xi2 ∧
-    0 < 4 * A * V_news * (1 - a_bar) * ((1 + lam) * (1 + lam)) * dSfold_dlam := by
-  have h1 : 0 < (1 - a_bar) * (1 - a_bar) := Rat.mul_pos h_ab h_ab
-  have h2 : 0 < (1 + lam) * (1 + lam) := Rat.mul_pos h_lam h_lam
-  have h3 : 0 < ((1 - a_bar) * (1 - a_bar)) * ((1 + lam) * (1 + lam)) := Rat.mul_pos h1 h2
-  have h4 : 0 < A * A := Rat.mul_pos h_A h_A
-  have h4pos : 0 < (4 : Rat) := by decide +kernel
-  have h5 : 0 < 4 * (A * A) * V_news * sig_xi2 :=
-    Rat.mul_pos (Rat.mul_pos (Rat.mul_pos h4pos h4) h_V) h_sig
-  refine ⟨h_deriv, by grind⟩
+/-- Fold ceiling of Proposition `prop:inf_horizon_carry`(ii) as a function of carry `lam`:
+    `S_fold(lam) = (1 - a_bar)(1 + lam) / (4 A V_news) - A sig_xi2 / ((1 - a_bar)(1 + lam))`. -/
+def sfoldCarry (a_bar A V_news sig_xi2 lam : Rat) : Rat :=
+  (1 - a_bar) * (1 + lam) / (4 * A * V_news) - A * sig_xi2 / ((1 - a_bar) * (1 + lam))
+
+/-- The fold ceiling strictly increases with carry: for `A, V_news > 0`, `sig_xi2 >= 0`,
+    `a_bar < 1`, and `-1 < lam1 < lam2`, `S_fold(lam1) < S_fold(lam2)`. This is the content of
+    `dS_fold/dlam > 0`; the derivative formula itself is checked symbolically in
+    `verify_inf_horizon_carry.py`, not here. -/
+theorem fold_ceiling_strictly_increasing_in_carry (a_bar A V_news sig_xi2 l1 l2 : Rat)
+    (hA : 0 < A) (hV : 0 < V_news) (hs : 0 ≤ sig_xi2)
+    (ha : a_bar < 1) (h1 : -1 < l1) (h12 : l1 < l2) :
+    sfoldCarry a_bar A V_news sig_xi2 l1 < sfoldCarry a_bar A V_news sig_xi2 l2 := by
+  unfold sfoldCarry
+  have hc1 : 0 < (1 - a_bar) * (1 + l1) := Rat.mul_pos (by grind) (by grind)
+  have hc2 : 0 < (1 - a_bar) * (1 + l2) := Rat.mul_pos (by grind) (by grind)
+  have hc12 : (1 - a_bar) * (1 + l1) < (1 - a_bar) * (1 + l2) := by
+    have := Rat.mul_lt_mul_of_pos_left (show 1 + l1 < 1 + l2 by grind) (show (0:Rat) < 1 - a_bar by grind); grind
+  have hK : 0 < 4 * A * V_news := Rat.mul_pos (Rat.mul_pos (by decide) hA) hV
+  have hKi : 0 < (4 * A * V_news)⁻¹ := Rat.inv_pos.mpr hK
+  have t1 : (1 - a_bar) * (1 + l1) * (4 * A * V_news)⁻¹ < (1 - a_bar) * (1 + l2) * (4 * A * V_news)⁻¹ :=
+    Rat.mul_lt_mul_of_pos_right hc12 hKi
+  have hi1 : 0 < ((1 - a_bar) * (1 + l1))⁻¹ := Rat.inv_pos.mpr hc1
+  have hi2 : 0 < ((1 - a_bar) * (1 + l2))⁻¹ := Rat.inv_pos.mpr hc2
+  have hid : ((1 - a_bar) * (1 + l1))⁻¹ - ((1 - a_bar) * (1 + l2))⁻¹
+      = ((1 - a_bar) * (1 + l2) - (1 - a_bar) * (1 + l1)) * ((1 - a_bar) * (1 + l1))⁻¹ * ((1 - a_bar) * (1 + l2))⁻¹ := by
+    have n1 : (1 - a_bar) * (1 + l1) ≠ 0 := by grind
+    have n2 : (1 - a_bar) * (1 + l2) ≠ 0 := by grind
+    grind
+  have hpos : 0 ≤ ((1 - a_bar) * (1 + l2) - (1 - a_bar) * (1 + l1)) * ((1 - a_bar) * (1 + l1))⁻¹ * ((1 - a_bar) * (1 + l2))⁻¹ :=
+    Rat.mul_nonneg (Rat.mul_nonneg (by grind) (by grind)) (by grind)
+  have hAs : 0 ≤ A * sig_xi2 := Rat.mul_nonneg (by grind) hs
+  have t2 : A * sig_xi2 * ((1 - a_bar) * (1 + l2))⁻¹ ≤ A * sig_xi2 * ((1 - a_bar) * (1 + l1))⁻¹ :=
+    Rat.mul_le_mul_of_nonneg_left (by grind) hAs
+  simp only [Rat.div_def] at *
+  grind
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 3. Blaschke Convex Combination Identity
