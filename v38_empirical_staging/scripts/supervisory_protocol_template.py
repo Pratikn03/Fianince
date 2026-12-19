@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Drop-in supervisory test protocol for the open-agenda item on order-level identification of p_atom in:
-"What Public Prices Certify: Dormant Strategies, Netting, and Certifiable Fee Design"
+"What Public Prices Certify: Dormant Strategies and the Netting Atom"
 
 Implements the three-step protocol on MiFID II RTS 24 (Commission Delegated
 Regulation (EU) 2017/580, Annex Table 2) or SEC CAT Industry Member order records:
