@@ -292,7 +292,7 @@ run_cmd do
   `CurrentMM.adaptive_feedback_chain_rule_kl_bound,
   `MachineMarkets.bellman_kappa_tilde_identity,
   `MachineMarkets.fold_discriminant_identity,
-  `MachineMarkets.fold_expansion_dlambda_num,
+  `MachineMarkets.fold_ceiling_strictly_increasing_in_carry,
   `MachineMarkets.blaschke_convex_identity,
   `MachineMarkets.bmax_minus_half_num,
   `MachineMarkets.lambda_cara_sign_flip_witness,

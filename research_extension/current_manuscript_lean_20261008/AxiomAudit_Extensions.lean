@@ -287,7 +287,7 @@ import CurrentProofs.SocialWelfareFrontier
 -- 31. Proposition 3.7: Infinite-Horizon Dynamic CARA Carry (6)
 #print axioms MachineMarkets.bellman_kappa_tilde_identity
 #print axioms MachineMarkets.fold_discriminant_identity
-#print axioms MachineMarkets.fold_expansion_dlambda_num
+#print axioms MachineMarkets.fold_ceiling_strictly_increasing_in_carry
 #print axioms MachineMarkets.blaschke_convex_identity
 #print axioms MachineMarkets.bmax_minus_half_num
 #print axioms MachineMarkets.lambda_cara_sign_flip_witness
