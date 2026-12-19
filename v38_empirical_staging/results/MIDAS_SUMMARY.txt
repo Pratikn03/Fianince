@@ -1,71 +1,78 @@
 POST HOC robustness check (not pre-registered): Idea A classifier with SEC MIDAS public market-structure features.
-Plan: scripts/tick_size_pilot/midas/PLAN_POST_HOC.md (Sections 0-6 before any data; Section 7 amendment of 19 Dec 2026 before any data row was read).
+Plan: scripts/tick_size_pilot/midas/PLAN_POST_HOC.md (Sections 0-6 before any data; Section 7 amendment of 19 Dec 2026 before any data row was read;
+Section 8 correction of a date-parsing error, written after a first run's results were seen and before this corrected run).
 Seed 20261218; 1000 permutations (one-sided p); 2000 stock-level bootstrap draws (95% percentile CI; one-sided p = share of draws <= 0).
 M features (stock-level means of daily values): M_cancel_to_trade = 1 * Cancels / LitTrades; M_trade_to_order_vol = 100 * LitVol / OrderVol; M_oddlot_rate = 100 * OddLots / TradesForOddLots; M_oddlot_vol_share = 100 * OddLotVol / TradeVolForOddLots; M_hidden_rate = 100 * Hidden / TradesForHidden; M_hidden_vol_share = 100 * HiddenVol / TradeVolForHidden
 
 Reproduction of the original P and O tiers (results/idea_a_classifier.json): REPRODUCED; 78 floats and 1284 discrete values compared; max abs float difference 0; all floats bit-identical: True.
 
-== primary ('2016-11-01', '2017-04-30'): stocks kept G2=167 G3=186 (n=353); MIDAS quarters ['2016_q4', '2017_q1', '2017_q2']; date format mixed
+== primary ('2016-11-01', '2017-04-30'): stocks kept G2=167 G3=186 (n=353); MIDAS quarters ['2016_q4', '2017_q1', '2017_q2']; date format by file {'2016_q4': 'YYYYMMDD.0', '2017_q1': 'YYYYMMDD', '2017_q2': 'YYYYMMDD'}
   MIDAS match and coverage (share of kept stocks with a non-missing stock-level value):
-    all          n=353 matched=312 (0.884); stock-days 25253/43419 (0.5816); all six present=312; feature coverage: cancel_to_trade=0.884 trade_to_order_vol=0.884 oddlot_rate=0.884 oddlot_vol_share=0.884 hidden_rate=0.884 hidden_vol_share=0.884
-    G2           n=167 matched=151 (0.904); stock-days 12212/20541 (0.5945); all six present=151; feature coverage: cancel_to_trade=0.904 trade_to_order_vol=0.904 oddlot_rate=0.904 oddlot_vol_share=0.904 hidden_rate=0.904 hidden_vol_share=0.904
-    G3           n=186 matched=161 (0.866); stock-days 13041/22878 (0.5700); all six present=161; feature coverage: cancel_to_trade=0.866 trade_to_order_vol=0.866 oddlot_rate=0.866 oddlot_vol_share=0.866 hidden_rate=0.866 hidden_vol_share=0.866
-    listed A     n= 12 matched= 11 (0.917); stock-days 891/1476 (0.6037); all six present=11; feature coverage: cancel_to_trade=0.917 trade_to_order_vol=0.917 oddlot_rate=0.917 oddlot_vol_share=0.917 hidden_rate=0.917 hidden_vol_share=0.917
-    listed N     n=106 matched= 87 (0.821); stock-days 7047/13038 (0.5405); all six present=87; feature coverage: cancel_to_trade=0.821 trade_to_order_vol=0.821 oddlot_rate=0.821 oddlot_vol_share=0.821 hidden_rate=0.821 hidden_vol_share=0.821
-    listed Q     n=235 matched=214 (0.911); stock-days 17315/28905 (0.5990); all six present=214; feature coverage: cancel_to_trade=0.911 trade_to_order_vol=0.911 oddlot_rate=0.911 oddlot_vol_share=0.911 hidden_rate=0.911 hidden_vol_share=0.911
-    A|G2         n=  4 matched=  4 (1.000); stock-days 324/492 (0.6585); all six present=4; feature coverage: cancel_to_trade=1.000 trade_to_order_vol=1.000 oddlot_rate=1.000 oddlot_vol_share=1.000 hidden_rate=1.000 hidden_vol_share=1.000
-    A|G3         n=  8 matched=  7 (0.875); stock-days 567/984 (0.5762); all six present=7; feature coverage: cancel_to_trade=0.875 trade_to_order_vol=0.875 oddlot_rate=0.875 oddlot_vol_share=0.875 hidden_rate=0.875 hidden_vol_share=0.875
-    N|G2         n= 50 matched= 45 (0.900); stock-days 3645/6150 (0.5927); all six present=45; feature coverage: cancel_to_trade=0.900 trade_to_order_vol=0.900 oddlot_rate=0.900 oddlot_vol_share=0.900 hidden_rate=0.900 hidden_vol_share=0.900
-    N|G3         n= 56 matched= 42 (0.750); stock-days 3402/6888 (0.4939); all six present=42; feature coverage: cancel_to_trade=0.750 trade_to_order_vol=0.750 oddlot_rate=0.750 oddlot_vol_share=0.750 hidden_rate=0.750 hidden_vol_share=0.750
-    Q|G2         n=113 matched=102 (0.903); stock-days 8243/13899 (0.5931); all six present=102; feature coverage: cancel_to_trade=0.903 trade_to_order_vol=0.903 oddlot_rate=0.903 oddlot_vol_share=0.903 hidden_rate=0.903 hidden_vol_share=0.903
-    Q|G3         n=122 matched=112 (0.918); stock-days 9072/15006 (0.6046); all six present=112; feature coverage: cancel_to_trade=0.918 trade_to_order_vol=0.918 oddlot_rate=0.918 oddlot_vol_share=0.918 hidden_rate=0.918 hidden_vol_share=0.918
+    all          n=353 matched=312 (0.884); stock-days 38318/43419 (0.8825); all six present=312; feature coverage: cancel_to_trade=0.884 trade_to_order_vol=0.884 oddlot_rate=0.884 oddlot_vol_share=0.884 hidden_rate=0.884 hidden_vol_share=0.884
+    G2           n=167 matched=151 (0.904); stock-days 18515/20541 (0.9014); all six present=151; feature coverage: cancel_to_trade=0.904 trade_to_order_vol=0.904 oddlot_rate=0.904 oddlot_vol_share=0.904 hidden_rate=0.904 hidden_vol_share=0.904
+    G3           n=186 matched=161 (0.866); stock-days 19803/22878 (0.8656); all six present=161; feature coverage: cancel_to_trade=0.866 trade_to_order_vol=0.866 oddlot_rate=0.866 oddlot_vol_share=0.866 hidden_rate=0.866 hidden_vol_share=0.866
+    listed A     n= 12 matched= 11 (0.917); stock-days 1353/1476 (0.9167); all six present=11; feature coverage: cancel_to_trade=0.917 trade_to_order_vol=0.917 oddlot_rate=0.917 oddlot_vol_share=0.917 hidden_rate=0.917 hidden_vol_share=0.917
+    listed N     n=106 matched= 87 (0.821); stock-days 10701/13038 (0.8208); all six present=87; feature coverage: cancel_to_trade=0.821 trade_to_order_vol=0.821 oddlot_rate=0.821 oddlot_vol_share=0.821 hidden_rate=0.821 hidden_vol_share=0.821
+    listed Q     n=235 matched=214 (0.911); stock-days 26264/28905 (0.9086); all six present=214; feature coverage: cancel_to_trade=0.911 trade_to_order_vol=0.911 oddlot_rate=0.911 oddlot_vol_share=0.911 hidden_rate=0.911 hidden_vol_share=0.911
+    A|G2         n=  4 matched=  4 (1.000); stock-days 492/492 (1.0000); all six present=4; feature coverage: cancel_to_trade=1.000 trade_to_order_vol=1.000 oddlot_rate=1.000 oddlot_vol_share=1.000 hidden_rate=1.000 hidden_vol_share=1.000
+    A|G3         n=  8 matched=  7 (0.875); stock-days 861/984 (0.8750); all six present=7; feature coverage: cancel_to_trade=0.875 trade_to_order_vol=0.875 oddlot_rate=0.875 oddlot_vol_share=0.875 hidden_rate=0.875 hidden_vol_share=0.875
+    N|G2         n= 50 matched= 45 (0.900); stock-days 5535/6150 (0.9000); all six present=45; feature coverage: cancel_to_trade=0.900 trade_to_order_vol=0.900 oddlot_rate=0.900 oddlot_vol_share=0.900 hidden_rate=0.900 hidden_vol_share=0.900
+    N|G3         n= 56 matched= 42 (0.750); stock-days 5166/6888 (0.7500); all six present=42; feature coverage: cancel_to_trade=0.750 trade_to_order_vol=0.750 oddlot_rate=0.750 oddlot_vol_share=0.750 hidden_rate=0.750 hidden_vol_share=0.750
+    Q|G2         n=113 matched=102 (0.903); stock-days 12488/13899 (0.8985); all six present=102; feature coverage: cancel_to_trade=0.903 trade_to_order_vol=0.903 oddlot_rate=0.903 oddlot_vol_share=0.903 hidden_rate=0.903 hidden_vol_share=0.903
+    Q|G3         n=122 matched=112 (0.918); stock-days 13776/15006 (0.9180); all six present=112; feature coverage: cancel_to_trade=0.918 trade_to_order_vol=0.918 oddlot_rate=0.918 oddlot_vol_share=0.918 hidden_rate=0.918 hidden_vol_share=0.918
     match balance G2 vs G3 (Fisher two-sided p) = 0.319; unmatched symbols: ['AB', 'ABUS', 'APWC', 'ASC', 'CG', 'CGEN', 'CIGI', 'CLMT', 'CLWT', 'CMCT', 'CODI', 'CSTM', 'CWCO', 'DAC', 'DKL', 'GLRE', 'HBM', 'HELE', 'IMAX', 'KMDA', 'KRNT', 'LBTYB', 'MEOH', 'MMLP', 'MTR', 'NEN', 'NGL', 'NOVT', 'NRP', 'NVCR', 'OEC', 'RDCM', 'SA', 'SBR', 'SFL', 'STN', 'TAC', 'USDP', 'WIX', 'WLKP', 'WVE']
-    diagnostic Spearman(MIDAS LitVol, Yahoo volume) per stock: n=312, q25=0.840, median=0.888, q75=0.917, min=0.206, share<0.20=0.000
-    data notes: duplicate ticker-dates summed=0; negative-denominator days={'M_cancel_to_trade': 0, 'M_trade_to_order_vol': 0, 'M_oddlot_rate': 0, 'M_oddlot_vol_share': 0, 'M_hidden_rate': 0, 'M_hidden_vol_share': 0}; negative-numerator days={'M_cancel_to_trade': 0, 'M_trade_to_order_vol': 0, 'M_oddlot_rate': 0, 'M_oddlot_vol_share': 0, 'M_hidden_rate': 2, 'M_hidden_vol_share': 30}
+    diagnostic Spearman(MIDAS LitVol, Yahoo volume) per stock: n=312, q25=0.867, median=0.897, q75=0.923, min=0.148, share<0.20=0.003
+    data notes: duplicate ticker-dates summed=0; negative-denominator days={'M_cancel_to_trade': 0, 'M_trade_to_order_vol': 0, 'M_oddlot_rate': 0, 'M_oddlot_vol_share': 0, 'M_hidden_rate': 0, 'M_hidden_vol_share': 0}; negative-numerator days={'M_cancel_to_trade': 0, 'M_trade_to_order_vol': 0, 'M_oddlot_rate': 0, 'M_oddlot_vol_share': 0, 'M_hidden_rate': 4, 'M_hidden_vol_share': 46}
   P        model=logistic test AUROC=0.4003 (val logistic=0.4483, boosting=0.4086); permutation p=0.8541, null 95% band [0.323, 0.675]; n train/val/test=211/71/71
   O        model=boosting test AUROC=0.9354 (val logistic=0.9547, boosting=0.9793); permutation p=0.0010, null 95% band [0.324, 0.669]; n train/val/test=211/71/71
-  M        model=boosting test AUROC=0.7181 (val logistic=0.6995, boosting=0.8227); permutation p=0.0020, null 95% band [0.341, 0.652]; n train/val/test=211/71/71
-  P_and_M  model=boosting test AUROC=0.7751 (val logistic=0.7480, boosting=0.8601); permutation p=0.0010, null 95% band [0.343, 0.652]; n train/val/test=211/71/71
+  M        model=boosting test AUROC=0.7412 (val logistic=0.7647, boosting=0.8092); permutation p=0.0030, null 95% band [0.335, 0.656]; n train/val/test=211/71/71
+  P_and_M  model=boosting test AUROC=0.7959 (val logistic=0.7647, boosting=0.8021); permutation p=0.0010, null 95% band [0.340, 0.670]; n train/val/test=211/71/71
   O_minus_P: +0.5351, bootstrap 95% CI [+0.3918, +0.6743], one-sided p = 0.0000
-  M_minus_P: +0.3178, bootstrap 95% CI [+0.1593, +0.4738], one-sided p = 0.0000
-  O_minus_M: +0.2173, bootstrap 95% CI [+0.1046, +0.3409], one-sided p = 0.0010
-  PM_minus_P: +0.3748, bootstrap 95% CI [+0.2147, +0.5239], one-sided p = 0.0000
+  M_minus_P: +0.3409, bootstrap 95% CI [+0.1806, +0.4965], one-sided p = 0.0000
+  O_minus_M: +0.1942, bootstrap 95% CI [+0.0801, +0.3181], one-sided p = 0.0010
+  PM_minus_P: +0.3955, bootstrap 95% CI [+0.2349, +0.5500], one-sided p = 0.0000
   Sensitivity, stocks with all six M features present: G2=151 G3=161 (n=312; dropped G2=16 G3=25; identical to main sample: False); new split from the same seed
     P        model=boosting test AUROC=0.6566 (val logistic=0.3760, boosting=0.4625); permutation p=0.0180, null 95% band [0.354, 0.641]; n train/val/test=187/62/63
     O        model=boosting test AUROC=0.9808 (val logistic=0.9563, boosting=0.9583); permutation p=0.0010, null 95% band [0.300, 0.691]; n train/val/test=187/62/63
-    M        model=logistic test AUROC=0.7515 (val logistic=0.7479, boosting=0.7000); permutation p=0.0250, null 95% band [0.250, 0.748]; n train/val/test=187/62/63
+    M        model=logistic test AUROC=0.7939 (val logistic=0.8146, boosting=0.7781); permutation p=0.0060, null 95% band [0.233, 0.763]; n train/val/test=187/62/63
     O_minus_P: +0.3242, bootstrap 95% CI [+0.1909, +0.4611], one-sided p = 0.0000
-    M_minus_P: +0.0949, bootstrap 95% CI [-0.0927, +0.2702], one-sided p = 0.1595
-    O_minus_M: +0.2293, bootstrap 95% CI [+0.1112, +0.3569], one-sided p = 0.0000
+    M_minus_P: +0.1374, bootstrap 95% CI [-0.0439, +0.3092], one-sided p = 0.0780
+    O_minus_M: +0.1869, bootstrap 95% CI [+0.0746, +0.3174], one-sided p = 0.0000
 
-== placebo ('2016-04-01', '2016-09-30'): stocks kept G2=166 G3=183 (n=349); MIDAS quarters ['2016_q2', '2016_q3']; date format pandas-inferred
+== placebo ('2016-04-01', '2016-09-30'): stocks kept G2=166 G3=183 (n=349); MIDAS quarters ['2016_q2', '2016_q3']; date format by file {'2016_q2': 'YYYYMMDD.0', '2016_q3': 'YYYYMMDD.0'}
   MIDAS match and coverage (share of kept stocks with a non-missing stock-level value):
-    all          n=349 matched=  0 (0.000); stock-days 0/44672 (0.0000); all six present=0; feature coverage: cancel_to_trade=0.000 trade_to_order_vol=0.000 oddlot_rate=0.000 oddlot_vol_share=0.000 hidden_rate=0.000 hidden_vol_share=0.000
-    G2           n=166 matched=  0 (0.000); stock-days 0/21248 (0.0000); all six present=0; feature coverage: cancel_to_trade=0.000 trade_to_order_vol=0.000 oddlot_rate=0.000 oddlot_vol_share=0.000 hidden_rate=0.000 hidden_vol_share=0.000
-    G3           n=183 matched=  0 (0.000); stock-days 0/23424 (0.0000); all six present=0; feature coverage: cancel_to_trade=0.000 trade_to_order_vol=0.000 oddlot_rate=0.000 oddlot_vol_share=0.000 hidden_rate=0.000 hidden_vol_share=0.000
-    listed A     n= 12 matched=  0 (0.000); stock-days 0/1536 (0.0000); all six present=0; feature coverage: cancel_to_trade=0.000 trade_to_order_vol=0.000 oddlot_rate=0.000 oddlot_vol_share=0.000 hidden_rate=0.000 hidden_vol_share=0.000
-    listed N     n=105 matched=  0 (0.000); stock-days 0/13440 (0.0000); all six present=0; feature coverage: cancel_to_trade=0.000 trade_to_order_vol=0.000 oddlot_rate=0.000 oddlot_vol_share=0.000 hidden_rate=0.000 hidden_vol_share=0.000
-    listed Q     n=232 matched=  0 (0.000); stock-days 0/29696 (0.0000); all six present=0; feature coverage: cancel_to_trade=0.000 trade_to_order_vol=0.000 oddlot_rate=0.000 oddlot_vol_share=0.000 hidden_rate=0.000 hidden_vol_share=0.000
-    A|G2         n=  4 matched=  0 (0.000); stock-days 0/512 (0.0000); all six present=0; feature coverage: cancel_to_trade=0.000 trade_to_order_vol=0.000 oddlot_rate=0.000 oddlot_vol_share=0.000 hidden_rate=0.000 hidden_vol_share=0.000
-    A|G3         n=  8 matched=  0 (0.000); stock-days 0/1024 (0.0000); all six present=0; feature coverage: cancel_to_trade=0.000 trade_to_order_vol=0.000 oddlot_rate=0.000 oddlot_vol_share=0.000 hidden_rate=0.000 hidden_vol_share=0.000
-    N|G2         n= 50 matched=  0 (0.000); stock-days 0/6400 (0.0000); all six present=0; feature coverage: cancel_to_trade=0.000 trade_to_order_vol=0.000 oddlot_rate=0.000 oddlot_vol_share=0.000 hidden_rate=0.000 hidden_vol_share=0.000
-    N|G3         n= 55 matched=  0 (0.000); stock-days 0/7040 (0.0000); all six present=0; feature coverage: cancel_to_trade=0.000 trade_to_order_vol=0.000 oddlot_rate=0.000 oddlot_vol_share=0.000 hidden_rate=0.000 hidden_vol_share=0.000
-    Q|G2         n=112 matched=  0 (0.000); stock-days 0/14336 (0.0000); all six present=0; feature coverage: cancel_to_trade=0.000 trade_to_order_vol=0.000 oddlot_rate=0.000 oddlot_vol_share=0.000 hidden_rate=0.000 hidden_vol_share=0.000
-    Q|G3         n=120 matched=  0 (0.000); stock-days 0/15360 (0.0000); all six present=0; feature coverage: cancel_to_trade=0.000 trade_to_order_vol=0.000 oddlot_rate=0.000 oddlot_vol_share=0.000 hidden_rate=0.000 hidden_vol_share=0.000
-    match balance G2 vs G3 (Fisher two-sided p) = 1.000; unmatched symbols: ['AAME', 'AB', 'ABEO', 'ABG', 'ABUS', 'ACCO', 'ACLS', 'ACTG', 'ADUS', 'AIRT', 'AIT', 'ALCO', 'ALDX', 'AMC', 'AMSF', 'ANDE', 'AP', 'APPF', 'APWC', 'ARDX', 'AROC', 'AROW', 'ASB', 'ASC', 'ASRV', 'ATLO', 'ATRA', 'AXSM', 'AXTI', 'BANC', 'BBGI', 'BCC', 'BCO', 'BDL', 'BHE', 'BJRI', 'BLBD', 'BMI', 'BOOM', 'BRC', 'BSET', 'CALA', 'CALM', 'CBAN', 'CCOI', 'CCS', 'CDNA', 'CEVA', 'CFFI', 'CG', 'CGEN', 'CHDN', 'CHRS', 'CIGI', 'CIZN', 'CKX', 'CLFD', 'CLIR', 'CLMT', 'CLRO', 'CLW', 'CLWT', 'CMCT', 'CMP', 'CNOB', 'CODI', 'CPHC', 'CPK', 'CRVL', 'CRWS', 'CSTM', 'CTBI', 'CTS', 'CVLT', 'CVU', 'CWCO', 'CYAN', 'CYTK', 'DAC', 'DGICB', 'DGII', 'DIT', 'DKL', 'DMRC', 'DXLG', 'DXYN', 'EBF', 'ECPG', 'EDUC', 'EFSC', 'EGBN', 'EGHT', 'EIG', 'ENTG', 'ENVA', 'EPM', 'EQFN', 'ESCA', 'ESE', 'EVC', 'EVH', 'EVI', 'EVOL', 'EXPO', 'EZPW', 'FC', 'FCCO', 'FCEL', 'FCFS', 'FELE', 'FFBC', 'FFIN', 'FISI', 'FIX', 'FLWS', 'FMNB', 'FOR', 'FORM', 'FOXF', 'FRBA', 'FRPT', 'FUNC', 'GBX', 'GCBC', 'GCO', 'GENC', 'GFF', 'GHC', 'GLRE', 'GPRE', 'HAFC', 'HBIO', 'HBM', 'HELE', 'HFWA', 'HMN', 'HOFT', 'HRTX', 'HUBG', 'HUBS', 'HVT', 'HWKN', 'IBCP', 'IBOC', 'ICFI', 'ICUI', 'IDCC', 'IESC', 'IMAX', 'IMKTA', 'INDB', 'INTT', 'IOSP', 'IPAR', 'IRMD', 'ITRI', 'KAI', 'KE', 'KEQU', 'KEX', 'KFRC', 'KINS', 'KMDA', 'KMPR', 'KNX', 'KODK', 'KOP', 'KRNT', 'KRNY', 'LAKE', 'LBTYB', 'LCNB', 'LCUT', 'LEE', 'LITE', 'LNTH', 'LOAN', 'LQDT', 'LZB', 'MATW', 'MAYS', 'MCS', 'MEOH', 'MGEE', 'MITK', 'MKSI', 'MLP', 'MLR', 'MLSS', 'MMLP', 'MMSI', 'MOV', 'MPB', 'MTEX', 'MTH', 'MTR', 'MTRX', 'MTX', 'MX', 'MYE', 'NAII', 'NATR', 'NBN', 'NC', 'NEN', 'NGL', 'NGS', 'NJR', 'NKSH', 'NL', 'NMFC', 'NMIH', 'NNBR', 'NOVT', 'NPK', 'NRIM', 'NRP', 'NSP', 'NSSC', 'NTCT', 'NTIC', 'NTIP', 'NVCR', 'NWN', 'NWS', 'NX', 'NXST', 'OCC', 'OEC', 'OFG', 'OIS', 'OLED', 'OLLI', 'OMCL', 'ONB', 'OOMA', 'ORRF', 'OSBC', 'OVBC', 'PAHC', 'PCYO', 'PDEX', 'PEGA', 'PEN', 'PESI', 'PFBX', 'PFGC', 'PFSI', 'PKOH', 'PLAB', 'PLBC', 'PLOW', 'PLUS', 'PNFP', 'PNRG', 'PPSI', 'PRAA', 'PRI', 'PRLB', 'PSMT', 'QCRH', 'QTWO', 'RDCM', 'RDNT', 'REED', 'RFIL', 'RGR', 'RMR', 'RNG', 'ROCK', 'SA', 'SAFT', 'SAIA', 'SAM', 'SANM', 'SBR', 'SCSC', 'SEDG', 'SFBC', 'SFL', 'SFNC', 'SFST', 'SGRY', 'SHOO', 'SIF', 'SIGI', 'SKYW', 'SMCI', 'SMTC', 'SNFCA', 'SPOK', 'SRNE', 'SSB', 'SSBI', 'STAA', 'STN', 'STRS', 'STRT', 'SYBT', 'TAC', 'TACT', 'TBI', 'TCX', 'TDOC', 'TGTX', 'THFF', 'THRM', 'TILE', 'TISI', 'TKR', 'TNC', 'TNDM', 'TORM', 'TOWN', 'TR', 'TREE', 'TRS', 'TRST', 'TTEC', 'TTEK', 'UBCP', 'UG', 'ULBI', 'ULH', 'UNB', 'UNTY', 'USDP', 'USPH', 'UTMD', 'UVE', 'UVSP', 'UVV', 'VECO', 'VICR', 'VNCE', 'VNDA', 'VPG', 'VRNS', 'VUZI', 'WAFD', 'WDFC', 'WGO', 'WIX', 'WLKP', 'WMS', 'WSFS', 'WVE', 'XELB', 'XENE']
-    data notes: duplicate ticker-dates summed=0; negative-denominator days={'M_cancel_to_trade': 0, 'M_trade_to_order_vol': 0, 'M_oddlot_rate': 0, 'M_oddlot_vol_share': 0, 'M_hidden_rate': 0, 'M_hidden_vol_share': 0}; negative-numerator days={'M_cancel_to_trade': 0, 'M_trade_to_order_vol': 0, 'M_oddlot_rate': 0, 'M_oddlot_vol_share': 0, 'M_hidden_rate': 0, 'M_hidden_vol_share': 0}
+    all          n=349 matched=308 (0.883); stock-days 39403/44672 (0.8821); all six present=308; feature coverage: cancel_to_trade=0.883 trade_to_order_vol=0.883 oddlot_rate=0.883 oddlot_vol_share=0.883 hidden_rate=0.883 hidden_vol_share=0.883
+    G2           n=166 matched=150 (0.904); stock-days 19200/21248 (0.9036); all six present=150; feature coverage: cancel_to_trade=0.904 trade_to_order_vol=0.904 oddlot_rate=0.904 oddlot_vol_share=0.904 hidden_rate=0.904 hidden_vol_share=0.904
+    G3           n=183 matched=158 (0.863); stock-days 20203/23424 (0.8625); all six present=158; feature coverage: cancel_to_trade=0.863 trade_to_order_vol=0.863 oddlot_rate=0.863 oddlot_vol_share=0.863 hidden_rate=0.863 hidden_vol_share=0.863
+    listed A     n= 12 matched= 11 (0.917); stock-days 1408/1536 (0.9167); all six present=11; feature coverage: cancel_to_trade=0.917 trade_to_order_vol=0.917 oddlot_rate=0.917 oddlot_vol_share=0.917 hidden_rate=0.917 hidden_vol_share=0.917
+    listed N     n=105 matched= 86 (0.819); stock-days 11008/13440 (0.8190); all six present=86; feature coverage: cancel_to_trade=0.819 trade_to_order_vol=0.819 oddlot_rate=0.819 oddlot_vol_share=0.819 hidden_rate=0.819 hidden_vol_share=0.819
+    listed Q     n=232 matched=211 (0.909); stock-days 26987/29696 (0.9088); all six present=211; feature coverage: cancel_to_trade=0.909 trade_to_order_vol=0.909 oddlot_rate=0.909 oddlot_vol_share=0.909 hidden_rate=0.909 hidden_vol_share=0.909
+    A|G2         n=  4 matched=  4 (1.000); stock-days 512/512 (1.0000); all six present=4; feature coverage: cancel_to_trade=1.000 trade_to_order_vol=1.000 oddlot_rate=1.000 oddlot_vol_share=1.000 hidden_rate=1.000 hidden_vol_share=1.000
+    A|G3         n=  8 matched=  7 (0.875); stock-days 896/1024 (0.8750); all six present=7; feature coverage: cancel_to_trade=0.875 trade_to_order_vol=0.875 oddlot_rate=0.875 oddlot_vol_share=0.875 hidden_rate=0.875 hidden_vol_share=0.875
+    N|G2         n= 50 matched= 45 (0.900); stock-days 5760/6400 (0.9000); all six present=45; feature coverage: cancel_to_trade=0.900 trade_to_order_vol=0.900 oddlot_rate=0.900 oddlot_vol_share=0.900 hidden_rate=0.900 hidden_vol_share=0.900
+    N|G3         n= 55 matched= 41 (0.745); stock-days 5248/7040 (0.7455); all six present=41; feature coverage: cancel_to_trade=0.745 trade_to_order_vol=0.745 oddlot_rate=0.745 oddlot_vol_share=0.745 hidden_rate=0.745 hidden_vol_share=0.745
+    Q|G2         n=112 matched=101 (0.902); stock-days 12928/14336 (0.9018); all six present=101; feature coverage: cancel_to_trade=0.902 trade_to_order_vol=0.902 oddlot_rate=0.902 oddlot_vol_share=0.902 hidden_rate=0.902 hidden_vol_share=0.902
+    Q|G3         n=120 matched=110 (0.917); stock-days 14059/15360 (0.9153); all six present=110; feature coverage: cancel_to_trade=0.917 trade_to_order_vol=0.917 oddlot_rate=0.917 oddlot_vol_share=0.917 hidden_rate=0.917 hidden_vol_share=0.917
+    match balance G2 vs G3 (Fisher two-sided p) = 0.318; unmatched symbols: ['AB', 'ABUS', 'APWC', 'ASC', 'CG', 'CGEN', 'CIGI', 'CLMT', 'CLWT', 'CMCT', 'CODI', 'CSTM', 'CWCO', 'DAC', 'DKL', 'GLRE', 'HBM', 'HELE', 'IMAX', 'KMDA', 'KRNT', 'LBTYB', 'MEOH', 'MMLP', 'MTR', 'NEN', 'NGL', 'NOVT', 'NRP', 'NVCR', 'OEC', 'RDCM', 'SA', 'SBR', 'SFL', 'STN', 'TAC', 'USDP', 'WIX', 'WLKP', 'WVE']
+    diagnostic Spearman(MIDAS LitVol, Yahoo volume) per stock: n=308, q25=0.832, median=0.871, q75=0.902, min=0.367, share<0.20=0.000
+    data notes: duplicate ticker-dates summed=0; negative-denominator days={'M_cancel_to_trade': 0, 'M_trade_to_order_vol': 0, 'M_oddlot_rate': 0, 'M_oddlot_vol_share': 0, 'M_hidden_rate': 0, 'M_hidden_vol_share': 0}; negative-numerator days={'M_cancel_to_trade': 0, 'M_trade_to_order_vol': 0, 'M_oddlot_rate': 0, 'M_oddlot_vol_share': 0, 'M_hidden_rate': 3, 'M_hidden_vol_share': 13}
   P        model=boosting test AUROC=0.4562 (val logistic=0.4861, boosting=0.5082); permutation p=0.6943, null 95% band [0.355, 0.640]; n train/val/test=209/70/70
   O        model=boosting test AUROC=0.5995 (val logistic=0.3521, boosting=0.5155); permutation p=0.0839, null 95% band [0.355, 0.639]; n train/val/test=209/70/70
-  M        model=logistic test AUROC=0.5000 (val logistic=0.5000, boosting=0.5000); permutation p=1.0000, null 95% band [0.500, 0.500]; n train/val/test=209/70/70
-  P_and_M  model=boosting test AUROC=0.4570 (val logistic=0.4861, boosting=0.5212); permutation p=0.6903, null 95% band [0.362, 0.635]; n train/val/test=209/70/70
+  M        model=logistic test AUROC=0.4496 (val logistic=0.5515, boosting=0.4722); permutation p=0.7113, null 95% band [0.365, 0.627]; n train/val/test=209/70/70
+  P_and_M  model=boosting test AUROC=0.4349 (val logistic=0.5090, boosting=0.5163); permutation p=0.7882, null 95% band [0.352, 0.641]; n train/val/test=209/70/70
   O_minus_P: +0.1433, bootstrap 95% CI [-0.0180, +0.3088], one-sided p = 0.0425
-  M_minus_P: +0.0438, bootstrap 95% CI [-0.0942, +0.1782], one-sided p = 0.2615
-  O_minus_M: +0.0995, bootstrap 95% CI [-0.0405, +0.2338], one-sided p = 0.0845
-  PM_minus_P: +0.0008, bootstrap 95% CI [-0.0951, +0.0958], one-sided p = 0.4855
-  Sensitivity, stocks with all six M features present: G2=0 G3=0 (n=0; dropped G2=166 G3=183; identical to main sample: False); new split from the same seed
-    NOT RUN: ValueError('With n_samples=0, test_size=None and train_size=0.6, the resulting train set will be empty. Adjust any of the aforementioned parameters.')
+  M_minus_P: -0.0066, bootstrap 95% CI [-0.1883, +0.1704], one-sided p = 0.5410
+  O_minus_M: +0.1499, bootstrap 95% CI [-0.0297, +0.3350], one-sided p = 0.0520
+  PM_minus_P: -0.0213, bootstrap 95% CI [-0.1690, +0.1225], one-sided p = 0.6125
+  Sensitivity, stocks with all six M features present: G2=150 G3=158 (n=308; dropped G2=16 G3=25; identical to main sample: False); new split from the same seed
+    P        model=boosting test AUROC=0.4135 (val logistic=0.3542, boosting=0.4542); permutation p=0.8791, null 95% band [0.359, 0.637]; n train/val/test=184/62/62
+    O        model=boosting test AUROC=0.4859 (val logistic=0.4177, boosting=0.4823); permutation p=0.5834, null 95% band [0.358, 0.638]; n train/val/test=184/62/62
+    M        model=boosting test AUROC=0.4167 (val logistic=0.4552, boosting=0.6417); permutation p=0.9111, null 95% band [0.378, 0.630]; n train/val/test=184/62/62
+    O_minus_P: +0.0724, bootstrap 95% CI [-0.1027, +0.2503], one-sided p = 0.2110
+    M_minus_P: +0.0031, bootstrap 95% CI [-0.2087, +0.2163], one-sided p = 0.5065
+    O_minus_M: +0.0693, bootstrap 95% CI [-0.1219, +0.2662], one-sided p = 0.2345
 
-== reversal ('2018-10-01', '2019-03-31'): stocks kept G2=166 G3=185 (n=351); MIDAS quarters ['2018_q4', '2019_q1']; date format %Y%m%d
+== reversal ('2018-10-01', '2019-03-31'): stocks kept G2=166 G3=185 (n=351); MIDAS quarters ['2018_q4', '2019_q1']; date format by file {'2018_q4': 'YYYYMMDD', '2019_q1': 'YYYYMMDD'}
   MIDAS match and coverage (share of kept stocks with a non-missing stock-level value):
     all          n=351 matched=308 (0.877); stock-days 38192/43524 (0.8775); all six present=308; feature coverage: cancel_to_trade=0.877 trade_to_order_vol=0.877 oddlot_rate=0.877 oddlot_vol_share=0.877 hidden_rate=0.877 hidden_vol_share=0.877
     G2           n=166 matched=148 (0.892); stock-days 18352/20584 (0.8916); all six present=148; feature coverage: cancel_to_trade=0.892 trade_to_order_vol=0.892 oddlot_rate=0.892 oddlot_vol_share=0.892 hidden_rate=0.892 hidden_vol_share=0.892
@@ -98,6 +105,36 @@ Reproduction of the original P and O tiers (results/idea_a_classifier.json): REP
     M_minus_P: -0.1302, bootstrap 95% CI [-0.3008, +0.0427], one-sided p = 0.9210
     O_minus_M: +0.1063, bootstrap 95% CI [-0.0777, +0.2942], one-sided p = 0.1290
 
+FIRST RUN (superseded for primary and placebo; kept for the record; plan Section 8): dates of the 2016 Q2-Q4 files were not parsed, so the placebo window had no MIDAS match
+and the primary window used Jan-Apr 2017 MIDAS days only. Numbers from that run:
+  first run, primary: MIDAS-matched stocks 312/353, stock-days 25253/43419
+    M        model=boosting test AUROC=0.7181; permutation p=0.0020, null 95% band [0.341, 0.652]
+    P_and_M  model=boosting test AUROC=0.7751; permutation p=0.0010, null 95% band [0.343, 0.652]
+    M_minus_P: +0.3178, bootstrap 95% CI [+0.1593, +0.4738], one-sided p = 0.0000
+    O_minus_M: +0.2173, bootstrap 95% CI [+0.1046, +0.3409], one-sided p = 0.0010
+    PM_minus_P: +0.3748, bootstrap 95% CI [+0.2147, +0.5239], one-sided p = 0.0000
+    sensitivity (n=312): P boosting AUROC=0.6566 (p=0.0180); O boosting AUROC=0.9808 (p=0.0010); M logistic AUROC=0.7515 (p=0.0250)
+      O_minus_P: +0.3242, bootstrap 95% CI [+0.1909, +0.4611], one-sided p = 0.0000
+      M_minus_P: +0.0949, bootstrap 95% CI [-0.0927, +0.2702], one-sided p = 0.1595
+      O_minus_M: +0.2293, bootstrap 95% CI [+0.1112, +0.3569], one-sided p = 0.0000
+  first run, placebo: MIDAS-matched stocks 0/349, stock-days 0/44672
+    M        model=logistic test AUROC=0.5000; permutation p=1.0000, null 95% band [0.500, 0.500]
+    P_and_M  model=boosting test AUROC=0.4570; permutation p=0.6903, null 95% band [0.362, 0.635]
+    M_minus_P: +0.0438, bootstrap 95% CI [-0.0942, +0.1782], one-sided p = 0.2615
+    O_minus_M: +0.0995, bootstrap 95% CI [-0.0405, +0.2338], one-sided p = 0.0845
+    PM_minus_P: +0.0008, bootstrap 95% CI [-0.0951, +0.0958], one-sided p = 0.4855
+    sensitivity: not run (n=0): ValueError('With n_samples=0, test_size=None and train_size=0.6, the resulting train set will be empty. Adjust any of the aforementioned parameters.')
+  first run, reversal: MIDAS-matched stocks 308/351, stock-days 38192/43524
+    M        model=logistic test AUROC=0.4467; permutation p=0.8651, null 95% band [0.411, 0.586]
+    P_and_M  model=boosting test AUROC=0.4984; permutation p=0.5305, null 95% band [0.375, 0.622]
+    M_minus_P: +0.0580, bootstrap 95% CI [-0.1304, +0.2390], one-sided p = 0.2675
+    O_minus_M: +0.0366, bootstrap 95% CI [-0.1410, +0.2277], one-sided p = 0.3390
+    PM_minus_P: +0.1097, bootstrap 95% CI [-0.0064, +0.2324], one-sided p = 0.0375
+    sensitivity (n=308): P logistic AUROC=0.5344 (p=0.3756); O boosting AUROC=0.5104 (p=0.4525); M logistic AUROC=0.4042 (p=0.8991)
+      O_minus_P: -0.0240, bootstrap 95% CI [-0.2341, +0.1832], one-sided p = 0.6015
+      M_minus_P: -0.1302, bootstrap 95% CI [-0.3008, +0.0427], one-sided p = 0.9210
+      O_minus_M: +0.1063, bootstrap 95% CI [-0.0777, +0.2942], one-sided p = 0.1290
+
 Deviations from the plan (all written into the plan's Section 7 before data, except where noted):
   - Files: 7 quarters obtained (2016 Q2-Q3, 2016 Q4-2017 Q2, 2018 Q4-2019 Q1) instead of the 9 listed in Section 1; the 4 quarters not obtained entered no window (amendment A1).
   - Reversal window (1 Oct 2018 - 31 Mar 2019) is run; the original plan said it could not be (amendment A2, written before data).
@@ -105,6 +142,7 @@ Deviations from the plan (all written into the plan's Section 7 before data, exc
   - Listing exchange: MIDAS files have no listing-exchange column; taken from FINRA's TSPilotChanges.txt, descriptive only (amendment A5).
   - Reproduction check 'exactly' operationalized as identical discrete outputs and floats within 1e-12, bit-identity also reported (amendment A8).
   - Spearman diagnostic computed for stocks with at least 10 common days (threshold not stated in the plan; diagnostic only, no filter).
+  - CORRECTION AFTER RESULTS WERE SEEN (plan Section 8, written before the corrected run): the first run failed to parse the 'YYYYMMDD.0' dates of the 2016 Q2, Q3 and Q4 files, so its placebo window had zero MIDAS matches and its primary window used Jan-Apr 2017 MIDAS days only. Only the date parsing was changed. The first-run results are kept under first_run_with_date_parsing_error and listed in the summary; they are superseded for the primary and placebo windows.
 
 Interpretation (generated from the numbers by the rules fixed in plan Sections 6 and 7/A10; text written before results were seen):
   - Primary window: M SEPARATES G3 from G2 by the pre-fixed criterion (permutation p < 0.05 and M-P bootstrap CI above 0). By the rule fixed in the plan this supports 'public daily prices alone do not suffice to certify composition' and shows that some public composition statistics can reveal the change. It does NOT support 'order-level records are required'; it weakens that stronger reading, because MIDAS metrics are public composition aggregates.
@@ -114,4 +152,4 @@ Interpretation (generated from the numbers by the rules fixed in plan Sections 6
   - Reversal window: M is at chance (inside or below the upper end of its permutation band; permutation p >= 0.05), as expected because the trade-at rule had ended.
   - Sensitivity (all six M features present), primary window: the criterion is not met (permutation p < 0.05: True; M-P CI above 0: False); this DIFFERS from the main run.
   - Scope: post hoc, one composition change (trade-at), small test sets (about 70 stocks), 12 main level tests with no multiplicity correction; MIDAS covers exchange venues only.
-runtime 1204.6 s
+runtime 1414.5 s
