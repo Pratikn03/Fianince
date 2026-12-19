@@ -179,7 +179,7 @@ def main() -> None:
               f"Pooled event study, joint test of 11 leads & $F={pt['F']:.2f}$, $p={pt['p_F']:.3f}$ & $F={pv['F']:.2f}$, $p={pv['p_F']:.3f}$ \\\\",
               f"Universe coverage (loaded / curated universe) & \\multicolumn{{2}}{{c}}{{{audit['loaded_tickers']} / {audit['requested_tickers']} tickers}} \\\\",
               r"\bottomrule", r"\end{tabular}}",
-              r"\par\vspace{3pt}\noindent\parbox{\linewidth}{\scriptsize\emph{Notes:} Two-way fixed-effects estimates with Cameron--Gelbach--Miller two-way clustered standard errors in parentheses; $^{***}p<0.01$, $^{**}p<0.05$, $^{*}p<0.10$. Clean baseline: Aug~1, 2011--Jan~27, 2012 versus Aug~1, 2012--Jan~31, 2013, dropping the Feb--Jul 2012 announcement period. Three-period: separate announcement and implementation dummies against the pre-announcement base. The joint lead test uses the pooled event study of Main Figure~\ref{M-fig:ftt_empirical_runs}.}",
+              r"\par\vspace{3pt}\noindent\parbox{\linewidth}{\scriptsize\emph{Notes:} Two-way fixed-effects estimates with Cameron--Gelbach--Miller two-way clustered standard errors in parentheses; $^{***}p<0.01$, $^{**}p<0.05$, $^{*}p<0.10$. Clean baseline: Aug~1, 2011--Jan~27, 2012 versus Aug~1, 2012--Jan~31, 2013, dropping the Feb--Jul 2012 announcement period. Three-period: separate announcement and implementation dummies against the pre-announcement base. The joint lead test uses the pooled event study of Figure~\ref{fig:ftt_empirical_runs}.}",
               r"\end{table}"]
     (TABLES_DIR / "tab_run3_placebos.tex").write_text("\n".join(lines) + "\n")
     print("Run 3 (revised diagnostics) completed:", RESULTS_DIR / "run3_placebos.json")
