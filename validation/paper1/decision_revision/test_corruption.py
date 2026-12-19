@@ -38,6 +38,8 @@ def swap(row, a, b):
 def cases(texts):
     main, supp, tech = texts
     for label, k, col, two in (('tab:fee', 2, 2, (2, 3)), ('tab:history', 1, 3, (2, 3)), ('tab:deferral', 1, 4, (1, 4))):
+        if not any(rf'\label{{{label}}}' in t for t in (main, supp)):
+            continue  # tab:deferral was cut from the JEDC main text in the v34 sync; its rows live in tab:deferraldetail
         idx = 0 if rf'\label{{{label}}}' in main else 1
         row = line_of(texts[idx], label, k)
         yield f'{label}: digit changed', idx, row, change_digit(row, col)
