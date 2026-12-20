@@ -1,0 +1,109 @@
+UNISWAP FEE-TIER AWAKENING TEST (PLAN_UNISWAP.md, sha256 222a752b...f349e; frozen 2026-12-20T02:30:23Z)
+Exploratory, post hoc, unregistered on-chain check. An AMM is not the paper's market; an address is not a strategy;
+gas is a fixed cost; the netting law and (H1)-harm are not tested. Deviations: scripts/uniswap_awakening/AMENDMENTS.md
+
+DATA: s3://aws-public-blockchain read anonymously. Mainnet 2020-08-26..2022-01-07 (500 days, 119.1 GB of projected parquet column chunks read; cross-day block gaps 0, days with internal gaps 0). Arbitrum 2021-05-29..2023-04-14 (686 days, 45.5 GB read; gaps 0/0). Stored locally (reduced parquet + intermediates): 4.60 GB.
+
+VERDICT (s.10 rule, applied mechanically): UNINFORMATIVE
+  uninformative because: S7 pre-trend test fails; M4 > 50% of post-period treated entrants; token_transfers coverage < 95%
+INTERPRETATION (rule-based): Under the plan's s.10 rule the test is uninformative: the transfer classifier captures only 0.386 of Curve/DODO swaps in eligible pairs (threshold 0.95), E1 leads fail the S7 pre-trend test (score-bootstrap p=0.0335), and new/thin M4 addresses are 0.835 of post-period treated entrants. Taken at face value, H1 (E1 M3s entrants, RR=1.18, 95% CI [0.878, 1.64]) and H4 (Arbitrum, RR=0.895, CI [0.418, 1.61]) are not significant and neither interval excludes 1.5, so neither 'supports' nor 'contradicts' could have been met on H1 alone; H2 and H3 are null after Holm. Descriptively, the new 1 bp pools' volume came mostly from incumbent pair traders and router flow (M1+M2+retail = 0.942), with the operative M3 class at 0.0261 (< 0.10). This is an exploratory, post hoc, unregistered on-chain check; an AMM is not the paper's market and an address is not a strategy.
+
+POWER RULE E1 (operative, restricted M3s) (pre-period only, computed and recorded before any post-period read):
+  G_T=18  G_C=23  lambda_hat(M3s/treated pair-week)=3.43  phi_hat=3.92  MDE RR: {"phi_hat": 1.75, "phi=1": 1.33, "phi=5": 1.89}  -> triggers: False
+  treated pairs: ['BUSD/USDC', 'BUSD/USDT', 'DAI/FRAX', 'DAI/USDC', 'DAI/USDT', 'FRAX/USDC', 'FRAX/USDT', 'GUSD/DAI', 'LUSD/DAI', 'LUSD/USDC', 'LUSD/USDT', 'TUSD/USDC', 'TUSD/USDT', 'USDC/USDT', 'USDP/USDC', 'WBTC/renBTC', 'sUSD/DAI', 'sUSD/USDC']
+  control pairs: ['1INCH/USDC', '1INCH/WETH', 'AAVE/WETH', 'DAI/WETH', 'LDO/WETH', 'LINK/DAI', 'LINK/USDT', 'LINK/WETH', 'MATIC/USDT', 'MATIC/WETH', 'MKR/WETH', 'UNI/AAVE', 'UNI/DAI', 'UNI/USDC', 'UNI/USDT', 'UNI/WETH', 'USDC/WETH', 'WBTC/DAI', 'WBTC/USDC', 'WBTC/USDT', 'WBTC/WETH', 'WETH/USDT', 'YFI/WETH']
+  coverage check: 834/2161 = 0.386 (threshold 0.95) by venue [{'venue': 'curve', 'n': 1472, 'cap': 668.0}, {'venue': 'dodo', 'n': 689, 'cap': 166.0}]
+
+POWER RULE E1 (A6 unrestricted M3s) (pre-period only, computed and recorded before any post-period read):
+  G_T=18  G_C=23  lambda_hat(M3s/treated pair-week)=5.03  phi_hat=3.69  MDE RR: {"phi_hat": 1.57, "phi=1": 1.26, "phi=5": 1.69}  -> triggers: False
+  treated pairs: ['BUSD/USDC', 'BUSD/USDT', 'DAI/FRAX', 'DAI/USDC', 'DAI/USDT', 'FRAX/USDC', 'FRAX/USDT', 'GUSD/DAI', 'LUSD/DAI', 'LUSD/USDC', 'LUSD/USDT', 'TUSD/USDC', 'TUSD/USDT', 'USDC/USDT', 'USDP/USDC', 'WBTC/renBTC', 'sUSD/DAI', 'sUSD/USDC']
+  control pairs: ['1INCH/USDC', '1INCH/WETH', 'AAVE/WETH', 'DAI/WETH', 'LDO/WETH', 'LINK/DAI', 'LINK/USDT', 'LINK/WETH', 'MATIC/USDT', 'MATIC/WETH', 'MKR/WETH', 'UNI/AAVE', 'UNI/DAI', 'UNI/USDC', 'UNI/USDT', 'UNI/WETH', 'USDC/WETH', 'WBTC/DAI', 'WBTC/USDC', 'WBTC/USDT', 'WBTC/WETH', 'WETH/USDT', 'YFI/WETH']
+  coverage check: 834/2161 = 0.386 (threshold 0.95) by venue [{'venue': 'curve', 'n': 1472, 'cap': 668.0}, {'venue': 'dodo', 'n': 689, 'cap': 166.0}]
+
+POWER RULE E3 (operative, restricted M3s) (pre-period only, computed and recorded before any post-period read):
+  G_T=6  G_C=16  lambda_hat(M3s/treated pair-week)=2.42  phi_hat=1.97  MDE RR: {"phi_hat": 2.06, "phi=1": 1.67, "phi=5": 3.15}  -> triggers: False
+  treated pairs: ['DAI/USDC', 'DAI/USDT', 'FRAX/USDC', 'USDT/USDC', 'WETH/rETH', 'wstETH/WETH']
+  control pairs: ['CRV/WETH', 'GRTb/WETH', 'LINK/USDC', 'MATIC/USDC', 'SUSHI/USDC', 'UNI/USDC', 'UNI/USDT', 'WBTC/USDC', 'WBTC/USDT', 'WBTC/WETH', 'WETH/DAI', 'WETH/LINK', 'WETH/SUSHI', 'WETH/UNI', 'WETH/USDC', 'WETH/USDT']
+  coverage check: 1431/6972 = 0.205 (threshold 0.95) by venue [{'venue': 'curve', 'n': 1858, 'cap': 377.0}, {'venue': 'dodo', 'n': 5114, 'cap': 1054.0}]
+
+POWER RULE E3 (A6 unrestricted M3s) (pre-period only, computed and recorded before any post-period read):
+  G_T=6  G_C=16  lambda_hat(M3s/treated pair-week)=45.5  phi_hat=10.4  MDE RR: {"phi_hat": 1.47, "phi=1": 1.13, "phi=5": 1.3}  -> triggers: False
+  treated pairs: ['DAI/USDC', 'DAI/USDT', 'FRAX/USDC', 'USDT/USDC', 'WETH/rETH', 'wstETH/WETH']
+  control pairs: ['CRV/WETH', 'GRTb/WETH', 'LINK/USDC', 'MATIC/USDC', 'SUSHI/USDC', 'UNI/USDC', 'UNI/USDT', 'WBTC/USDC', 'WBTC/USDT', 'WBTC/WETH', 'WETH/DAI', 'WETH/LINK', 'WETH/SUSHI', 'WETH/UNI', 'WETH/USDC', 'WETH/USDT']
+  coverage check: 1431/6972 = 0.205 (threshold 0.95) by venue [{'venue': 'dodo', 'n': 5114, 'cap': 1054.0}, {'venue': 'curve', 'n': 1858, 'cap': 377.0}]
+
+PRIMARY FAMILY (Holm, two-sided, alpha 0.05)
+                    estimate            95% CI (bootstrap inv.)   p_boot   p_Holm     p_RI
+  H1                    1.18                      [0.878, 1.64]    0.274        1    0.359  E1 Y1 (M3s entrants) rate ratio > 1
+  H2                -0.00605                 [-0.0214, 0.00934]     0.46        1    0.466  E1 Y2 (M3s-entered volume share) DiD > 0
+  H3        [0.0168, 0.0824] [[-0.0146, 0.0568], [0.00966, 0.137]]    0.403        1       NA  E1 Y3 in-band share higher for post M3s entrants (vs other classes, vs pre M3s); IUT
+  H4                   0.895                      [0.418, 1.61]    0.669        1    0.693  E3 (Arbitrum) Y1 rate ratio > 1
+
+SECONDARY FAMILY (exploratory; BH q-values)
+  S1_E1_Yall                   est=0.0956 ci=[-0.291, 0.482] p=0.644 q=0.868
+  S3_E1_Y1_M4                  est=0.881 ci=[0.621, 1.77] p=0.443 q=0.868
+  S3_E1_Y1_retail              est=0.95 ci=[0.637, 1.82] p=0.748 q=0.868
+  E1_Y1_M3_all                 est=1.55 ci=[1.18, 1.99] p=0.0082 q=0.115
+  S4_E1_Y1_X                   est=0.111 ci=[0, inf] p=0.26 q=0.868
+  S7_E1_pretrend               est=NA ci=NA p=0.0335 q=0.235
+  S6_E1_R2_A_minus_P           est=0.471 ci=[-0.428, 3.3] p=0.173 q=0.808
+  E1_crosschain_control_Y1     est=8.54e+11 ci=[0, inf] p=0.473 q=0.868
+  E1_placebo_-10w_Y1           est=1.03 ci=[0.726, 1.39] p=0.847 q=0.868
+  E3_placebo_-10w_Y1           est=0.711 ci=[0, 2.88] p=0.599 q=0.868
+  E3_placebo_-18w_Y1           est=1.07 ci=[0.404, 4.11] p=0.868 q=0.868
+  S7_E3_pretrend               est=NA ci=NA p=0.777 q=0.868
+  E3_Y2                        est=-0.002 ci=[-0.0101, 0.00608] p=0.744 q=0.868
+  E3_Yall                      est=-0.0972 ci=[-0.894, 0.586] p=0.775 q=0.868
+  E3_Y1_X                      est=NA ci=NA p=NA q=NA  note: no y1_x events among treated pairs in the sample; PPML coefficient not identified
+
+E1 DETAILS: G_T=18 G_C=23; treated=['TUSD/USDC', 'TUSD/USDT', 'GUSD/DAI', 'LUSD/DAI', 'LUSD/USDC', 'LUSD/USDT', 'DAI/FRAX', 'DAI/USDC', 'DAI/USDT', 'FRAX/USDC', 'FRAX/USDT', 'USDP/USDC', 'USDC/USDT', 'WBTC/renBTC', 'BUSD/USDC', 'BUSD/USDT', 'sUSD/DAI', 'sUSD/USDC']
+  controls=['DAI/WETH', 'MATIC/WETH', 'MATIC/USDT', 'AAVE/WETH', 'MKR/WETH', 'USDC/WETH', 'YFI/WETH', 'WETH/USDT', '1INCH/USDC', '1INCH/WETH', 'UNI/DAI', 'UNI/AAVE', 'UNI/USDC', 'UNI/WETH', 'UNI/USDT', 'WBTC/DAI', 'WBTC/USDC', 'WBTC/WETH', 'WBTC/USDT', 'LINK/DAI', 'LINK/WETH', 'LINK/USDT', 'LDO/WETH']
+  data 2020-08-26..2022-01-07; lookback covered=True; trades {'n_trades_raw': 17801290, 'n_trades_after_min10_zero': 17457118}; peg-excluded pair-weeks=17
+  Y1 counts (treated pre/post, control pre/post): 477/523, 1.36e+03/1.27e+03; obs=642; RR=1.18 Wald CI=[0.879, 1.6] p_wald=0.265 p_score_boot=0.274 CI_boot=[0.878, 1.64] p_RI=0.359 (exact=False, n=10000)
+  [flagged, outside Holm] Y1 with unrestricted (A6) M3s: RR=1.14 CI_boot=[0.911, 1.46] p_boot=0.277 p_RI=0.34 counts T pre/post 699/708, C 1.78e+03/1.6e+03
+  Y2: beta=-0.00605 se=0.00839 CI_wcr=[-0.0214, 0.00934] p_wcr=0.46 p_RI=0.466 obs=626
+  Yall: beta=0.0956 se=0.211 CI_wcr=[-0.291, 0.482] p_wcr=0.644 p_RI=0.628 obs=642
+  Y1_M3_all: RR=1.55 CI_boot=[1.18, 1.99] p_boot=0.0082 p_RI=0.0042
+  Y1_M4: RR=0.881 CI_boot=[0.621, 1.77] p_boot=0.443 p_RI=0.533
+  Y1_retail: RR=0.95 CI_boot=[0.637, 1.82] p_boot=0.748 p_RI=0.792
+  Y1_X: RR=0.111 CI_boot=[0, inf] p_boot=0.26 p_RI=0.283
+  event study (ref week -3): -10:0.74(0.35); -9:0.61(0.42); -8:1.61(0.37); -7:0.63(0.44); -6:1.13(0.30); -5:0.16(0.35); -4:0.38(0.28); -2:0.85(0.29); -1:0.65(0.40); 0:0.14(0.38); 1:0.67(0.29); 2:1.19(0.34); 3:0.87(0.31); 4:1.19(0.40); 5:1.10(0.45); 6:0.65(0.33); 7:0.83(0.35)
+  S7 joint [-8, -7, -6, -5, -4, -2]: Wald=34.5 p_wald=5.3e-06 p_score_boot=0.0335
+  post-period treated entrants: {'n_ent': 42692, 'M4': 35636, 'M3': 1050, 'M3s': 523, 'retail': 35939, 'X': 1, 'M4_share': 0.8347231331396983}
+  D (1 bp pool volume shares by class, post weeks): {"total_1bp_usd_post": 7698600867.598904, "n_traders": 24591, "n_swaps": 48985, "shares": {"M1": 0.5025391579248553, "M2": 0.20834024866400114, "M3": 0.02608273818763953, "M3_UNVERIFIED": 0.002326297458109736, "M4": 0.02852109121619421, "RETAIL": 0.23116590583771984, "UNCLASSIFIED": 0.0010245607114803457}, "share_M3s_subset": 0.02604167344619927, "share_X_overlay": 1.327812131295515e-05, "share_M1_uniswap_subset": 0.44041316317973495, "by_pair": {"BUSD/USDC": 28004312.394961704, "DAI/USDC": 2595758458.2760897, "USDP/USDC": 57337442.569561444, "USDC/USDT": 5017500654.358292}}
+  1 bp pool creation (treated pairs): {'TUSD/USDC': None, 'TUSD/USDT': None, 'GUSD/DAI': '2021-11-13T07:18:03Z', 'LUSD/DAI': None, 'LUSD/USDC': None, 'LUSD/USDT': None, 'DAI/FRAX': None, 'DAI/USDC': '2021-11-13T02:45:03Z', 'DAI/USDT': None, 'FRAX/USDC': None, 'FRAX/USDT': None, 'USDP/USDC': '2021-12-03T21:59:19Z', 'USDC/USDT': '2021-11-13T17:45:57Z', 'WBTC/renBTC': None, 'BUSD/USDC': '2021-12-15T03:11:08Z', 'BUSD/USDT': None, 'sUSD/DAI': None, 'sUSD/USDC': None}
+  Y3/H3: {"descriptives": [{"entry_period": "ann", "m3s": false, "n": 12483, "inband_share": 0.05719778899303052, "median_gross_edge_bp": 10.210234567864699}, {"entry_period": "ann", "m3s": true, "n": 297, "inband_share": 0.11447811447811448, "median_gross_edge_bp": 2.1811370970190507}, {"entry_period": "post", "m3s": false, "n": 44908, "inband_share": 0.14569787120334907, "median_gross_edge_bp": 0.7270457208255566}, {"entry_period": "post", "m3s": true, "n": 1095, "inband_share": 0.13515981735159818, "median_gross_edge_bp": 0.8280918761641587}, {"entry_period": "pre", "m3s": false, "n": 47019, "inband_share": 0.07862778876624343, "median_gross_edge_bp": 2.1554054541386174}, {"entry_period": "pre", "m3s": true, "n": 891, "inband_share": 0.03367003367003367, "median_gross_edge_bp": 22.326354617897703}], "a_M3s_vs_other_classes_post": {"beta": 0.016786486856852592, "se_cr1": 0.017135349876125954, "wald_ci": [-0.016798798900354274, 0.05037177261405946], "p_wald_cr1": 0.3410001324069636, "p_wcr_boot": 0.4029, "wcr_ci": [-0.014628321249378323, 0.05676896990114648], "n_swaps": 46003, "n_pairs": 18, "n_addresses": 33690}, "b_M3s_post_vs_pre": {"beta": 0.0823706605832851, "se_cr1": 0.027266509324468013, "wald_ci": [0.028928302307327798, 0.1358130188592424], "p_wald_cr1": 0.0077027107400238215, "p_wcr_boot": 0.0277, "wcr_ci": [0.009659969051370398, 0.13690367923222113], "n_swaps": 1986, "n_pairs": 18, "n_addresses": 508}, "p_H3_IUT": 0.4029, "direction_positive": true}
+  S6: {"n_pairs": 16, "R2_P": -0.5828841772122477, "R2_A": -0.11205369065083315, "diff_A_minus_P": 0.4708304865614146, "boot_ci_diff": [-0.4280226547842429, 3.303960879504864], "boot_p_one_sided_le0": 0.17317317317317318}
+  robustness: {"lookback_365": {"Y1": {"rate_ratio": 1.0643492361242954, "beta": 0.062363566504081584, "p_score_boot": 0.7048, "p_wcr_boot": null, "note": null, "error": null}, "Y2": {"rate_ratio": null, "beta": -0.008697228876960755, "p_score_boot": null, "p_wcr_boot": 0.2443, "note": null, "error": null}}, "lookback_since_v3": {"Y1": {"rate_ratio": 1.1796079791227783, "beta": 0.16518216219753276, "p_score_boot": 0.3006, "p_wcr_boot": null, "note": null, "error": null}, "Y2": {"rate_ratio": null, "beta": -0.006824587467475413, "p_score_boot": null, "p_wcr_boot": 0.4119, "note": null, "error": null}}, "unit_executing_contract": {"Y1": {"rate_ratio": 1.3258495028103319, "beta": 0.282053388195938, "p_score_boot": 0.2102, "p_wcr_boot": null, "note": null, "error": null}, "Y2": {"rate_ratio": null, "beta": 0.0006614342073774474, "p_score_boot": null, "p_wcr_boot": 0.6907, "note": null, "error": null}}, "drop_top_0.1pct_weekly_swappers": {"n_addresses_dropped": 519, "Y1": {"rate_ratio": 1.0158801830624673, "beta": 0.015755412145367513, "p_score_boot": 0.9252, "p_wcr_boot": null, "note": null, "error": null}, "Y2": {"rate_ratio": null, "beta": -0.0015933649218176364, "p_score_boot": null, "p_wcr_boot": 0.8912, "note": null, "error": null}, "rerun_note": "re-run after the build_trades fix (A20)"}, "unit_eoa_cluster_deployer_funder": {"note": "not run: needs full-history contract deployers and first incoming-ETH funders (traces back to 2015); see AMENDMENTS A12"}}
+
+E3 DETAILS: G_T=6 G_C=16; treated=['wstETH/WETH', 'WETH/rETH', 'DAI/USDT', 'DAI/USDC', 'USDT/USDC', 'FRAX/USDC']
+  controls=['CRV/WETH', 'MATIC/USDC', 'WETH/SUSHI', 'WETH/DAI', 'WETH/LINK', 'WETH/UNI', 'WETH/USDT', 'WETH/USDC', 'SUSHI/USDC', 'LINK/USDC', 'UNI/USDT', 'UNI/USDC', 'GRTb/WETH', 'WBTC/WETH', 'WBTC/USDT', 'WBTC/USDC']
+  data 2021-05-29..2023-03-09; lookback covered=True; trades {'n_trades_raw': 12326390, 'n_trades_after_min10_zero': 9369644}; peg-excluded pair-weeks=12
+  Y1 counts (treated pre/post, control pre/post): 97/49, 592/396; obs=223; RR=0.895 Wald CI=[0.544, 1.47] p_wald=0.663 p_score_boot=0.669 CI_boot=[0.418, 1.61] p_RI=0.693 (exact=False, n=10000)
+  [flagged, outside Holm] Y1 with unrestricted (A6) M3s: RR=1.29 CI_boot=[0.658, 1.88] p_boot=0.272 p_RI=0.445 counts T pre/post 1.82e+03/1.36e+03, C 4.55e+03/2.68e+03
+  Y2: beta=-0.002 se=0.0044 CI_wcr=[-0.0101, 0.00608] p_wcr=0.744 p_RI=0.835 obs=232
+  Yall: beta=-0.0972 se=0.342 CI_wcr=[-0.894, 0.586] p_wcr=0.775 p_RI=0.763 obs=232
+  Y1_M3_all: RR=0.958 CI_boot=[0.441, 1.58] p_boot=0.831 p_RI=0.884
+  Y1_M4: RR=1.35 CI_boot=[0, 2.34] p_boot=0.274 p_RI=0.458
+  Y1_retail: RR=1.81 CI_boot=[0, 5.72] p_boot=0.304 p_RI=0.487
+  Y1_X: RR=NA CI_boot=NA p_boot=NA p_RI=NA note=no y1_x events among treated pairs in the sample; PPML coefficient not identified
+  event study (ref week -3): -10:-0.05(0.71); -9:-0.13(0.71); -8:0.19(0.70); -7:0.80(0.71); -6:-0.62(0.78); -5:-0.39(0.76); -4:-0.00(0.81); -2:0.07(0.83); -1:-0.89(0.71); 0:-0.67(0.83); 1:-0.03(0.75); 2:0.06(0.81)
+  S7 joint [-8, -7, -6, -5, -4, -2]: Wald=10.4 p_wald=0.109 p_score_boot=0.777
+  post-period treated entrants: {'n_ent': 27744, 'M4': 24676, 'M3': 79, 'M3s': 49, 'retail': 14161, 'X': 0, 'M4_share': 0.8894175317185697}
+  D (1 bp pool volume shares by class, post weeks): {"total_1bp_usd_post": 36592871.65974531, "n_traders": 20923, "n_swaps": 37555, "shares": {"M1": 0.5763260926418, "M2": 0.071753155313947, "M3": 0.01772304379905447, "M3_UNVERIFIED": 0.015983570004033443, "M4": 0.02897586710265441, "RETAIL": 0.28853936608923697, "UNCLASSIFIED": 0.0006989050492737604}, "share_M3s_subset": 0.017723043799054473, "share_X_overlay": 0.0, "share_M1_uniswap_subset": 0.5033101045101408, "by_pair": {"wstETH/WETH": 11012.234171582128, "DAI/USDT": 526069.8548359829, "DAI/USDC": 4695101.425005752, "USDT/USDC": 31360688.145732}}
+  1 bp pool creation (treated pairs): {'wstETH/WETH': '2023-02-25T00:34:11Z', 'WETH/rETH': None, 'DAI/USDT': '2023-02-27T20:15:51Z', 'DAI/USDC': '2023-02-27T21:59:01Z', 'USDT/USDC': '2023-02-24T17:09:03Z', 'FRAX/USDC': None}
+  Y3/H3: {"descriptives": [{"entry_period": "ann", "m3s": false, "n": 13638, "inband_share": 0.08784279219826954, "median_gross_edge_bp": -0.28148071748799863}, {"entry_period": "ann", "m3s": true, "n": 44, "inband_share": 0.11363636363636363, "median_gross_edge_bp": -0.611273493028496}, {"entry_period": "post", "m3s": false, "n": 22616, "inband_share": 0.26450300672090554, "median_gross_edge_bp": -0.040825712935711356}, {"entry_period": "post", "m3s": true, "n": 130, "inband_share": 0.3076923076923077, "median_gross_edge_bp": 1.4266094500647966}, {"entry_period": "pre", "m3s": false, "n": 36909, "inband_share": 0.010918746105285974, "median_gross_edge_bp": -4.179127265963311}, {"entry_period": "pre", "m3s": true, "n": 257, "inband_share": 0.0933852140077821, "median_gross_edge_bp": -2.6076407224492018}], "a_M3s_vs_other_classes_post": {"beta": 0.0686473186816396, "se_cr1": 0.06567369613167033, "wald_ci": [-0.06007312573643424, 0.19736776309971343], "p_wald_cr1": 0.3437717970729297, "p_wcr_boot": 0.6146, "wcr_ci": [-0.11742815369142637, Infinity], "n_swaps": 22746, "n_pairs": 6, "n_addresses": 14149}, "b_M3s_post_vs_pre": {"beta": 0.22829952324224284, "se_cr1": 0.047682692731248796, "wald_ci": [0.13484144548899518, 0.3217576009954905], "p_wald_cr1": 0.004936104607459413, "p_wcr_boot": 0.0457, "wcr_ci": [0.045515867772455774, 0.35545337052557296], "n_swaps": 387, "n_pairs": 6, "n_addresses": 113}, "p_H3_IUT": 0.6146, "direction_positive": true}
+  S6: {"n_pairs": 6, "R2_P": 0.5027861164486669, "R2_A": -24.706384867363955, "diff_A_minus_P": -25.209170983812623, "boot_ci_diff": [-2177.0704091408998, 1479077481440.849], "boot_p_one_sided_le0": 0.4899057873485868}
+  robustness: {"lookback_365": {"Y1": {"rate_ratio": 0.802671798143526, "beta": -0.21980936820601624, "p_score_boot": 0.4136, "p_wcr_boot": null, "note": null, "error": null}, "Y2": {"rate_ratio": null, "beta": -0.0021292165912205467, "p_score_boot": null, "p_wcr_boot": 0.7214, "note": null, "error": null}}, "lookback_since_v3": {"Y1": {"rate_ratio": 0.8168655123468496, "beta": -0.20228080924266928, "p_score_boot": 0.4572, "p_wcr_boot": null, "note": null, "error": null}, "Y2": {"rate_ratio": null, "beta": -0.002066178484228866, "p_score_boot": null, "p_wcr_boot": 0.7343, "note": null, "error": null}}, "unit_executing_contract": {"Y1": {"rate_ratio": 0.9691448882859992, "beta": -0.03134115475393437, "p_score_boot": 0.9708, "p_wcr_boot": null, "note": null, "error": null}, "Y2": {"rate_ratio": null, "beta": 0.00015078397122554203, "p_score_boot": null, "p_wcr_boot": 0.7695, "note": null, "error": null}}, "drop_top_0.1pct_weekly_swappers": {"n_addresses_dropped": 309, "Y1": {"rate_ratio": 1.2009785344947537, "beta": 0.18313666991127253, "p_score_boot": 0.5037, "p_wcr_boot": null, "note": null, "error": null}, "Y2": {"rate_ratio": null, "beta": -0.0028076838122672123, "p_score_boot": null, "p_wcr_boot": 0.7134, "note": null, "error": null}, "rerun_note": "re-run after the build_trades fix (A20)"}, "unit_eoa_cluster_deployer_funder": {"note": "not run: needs full-history contract deployers and first incoming-ETH funders (traces back to 2015); see AMENDMENTS A12"}}
+  E3 post weeks 0-7 (drop 10-17 & 23-31 Mar): Y1 RR=1.26 p=0.505
+
+PLACEBOS: {"E1_placebo_-10w": {"rate_ratio": 1.030805201774786, "p_score_boot": 0.8469, "score_boot_ci_rr": [0.7263961485107868, 1.391441480510854], "note": null}, "E1_placebo_-18w": "invalid by the plan's own rule: pseudo pre-period (1 May-25 Jun 2021) contains the v3 launch (2021-05-04T19:27:00Z, block 12369621) and no pair had a v3 5 bp pool before 1 May 2021 (empty eligible set). Not estimated. AMENDMENTS A4.", "E3_placebo_-10w": {"rate_ratio": 0.7108819810235324, "p_score_boot": 0.5988, "score_boot_ci_rr": [0.0, 2.8830961881377544], "note": null}, "E3_placebo_-18w": {"rate_ratio": 1.0721978566093668, "p_score_boot": 0.8676, "score_boot_ci_rr": [0.4038530838748419, 4.105308420597116], "note": null}}
+CROSS-CHAIN CONTROL (E1, secondary): only 1 Arbitrum pegged pair passes eligibility and floor (USDT/USDC); it has 4 pre and 0 post M3s entrants, so the PPML coefficient is separated (RR -> infinity) and the estimate is DEGENERATE / not interpretable; bootstrap p=0.473, RI p=0.105.
+S5 (E8 mirror): not run: E8's pre-period and lookback lie inside the reserved P1A test window (2024-07-01 to 2026-06-28); hard rule forbids reading it.
+
+RULE INPUTS: {"verdict": "UNINFORMATIVE", "uninformative_reasons": ["S7 pre-trend test fails", "M4 > 50% of post-period treated entrants", "token_transfers coverage < 95%"], "supports_conditions": {"H1_rejected_holm_positive": false, "H4_same_sign": false, "S7_no_pretrend": false, "placebos_null": true, "timing_at_enablement_not_announcement": false, "H2_or_H3_significant": false, "M3_share_D_ge_10pct": false}, "contradicts_conditions": {"H1_CI_upper_below_1.5": false, "D_M1_M2_retail_share_gt_50pct": true, "H3_not_supported": true}, "inputs": {"power_MDE": {"phi_hat": 1.7539309898420834, "phi=1": 1.327956001271187, "phi=5": 1.8855892583212797}, "coverage_share": 0.38593243868579363, "S7_p_score_boot": 0.0335, "M4_share_post_entrants": 0.8347231331396983, "D_M3_share": 0.02608273818763953, "D_M1_M2_retail_share": 0.9420453124265762, "placebo_p": [0.8469, 0.5988, 0.8676]}}
+
+CORRECTIONS (2026-12-20, after an independent check; no number changes): see
+scripts/uniswap_awakening/AMENDMENTS.md, A22 — qualifiers to the volume decomposition, H3(b) positive at
+unadjusted p = 0.028, the 1.55 secondary driven mainly by fewer control entrants, netting descriptives not run,
+no record of author approval of the plan.

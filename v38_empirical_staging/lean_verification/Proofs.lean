@@ -18,3 +18,4 @@ import Proofs.Formal.MF_Attribution
 import Proofs.Formal.MF_Welfare
 import Proofs.Formal.MF_DynamicH1
 import Proofs.Formal.MF_Kaluza
+import Proofs.Formal.P1A_LockingCore

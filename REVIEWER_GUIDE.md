@@ -1,13 +1,13 @@
 # Paper 1 Reviewer Guide
 
-- **Title:** *What Public Prices Certify: Dormant Strategies, the Netting Atom, and Fee Design*
+- **Title:** *What Public Prices Certify: Dormant Strategies and the Netting Atom*
 - **Authors:** Pratik Niroula, Prashant Niroula, and Sujan Khatiwada
 - **Lean Toolchain:** `leanprover/lean4:v4.34.1` (pinned in `research_extension/current_manuscript_lean_20261008/lean-toolchain`)
 - **CI Workflow:** `.github/workflows/ci.yml`
 
 ## Delivered PDFs (`pdf_delivered/`, `elevated_adaptive_ai/tex/`, and `elevated_adaptive_ai/submission_kit_qe_jedc/pdfs/`)
 - `Paper1_Elevated_Adaptive_AI_Main.pdf` (**49 pages**): Main manuscript (Sections 1–8, including the three-equation merged-measure model, the netting atom & Huber-$L_1$ fee design, Proposition 3.6 & Theorem 6.9 CARA return-EMA equilibria, Section 6.6 Unified LQG-DREE / co-evolving CARA–adaptive equilibrium, empirical diagnostics, and Section 8.1 machine-checked verification).
-- `Paper1_Elevated_Adaptive_AI_Online_Supplement.pdf` (**159 pages**): Self-contained Online Supplement (Sections S1–S22, Tables S1–S25, Figures S1–S13, full proofs, Lean 4 theorem-to-declaration audit Table S10, and Tests S4 / 5–13 / Agents A–C summaries).
+- `Paper1_Elevated_Adaptive_AI_Online_Supplement.pdf` (**233 pages**): Self-contained Online Supplement (Sections S1–S22, Tables S1–S25, Figures S1–S13, full proofs, Lean 4 theorem-to-declaration audit Table S10, and Tests S4 / 5–13 / Agents A–C summaries).
 - `Paper1_Repository_Technical_Companion.pdf` (**72 pages**): Repository Technical Companion (Sections C1–C17.1, Tables C1–C20, Figures C1–C2, extended numerical, microstructure, and historical robustness tables).
 - Double-blind TeX sources (`Main_v39_BLIND.tex`, `Supp_v39_BLIND.tex`, `Companion_v39_BLIND.tex` and `Main_BLIND.tex`, `Supp_BLIND.tex`, `Companion_BLIND.tex`): 0 blind leaks verified.
 

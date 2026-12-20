@@ -27,6 +27,10 @@ SCRIPTS = [
     "scripts/theory_h1/check_attribution.py",
     "scripts/theory_h1/check_welfare.py",
     "scripts/theory_h1/check_dynamic.py",
+    "scripts/theory_h1/check_p1a.py",
+    "scripts/theory_h1/check_p1b.py",
+    "scripts/theory_h1/check_attr_enforcement.py",
+    "scripts/theory_h1/check_p3.py",
     "scripts/verify_dynamic_state_fee.py",
     "scripts/supervisory_protocol_template.py",
 ]

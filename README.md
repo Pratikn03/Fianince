@@ -4,19 +4,19 @@
 [![Lean 4.34.1](https://img.shields.io/badge/Lean-4.34.1-315b84)](research_extension/current_manuscript_lean_20261008/formal_verification_receipt.json)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
 
-**What can a supervisor learn from public pricing errors alone?** Two populations of feedback-trading algorithms can generate nearly indistinguishable market-wide price dynamics while contributing very different shares of amplification. Public pricing errors identify the effect of a market-wide uniform cut, whereas certifying a targeted class halt hits an exponential composition barrier unless verified class-flow reports or cross-sectional pilots are available.
+**Which fee rules can a supervisor certify from public prices alone?** Dormant trading strategies and internal netting leave the public tape unchanged. A fee netted at the firm keeps only the netting-atom share of its kink, smooth fees with zero slope at zero wake dormant strategies, and a gross kink charged on billing units that do not commingle strategies keeps them dormant up to a posited profit bound. See the main manuscript for the full results, proofs (with Lean 4 checks of their algebraic and measure-theoretic cores) and the empirical checks.
 
 [Read Main Manuscript](pdf_delivered/Paper1_JEDC_main.pdf) · [Read Online Supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) · [Reproduce Results](#replication) · [Cite](CITATION.cff)
 
-## Paper 1 · What Public Prices Certify: Market-Wide Restrictions, Targeted Halts, and Adaptive Feedback
+## Paper 1 · What Public Prices Certify: Dormant Strategies and the Netting Atom
 
 Pratik Niroula, Prashant Niroula, and Sujan Khatiwada (December 2026)
 
 | Document | Contents | Pages |
 | --- | --- | ---: |
-| [Main Manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Model, kernel sufficiency, dealer equilibrium (Proposition 3.6 & Theorem 6.9), minimax harmonic-measure rates, supervisory separation, adaptive AI & Unified One-Model LQG-DREE / co-evolving CARA–adaptive equilibrium (Section 6, Theorems 6.10–6.12), quantitative magnitudes, cross-venue diagnostics (Table 7, Figure 4), and machine-checked verification (Section 8.1) | 52 |
-| [Online Supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) | Complete proofs, equilibrium fragility, endogenous trading rules & real-world instruments, unknown dealer primitives, enforcement economics, bounded-order, linear-FTT & non-oracle robustness (Sections S29–S30), Lean 4 audit table (Section S31), deferred Section 6 / Prop. 3.6 / Prop. 5.6 proofs (Section S32), supporting tables/figures (Section S33), and extended cross-venue empirical suite (Tests 5–13) & theory stress-tests (Section S34) | 141 |
-| [Double-Blind Main](elevated_adaptive_ai/submission_kit_qe_jedc/pdfs/Main_BLIND.pdf) · [Double-Blind Supplement](elevated_adaptive_ai/submission_kit_qe_jedc/pdfs/Supp_BLIND.pdf) | Anonymized submission builds (zero blind leaks verified via `pdftotext`) | 52 / 141 |
+| [Main Manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Public-price equivalence and invisibility, the netting law (netting atom), smooth-fee impossibility, characterization of certifiable fees, billing units and attribution, kernel sufficiency and composition rates, adaptive feedback, the SEC Tick Size Pilot classifier, and machine-checked verification | 49 |
+| [Online Supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) | Complete proofs, weaker conditions and the (H1) analysis, attribution, welfare and dynamics, composition-cost extensions, post hoc robustness, the SEC MIDAS and Uniswap exploratory checks, and the Lean 4 audit table | 233 |
+| [Double-Blind Main](elevated_adaptive_ai/submission_kit_qe_jedc/pdfs/Main_BLIND.pdf) · [Double-Blind Supplement](elevated_adaptive_ai/submission_kit_qe_jedc/pdfs/Supp_BLIND.pdf) | Anonymized submission builds (zero blind leaks verified via `pdftotext`) | 49 / 233 |
 
 ### Empirical Diagnostics & Theory Stress-Tests
 
