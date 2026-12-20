@@ -23,6 +23,7 @@ SCRIPTS = [
     "scripts/theory_weaker_conditions/check_C_atom.py",
     "scripts/theory_weaker_conditions/check_D_adversarial.py",
     "scripts/theory_h1/h1_checks.py",
+    "scripts/theory_h1/check_remarks.py",
     "scripts/verify_dynamic_state_fee.py",
     "scripts/supervisory_protocol_template.py",
 ]
