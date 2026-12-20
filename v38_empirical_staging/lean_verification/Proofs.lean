@@ -14,3 +14,7 @@ import Proofs.Formal.MF_Gaps
 import Proofs.Formal.MF_Probes
 import Proofs.Formal.MF_TrilemmaWitness
 import Proofs.Formal.MF_H1Breach
+import Proofs.Formal.MF_Attribution
+import Proofs.Formal.MF_Welfare
+import Proofs.Formal.MF_DynamicH1
+import Proofs.Formal.MF_Kaluza
