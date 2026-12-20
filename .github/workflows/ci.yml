@@ -270,13 +270,14 @@ jobs:
       - name: Rebuild the elevated Paper 1 PDFs and compare with the delivered PDFs
         run: |
           python -m pip install pypdf
-          cp pdf_delivered/Paper1_JEDC_main.pdf /tmp/paper1_main_committed.pdf
-          cp pdf_delivered/Paper1_JEDC_online_supplement.pdf /tmp/paper1_supp_committed.pdf
-          (cd elevated_adaptive_ai/tex && \
-            pdflatex -interaction=nonstopmode Paper1_Elevated_Adaptive_AI_Online_Supplement.tex > /dev/null && \
-            pdflatex -interaction=nonstopmode Paper1_Elevated_Adaptive_AI_Main.tex > /dev/null && \
-            pdflatex -interaction=nonstopmode Paper1_Elevated_Adaptive_AI_Online_Supplement.tex > /dev/null && \
-            pdflatex -interaction=nonstopmode Paper1_Elevated_Adaptive_AI_Main.tex > /dev/null)
+          # The delivered PDFs are built from elevated_adaptive_ai/tex (synced from v38_empirical_staging, the source of truth).
+          cp pdf_delivered/Paper1_Elevated_Adaptive_AI_Main.pdf /tmp/paper1_main_committed.pdf
+          cp pdf_delivered/Paper1_Elevated_Adaptive_AI_Online_Supplement.pdf /tmp/paper1_supp_committed.pdf
+          # Three documents cross-reference each other through xr-hyper, so all three are compiled, three passes.
+          (cd elevated_adaptive_ai/tex && for pass in 1 2 3; do \
+            for f in Paper1_Elevated_Adaptive_AI_Online_Supplement Paper1_Repository_Technical_Companion Paper1_Elevated_Adaptive_AI_Main; do \
+              pdflatex -interaction=nonstopmode $f.tex > /dev/null || { grep -m5 -A3 '^!' $f.log; exit 1; }; \
+            done; done)
           python - <<'PY'
           from pypdf import PdfReader
           for p in ("elevated_adaptive_ai/tex/Paper1_Elevated_Adaptive_AI_Main.pdf",

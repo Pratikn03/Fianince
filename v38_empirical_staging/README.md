@@ -1,6 +1,6 @@
 # What Public Prices Certify — v38 Replication & Verification Archive
 
-This self-contained archive contains the v38 Named and Double-Blind manuscripts, all 21 vector figures, 14 Lean 4.34.1 modules (`lean_verification/Proofs/*.lean` and `lean_verification/CurrentProofs/*.lean`; 134 public theorems, counted by `scripts/count_lean_declarations.py`; zero `sorry`/`admit`/`axiom`) that check algebraic identities, comparative-static signs, and rational witnesses. Lean does not prove Theorems 2.5–2.8, which are proved on paper in Section 2, the Python symbolic and numerical verification scripts (`scripts/*.py`), a one-command master runner (`scripts/run_all.py`), and a cryptographic SHA-256 receipt (`lean_verification/formal_verification_receipt.json`).
+This self-contained archive contains the v39 Named and Double-Blind manuscripts, all 21 vector figures, 29 Lean 4.34.1 modules (`lean_verification/Proofs/*.lean`, `lean_verification/Proofs/Formal/*.lean` and `lean_verification/CurrentProofs/*.lean`; 437 public theorems, counted by `scripts/count_lean_declarations.py`; zero `sorry`/`admit`/`axiom`) that check algebraic identities, comparative-static signs, rational witnesses and the algebraic cores of the Section 2 results (the measure-theoretic and limit steps are proved on paper), the Python symbolic and numerical verification scripts (`scripts/*.py`), a one-command master runner (`scripts/run_all.py`), and a cryptographic SHA-256 receipt (`lean_verification/formal_verification_receipt.json`).
 
 ## Quick Start (One-Command Verification)
 
