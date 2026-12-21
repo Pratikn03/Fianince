@@ -7,7 +7,7 @@ noncomputable section
 /-!
 # Ceiling Suite — Paper 1: one Lean declaration per formal environment (`ceiling_suite/paper1/`)
 *Title:* "What Prices Reveal About Hidden Trader Populations, and What Identifying Them Costs"
-*Authors:* Pratik Niroula, Prashant Niroula and Sujan Khatiwada
+*Authors:* Mansi Bhavsar, Pratik Niroula and Prashant Niroula
 
 **Scope (read this first).** Each declaration below is attached to one formal environment of the paper, but most
 check only a scalar or algebraic core of that result (often at concrete parameter values), not the full statement.

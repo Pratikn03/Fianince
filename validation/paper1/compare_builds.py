@@ -19,7 +19,7 @@ from pypdf import PdfReader
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = ('JEDC_main', 'JEDC_online_supplement', 'Technical_Appendix', 'Lean_Statements', 'JEDC_main_and_supplement', 'SSRN',
          'JEDC_anonymous_submission')
-IDENTITY = re.compile('niroula|pratik|prashant|khatiwada|sujan|mnsu|fianince|minnesota|tribhuvan', re.I)
+IDENTITY = re.compile('niroula|pratik|prashant|bhavsar|mansi|mnsu|fianince|minnesota|tribhuvan', re.I)
 
 
 def text(path, *mode):

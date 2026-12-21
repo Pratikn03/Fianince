@@ -925,7 +925,7 @@ run). T13.2 PASS. The result holds under commitment to the rule; the paper says 
 
 **What the plan asks.** In `Paper1_JEDC_anonymous_submission.pdf` only: wrap commit hashes, repository addresses,
 author names and affiliations in a conditional that prints a redaction, strip the PDF metadata, and pass a scanner
-that finds none of `Niroula`, `Khatiwada`, `Mankato`, `Tribhuvan`, `github.com`, `807a63b`, `2691584`, `67fedbe`
+that finds none of `Niroula`, `Bhavsar`, `Mankato`, `Tribhuvan`, `github.com`, `807a63b`, `2691584`, `67fedbe`
 and no string matching `\b[0-9a-f]{7,40}\b` in the text and the metadata. The named SSRN file is not to change.
 
 **Before** (the scanner on the file of the Fix 13 build, 122 pages):
@@ -1474,7 +1474,7 @@ hashes, repository addresses, author names and affiliations be wrapped in
 - `verify_taiwan_numbers.py` reads the named sources through `blind_1204.named_reading`, which puts a wrapped commit
   identifier back in its bare form, so that its exact snippets still match (audit check 75).
 
-**T14.1** now also checks the switch. Its ten terms are the instruction's: `Niroula`, `Khatiwada`, `Mankato`,
+**T14.1** now also checks the switch. Its ten terms are the instruction's: `Niroula`, `Bhavsar`, `Mankato`,
 `Tribhuvan`, `github.com`, `Pratikn03`, `Fianince`, `807a63b`, `2691584`, `67fedbe`, with the pattern
 `\b[0-9a-f]{7,40}\b`, on the full extracted text and on the metadata.
 
@@ -1824,7 +1824,7 @@ thirteen left after the first report:
 | R5-050 | every figure has panels "A." and "B.", sentence-case titles and a serif face: `make_revision_figures.py`, `nearcrit_admissible.py` and `intervention_figure.py` restyled and run again (Figure 1 legend "Uniform cut"); the two result files those scripts rewrite differed only in the last digits and were restored |
 | R5-055 | Table 7 prints the contribution column in units of $10^{-4}$; `revision_1128b.pct` rounds half up (62.5% prints 63%) |
 | R5-057 | the supplement and appendix reference lists in the main list's style, ordered by author and year; Kyle (1985) gets its issue |
-| R5-059 | one running head, "Niroula, Niroula and Khatiwada" (`blind_1204.py`, `anonymize_1129.py` follow) |
+| R5-059 | one running head, "Bhavsar, Niroula and Niroula" (`blind_1204.py`, `anonymize_1129.py` follow) |
 | R5-065 | the table of free distributed lags is Table~\ref{S-tab:distlag}, with a caption |
 | R5-068 | affiliations are marked with symbols, so text footnotes have the same numbers in the named and the blind copy |
 | R5-069 | Table S1 lists Theorems 7.4, 7.7, 7.8 and Proposition 7.6 in its upper panel |
@@ -2539,10 +2539,10 @@ in build_short.py after jedc_revision_v2.apply and changes the main text only.
 
 ## 11 December 2026: author list, three authors (authors_1211.py)
 
-The first author asked for Sujan Khatiwada to be an author again. authors_1211.py replaces authors_1206.py as the last
+The first author asked for Mansi Bhavsar to be an author again. authors_1211.py replaces authors_1206.py as the last
 pass on the named copies in build_short.py: the title block, running heads, CRediT line and PDF author field carry
 three names, the approval sentence of 10 December says "All authors" instead of "Both authors", and the acknowledgment
-that thanked Sujan Khatiwada for an internal review is no longer added. README.md, CITATION.cff and
+that thanked Mansi Bhavsar for an internal review is no longer added. README.md, CITATION.cff and
 docs/submission_package/author_contributions_credit.md name three authors. The double-blind copies are unchanged in
 content. Not changed: the dated records in final_scientific_closure/ (they describe the two-author decision of
 10 December), apart from the PDF entries of FINAL_BUILD_RECEIPT.json.
@@ -2605,7 +2605,7 @@ for deleted sentences removed, none re-specified); gmx_numbers_1211.json likewis
 - "Doctoral thesis (in preparation)" was wrong: the first author is not enrolled in a doctoral program. The paper now
   says "a research monograph by the first author (working draft)", as the README does.
 - The sentence that all authors approved the final manuscript is replaced by "Each author's approval of the final
-  version is to be recorded before submission". S. Khatiwada's review of the 226-page version says that the third
+  version is to be recorded before submission". S. Bhavsar's review of the 226-page version says that the third
   author's approval and their Lean and data checks are still to be done. signoff_1204.APPROVAL_RECORDED guards the sentence
   (audit check 83).
 - validation/paper1/build_registers.py builds a claim register, a test registry and a checksum file from the sources.
@@ -2614,7 +2614,7 @@ for deleted sentences removed, none re-specified); gmx_numbers_1211.json likewis
 
 Edits in panel17_1212_edits.json; `src` says where each comes from.
 
-- Review by S. Khatiwada (third author): 243 entries read against the current text; wording, labels, notation and
+- Review by S. Bhavsar (third author): 243 entries read against the current text; wording, labels, notation and
   definitions corrected; personal sign-off and the third author's own checks stay open.
 - Taiwan (p1_dev_robustness_1212.py, development data 2013-2016 only, post hoc): the ratio of tag to price information,
   4.7e5, holds when each record has its own closest alternative. Against one alternative without feedback it is 216

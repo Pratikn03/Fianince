@@ -45,7 +45,7 @@ supp = core[core.index("\\appendix"):core.index("\\end{document}")]
 i = supp.index("\\begin{center}{\\Large Online Supplement}"); j = supp.index("\n\n", supp.index("\\noindent The supplement contains", i))
 head = supp[:i]
 front = ("\\begin{center}{\\Large Online Supplement}\\\\[4pt]{\\large Observationally Equivalent Algorithms}\\\\[2pt]"
-         "{\\normalsize Niroula, Niroula and Khatiwada, 12 November 2026}\\end{center}\n\n"
+         "{\\normalsize Bhavsar, Niroula and Niroula, 12 November 2026}\\end{center}\n\n"
          "\\noindent Sections~S1--S7 reproduce Sections~2--8 of the longer core version of this paper (12 November 2026): "
          "every result in full, with the remarks, machine-check notes and the results that the note omits. "
          "The remaining sections give the proofs, further results, machine checks and notation. "
@@ -220,7 +220,7 @@ NEWBIB = r"""\bibitem[Boswijk et~al.(2007)]{boswijk2007} Boswijk, H.~P., C.~H. H
 
 \bibitem[Lux and Zwinkels(2018)]{lux2018} Lux, T., and R.~C.~J. Zwinkels (2018). Empirical validation of agent-based models. In C. Hommes and B. LeBaron (eds.), \emph{Handbook of Computational Economics}, Vol.~4, 437--488. Elsevier.
 
-\bibitem[Niroula et~al.(2026a)]{niroula2026a} Niroula, P., P. Niroula, and S. Khatiwada (2026a). What prices cannot tell a market supervisor: The cost of identifying trader groups and the value of class disclosure. Working paper, 5 November 2026, \url{https://github.com/Pratikn03/Fianince}.
+\bibitem[Niroula et~al.(2026a)]{niroula2026a} Niroula, P., P. Niroula, and S. Bhavsar (2026a). What prices cannot tell a market supervisor: The cost of identifying trader groups and the value of class disclosure. Working paper, 5 November 2026, \url{https://github.com/Pratikn03/Fianince}.
 
 """
 theory = theory.replace("\\end{thebibliography}", NEWBIB + "\\end{thebibliography}", 1)
@@ -302,7 +302,7 @@ focus = focus.replace("\\noindent\\textbf{Supplement.} The online supplement sta
     "\\noindent\\textbf{Supplement and companion.} The online supplement states every result in full, with proofs and machine-check details. "
     "Results on cascades after a breach, insiders, and nonlinear or learning traders are in a companion note \\citep{niroula2026c}; "
     "references of the form C1.1 are to it.")
-CBIB = ("\\bibitem[Niroula et~al.(2026c)]{niroula2026c} Niroula, P., P. Niroula, and S. Khatiwada (2026c). After a breach, and beyond linear rules: "
+CBIB = ("\\bibitem[Niroula et~al.(2026c)]{niroula2026c} Niroula, P., P. Niroula, and S. Bhavsar (2026c). After a breach, and beyond linear rules: "
         "Companion results to ``Observationally equivalent algorithms''. Working paper, 13 November 2026, \\url{https://github.com/Pratikn03/Fianince}.\n\n")
 focus = focus.replace("\\end{thebibliography}", CBIB + "\\end{thebibliography}", 1)
 assert "niroula2026c" in focus.split("\\begin{thebibliography}")[0]
@@ -334,7 +334,7 @@ CABS = ("\\begin{abstract}\n\\noindent This note collects results that extend ``
         "Several steps are machine-checked in Lean~4; the main paper's supplement lists them.\n\\end{abstract}\n\n"
         "\\noindent\\textbf{Numbering.} Results here are numbered C1.1, C1.2, and so on. Numbers of the form 3.1 refer to the main text of the main paper, "
         "and numbers of the form S4.1 to its online supplement. Code and proofs: \\url{https://github.com/Pratikn03/Fianince}.\n\n")
-MBIB = ("\\bibitem[Niroula et~al.(2026d)]{niroula2026m} Niroula, P., P. Niroula, and S. Khatiwada (2026d). Observationally equivalent algorithms: What prices "
+MBIB = ("\\bibitem[Niroula et~al.(2026d)]{niroula2026m} Niroula, P., P. Niroula, and S. Bhavsar (2026d). Observationally equivalent algorithms: What prices "
         "reveal about trader populations, and what supervisors need. Working paper, 13 November 2026, \\url{https://github.com/Pratikn03/Fianince}.\n\n")
 cb = theory[theory.index("\\begin{thebibliography}"):theory.index("\\end{thebibliography}")]
 items = re.split(r"\n(?=\\bibitem)", cb); bhead = items[0]

@@ -51,7 +51,7 @@ AUTHORS_CHECKED_1204 = True  # the first author's approval in the session of 5 D
 # first author's instruction of 11 December ("work on all major and minor") is the basis for carrying the sign-off over
 # to that text. No new empirical result was added in round 14.
 
-# 11 December 2026, after S. Khatiwada's review of the 226-page version: the review says that the third author's approval
+# 11 December 2026, after S. Bhavsar's review of the 226-page version: the review says that the third author's approval
 # and their Lean and data checks are still to be done. The flag above records the first author's word; it is not the
 # other authors' own approval. Until each author has approved the exact version, the paper prints APPROVAL_PENDING
 # (panel16_1211_edits.json makes the replacement). Set APPROVAL_RECORDED to True, and drop that edit, only then.

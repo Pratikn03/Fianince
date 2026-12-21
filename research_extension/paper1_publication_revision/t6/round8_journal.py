@@ -26,7 +26,7 @@ BIB_ANCHOR = r'\bibitem[Batenkov et~al.(2021)]{batenkov2021}'
 RELATED_ANCHOR = r'collects companion results on breaches and nonlinear rules.'
 RELATED_JOURNAL = (r' \citet{niroula2026full} is the full working paper of this article, with every supplementary '
                    r'result.')
-BIB = (r'\bibitem[Niroula et~al.(2026d)]{niroula2026full} Niroula, P., P. Niroula, and S. Khatiwada (2026d). '
+BIB = (r'\bibitem[Niroula et~al.(2026d)]{niroula2026full} Niroula, P., P. Niroula, and S. Bhavsar (2026d). '
        r'Observationally equivalent algorithms: Full working paper with all supplementary results. Working paper, '
        r'21 November 2026, \url{https://github.com/Pratikn03/Fianince}.' + '\n\n')
 

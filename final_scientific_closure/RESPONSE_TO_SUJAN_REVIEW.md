@@ -1,11 +1,11 @@
-# Point-by-Point Response to Internal Manuscript Review (Sujan Khatiwada)
+# Point-by-Point Response to Internal Manuscript Review (Mansi Bhavsar)
 
 **Manuscript:** *Prices Reveal How Much, Not Who: Trading Algorithms and the Limits of Price-Based Supervision*  
 **Authors:** Pratik Niroula and Prashant Niroula  
-**Reviewer:** Sujan Khatiwada (December 2026 Internal Manuscript Review, PDF pp. 1–33 + matching December SSRN supplement)  
-**Implementation Module:** [`ceiling_suite/papers/paper1_jedc_short/sujan_review_and_gmx_v2.py`](../ceiling_suite/papers/paper1_jedc_short/sujan_review_and_gmx_v2.py) and [`authors_1206.py`](../ceiling_suite/papers/paper1_jedc_short/authors_1206.py)
+**Reviewer:** Mansi Bhavsar (December 2026 Internal Manuscript Review, PDF pp. 1–33 + matching December SSRN supplement)  
+**Implementation Module:** [`ceiling_suite/papers/paper1_jedc_short/mansi_review_and_gmx_v2.py`](../ceiling_suite/papers/paper1_jedc_short/mansi_review_and_gmx_v2.py) and [`authors_1206.py`](../ceiling_suite/papers/paper1_jedc_short/authors_1206.py)
 
-> **Epistemic Status Note:** Consistent with publication-ethics discipline, Sujan Khatiwada's December 2026 review is acknowledged in `\section*{Declarations}` (named copies only; stripped in double-blind submissions) as a thorough **internal colleague manuscript review**, distinct from unaffiliated external peer review (which remains `BLOCKED_EXTERNAL` until journal refereeing).
+> **Epistemic Status Note:** Consistent with publication-ethics discipline, Mansi Bhavsar's December 2026 review is acknowledged in `\section*{Declarations}` (named copies only; stripped in double-blind submissions) as a thorough **internal colleague manuscript review**, distinct from unaffiliated external peer review (which remains `BLOCKED_EXTERNAL` until journal refereeing).
 
 ---
 
@@ -24,7 +24,7 @@
 
 ## Complete 33-Item Resolution Matrix
 
-| Item | Manuscript Section | Sujan's Requested Revision | Exact Resolution Implemented | Status |
+| Item | Manuscript Section | Mansi's Requested Revision | Exact Resolution Implemented | Status |
 | :---: | :--- | :--- | :--- | :---: |
 | **1** | Abstract | Add *"in our calibration"* to returns/errors ratio; qualify verified tags (weights vs. memory rates at scale $\Delta\eta$). | Applied in `item1_abstract` (also added 1 concise GMX~v2 sentence; total abstract = `236` words, strictly `< 250`). | `DONE` |
 | **2** | Intro & Figure 1 | Put *"Gaussian reset benchmark"* beside `2.03M vs. 2` and keep `5%` criterion visible. | Applied in both intro prose (`item2_intro_fig1`) and Figure 1 caption (`item2_fig1_cap`), distinguishing repetitions from calendar days. | `DONE` |
@@ -54,5 +54,5 @@
 | **26** | Sec. 8.3 (Class reports) | Group CFTC, Binance, and semi-synthetic outcomes by design, overlap, and evidentiary role. | Applied in `item26_class_reports_grouped`. | `DONE` |
 | **27** | Sec. 8.3 & Sec. 9 | Put closed Korea screen & sealed tests in clearly labeled evidence-status paragraph; add Rev. 80 theorem-to-declaration path & build receipt. | Applied in `item27_and_sec84_gmx` and `item27_rev80_path`. | `DONE` |
 | **28** | Sec. 9–10 (Table 7 & scope) | Carry concise formalization-scope boundaries into Section 10 Conclusion pointing to claims-register entries. | Applied in `item28_conc_scope_and_gmx`. | `DONE` |
-| **29** | Declarations | Bundle release manifest, build receipt, and theorem crosswalk together; acknowledge Sujan Khatiwada's internal review. | Applied in `item29_declarations` and `authors_1206.py` (named copies only; anonymized cleanly in blind PDF). | `DONE` |
+| **29** | Declarations | Bundle release manifest, build receipt, and theorem crosswalk together; acknowledge Mansi Bhavsar's internal review. | Applied in `item29_declarations` and `authors_1206.py` (named copies only; anonymized cleanly in blind PDF). | `DONE` |
 | **30–33** | References (pp. 29–33) | Verify citations match prose claims, prior rate credits, companion version pointers, and pinned bibliography. | Verified `0` LaTeX warnings/undefined refs, `142/142` main references cited, DOIs verified in `FINAL_NOVELTY_AND_ECONOMIC_AUDIT.md`. | `DONE` |

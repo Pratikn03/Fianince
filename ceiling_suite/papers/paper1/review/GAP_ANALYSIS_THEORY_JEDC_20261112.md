@@ -12,7 +12,7 @@ Done by an AI system reading as a JEDC referee would. Not independent review.
 | 4 | "The supervisor is assumed to know a and kappa." | Medium | Sentence added: knowing them only helps the observer, so the lower bounds hold a fortiori when they must be estimated. |
 | 5 | "Why only prices? Supervisors also see volume and order flow." | Medium | Sentence added: aggregate untagged flow is itself a function of the kernel, so it adds nothing about composition; only class tags do. |
 | 6 | "Ignores the JEDC literature estimating heterogeneous-agent models." | High at JEDC | Positioned against Brock and Hommes (1998), Hommes (2006), Boswijk, Hommes and Manzan (2007), Franke and Westerhoff (2012), Lux and Zwinkels (2018); references checked. |
-| 7 | "Claims rest on an unpublished 'full working paper'." | Medium | Every such pointer is now a citation, Niroula, Niroula and Khatiwada (2026a), with the public repository. |
+| 7 | "Claims rest on an unpublished 'full working paper'." | Medium | Every such pointer is now a citation, Bhavsar, Niroula and Niroula (2026a), with the public repository. |
 | 8 | "Version clutter: core version, note, 'new to this version'." | Low | Removed from the theory build. |
 
 ## Second pass (12 November 2026): the remaining gaps

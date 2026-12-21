@@ -222,10 +222,10 @@ def reletter(t):
     assert len(re.findall(r'Niroula et al\., 2026[bcd]', t)) == n
     t = rep(t, r"Niroula, P., Alkhushayni, S., Chen, Y., Bhavsar, M., Niroula, P., 2026a.",
             r"Niroula, P., Alkhushayni, S., Chen, Y., Bhavsar, M., Niroula, P., 2026b.")
-    t = rep(t, r"Niroula, P., Niroula, P., Khatiwada, S., 2026b. After a breach",
-            r"Niroula, P., Niroula, P., Khatiwada, S., 2026c. After a breach")
-    t = rep(t, r"Niroula, P., Niroula, P., Khatiwada, S., 2026c. Observationally equivalent",
-            r"Niroula, P., Niroula, P., Khatiwada, S., 2026d. Observationally equivalent")
+    t = rep(t, r"Niroula, P., Niroula, P., Bhavsar, S., 2026b. After a breach",
+            r"Niroula, P., Niroula, P., Bhavsar, S., 2026c. After a breach")
+    t = rep(t, r"Niroula, P., Niroula, P., Bhavsar, S., 2026c. Observationally equivalent",
+            r"Niroula, P., Niroula, P., Bhavsar, S., 2026d. Observationally equivalent")
     t = rep(t, r"(Niroula et al., 2026c, Proposition~C2.1)", r"(Niroula et al., 2026c, Proposition~C2.1(iv))")
     return t
 
@@ -813,7 +813,7 @@ NEW_REFS = [
     r"Marschak, J., 1953. Economic measurements for policy and prediction. In: Hood, W.C., Koopmans, T.C.\ (Eds.), \emph{Studies in Econometric Method}. Cowles Commission Monograph 14. Wiley, New York, pp.\ 1--26.",
     r"Perez-Richet, E., Skreta, V., 2022. Test design under falsification. \emph{Econometrica} 90(3), 1109--1142.",
     r"Platt, D., 2020. A comparison of economic agent-based model calibration methods. \emph{Journal of Economic Dynamics and Control} 113, 103859.",
-    r"Niroula, P., Niroula, P., Khatiwada, S., 2026a. What prices cannot tell a market supervisor: The cost of identifying trader groups and the value of class disclosure. Working paper, 5 November 2026, \url{https://github.com/Pratikn03/Fianince}.",
+    r"Niroula, P., Niroula, P., Bhavsar, S., 2026a. What prices cannot tell a market supervisor: The cost of identifying trader groups and the value of class disclosure. Working paper, 5 November 2026, \url{https://github.com/Pratikn03/Fianince}.",
     r"Manski, C.F., 2000. Identification problems and decisions under ambiguity: Empirical analysis of treatment response and normative analysis of treatment choice. \emph{Journal of Econometrics} 95(2), 415--442.",
     r"Rothenberg, T.J., 1971. Identification in parametric models. \emph{Econometrica} 39(3), 577--591.",
     r"Richards, A., 2005. Big fish in small ponds: The trading behavior and price impact of foreign investors in Asian emerging equity markets. \emph{Journal of Financial and Quantitative Analysis} 40(1), 1--27.",

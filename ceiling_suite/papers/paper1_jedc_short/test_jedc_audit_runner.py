@@ -638,7 +638,7 @@ def run_audit_checks():
           "Summary sentence and pointer in the main text; section in the Technical Appendix")
     import blind_1204 as _bl
     _anon = [(HERE / n).read_text(errors="replace") for n in ("Paper1_JEDC_main_anon.tex", "Paper1_JEDC_online_supplement_anon.tex")]
-    _ids = ("Niroula", "Khatiwada", "Mankato", "Tribhuvan", "github.com", "Pratikn03", "Fianince")
+    _ids = ("Niroula", "Bhavsar", "Mankato", "Tribhuvan", "github.com", "Pratikn03", "Fianince")
     check(82, "Fix 14: blind-review switch in every source; no identifying string in the anonymous sources",
           all(_bl.ANON_FALSE in x for x in (main_text, supp_text, tech_text))
           and all(_bl.ANON_TRUE in x for x in _anon)

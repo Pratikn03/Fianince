@@ -154,9 +154,9 @@ MAIN = [
      r"\emph{European Physical Journal B} 86(10), 442.", 'R2-019 Hardiman'),
     (r"Kukacka, J., Barunik, J., 2017.", r"Kuka\v{c}ka, J., Barun\'{\i}k, J., 2017.", 'R5-034 Kukacka ref'),
     (r"and Kukacka and Barunik (2017) estimate", r"and Kuka\v{c}ka and Barun\'{\i}k (2017) estimate", 'R5-034 Kukacka'),
-    (r"Khatiwada, S., 2026d. Observationally equivalent algorithms: Full working paper with all supplementary results. "
+    (r"Bhavsar, S., 2026d. Observationally equivalent algorithms: Full working paper with all supplementary results. "
      r"Working paper.",
-     r"Khatiwada, S., 2026d. Observationally equivalent algorithms: Full working paper with all supplementary results. "
+     r"Bhavsar, S., 2026d. Observationally equivalent algorithms: Full working paper with all supplementary results. "
      r"Working paper, 21 November 2026.", 'R5-034 2026d date'),
     # R3-004
     (r"Near a lower root where $\partial_D F < 0$, a small uniform cut raises the budget, so the default needs the market "
@@ -393,7 +393,7 @@ def _sec_2011(t):
 
 def _self_refs_order(t):
     """R5-034: the four self-citations in the order of their letters (2026a, b, c, d)."""
-    a = re.search(r"\\item Niroula, P\., Niroula, P\., Khatiwada, S\., 2026a\.[^\n]*\n\n", t)
+    a = re.search(r"\\item Niroula, P\., Niroula, P\., Bhavsar, S\., 2026a\.[^\n]*\n\n", t)
     b = re.search(r"\\item Niroula, P\., Alkhushayni, S\.[^\n]*\n\n", t)
     if not a or not b or not b.start() < a.start():
         raise SystemExit('panel3_1205 [main self refs]: entries not found in the expected order')

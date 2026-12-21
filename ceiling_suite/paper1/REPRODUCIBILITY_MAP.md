@@ -109,4 +109,4 @@ from public market data (real data), and audits.
 
 [^3]: Department of Electrical, Computer and Robotics Engineering,
     Minnesota State University, Mankato, MN 56001, USA.
-    `sujan.khatiwada@mnsu.edu`.
+    `mansi.bhavsar@mnsu.edu`.

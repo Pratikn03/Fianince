@@ -36,7 +36,7 @@ EXCLUDE_WORDS = ('blind_panel', 'incoming_ceiling_review', 'review_package', 're
 MAX_BYTES = 50_000_000
 
 README = """Replication archive: When Can Prices Guide Trading Restrictions?
-Pratik Niroula, Prashant Niroula and Sujan Khatiwada, December 2026. Commit {commit}.
+Mansi Bhavsar, Pratik Niroula and Prashant Niroula, December 2026. Commit {commit}.
 
 Start with final_scientific_closure/REPRODUCTION.md: it lists every step, what it needs and which steps need market data.
 

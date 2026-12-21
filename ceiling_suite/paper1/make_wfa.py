@@ -31,13 +31,13 @@ core = core.replace("\\date{Development revision, 2 November 2026}", "\\date{Thi
 if ARGS.ssrn:
     if ARGS.solo:
         core = re.sub(r"\n\\and .*?(?=\}\n\\date)", "", core, count=1, flags=re.S)
-        core = core.replace("\\fancyhead[L]{\\small Niroula, Niroula and Khatiwada}", "\\fancyhead[L]{\\small Niroula}")
+        core = core.replace("\\fancyhead[L]{\\small Bhavsar, Niroula and Niroula}", "\\fancyhead[L]{\\small Niroula}")
     repo = ("\n\n\\noindent\\textbf{Code and data.} All code, pre-specified test specifications and result files are public at "
             "\\url{https://github.com/Pratikn03/Fianince}.\n")
     core = core.replace("\\paragraph{Reproducibility.}", repo + "\n\\paragraph{Reproducibility.}", 1)
 else:
     core = re.sub(r"\\author\{.*?\}\n(?=\\date)", r"\\author{}\n", core, count=1, flags=re.S)
-    core = core.replace("\\fancyhead[L]{\\small Niroula, Niroula and Khatiwada}", "\\fancyhead[L]{\\small Anonymous submission}")
+    core = core.replace("\\fancyhead[L]{\\small Bhavsar, Niroula and Niroula}", "\\fancyhead[L]{\\small Anonymous submission}")
     core = re.sub(r"\\bibitem\[Niroula et~al\.\(2026\)\]\{niroula2026b\}.*?\n",
                   "\\\\bibitem[Anonymous(2026)]{niroula2026b} Anonymous (2026). Companion paper on transient amplification and "
                   "pre-trade guards in closed-loop markets. Working paper, withheld for anonymous review.\n", core, count=1)
@@ -421,7 +421,7 @@ if ARGS.ssrn:
         "replication notebooks in run order and the specification files of the pre-specified tests.\n")
 out = core.rstrip() + "\n\n\\end{document}\n"
 if not ARGS.ssrn:
-    for word in ("Niroula", "Pratik", "Prashant", "Sujan", "Khatiwada", "Robotics", "Mankato", "Tribhuvan", "mnsu", "Pratikn03", "fianince"):
+    for word in ("Niroula", "Pratik", "Prashant", "Mansi", "Bhavsar", "Robotics", "Mankato", "Tribhuvan", "mnsu", "Pratikn03", "fianince"):
         assert word.lower() not in out.lower().replace("niroula2026b", ""), f"identifying text left: {word}"
 elif ARGS.solo:
     assert "Prashant" not in out.split("\\begin{abstract}")[0], "second author still on the title page"

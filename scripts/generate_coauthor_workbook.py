@@ -1,6 +1,6 @@
 """
 Full script to generate the comprehensive, PhD-level Co-Author Mastery & Contribution Workbook
-for Sujan Khatiwada and Prashant Niroula on Paper 1:
+for Mansi Bhavsar and Prashant Niroula on Paper 1:
 "What Prices Cannot Tell a Market Supervisor: The Cost of Identifying Trader Groups and the Value of Class Disclosure"
 """
 
@@ -325,7 +325,7 @@ def build_workbook():
     p_sub.paragraph_format.space_after = Pt(18)
     r_sub = p_sub.add_run(
         "A Rigorous, Chapter-by-Chapter Analytical Inquiry on Theoretical Proofs, System Dynamics, "
-        "Empirical Evidence, and Lean 4 Formalization for Co-Authors Sujan Khatiwada and Prashant Niroula"
+        "Empirical Evidence, and Lean 4 Formalization for Co-Authors Mansi Bhavsar and Prashant Niroula"
     )
     r_sub.font.name = "Calibri"
     r_sub.font.size = Pt(13)
@@ -341,7 +341,7 @@ def build_workbook():
         ("Primary Manuscript", "What Prices Cannot Tell a Market Supervisor: The Cost of Identifying Trader Groups and the Value of Class Disclosure"),
         ("Companion Framework", "From Human Markets to Machine Markets: Transient Amplification, an Exact Depth Condition, and a Maximal Pre-Trade Guard"),
         ("Lead Author & PI", "Pratik Niroula (Department of Computer Information Science, Minnesota State University, Mankato)"),
-        ("Contributing Co-Authors", "Sujan Khatiwada (Dept. of Electrical, Computer and Robotics Engineering, MNSU Mankato)\nPrashant Niroula (Faculty of Management, Tribhuvan University, Kirtipur, Nepal)"),
+        ("Contributing Co-Authors", "Mansi Bhavsar (Dept. of Electrical, Computer and Robotics Engineering, MNSU Mankato)\nPrashant Niroula (Faculty of Management, Tribhuvan University, Kirtipur, Nepal)"),
         ("Target Submission Venues", "Econometrica / Journal of Finance / Quantitative Economics / Western Finance Association (WFA) 2027"),
         ("Formal Verification State", "787 Lean 4 Kernel-Verified Declarations across 81 Modules; 0 sorry; Mathlib 4.34.1 Standard Axioms")
     ]
@@ -370,7 +370,7 @@ def build_workbook():
     add_callout(
         doc,
         [
-            "\"A co-author who cannot defend every equation, every proof boundary, every failure mode, and every institutional table of the manuscript is merely a passive spectator. This workbook guarantees that Sujan Khatiwada and Prashant Niroula achieve full mastery, intellectual ownership, and decisive co-authorship equity across all dimensions of the Machine Markets research program.\"",
+            "\"A co-author who cannot defend every equation, every proof boundary, every failure mode, and every institutional table of the manuscript is merely a passive spectator. This workbook guarantees that Mansi Bhavsar and Prashant Niroula achieve full mastery, intellectual ownership, and decisive co-authorship equity across all dimensions of the Machine Markets research program.\"",
             "— Research Integrity & Publication Standard (November 2026 Revision)"
         ],
         title="EXECUTIVE CO-AUTHORSHIP DIRECTIVE",
@@ -393,7 +393,7 @@ def build_workbook():
         "This document is a formal, doctoral-level research engagement workbook designed to accompany the completed "
         "manuscripts of Paper 1 and Paper 2. It contains 12 comprehensive analytical modules covering every mathematical theorem, "
         "dynamical systems derivation, empirical econometric test, institutional dataset, and Lean 4 formalization module in the project. "
-        "Its explicit goal is to ensure that both co-authors—Sujan Khatiwada and Prashant Niroula—thoroughly study the entire paper, "
+        "Its explicit goal is to ensure that both co-authors—Mansi Bhavsar and Prashant Niroula—thoroughly study the entire paper, "
         "understand its exact mechanics, and produce substantive, high-level written contributions that directly enhance the paper and "
         "prepare our team for the most hostile referee reports from top-tier journals."
     )
@@ -430,7 +430,7 @@ def build_workbook():
         p = cell.paragraphs[0]; r = p.add_run(h); r.font.name = "Calibri"; r.font.size = Pt(9.5); r.font.bold = True; r.font.color.rgb = RGBColor(255, 255, 255)
         
     div_data = [
-        ("Sujan Khatiwada\n(Electrical, Computer & Robotics Engineering)",
+        ("Mansi Bhavsar\n(Electrical, Computer & Robotics Engineering)",
          "Dynamical Systems, Control Theory, Transfer Functions, State-Space Realizations, Hankel Matrices, Non-Normal Pseudospectra, Lean 4 Interactive Theorem Proving",
          "Lead Reviewer on Modules 1, 3, 5, 10, 12; Joint Lead on Modules 2, 6, 11.\nFocus: Exact mathematical proofs, spectral analysis, noise decoupling, and kernel-checked formalization."),
         ("Prashant Niroula\n(Faculty of Management, Tribhuvan University)",
@@ -463,7 +463,7 @@ def build_workbook():
         {
             "num": 1,
             "title": "The Closed-Loop Transfer Function and the Fundamental Identification Boundary",
-            "lead": "Sujan Khatiwada (Dynamical Systems Lead)",
+            "lead": "Mansi Bhavsar (Dynamical Systems Lead)",
             "sections": "Paper 1: Section 2 (Model and Motivating Examples), Appendices A & B",
             "equations": "Eq. (1)-(8), Lemma 2.1, Lemma 2.2, Transfer Functions H(z) and G(z)",
             "lean": "p1_thm_merged_exact, p1_transfer_function_degree, p1_closed_loop_feedback",
@@ -489,13 +489,13 @@ def build_workbook():
                 "How does Theorem 2.1 (Merged Measure Invariance) formally establish that two distinct trader populations with different cohort counts and memory distributions produce identical noise-free price trajectories if and only if their merged measures coincide on 2K+1 periods?"
             ],
             "citations": "Equations (1)–(8), Lemma 2.1, Lemma 2.2, Theorem 2.1, Figure 1 (Impulse Response Comparison), and Lean module p1_transfer_function_degree.",
-            "sujan_prompt": "Evaluate this from a control systems / robotics perspective: How does feedback masking in this financial market parallel the classical unobservability and zero-pole cancellation problems in state estimation under feedback controllers?",
+            "mansi_prompt": "Evaluate this from a control systems / robotics perspective: How does feedback masking in this financial market parallel the classical unobservability and zero-pole cancellation problems in state estimation under feedback controllers?",
             "prashant_prompt": "Evaluate this from a market microstructure perspective: What does it mean economically that a market supervisor observing prices cannot tell whether a flash crash or price cascade is driven by two moderate-speed institutional algorithmic desks or five hyper-fast HFT market-makers?"
         },
         {
             "num": 2,
             "title": "Moment Indistinguishability and the Θ(σ²(Δη)^{-(4K-2)}) Minimax Lower Bound",
-            "lead": "Joint Lead: Sujan Khatiwada & Prashant Niroula",
+            "lead": "Joint Lead: Mansi Bhavsar & Prashant Niroula",
             "sections": "Paper 1: Section 3.1 (Near-Colliding Rates: A Uniform Rate), Appendix B (Proof of Theorem 3.1)",
             "equations": "Theorem 3.1, Theorem 3.2, Proof of Theorem 3.1, Le Cam's Two-Point Inequality",
             "lean": "p1_thm_merged_general_alpha, p1_thm_kcohort_lower, p1_le_cam_divergence",
@@ -520,13 +520,13 @@ def build_workbook():
                 "For K = 2, calculate the numerical consequence: If memory spacing Δη is halved from 0.10 to 0.05, by what exact factor does the required observation sample size multiply? What about for K = 3?"
             ],
             "citations": "Theorem 3.1, Theorem 3.2, Lemmas B.1–B.4, Table 1 (Moment Matching Table), and Lean modules p1_thm_kcohort_lower and p1_le_cam_divergence.",
-            "sujan_prompt": "Connect this derivation to the conditioning of polynomial interpolation and Vandermonde systems: Why is this moment-matching lower bound an intrinsic information-theoretic property of linear dynamical systems rather than a flaw in the chosen estimator?",
+            "mansi_prompt": "Connect this derivation to the conditioning of polynomial interpolation and Vandermonde systems: Why is this moment-matching lower bound an intrinsic information-theoretic property of linear dynamical systems rather than a flaw in the chosen estimator?",
             "prashant_prompt": "Explain the profound economic consequence of the (Δη)^{-6} and (Δη)^{-10} rates: Why does this mathematically prove that supervisors can never resolve fine-grained algorithmic differences from public price tapes alone?"
         },
         {
             "num": 3,
             "title": "Hankel Matrix Deconvolution, Singular Value Lower Bounds, and Prony's Minimax Upper Bound",
-            "lead": "Sujan Khatiwada (Signal Processing & Algorithms Lead)",
+            "lead": "Mansi Bhavsar (Signal Processing & Algorithms Lead)",
             "sections": "Paper 1: Section 3.2 (The Matching Upper Bound), Algorithm 1, Appendix B",
             "equations": "Theorem 3.2, Proposition 3.3, Algorithm 1 (Prony-Hankel Deconvolution), Hankel matrix H_m",
             "lean": "p1_prop_esprit_upper, p1_hankel_singular_value, p1_prony_root_stability",
@@ -550,7 +550,7 @@ def build_workbook():
                 "Why does ordinary linear least squares regression fail to achieve this bound, and why is non-linear polynomial root extraction strictly necessary to achieve minimax optimality?"
             ],
             "citations": "Theorem 3.2, Proposition 3.3, Algorithm 1, Lemma B.5, Table 3 (Prony vs. OLS Error Comparison), and Lean module p1_prop_esprit_upper.",
-            "sujan_prompt": "Relate Prony's method and ESPRIT to high-resolution sensor array processing in robotics: How does the conditioning of the Hankel matrix govern signal subspace resolution when two signal sources are close in spatial or frequency domain?",
+            "mansi_prompt": "Relate Prony's method and ESPRIT to high-resolution sensor array processing in robotics: How does the conditioning of the Hankel matrix govern signal subspace resolution when two signal sources are close in spatial or frequency domain?",
             "prashant_prompt": "Evaluate the computational feasibility of this estimator for an exchange or regulatory agency: Can this deconvolution run in near real-time on live message streams, or is it strictly an ex-post forensic audit tool?"
         },
         {
@@ -583,12 +583,12 @@ def build_workbook():
             ],
             "citations": "Theorem 4.1, Lemma 4.2, Theorem 4.3, Table 4 (Probing Capital vs. Spacing), and Lean modules p1_thm_capital_general_alpha and p1_lem_toeplitz.",
             "prashant_prompt": "Analyze this from a macroprudential perspective: If an active supervisor must hold millions in margin capital just to identify algorithmic types via probing, what does this imply about the economic necessity of regulatory audit trails versus market-based surveillance?",
-            "sujan_prompt": "Examine the dynamic control aspect: How does the Toeplitz cost matrix penalize high-frequency exploratory probing compared to low-frequency signals, and what is the optimal probing trajectory under an LQR-style energy constraint?"
+            "mansi_prompt": "Examine the dynamic control aspect: How does the Toeplitz cost matrix penalize high-frequency exploratory probing compared to low-frequency signals, and what is the optimal probing trajectory under an LQR-style energy constraint?"
         },
         {
             "num": 5,
             "title": "Passive Observational Data vs. Active Probing: Whittle Spectral Divergence and Asymptotic Rate Limits",
-            "lead": "Sujan Khatiwada (Ergodic Theory & Spectral Divergence Lead)",
+            "lead": "Mansi Bhavsar (Ergodic Theory & Spectral Divergence Lead)",
             "sections": "Paper 1: Section 4.4 (Passive Data), Section 5.8 (Passive Whittle Divergence), Appendix B",
             "equations": "Theorem 5.8 (Theorem S14), Whittle Likelihood on [-π, π], Spectral Density f(λ)",
             "lean": "p1_prop_passive_whittle, p1_spectral_density_bound, p1_whittle_divergence_integral",
@@ -614,13 +614,13 @@ def build_workbook():
                 "Discuss the ergodic assumptions required for this Whittle rate limit to hold, and identify why Mathlib 4.34.1 currently treats this theorem as a formalization frontier (requiring measure-preserving ergodic dynamical systems)."
             ],
             "citations": "Theorem 5.8, Proposition S14, Lemmas B.8–B.10, Figure 6 (Spectral Divergence Curves), and Lean module p1_prop_passive_whittle.",
-            "sujan_prompt": "Evaluate this from an engineering system identification perspective: In classical adaptive control, what is the role of 'persistent excitation', and why does passive market data provide insufficient excitation in the frequency bands needed to separate near-colliding poles?",
+            "mansi_prompt": "Evaluate this from an engineering system identification perspective: In classical adaptive control, what is the role of 'persistent excitation', and why does passive market data provide insufficient excitation in the frequency bands needed to separate near-colliding poles?",
             "prashant_prompt": "Connect this to regulatory reality: Why does this theorem prove that a supervisor who refuses to mandate account-level reporting cannot compensate by simply accumulating years of high-frequency tick data?"
         },
         {
             "num": 6,
             "title": "Empirical Noise Robustness (Real Bitcoin Price Returns) vs. Minimax Collapse under Completely Monotone Kernels",
-            "lead": "Joint Lead: Sujan Khatiwada & Prashant Niroula",
+            "lead": "Joint Lead: Mansi Bhavsar & Prashant Niroula",
             "sections": "Paper 1: Section 4.5 (Do the Rates Survive Real Market Noise?), Section 5.7 (General Memory), Appendix C",
             "equations": "Theorem 5.7, Table 6 (Real Noise Injection), Figure 5, Exact Multinomial Count Identity",
             "lean": "p1_thm_general_memory_lower, p1_thm_general_memory_upper, p1_exact_multinomial_resampling",
@@ -646,7 +646,7 @@ def build_workbook():
                 "Explain the dramatic economic contrast: Why does discrete cohort identification require polynomial data (N ≈ δ^{-6}), whereas identifying continuous memory distributions requires astronomical, exponential data (N ≈ e^{1/w})?"
             ],
             "citations": "Theorem 5.7, Table 6 (Real-Noise Injection Table), Figure 5 (Slope Comparison), Bernstein's Theorem, and Lean modules p1_thm_general_memory_lower and p1_thm_general_memory_upper.",
-            "sujan_prompt": "Analyze the functional analysis behind Theorem 5.7: How does the ill-posedness of the inverse Laplace transform explain why recovering a continuous memory distribution F(λ) suffers an exponential information loss compared to recovering discrete poles?",
+            "mansi_prompt": "Analyze the functional analysis behind Theorem 5.7: How does the ill-posedness of the inverse Laplace transform explain why recovering a continuous memory distribution F(λ) suffers an exponential information loss compared to recovering discrete poles?",
             "prashant_prompt": "Discuss the institutional implications: In real financial markets where thousands of algorithms operate on heterogeneous timeframes (from microseconds to months), does this logarithmic collapse imply that recovering the aggregate market memory distribution is practically impossible without disclosure?"
         },
         {
@@ -678,7 +678,7 @@ def build_workbook():
             ],
             "citations": "Theorem 5.1, Proposition 5.2, Proposition 5.5, Table 5 (Sample Complexity: Tagged vs. Untagged), and Lean modules p1_thm_tagged_reset_recovery and p1_prop_choice_boundary.",
             "prashant_prompt": "Evaluate this from the perspective of regulatory compliance and institutional lobbying: High-frequency trading firms routinely lobby against granular algo_id tags citing intellectual property concerns. How does the paper's proof demonstrate that aggregate class tags (without revealing proprietary code or strategy weights) deliver 99% of the supervisory value?",
-            "sujan_prompt": "Analyze the signal decoupling: How does direct sensor access (class tagging) in a distributed robotic or multi-agent network eliminate the exponential estimation complexity of inferring latent agent states through output coupling alone?"
+            "mansi_prompt": "Analyze the signal decoupling: How does direct sensor access (class tagging) in a distributed robotic or multi-agent network eliminate the exponential estimation complexity of inferring latent agent states through output coupling alone?"
         },
         {
             "num": 8,
@@ -710,7 +710,7 @@ def build_workbook():
             ],
             "citations": "Table 7 (Original 8 Markets), Table 8 (Replication 12 Markets), Remark 2.2, Section 5.4, Appendix E, and Lean module stock_flow_two_root_bridge.",
             "prashant_prompt": "Examine the institutional mechanics of COT reporting: How does the CFTC classify 'Managed Money' vs. 'Producers/Merchants' in Disaggregated reports, and 'Leveraged Funds' vs. 'Asset Managers' in Financial reports? What are the regulatory strengths and limitations of these buckets?",
-            "sujan_prompt": "Evaluate the bootstrap econometric methodology: How does stationary block bootstrap with Politis-White optimal block length preserve the underlying temporal dependence of the time series when constructing confidence intervals for transfer function poles?"
+            "mansi_prompt": "Evaluate the bootstrap econometric methodology: How does stationary block bootstrap with Politis-White optimal block length preserve the underlying temporal dependence of the time series when constructing confidence intervals for transfer function poles?"
         },
         {
             "num": 9,
@@ -743,12 +743,12 @@ def build_workbook():
             ],
             "citations": "Table 9 (Complete 22-Test Scorecard), Section 5.5, Section 5.6, Table S7, Table S8, and Lean modules p1_scorecard_audit and p1_diebold_mariano_n2.",
             "prashant_prompt": "Evaluate the research integrity ethics: In finance literature, authors frequently bury or retroactively adjust failed tests to claim 100% success. Why is reporting the exact 11/10 pass/fail scorecard vital for credibility with Econometrica / Journal of Finance referees?",
-            "sujan_prompt": "Examine the dynamic cancellation in transfer functions: If two parallel subsystems have opposite signs in their numerator gains (w_1 > 0, w_2 < 0), how does pole-zero cancellation or near-cancellation degrade the observability rank of the Hankel matrix?"
+            "mansi_prompt": "Examine the dynamic cancellation in transfer functions: If two parallel subsystems have opposite signs in their numerator gains (w_1 > 0, w_2 < 0), how does pole-zero cancellation or near-cancellation degrade the observability rank of the Hankel matrix?"
         },
         {
             "num": 10,
             "title": "The Spectral Blind Spot, Pseudospectra, and Catastrophic Transient Amplification",
-            "lead": "Sujan Khatiwada (Non-Normal Control & Pseudospectra Lead)",
+            "lead": "Mansi Bhavsar (Non-Normal Control & Pseudospectra Lead)",
             "sections": "Paper 1: Section 6 (A Spectral Blind Spot), Appendix B; Paper 2: Section 1 & Section 2",
             "equations": "Theorem 6.1 (Theorem S19), Kreiss Matrix Theorem, Pseudospectrum σ_ε(A), Resolvent Norm ||(zI - A)^{-1}||",
             "lean": "p1_thm_blind_spectral, p1_kreiss_transient_bound, p1_pseudo_resolvent",
@@ -773,13 +773,13 @@ def build_workbook():
                 "Why does this theorem establish that observing volatility and eigenvalues provides a dangerous false sense of market safety prior to liquidity flash crashes?"
             ],
             "citations": "Theorem 6.1, Figure 7 (Transient Excursions for Matched Eigenvalues), Kreiss (1962), Trefethen and Embree (2005), and Lean module p1_thm_blind_spectral.",
-            "sujan_prompt": "Bridge this to non-normal fluid mechanics and control engineering: How does transient amplification in this order book model parallel the subcritical transition to turbulence in Poiseuille/Couette fluid flows or transient overshoot in robotic actuators?",
+            "mansi_prompt": "Bridge this to non-normal fluid mechanics and control engineering: How does transient amplification in this order book model parallel the subcritical transition to turbulence in Poiseuille/Couette fluid flows or transient overshoot in robotic actuators?",
             "prashant_prompt": "Evaluate the Basel III / Dodd-Frank regulatory failure: Why did standard risk models fail to foresee the 2010 Flash Crash, the 2014 Treasury flash rally, or the 2020/2021 crypto liquidation cascades, and how does the Kreiss bound explain these events?"
         },
         {
             "num": 11,
             "title": "The Pre-Trade Guard, Cumulative Risk S, and the Operational Bridge to Paper 2",
-            "lead": "Joint Lead: Sujan Khatiwada & Prashant Niroula",
+            "lead": "Joint Lead: Mansi Bhavsar & Prashant Niroula",
             "sections": "Paper 1: Section 7 (Policy Implications); Paper 2: Theorem 1, Theorem 2, Theorem 3, Section 4",
             "equations": "Cumulative Transient Risk S = κ~ / (m - q κ~), Overshoot Condition φε > (1-a)κ, Pre-Trade Guard C_3",
             "lean": "p1_bridge_cumulative_risk, p2_thm_overshoot_exact, p2_thm_guard_maximal",
@@ -807,12 +807,12 @@ def build_workbook():
             ],
             "citations": "Paper 1 Section 7, Paper 2 Theorems 1–3, Proposition 7.1, Table 1 (Paper 2), Figure 1 (Paper 2), and Lean modules p2_thm_overshoot_exact and p2_thm_guard_maximal.",
             "prashant_prompt": "Evaluate this from an exchange architecture perspective: How can CME, Binance, or Nasdaq implement the pre-trade guard directly inside their matching engines without adding latency to non-amplifying orders?",
-            "sujan_prompt": "Connect this to robust control theory: How does this identification-free guard relate to H_infinity control, small-gain theorems, and Kharitonov's theorem for interval plants?"
+            "mansi_prompt": "Connect this to robust control theory: How does this identification-free guard relate to H_infinity control, small-gain theorems, and Kharitonov's theorem for interval plants?"
         },
         {
             "num": 12,
             "title": "Interactive Theorem Proving in Financial Economics: The Lean 4 Machine Verification",
-            "lead": "Sujan Khatiwada (Formal Verification Lead) & Pratik Niroula",
+            "lead": "Mansi Bhavsar (Formal Verification Lead) & Pratik Niroula",
             "sections": "Paper 1: Section 1.3, Section 8, Appendix D; Paper1FullFrontiers.lean",
             "equations": "Paper1FullFrontiers.lean (787 Named Declarations, 81 Modules, 0 sorry, Mathlib 4.34.1)",
             "lean": "Paper1FullFrontiers.lean, CeilingSuitePaper1.lean, tests/test_lean_formalization.py",
@@ -835,10 +835,10 @@ def build_workbook():
                 "Explain how Lean 4 formalized the general-alpha moment testing bound (Theorems 3.1, 4.1, 4.3) using algebraic quadratics and Cauchy-Schwarz bounds without requiring external measure-theoretic convergence lemmas.",
                 "Review the formal verification receipt and automated regression test (tests/test_lean_formalization.py): How does the verification script confirm 787/787 theorems with zero unproven sorries?",
                 "Formulate our strategy for journal referees: How does having a 100% kernel-verified Lean 4 codebase preemptively crush technical objections from mathematical reviewers at Econometrica or Quantitative Economics?",
-                "Identify what role Sujan Khatiwada and Prashant Niroula will take in maintaining, extending, and co-authoring the Lean 4 formal artifacts as we move through journal revisions."
+                "Identify what role Mansi Bhavsar and Prashant Niroula will take in maintaining, extending, and co-authoring the Lean 4 formal artifacts as we move through journal revisions."
             ],
             "citations": "Section 1.3, Section 8, Appendix D, formal_verification_receipt.json, Paper1FullFrontiers.lean, and tests/test_lean_formalization.py.",
-            "sujan_prompt": "Evaluate the intersection of formal methods and autonomous systems: In mission-critical aerospace robotics, formal verification is required to guarantee stability. Why should high-frequency algorithmic financial systems be held to the exact same formal standard?",
+            "mansi_prompt": "Evaluate the intersection of formal methods and autonomous systems: In mission-critical aerospace robotics, formal verification is required to guarantee stability. Why should high-frequency algorithmic financial systems be held to the exact same formal standard?",
             "prashant_prompt": "Evaluate the auditability standard for regulatory agencies: How could central banks, the SEC, or the CFTC use machine-checked theorem provers to verify whether proposed market design rules (e.g., tick size changes, circuit breakers) possess formal mathematical guarantees before deployment?"
         }
     ]
@@ -900,8 +900,8 @@ def build_workbook():
         style_heading_3(p_co_hdr)
         p_co_hdr.add_run("Targeted Domain Specialization Inquiries")
         
-        p_sujan = doc.add_paragraph()
-        style_body(p_sujan, "For Sujan Khatiwada (Control & Robotics Focus): ", q["sujan_prompt"])
+        p_mansi = doc.add_paragraph()
+        style_body(p_mansi, "For Mansi Bhavsar (Control & Robotics Focus): ", q["mansi_prompt"])
         
         p_prashant = doc.add_paragraph()
         style_body(p_prashant, "For Prashant Niroula (Microstructure & Policy Focus): ", q["prashant_prompt"])
@@ -920,7 +920,7 @@ def build_workbook():
     style_body(
         p_end_text,
         "Formal Declaration of Co-Authorship Contribution: ",
-        "By completing this workbook and submitting the written analyses for all 12 modules, Sujan Khatiwada and Prashant Niroula "
+        "By completing this workbook and submitting the written analyses for all 12 modules, Mansi Bhavsar and Prashant Niroula "
         "formally demonstrate complete mastery, rigorous peer verification, and full intellectual ownership of the Machine Markets research program. "
         "In accordance with CRediT (Contributor Roles Taxonomy) standards for scientific publication, their contributions encompass: "
         "Conceptualization, Formal Analysis, Methodology, Investigation, Validation, and Writing – Review & Editing. "
@@ -941,7 +941,7 @@ def build_workbook():
         
     signers = [
         ("Pratik Niroula\n(Lead Author & PI)", "Minnesota State University, Mankato\nDept. of Computer Information Science"),
-        ("Sujan Khatiwada\n(Co-Author)", "Minnesota State University, Mankato\nDept. of Electrical, Computer & Robotics Engineering"),
+        ("Mansi Bhavsar\n(Co-Author)", "Minnesota State University, Mankato\nDept. of Electrical, Computer & Robotics Engineering"),
         ("Prashant Niroula\n(Co-Author)", "Tribhuvan University, Nepal\nFaculty of Management")
     ]
     

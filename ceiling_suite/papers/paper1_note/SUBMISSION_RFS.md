@@ -68,7 +68,7 @@ without a full restructuring.
 > interests.
 >
 > Sincerely,
-> Pratik Niroula (corresponding author), on behalf of Prashant Niroula and Sujan Khatiwada
+> Pratik Niroula (corresponding author), on behalf of Prashant Niroula and Mansi Bhavsar
 
 ## Before sending
 

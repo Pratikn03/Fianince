@@ -8,7 +8,7 @@ Recorded by the AI assistant from the first author's messages in chat.
   - Theorem 7.1 (the supervisory separation);
   - Theorem 7.3 (a pilot learns what prediction cannot);
   - Theorem 7.13 (more data does not substitute for records).
-- **The same session.** He reported that both co-authors, Prashant Niroula and Sujan Khatiwada, have read the current
+- **The same session.** He reported that both co-authors, Prashant Niroula and Mansi Bhavsar, have read the current
   version and checked its proofs, Lean files and empirics, and approve it.
 
 **Changes made on this basis:**

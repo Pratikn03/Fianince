@@ -63,25 +63,25 @@ def switch_named(t, who):
     t = re.sub(r'(\\texttt\{[0-9a-f]{7}\})', lambda m: _wrap(m.group(1)), t)
     if who == 'main':
         a = t.index(r'{\large Pratik Niroula\footnote{')
-        b = t.index('\n', t.index(r'Sujan Khatiwada\footnote{', a))
+        b = t.index('\n', t.index(r'Mansi Bhavsar\footnote{', a))
         block = t[a:b]
         if not (block.startswith(r'{\large ') and block.endswith('}}')):
             raise SystemExit('blind_1204 [main]: author block not recognised')
         t = t[:a] + r'{\large ' + _wrap(block[len(r'{\large '):-1]) + '}' + t[b:]
-        t = _sub(t, r"\fancyhead[L]{\small\scshape Niroula, Niroula and Khatiwada}",
-                 r"\fancyhead[L]{\small\scshape " + _wrap("Niroula, Niroula and Khatiwada") + "}", 1, who)
+        t = _sub(t, r"\fancyhead[L]{\small\scshape Bhavsar, Niroula and Niroula}",
+                 r"\fancyhead[L]{\small\scshape " + _wrap("Bhavsar, Niroula and Niroula") + "}", 1, who)
         want = 0
     else:
         a = t.index(r'\author{Pratik Niroula\thanks{')
-        b = t.index('\n', t.index(r'\and Sujan Khatiwada\thanks{', a))
+        b = t.index('\n', t.index(r'\and Mansi Bhavsar\thanks{', a))
         block = t[a:b]
         if not block.endswith('}}'):
             raise SystemExit(f'blind_1204 [{who}]: author block not recognised')
         t = t[:a] + r'\author{' + _wrap(block[len(r'\author{'):-1]) + '}' + t[b:]
-        t = _sub(t, r"\fancyhead[L]{\small Niroula, Niroula and Khatiwada}",
-                 r"\fancyhead[L]{\small " + _wrap("Niroula, Niroula and Khatiwada") + "}", 1, who)
-        t = _sub(t, r"{\normalsize Niroula, Niroula and Khatiwada, \paperdate}",
-                 r"{\normalsize " + _wrap("Niroula, Niroula and Khatiwada") + r", \paperdate}", 1, who)
+        t = _sub(t, r"\fancyhead[L]{\small Bhavsar, Niroula and Niroula}",
+                 r"\fancyhead[L]{\small " + _wrap("Bhavsar, Niroula and Niroula") + "}", 1, who)
+        t = _sub(t, r"{\normalsize Bhavsar, Niroula and Niroula, \paperdate}",
+                 r"{\normalsize " + _wrap("Bhavsar, Niroula and Niroula") + r", \paperdate}", 1, who)
         want = 6 if who == 'supplement' else 0
     if n_commits != want:
         raise SystemExit(f'blind_1204 [{who}]: {n_commits} commit identifiers found, {want} expected')
@@ -107,7 +107,7 @@ def _keys(t):
 
 def _check(t, who):
     low = t.lower()
-    for w in ('niroula', 'khatiwada', 'mankato', 'tribhuvan', 'github.com') + REPO_COMMITS + TOOL_COMMITS:
+    for w in ('niroula', 'bhavsar', 'mankato', 'tribhuvan', 'github.com') + REPO_COMMITS + TOOL_COMMITS:
         if w in low:
             raise SystemExit(f'blind_1204 [{who}]: {w!r} is still in the anonymous copy')
     return t

@@ -908,7 +908,7 @@ TECH_E = [
     # R7-006: the appendix's metadata
     (r"\hypersetup{pdftitle={Prices Reveal How Much, Not Who: Technical Appendix}}",
      r"\hypersetup{pdftitle={Prices Reveal How Much, Not Who: Technical Appendix}, pdfauthor={Pratik Niroula, Prashant "
-     r"Niroula, Sujan Khatiwada}, pdfsubject={Technical Appendix}, pdfkeywords={algorithmic trading, feedback trading, "
+     r"Niroula, Mansi Bhavsar}, pdfsubject={Technical Appendix}, pdfkeywords={algorithmic trading, feedback trading, "
      r"market supervision, identification, uniform cut}}", 'R7-006'),
 ]
 

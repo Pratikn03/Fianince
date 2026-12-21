@@ -80,7 +80,7 @@ submitting.**
 > submission. The authors declare no competing interests.
 >
 > Sincerely,
-> Pratik Niroula (corresponding author), on behalf of Prashant Niroula and Sujan Khatiwada
+> Pratik Niroula (corresponding author), on behalf of Prashant Niroula and Mansi Bhavsar
 
 ## Before sending
 

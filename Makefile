@@ -134,7 +134,7 @@ blind-check:
 	files = [pathlib.Path('$(MANUSCRIPT_DIR)/$(BLIND_MAIN_TEX)'), pathlib.Path('$(MANUSCRIPT_DIR)/$(BLIND_SUPP_TEX)')]; \
 	missing = [str(p) for p in files if not p.is_file()]; \
 	sys.exit('ERROR: missing blind files: ' + ', '.join(missing)) if missing else None; \
-	pat = re.compile(r'pratik|prashant|sujan|niroula|khatiwada|mnsu|mankato|tribhuvan|fianince|kirtipur|56001|certifybench', re.I); \
+	pat = re.compile(r'pratik|prashant|mansi|niroula|bhavsar|mnsu|mankato|tribhuvan|fianince|kirtipur|56001|certifybench', re.I); \
 	leaks = [(str(p), pat.findall(p.read_text(encoding='utf-8'))) for p in files]; \
 	bad = [(f, m) for f, m in leaks if m]; \
 	sys.exit('BLIND LEAK DETECTED: ' + str(bad)) if bad else print('Blind-leak check PASSED: 0 leaks across', len(files), 'files.')"

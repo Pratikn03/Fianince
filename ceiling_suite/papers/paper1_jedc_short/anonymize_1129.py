@@ -7,7 +7,7 @@ resolve through the non-anonymous .aux files, whose numbering is identical.
 import re
 
 SELF_CITE = re.compile(r"Niroula et~?\s?al\.(?:\\ )?")
-NAMES = ("Pratik Niroula", "Prashant Niroula", "Sujan Khatiwada")
+NAMES = ("Pratik Niroula", "Prashant Niroula", "Mansi Bhavsar")
 
 
 def _self_bib_main(t):
@@ -21,9 +21,9 @@ def _self_bib_supp(t):
 
 def main_text(t):
     t = re.sub(r"pdfauthor=\{[^}]*\}", "pdfauthor={}", t)
-    t = t.replace(r"\fancyhead[L]{\small\scshape Niroula, Niroula and Khatiwada}", r"\fancyhead[L]{\small\scshape Anonymous}")
+    t = t.replace(r"\fancyhead[L]{\small\scshape Bhavsar, Niroula and Niroula}", r"\fancyhead[L]{\small\scshape Anonymous}")
     a = t.index(r"{\large Pratik Niroula")
-    b = t.index("\n", t.index("Sujan Khatiwada", a))
+    b = t.index("\n", t.index("Mansi Bhavsar", a))
     t = t[:a] + r"{\large Anonymous submission}" + t[b:]
     t = re.sub(r"\\textbf\{Author contributions \(CRediT\)\.\}[^\n]*\n", r"\\textbf{Author contributions.} Withheld for review." + "\n", t)
     t = re.sub(r"\\textbf\{Related manuscripts\.\}[^\n]*\n", r"\\textbf{Related manuscripts.} Withheld for review." + "\n", t)
@@ -37,8 +37,8 @@ def main_text(t):
 
 def supplement(t):
     t = re.sub(r"\\author\{.*?\}\}\s*\n", r"\\author{Anonymous}" + "\n", t, flags=re.S)
-    t = t.replace(r"\fancyhead[L]{\small Niroula, Niroula and Khatiwada}", r"\fancyhead[L]{\small Anonymous}")
-    t = t.replace("Niroula, Niroula and Khatiwada, November 2026", "Anonymous submission, November 2026")
+    t = t.replace(r"\fancyhead[L]{\small Bhavsar, Niroula and Niroula}", r"\fancyhead[L]{\small Anonymous}")
+    t = t.replace("Bhavsar, Niroula and Niroula, November 2026", "Anonymous submission, November 2026")
     t = _self_bib_supp(t)
     for n in NAMES:
         assert n not in t, n

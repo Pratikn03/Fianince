@@ -68,7 +68,7 @@ These numbers are judgement, not measurement.
    `ceiling_suite/papers/paper1_jedc_short/make_short.py` and in
    `research_extension/paper1_publication_revision/t6/round9.py`, and rebuild.
 2. **Make the CRediT statement true.** It must state what each co-author actually did. It currently says that
-   Prashant Niroula and Sujan Khatiwada validated proofs, Lean files and calculations.
+   Prashant Niroula and Mansi Bhavsar validated proofs, Lean files and calculations.
 3. **Done on 22 November: the two Taiwan analyses** (sign-restricted weights; a decoupled specification). Both support
    the text.
 4. **Done on 22 November: named instruments, Proposition 7.1(iv).** A turnover tax lowers the budget by κλk₀ and a

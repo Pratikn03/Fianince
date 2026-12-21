@@ -33,14 +33,14 @@ replace(r'\date{15 November 2026}', r'\date{14 November 2026\\\small Revised res
 replace_if('Consequently, the kernel remains the minimal sufficient statistic in equilibrium', 'Consequently, the kernel remains the minimal identifying functional in equilibrium')
 replace_if('sufficient statistics, identification, supervision, disclosure.', 'aggregate response, identification, supervision, disclosure.')
 replace_if(r'\externaldocument{paper1b_companion}', r'\externaldocument[][nocite]{paper1b_companion}')
-replace('Niroula, Niroula and Khatiwada, 12 November 2026', 'Niroula, Niroula and Khatiwada, 14 November 2026')
+replace('Bhavsar, Niroula and Niroula, 12 November 2026', 'Bhavsar, Niroula and Niroula, 14 November 2026')
 replace(r'\begingroup\onehalfspacing', r'\begingroup\singlespacing\small')
 # Set to True only after every row of AUTHOR_PROOF_CHECK_NEW_RESULTS_20261120.md has an author checker and an outcome.
 AUTHOR_CHECK_DONE = True  # Pratik Niroula, 21 Nov 2026: "its trye so make it make verified by author"
 # Until the authors' check is recorded, the declaration says what has been checked and by what, without claiming it.
 CHECK_SENTENCE = (r" The proofs of Theorems~\ref{n:univ}, \ref{n:shape}, \ref{n:dual}, \ref{n:irr} and~\ref{n:uniformlog} are new in this revision: their deterministic steps are checked in Lean~4 (Table~\ref{tab:newlean}), the remaining steps were re-derived and checked numerically with AI assistance (repository script \texttt{verify\_new\_results\_20261121.py}), and the proofs were verified by the authors. Proposition~\ref{n:relabel}, Supplement Proposition~\ref{prop:relabelK} and Supplement Corollary~\ref{cor:relabelspacing} were added on 21 November 2026 with AI assistance; their algebra is checked in Lean~4 and their closed forms and bounds by computation (\texttt{t6\_check.py}). The uniqueness of the pure equilibrium in Supplement Section~\ref{app:nashtight} is certified by interval arithmetic (\texttt{nash\_certify.py}).") if AUTHOR_CHECK_DONE else (r" The proofs of Theorems~\ref{n:univ}, \ref{n:shape}, \ref{n:dual}, \ref{n:irr} and~\ref{n:uniformlog} are new in this revision: their deterministic steps are checked in Lean~4 (Table~\ref{tab:newlean}), and the remaining steps were re-derived and checked numerically with AI assistance (repository script \texttt{verify\_new\_results\_20261121.py}).")
 span(r'\paragraph{Declaration of generative AI and AI-assisted technologies.}', r'\begin{thebibliography}', r"""\paragraph{Declaration of generative AI and AI-assisted technologies.} During the preparation of this work the authors used large language model systems (Claude, ChatGPT/Codex and Gemini) for literature search, code development, numerical checks, Lean~4 formalization and drafting. The authors reviewed and edited all material and take full responsibility for the content.""" + CHECK_SENTENCE + r""" Lean~4 certifies the stated formal declarations only; it does not certify empirical validity, novelty or full manuscript coverage.""")
-# Set to True only when Pratik, Prashant and Sujan have each approved this version for posting.
+# Set to True only when Pratik, Prashant and Mansi have each approved this version for posting.
 ALL_AUTHORS_APPROVED = True  # Pratik Niroula, 21 Nov 2026: "i told then do it" (co-authors informed and agree)
 if not ALL_AUTHORS_APPROVED:
     replace('All authors approved the final manuscript.', 'The author-contribution statements are carried over from the supplied draft; approval of this revision by all authors is pending.')
@@ -128,7 +128,7 @@ from integrate_incoming import integrate
 t=integrate(t)
 # ---- 20 November 2026: one canonical version (equilibrium section of 18 Nov + scoped 15 Nov results)
 replace(r'\date{14 November 2026\\\small Revised research draft for author review}', r'\date{Working paper, 20 November 2026}')
-replace('Niroula, Niroula and Khatiwada, 14 November 2026', 'Niroula, Niroula and Khatiwada, 20 November 2026')
+replace('Bhavsar, Niroula and Niroula, 14 November 2026', 'Bhavsar, Niroula and Niroula, 20 November 2026')
 replace('The unknown participation matrix $W$ cancels entirely! The matrix $M$', 'The unknown participation matrix $W$ cancels. The matrix $M$')
 replace(r'Thus the residual monotonicity condition holds globally on the entire symmetric stability interval $[-0.515,0.515]$, confirming that the numerically computed pure equilibrium at $w^*=0.032$ is guaranteed to be globally unique.',
         r'These are grid evaluations, not a proof: they indicate that both conditions hold on $[-0.515,0.515]$, in which case the computed equilibrium at $w^*=0.032$ is the unique pure equilibrium. A certified bound on the two second derivatives over the interval would make this a proof.')

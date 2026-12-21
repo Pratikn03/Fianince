@@ -32,7 +32,7 @@ Drafted by an AI system for the authors. The authors decide and edit before use.
    The manuscript says they "have not yet been checked by the authors". Do not submit while it says that. After
    checking, set `CORRECTIONS_CHECKED_BY_FIRST_AUTHOR = True` in `paper1_jedc_short/make_short.py` and in
    `t6/round9.py`, and rebuild.
-2. **Author contributions (CRediT).** The manuscript says that Prashant Niroula and Sujan Khatiwada validated proofs,
+2. **Author contributions (CRediT).** The manuscript says that Prashant Niroula and Mansi Bhavsar validated proofs,
    Lean files and empirical calculations. Change it to what each of them actually did.
 3. **Both co-authors approve the final manuscript.** The statement "All authors approved the final manuscript" must
    be true.
@@ -100,7 +100,7 @@ https://www.sciencedirect.com/journal/journal-of-economic-dynamics-and-control/p
 > submission. The authors declare no competing interests.
 >
 > Sincerely,
-> Pratik Niroula (corresponding author), on behalf of Prashant Niroula and Sujan Khatiwada
+> Pratik Niroula (corresponding author), on behalf of Prashant Niroula and Mansi Bhavsar
 
 Remove "a version is posted on SSRN" if you submit before posting.
 

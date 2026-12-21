@@ -155,7 +155,7 @@ def apply(t):
     t = _rep(t, r'below the speed limit of Section~\ref{n:dyn}', r'below the speed limit of Supplement Theorem~\ref{thm:track}')
     t = _rep(t, r'Proposition~\ref{n:univup} & approximate minimum-distance fitting', r'Prop.~\ref{n:univup} & approximate minimum-distance fitting')
     t = _rep(t, r'\date{Working paper, 20 November 2026}', r'\date{Working paper, 21 November 2026}')
-    t = _rep(t, 'Niroula, Niroula and Khatiwada, 20 November 2026', 'Niroula, Niroula and Khatiwada, 21 November 2026')
+    t = _rep(t, 'Bhavsar, Niroula and Niroula, 20 November 2026', 'Bhavsar, Niroula and Niroula, 21 November 2026')
     # main-to-supplement map
     for clause in [r'Proposition~\ref{n:nearcrit} to Proposition~\ref{prop:nearcrit}; ',
                    r'Proposition~\ref{n:hiding} to Proposition~\ref{prop:hiding}; ',

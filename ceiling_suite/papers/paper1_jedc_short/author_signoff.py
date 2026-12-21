@@ -28,7 +28,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 RECORDS = ROOT / 'docs/submission_package/JEDC/approvals.json'
 REPORTED = ROOT / 'docs/submission_package/JEDC/author_confirmation_reported.json'
-AUTHORS = ('Pratik Niroula', 'Prashant Niroula', 'Sujan Khatiwada')
+AUTHORS = ('Pratik Niroula', 'Prashant Niroula', 'Mansi Bhavsar')
 DOCS = ('Paper1_JEDC_main.tex', 'Paper1_JEDC_online_supplement.tex', 'Paper1_Technical_Appendix.tex')
 PENDING = (r"Each author's approval of the final version, and the validation checks credited above, are to be recorded "
            r"before submission.")

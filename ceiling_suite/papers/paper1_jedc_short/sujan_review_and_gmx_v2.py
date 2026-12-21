@@ -1,5 +1,5 @@
 """Post-review revision pass integrating:
-  1. All 33 items of Sujan Khatiwada's December 2026 internal manuscript review
+  1. All 33 items of Mansi Bhavsar's December 2026 internal manuscript review
      (including Pilot Thm. 7.5(iii) exact sigma*sqrt(1/N_0 + 1/N_1) notation,
       Thm. 7.3(i) admissible square-root domain & theta=0 (D=1) full cut,
       restructured Table 3, Thm. 7.1 three-case rule, Table 1/4 labels, worked
@@ -18,7 +18,7 @@ registered outcomes (T5.1, T5.2, T11.1-T12.2, H1/P1H locks) untouched.
 def _sub(text: str, old: str, new: str, tag: str) -> str:
     n = text.count(old)
     if n != 1:
-        raise ValueError(f"sujan_review_and_gmx_v2 [{tag}]: expected 1 occurrence, found {n}\n  prefix={old[:110]!r}")
+        raise ValueError(f"mansi_review_and_gmx_v2 [{tag}]: expected 1 occurrence, found {n}\n  prefix={old[:110]!r}")
     return text.replace(old, new, 1)
 
 

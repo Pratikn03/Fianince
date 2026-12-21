@@ -2,7 +2,7 @@
 
 Title: What Prices Cannot Tell a Market Supervisor: The Cost of Identifying Trader Groups and the Value of Class Disclosure
 
-Authors: Pratik Niroula; Prashant Niroula; Sujan Khatiwada.
+Authors: Pratik Niroula; Prashant Niroula; Mansi Bhavsar.
 
 Version date: 5 November 2026. Current affiliations and email addresses appear on the PDF and must be confirmed by the human authors.
 

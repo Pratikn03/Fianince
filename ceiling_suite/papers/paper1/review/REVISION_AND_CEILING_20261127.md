@@ -58,7 +58,7 @@ registered test was rerun or redefined, and no data were read.
 
 **Not changed, and needed from the authors before SSRN:**
 - **The declaration still covers 21–26 November.** Once you have read the items above, change it to 21–27 November.
-- **The CRediT statement** still says that Prashant and Sujan validated the proofs, Lean files and empirics. It must
+- **The CRediT statement** still says that Prashant and Mansi validated the proofs, Lean files and empirics. It must
   say what they actually did.
 - **Co-author consent:** both co-authors should agree to an SSRN posting, which lists them publicly.
 

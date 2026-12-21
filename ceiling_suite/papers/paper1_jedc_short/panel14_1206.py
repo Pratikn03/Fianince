@@ -43,22 +43,22 @@ OWN_MAIN = [
      r"this article does not use. These are unpublished working papers, available from the authors on request, and none is under "
      r"consideration at a journal or conference.", 'own papers: declarations'),
     (r"Niroula et al., 2026c", r"Niroula et al., 2026b", 'own papers: citations', 2),
-    (r"\item Niroula, P., Niroula, P., Khatiwada, S., 2026a. What prices cannot tell a market supervisor: The cost of "
+    (r"\item Niroula, P., Niroula, P., Bhavsar, S., 2026a. What prices cannot tell a market supervisor: The cost of "
      r"identifying trader groups and the value of class disclosure. Working paper, 5 November 2026." "\n\n"
      r"\item Niroula, P., Alkhushayni, S., Chen, Y., Bhavsar, M., Niroula, P., 2026b. From human markets",
      r"\item Niroula, P., Alkhushayni, S., Chen, Y., Bhavsar, M., Niroula, P., 2026a. From human markets",
      'own papers: entry a'),
-    (r"\item Niroula, P., Niroula, P., Khatiwada, S., 2026c. After a breach, and beyond linear rules: Companion results "
+    (r"\item Niroula, P., Niroula, P., Bhavsar, S., 2026c. After a breach, and beyond linear rules: Companion results "
      r"to ``Observationally equivalent algorithms''. Working paper, 13 November 2026." "\n\n"
-     r"\item Niroula, P., Niroula, P., Khatiwada, S., 2026d. Observationally equivalent algorithms: Full working paper "
+     r"\item Niroula, P., Niroula, P., Bhavsar, S., 2026d. Observationally equivalent algorithms: Full working paper "
      r"with all supplementary results. Working paper, 21 November 2026." "\n\n",
-     r"\item Niroula, P., Niroula, P., Khatiwada, S., 2026b. After a breach, and beyond linear rules: Companion results "
+     r"\item Niroula, P., Niroula, P., Bhavsar, S., 2026b. After a breach, and beyond linear rules: Companion results "
      r"to ``Observationally equivalent algorithms''. Working paper, 13 November 2026." "\n\n", 'own papers: entry b'),
 ]
 
 OWN_SUPP = [
-    (r"\bibitem[Niroula et~al.(2026c)]{niroula2026c} Niroula, P., Niroula, P., Khatiwada, S., 2026c.",
-     r"\bibitem[Niroula et~al.(2026b)]{niroula2026c} Niroula, P., Niroula, P., Khatiwada, S., 2026b.",
+    (r"\bibitem[Niroula et~al.(2026c)]{niroula2026c} Niroula, P., Niroula, P., Bhavsar, S., 2026c.",
+     r"\bibitem[Niroula et~al.(2026b)]{niroula2026c} Niroula, P., Niroula, P., Bhavsar, S., 2026b.",
      'own papers: supplement entry'),
 ]
 

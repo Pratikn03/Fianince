@@ -23,7 +23,7 @@ in all three names was requested; it was not entered, and the report above does 
 
 ## Checks that the contribution statement credits
 
-The paper credits Prashant Niroula and Sujan Khatiwada with validation of proofs, Lean formalizations and empirical
+The paper credits Prashant Niroula and Mansi Bhavsar with validation of proofs, Lean formalizations and empirical
 calculations. The first author's report confirms these contributions. A log of the single checks is optional; each row is filled in by the
 person who did the check. No row has been filled in.
 

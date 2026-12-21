@@ -31,7 +31,7 @@ Questions: Does "identical price responses for every probe" reduce to equal impu
 Supporting computations: `review/phase7_checks.json` (exact equivalence 3e−17, signed weights included),
 `R2-T5_merged_invariance`.
 
-## B. Quantity, losses and capital — first Prashant, second Sujan
+## B. Quantity, losses and capital — first Prashant, second Mansi
 Results: `thm:quantity`, `lem:toeplitz`, `thm:cap`, `prop:disclosure`, `thm:capital`, `thm:spectral`,
 `thm:adaptive`, `thm:rh`, `cor:garch`.
 Steps: (1) d₂ = −κ²qδ² from k₀ equal and Δk₁ = −qδ²; (2) the exact error Φ(−V‖d_T‖/2σ) and why a first-period
@@ -42,7 +42,7 @@ Questions: Is the margin constraint applied at every mark, including after the l
 need E[τ] < ∞ or only τ < ∞ a.s.? Where does flatness (Σv = 0) enter, and is it needed for the lower bound?
 Are capital required, round-trip loss and annualised loss used consistently (Section `sec:observer`)?
 
-## C. Unknown-mixture bounds — first Sujan, second Prashant (outside specialist needed)
+## C. Unknown-mixture bounds — first Mansi, second Prashant (outside specialist needed)
 Results: `prop:crb`, `thm:twocohort`, `thm:kcohort`, `prop:esprit`, `thm:uniformw1`, `lem:altpair`, `thm:general`.
 Steps: (1) Gauss and Gauss–Radau rules agree on moments 0…2K−2 and differ at 2K−1; (2) kernel differences are
 O((Δη)^{2K−1}) with a nonzero leading term, and the response difference is of the same order from both sides
@@ -65,7 +65,7 @@ Questions: Is "bounded away from zero, uniformly on the family" justified for ev
 Is the statement now consistently lower-bound only throughout the paper? Does `prop:passive0` (Chebyshev) use the
 right product variance for uniform innovations?
 
-## E. Tagged information and disclosure choice — first Sujan, second Pratik
+## E. Tagged information and disclosure choice — first Mansi, second Pratik
 Results: `prop:tagged`, `thm:discvalue`, `prop:choice`.
 Steps: (1) the tagged recursion ũ = rũ₋₁ + wx + e with MA(1) error, instrument validity; (2) det Σᵢ formula and
 positivity; (3) long-run variance Ωᵢ; (4) in `thm:discvalue`, N_t ≍ σ_f² for fixed accuracy and σ_f²(Δη)^−2 for

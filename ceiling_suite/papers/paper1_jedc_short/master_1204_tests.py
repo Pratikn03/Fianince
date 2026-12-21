@@ -1277,9 +1277,9 @@ def t13_2():
                 f'and the closure audit: {wired}')
 
 
-T141_TERMS = ('Niroula', 'Khatiwada', 'Mankato', 'Tribhuvan', 'github.com', 'Pratikn03', 'Fianince', '807a63b',
+T141_TERMS = ('Niroula', 'Bhavsar', 'Mankato', 'Tribhuvan', 'github.com', 'Pratikn03', 'Fianince', '807a63b',
               '2691584', '67fedbe')                # the list of the second instruction of 4 December 2026
-T141_EXTRA = ('Pratik', 'Prashant', 'Sujan', 'Minnesota State', 'a52ceea', '5045d00', 'd13f23b')
+T141_EXTRA = ('Pratik', 'Prashant', 'Mansi', 'Minnesota State', 'a52ceea', '5045d00', 'd13f23b')
 
 
 def _anon_scan(pdf):
@@ -1301,7 +1301,7 @@ def _anon_scan(pdf):
 
 def t14_1():
     """Anonymity leak scanner (double-blind copy only). The plan's rule: over all extracted text and the PDF
-    metadata of Paper1_JEDC_anonymous_submission.pdf, zero matches of Niroula, Khatiwada, Mankato, Tribhuvan,
+    metadata of Paper1_JEDC_anonymous_submission.pdf, zero matches of Niroula, Bhavsar, Mankato, Tribhuvan,
     github.com, Pratikn03, Fianince, 807a63b, 2691584, 67fedbe and of the pattern \\b[0-9a-f]{7,40}\\b. The test is stricter in four ways:
     terms are matched without regard to case and also after removing white space from the page text; the hash
     pattern is also applied without word boundaries to strings that contain a digit (a hash printed straight after

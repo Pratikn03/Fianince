@@ -25,7 +25,7 @@ This is a conditional theory working paper with existing empirical diagnostics. 
 |---|---|---|
 | Pratik | Economic institution, executable target label, actions, costs and holding horizon | Not supplied in this session |
 | Prashant | Exact witness, observation laws, testing reduction and finite-horizon scope | Not supplied in this session |
-| Sujan | Robustness allowance, gate event, source-to-result reproduction and independent calculations | Not supplied in this session |
+| Mansi | Robustness allowance, gate event, source-to-result reproduction and independent calculations | Not supplied in this session |
 
 These assignments are proposed checks, not a claim that anyone has performed them. Each author should review the complete manuscript; the division above identifies additional focal checks.
 

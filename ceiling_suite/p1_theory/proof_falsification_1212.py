@@ -295,7 +295,7 @@ def acov_from_symbol(Phi, n, s2=1.0):
 @check('PF-01', 'The state recursion (2) equals the convolution x_t = a x_{t-1} + kappa sum_m k_m x_{t-1-m} + shock_t '
        'from zero initial states; the first kernel tap acts with one period of delay.',
        'Main eqs. (1)-(3); Supp. eqs. S1, S2, S6', 'symbolic zero; 1e-11 relative on paths',
-       ['MATH-01', 'MODEL-01', 'MODEL-05', 'Sujan: Dynamics and notation', 'Sujan: Response and filtering lemmas'], 'symbolic + numerical')
+       ['MATH-01', 'MODEL-01', 'MODEL-05', 'Mansi: Dynamics and notation', 'Mansi: Response and filtering lemmas'], 'symbolic + numerical')
 def pf01():
     A = Acc()
     a, k, q1, q2, r1, r2 = sp.symbols('a kappa q1 q2 r1 r2')
@@ -345,7 +345,7 @@ def pf01():
        't <= T for arbitrary causal rules and the same exogenous draws; the same kernels with different inputs or '
        'initial states do not.', 'Main Thm 4.1; Supp. Thm S2.1(i)-(iv), Prop. S2.2',
        '1e-11 on equal dates; visible difference at date T+1',
-       ['MATH-02', 'MODEL-04', 'MODEL-05', 'Sujan: The feedback kernel (sufficiency audit)', 'Sujan: Equilibrium invariance'])
+       ['MATH-02', 'MODEL-04', 'MODEL-05', 'Mansi: The feedback kernel (sufficiency audit)', 'Mansi: Equilibrium invariance'])
 def pf02():
     A = Acc()
     g = rng_for('PF-02')
@@ -395,8 +395,8 @@ def pf02():
 @check('PF-03', 'Groups with one memory rate merge (0.02 + 0.03 at 0.6 acts as 0.05) while halts differ; with class '
        'impacts and one memory, two economies share prices and flows and differ by d after a halt.',
        'Main Section 3 (example after eq. (3)); Tech. Prop. T16.1(v) and its numerical check',
-       '1e-13 on paths; printed digits', ['MATH-02', 'MODEL-04', 'Sujan: The feedback kernel', 'Sujan: Equal-memory class-specific construction',
-                                          'Sujan: Class-specific counterexample table'])
+       '1e-13 on paths; printed digits', ['MATH-02', 'MODEL-04', 'Mansi: The feedback kernel', 'Mansi: Equal-memory class-specific construction',
+                                          'Mansi: Class-specific counterexample table'])
 def pf03():
     A = Acc()
     g = rng_for('PF-03')
@@ -435,8 +435,8 @@ def pf03():
 @check('PF-04', 'With known (a, kappa), zero states and noiseless responses the recursion is inverted to the kernel and the '
        'kernel to M; the minimal realization has the stated dimension; a rate-0 atom is confounded with a; closed-loop '
        'poles are not memory rates.', 'Main Thm 4.2; Supp. Thm S2.3(i), Thm S4.3(i), example 0.4256/0.8224',
-       '1e-6 on recovered atoms at 80 digits; exact ranks', ['MATH-03', 'MODEL-04', 'Sujan: Observability and probes', 'Sujan: General linear population',
-                                                          'Sujan: Non-Gaussian continuation / initialization'])
+       '1e-6 on recovered atoms at 80 digits; exact ranks', ['MATH-03', 'MODEL-04', 'Mansi: Observability and probes', 'Mansi: General linear population',
+                                                          'Mansi: Non-Gaussian continuation / initialization'])
 def pf04():
     A = Acc()
     g = rng_for('PF-04')
@@ -498,8 +498,8 @@ def pf04():
        'bounds 2W C(m,n) d^n rho^(m-n) and C_U d^n hold; the Gaussian divergence has order 4K-2.',
        'Main Thm 6.1(i)-(ii); Supp. proof of Thm S4.1; Tech. text after Prop. T2.1',
        '1e-25 relative at 60 digits; slopes within 0.15 of 4K-2 on spacings 0.05 to 0.0125',
-       ['MATH-02', 'MATH-07', 'MATH-08', 'Sujan: Cost of composition (K=2 power six)', 'Sujan: Two-point lower bound (first unmatched moment)',
-        'Sujan: Two-point kernel remainder (next coefficient)', 'Sujan: Quadrature and Gaussian divergence'])
+       ['MATH-02', 'MATH-07', 'MATH-08', 'Mansi: Cost of composition (K=2 power six)', 'Mansi: Two-point lower bound (first unmatched moment)',
+        'Mansi: Two-point kernel remainder (next coefficient)', 'Mansi: Quadrature and Gaussian divergence'])
 def pf05():
     A = Acc()
     with mp.workdps(60):
@@ -551,8 +551,8 @@ def pf05():
        'g_K = 4^K/(K C(2K,K)^2) with the stated bounds; endpoint weight 1/K^2; largest weights differ by pi/(4K^2)+O(K^-3); '
        'confluent Vandermonde determinant prod w prod (s_i-s_j)^4.',
        'Supp. Thm S4.1 text; Tech. Props T2.1, T2.2; Supp. proof of Thm S13.2',
-       '1e-40 on moments at 60 digits; printed digits', ['MATH-07', 'Sujan: Largest-weight comparison (small K)', 'Sujan: Alternative finite-grid proof',
-                                                          'Sujan: Inverse-moment map', 'Sujan: Scaled separation', 'Sujan: Matching upper bound'])
+       '1e-40 on moments at 60 digits; printed digits', ['MATH-07', 'Mansi: Largest-weight comparison (small K)', 'Mansi: Alternative finite-grid proof',
+                                                          'Mansi: Inverse-moment map', 'Mansi: Scaled separation', 'Mansi: Matching upper bound'])
 def pf06():
     A = Acc()
     for K in range(2, 13):
@@ -613,7 +613,7 @@ def pf06():
 # ============================================================================================ B. dealer equilibrium
 @check('PF-07', 'The dealer demand H = (E p_{t+1} - p_t)/(A V) is the CARA-normal optimum (first and second order) and the '
        'price law clears the market at every state exactly when the three equations (4) hold.',
-       'Main Thm 5.1(i), eq. (4)', '1e-9 relative', ['MATH-05', 'MODEL-01', 'Sujan: Equilibrium section setup', 'Sujan: Equilibrium formal algebra'])
+       'Main Thm 5.1(i), eq. (4)', '1e-9 relative', ['MATH-05', 'MODEL-01', 'Mansi: Equilibrium section setup', 'Mansi: Equilibrium formal algebra'])
 def pf07():
     A = Acc()
     g = rng_for('PF-07')
@@ -668,8 +668,8 @@ def pf07():
        'effective weights, a stable closed loop and budget below one; F is strictly convex and has at most two roots; '
        'kappa_- and S_M are positive and decreasing.',
        'Main Section 5 (branch selection); Supp. Thm S8.1(i), Cor. S8.2 proof',
-       '1e-9 relative residuals', ['MATH-06', 'MODEL-07', 'Sujan: Equilibrium roots and closed loop', 'Sujan: Equilibrium fragility proof (substitute roots back)',
-                                  'Sujan: Dealer-equilibrium inequalities', 'Sujan: Further checks, roots and weights'])
+       '1e-9 relative residuals', ['MATH-06', 'MODEL-07', 'Mansi: Equilibrium roots and closed loop', 'Mansi: Equilibrium fragility proof (substitute roots back)',
+                                  'Mansi: Dealer-equilibrium inequalities', 'Mansi: Further checks, roots and weights'])
 def pf08():
     A = Acc()
     g = rng_for('PF-08')
@@ -716,7 +716,7 @@ def pf08():
        'regular branch passes through it; the fold (dF/dD = 0) is a different point, with D - D_crit of order '
        'sqrt(lambda_crit - lambda), V < 2 sigma_F^2 and budget below one; lambda_crit < 1/(kappa_- S_M(1)).',
        'Supp. Thm S8.1(i)-(iii); Main Section 5', 'exponents within 0.02; 1e-10 identities',
-       ['MATH-06', 'MATH-10', 'MATH-15', 'MODEL-07', 'Sujan: Inventory equilibrium (discriminant boundary)', 'Sujan: Liquidity collapse', 'Sujan: Equilibrium cut direction (fold)'])
+       ['MATH-06', 'MATH-10', 'MATH-15', 'MODEL-07', 'Mansi: Inventory equilibrium (discriminant boundary)', 'Mansi: Liquidity collapse', 'Mansi: Equilibrium cut direction (fold)'])
 def pf09():
     A = Acc()
     g = rng_for('PF-09')
@@ -761,7 +761,7 @@ def pf09():
 
 @check('PF-10', 'Printed numbers of the equilibrium sections.', 'Supp. tables and checks after Thm S3.1 and Thm S3.2; '
        'Supp. Section S16; Tech. Section T17, near the fold', 'half a unit in the last printed digit',
-       ['MATH-06', 'MODEL-07', 'Sujan: Numerical fragility example', 'Sujan: Capacity withdrawal', 'Sujan: Feasible dealer construction', 'Sujan: Hard pairs at principal roots'])
+       ['MATH-06', 'MODEL-07', 'Mansi: Numerical fragility example', 'Mansi: Capacity withdrawal', 'Mansi: Feasible dealer construction', 'Mansi: Hard pairs at principal roots'])
 def pf10():
     A = Acc()
     p = (.6, .2, 1., .25)
@@ -873,8 +873,8 @@ def pf10():
 @check('PF-11', 'S*_theta = 1 - (1 - bar a/D) S_M(1)/S_M(D) equals the reduced-form budget at every root, decreases in D, and '
        'the largest root rises as the cut deepens; below a root with negative slope a small cut raises the budget; the full cut '
        'gives D = 1 and bar a from the original pricing relation.', 'Main Thm 7.3(i)-(ii) and text; Supp. proof and Section S16 checks (a)-(c), (f)',
-       '1e-9 identities; printed digits', ['MATH-15', 'MATH-10', 'MODEL-06', 'MODEL-07', 'Sujan: Equilibrium cut direction', 'Sujan: Post-cut equilibrium proof (full cut)',
-                                          'Sujan: Fixed versus moving impact', 'Sujan: Figure 1 / both outcomes'])
+       '1e-9 identities; printed digits', ['MATH-15', 'MATH-10', 'MODEL-06', 'MODEL-07', 'Mansi: Equilibrium cut direction', 'Mansi: Post-cut equilibrium proof (full cut)',
+                                          'Mansi: Fixed versus moving impact', 'Mansi: Figure 1 / both outcomes'])
 def pf11():
     A = Acc()
     g = rng_for('PF-11')
@@ -950,7 +950,7 @@ def pf11():
 
 @check('PF-12', 'Small-feedback expansion of D and kappa has a second-order remainder; both kappa and kappa/D rise with positive '
        'feedback; dS*/ds at zero feedback.', 'Main Thm 5.1(iv); Supp. first-order check and Section S20, local equilibrium feedback',
-       'remainder exponents within 0.1 of 2', ['MATH-05', 'MODEL-03', 'Sujan: First-order effective budget', 'Sujan: Linear functional bounds'])
+       'remainder exponents within 0.1 of 2', ['MATH-05', 'MODEL-03', 'Mansi: First-order effective budget', 'Mansi: Linear functional bounds'])
 def pf12():
     A = Acc()
     g = rng_for('PF-12')
@@ -995,8 +995,8 @@ def pf12():
 @check('PF-13', 'The equilibrium price path is the reduced-form closed loop with (bar a/D, kappa/D, w (D - bar a)/(D - r)); '
        'phi_0 = 1 + bar a - D and the reconstruction of S_M(z) hold; the inverse reweighting (D - r)/(D - bar a) is affine in r '
        'and its condition number is bounded by the margin D - r.', 'Main Thm 5.3(i),(iii); Supp. Section S16, eq. S14',
-       '1e-9', ['MATH-03', 'MODEL-01', 'Sujan: Reduced form and reweighting (inverse map near the support boundary)', 'Sujan: Unknown inputs and returns',
-                'Sujan: Observability and probes (primitive versus effective impact)', 'Sujan: Audit table, stationarity and budget'])
+       '1e-9', ['MATH-03', 'MODEL-01', 'Mansi: Reduced form and reweighting (inverse map near the support boundary)', 'Mansi: Unknown inputs and returns',
+                'Mansi: Observability and probes (primitive versus effective impact)', 'Mansi: Audit table, stationarity and budget'])
 def pf13():
     A = Acc()
     g = rng_for('PF-13')
@@ -1054,8 +1054,8 @@ def pf13():
 @check('PF-14', 'Testing constants and the printed sample counts: Gaussian two-point test, Pinsker, Bretagnolle-Huber, Figure 1B, '
        'the reset bounds, the loss bound, and the single-atom divergence.', 'Main Fig. 1, Thm 6.1; Supp. Section S14, '
        'eq. S9, Prop. S5.1(ii); Tech. Cor. T1.2', 'printed digits; inequalities with no slack below 1e-12',
-       ['MATH-23', 'MATH-08', 'Sujan: Introduction (both outcomes)', 'Sujan: Figure 1 (criterion of the two reports)', 'Sujan: Linear functional bounds (single atom)',
-        'Sujan: Table 4 (ceiling)'])
+       ['MATH-23', 'MATH-08', 'Mansi: Introduction (both outcomes)', 'Mansi: Figure 1 (criterion of the two reports)', 'Mansi: Linear functional bounds (single atom)',
+        'Mansi: Table 4 (ceiling)'])
 def pf14():
     A = Acc()
     a, k, W, rc, d = .3, .5, .2, .5, .05
@@ -1105,7 +1105,7 @@ def pf14():
 @check('PF-15', 'The n x n Gaussian divergence of two stationary records is nonnegative, zero for equal laws, below C n eps^2, '
        'invariant to the innovation variance, and tends to n times the Whittle rate; a zero or fixed start adds boundary terms.',
        'Supp. Thm S4.4 proof; Tech. Prop. T1.7 and check (99.4% to 99.98%)', 'printed range at two digits after the point of a percent',
-       ['MATH-08', 'MATH-09', 'MODEL-05', 'Sujan: Passive information cost (stationary start)', 'Sujan: Cumulative log-loss (starting state)', 'Sujan: Detection proof details'])
+       ['MATH-08', 'MATH-09', 'MODEL-05', 'Mansi: Passive information cost (stationary start)', 'Mansi: Cumulative log-loss (starting state)', 'Mansi: Detection proof details'])
 def pf15():
     A = Acc()
     s1, w1, s2, w2 = pair(2)
@@ -1207,7 +1207,7 @@ def pf15():
 @check('PF-16', 'Near instability at a common budget the divergence rate stays below a constant times (d eta)^(4K-2); without '
        'rescaling it grows like 1/eps and levels off. Table S4 and one calendar conversion.', 'Supp. Prop. S4.5, Fig. S2, Table S4; '
        'Tech. Section T1(b)', 'printed digits (two significant figures in the table)',
-       ['MATH-09', 'MATH-11', 'Sujan: Approach to instability', 'Sujan: Near-instability finite sample', 'Sujan: Calendar-year illustration', 'Sujan: Near instability and policy'])
+       ['MATH-09', 'MATH-11', 'Mansi: Approach to instability', 'Mansi: Near-instability finite sample', 'Mansi: Calendar-year illustration', 'Mansi: Near instability and policy'])
 def pf16():
     A = Acc()
     n = 1 << 16
@@ -1260,7 +1260,7 @@ def pf16():
 @check('PF-17', 'Lag truncation and sampling error enter separately: the printed depth L makes the bias part at most eps/2 and the '
        'printed length makes the sampling part at most eps/2; the tail bounds and the second-difference inversion hold; the '
        'guarantee degrades like m^-4 log^2(1/m).', 'Main Thm 6.2 and (i); Supp. proofs of Main Thms 6.2, 7.1(iii), 7.4(i)', '1e-10 on identities; no violation of a bound',
-       ['MATH-11', 'MATH-25', 'Sujan: Passive recovery (truncation against statistical error)', 'Sujan: Near instability and policy (margin to zero)', 'Sujan: Grid and truncation'])
+       ['MATH-11', 'MATH-25', 'Mansi: Passive recovery (truncation against statistical error)', 'Mansi: Near instability and policy (margin to zero)', 'Mansi: Grid and truncation'])
 def pf17():
     A = Acc()
     g = rng_for('PF-17')
@@ -1333,7 +1333,7 @@ def pf17():
        'L in {5, 10, 20, 30, 45}, 60 records per length, common records across depths, bootstrap over records.',
        'Supp. Section S7, simulation of the passive estimator; Main Section 6.2 (T^-0.42)',
        'PASS if the 95% interval at L >= 20 contains -0.5; this is a sensitivity report, and every depth is listed',
-       ['Sujan: Passive-estimator simulation (slope over several lag depths)', 'Sujan: Slope comparisons', 'MATH-11'], 'Monte Carlo')
+       ['Mansi: Passive-estimator simulation (slope over several lag depths)', 'Mansi: Slope comparisons', 'MATH-11'], 'Monte Carlo')
 def pf18():
     A = Acc()
     g = rng_for('PF-18')
@@ -1385,8 +1385,8 @@ def pf18():
 @check('PF-19', 'The Yule-Walker matrix from double-summed return covariances can fail to be positive definite; within the spectral '
        'margin it cannot; every failure is flagged and goes to the fallback. The ceiling rule abstains between its bounds.',
        'Main Section 7.3, return-based estimator; Supp. proof of Main Thm 7.4(i); Main Thm 7.1 decision rule',
-       'no unflagged failure', ['MATH-12', 'MATH-24', 'Sujan: Post-cut root stability (admissible root and fallback)', 'Sujan: Supervisory separation (equality at the ceiling)',
-                               'Sujan: Audit table, record and estimator', 'Sujan: Numerical return estimators'])
+       'no unflagged failure', ['MATH-12', 'MATH-24', 'Mansi: Post-cut root stability (admissible root and fallback)', 'Mansi: Supervisory separation (equality at the ceiling)',
+                               'Mansi: Audit table, record and estimator', 'Mansi: Numerical return estimators'])
 def pf19():
     A = Acc()
     g = rng_for('PF-19')
@@ -1470,8 +1470,8 @@ def pf19():
        'dominates for a convex loss, hard ceilings included; uniqueness needs strictness; within-tag averaging respects the '
        'tag partition; a single halt guarantees only the smallest contribution.',
        'Supp. Thm S9.1, proof; Tech. Cor. T1.3, Thm T1.4', '1e-12 slack on inequalities',
-       ['MATH-13', 'MODEL-04', 'Sujan: Permutation minimax proof (cost constraint)', 'Sujan: Minimax without labels (strict convexity)', 'Sujan: Partial tags and minimax',
-        'Sujan: Further checks, symmetrization', 'Sujan: Filtering-loss curvature'])
+       ['MATH-13', 'MODEL-04', 'Mansi: Permutation minimax proof (cost constraint)', 'Mansi: Minimax without labels (strict convexity)', 'Mansi: Partial tags and minimax',
+        'Mansi: Further checks, symmetrization', 'Mansi: Filtering-loss curvature'])
 def pf20():
     A = Acc()
     g = rng_for('PF-20')
@@ -1538,8 +1538,8 @@ def pf20():
        'weight up to the Gauss tie; post-halt budgets differ by kappa W (v2-v1)/(1-r_c)+O(d eta); the cutoff pair removes at least '
        'kappa W/K^2 in one economy and nothing in the other; Table 4 cross-foots.',
        'Main Props 7.2(ii)-(iii), Thm 7.1(ii), Table 4; Supp. Prop. S5.1(ii); Tech. Prop. T1.6, eq. T1',
-       'printed digits; strict orderings', ['MATH-14', 'MODEL-04', 'MODEL-06', 'Sujan: Targeted versus uniform action (activity against weight)', 'Sujan: Table 4 (cross-footing)',
-                                            'Sujan: Magnitudes (admissible toward the upper range)', 'Sujan: Largest weights in hard pairs', 'Sujan: All-K separation', 'Sujan: Largest-weight comparison'])
+       'printed digits; strict orderings', ['MATH-14', 'MODEL-04', 'MODEL-06', 'Mansi: Targeted versus uniform action (activity against weight)', 'Mansi: Table 4 (cross-footing)',
+                                            'Mansi: Magnitudes (admissible toward the upper range)', 'Mansi: Largest weights in hard pairs', 'Mansi: All-K separation', 'Mansi: Largest-weight comparison'])
 def pf21():
     A = Acc()
     lab = {}
@@ -1651,7 +1651,7 @@ def wos(z, b, n, g, eps=1e-7):
 @check('PF-22', 'h(z) from the printed elliptic formula is the harmonic measure of the circle in the slit disk: agreement with an '
        'independent random walk and with the Laplace problem; limits 0 at the slit and 1 at the circle, increasing, above gamma; '
        'printed pairs; 1 - h <= C(1 - |z|).', 'Main Section 7.3 and Table 3; Supp. Section S17, elliptic formula, check (a), Fig. S5',
-       'four standard errors for walks; printed digits', ['MATH-16', 'Sujan: Harmonic-measure figure (point in the slit domain)', 'Sujan: Formal harmonic bounds', 'Sujan: Annulus construction (boundary normalization)'])
+       'four standard errors for walks; printed digits', ['MATH-16', 'Mansi: Harmonic-measure figure (point in the slit domain)', 'Mansi: Formal harmonic bounds', 'Mansi: Annulus construction (boundary normalization)'])
 def pf22():
     A = Acc()
     g = rng_for('PF-22')
@@ -1686,7 +1686,7 @@ def pf22():
 @check('PF-23', 'Two-constants inequality 0 <= h log M + (1-h) log eps for analytic u with u(z) = 1, and its sharpness: the best '
        'trade-off between the norm on the circle and the size on the slit has exponent h(z), not gamma(z).',
        'Supp. Section S17, Lemmas A and B', 'no violation beyond 1e-12; extrapolated exponent within 0.02 of h',
-       ['MATH-17', 'MATH-25', 'Sujan: Lower and upper modulus bounds', 'Sujan: Exact rate section (modulus)', 'Sujan: Formal Lemma B'])
+       ['MATH-17', 'MATH-25', 'Mansi: Lower and upper modulus bounds', 'Mansi: Exact rate section (modulus)', 'Mansi: Formal Lemma B'])
 def pf23():
     A = Acc()
     g = rng_for('PF-23')
@@ -1764,7 +1764,7 @@ def two_moment_pair(m, r, chi, rb, B, rm, rp):
 @check('PF-24', 'Two-moment construction, in exact rational arithmetic: both moments exact, zeta_- and zeta_+ above their printed lower '
        'bounds, both alternatives positive on (0, rbar], primitive total mass and S_M(D) unchanged, total variation at most 2 C_* B.',
        'Supp. proof of Main Thm 7.4(ii), paragraph "The pair"; PublicationRevision80.lean, band_pair_alternatives', 'exact (zero tolerance)',
-       ['MATH-18', 'MATH-19', 'Sujan: The harmonic-measure result and Revision 80', 'Sujan: Audit table, weight and memory conditions (total mass, moments)'], 'exact arithmetic')
+       ['MATH-18', 'MATH-19', 'Mansi: The harmonic-measure result and Revision 80', 'Mansi: Audit table, weight and memory conditions (total mass, moments)'], 'exact arithmetic')
 def pf24():
     A = Acc()
     g = rng_for('PF-24')
@@ -1847,8 +1847,8 @@ def extremal_chi(z, rb, B, delta, n=160, L=400):
 @check('PF-25', 'Both alternatives lie in one admissible class: common pre-cut root, halved margins (slope, window, stability, kappa_p), '
        'same weight band, the root-difference formula, separation of the budgets of order G_chi(z_0) with a fixed sign, and the '
        'S_M(1) change of smaller order.', 'Supp. proof of Main Thm 7.4(ii), margins (a)-(d) and "The separation"; Main Thm 7.4(ii)',
-       'margins checked with no slack; integral formula to 1e-6 relative', ['MATH-19', 'MATH-22', 'MATH-21', 'Sujan: Theorem 7.4 (common comparison class)', 'Sujan: Theorem 7.4 audit method',
-                                                                       'Sujan: Further checks, roots and weights'])
+       'margins checked with no slack; integral formula to 1e-6 relative', ['MATH-19', 'MATH-22', 'MATH-21', 'Mansi: Theorem 7.4 (common comparison class)', 'Mansi: Theorem 7.4 audit method',
+                                                                       'Mansi: Further checks, roots and weights'])
 def pf25():
     A = Acc()
     g = rng_for('PF-25')
@@ -1964,7 +1964,7 @@ def pf25():
 @check('PF-26', 'Scope: the alternatives of Main Thm 7.4(ii) add atoms, so they are not members of a fixed-K class; with K known and '
        'separated memories the information bound for the cut is finite at every depth (parametric), while without a bound on K '
        'the variance of the L-tap functional keeps growing.', 'Main Thm 7.4(ii) last sentence; Supp. proof; Supp. Remark (populations that are not finitely supported)',
-       'qualitative: bounded against growing by a factor above 10', ['MATH-20', 'MATH-04', 'Sujan: Recovery within a shrinking cluster (K known)', 'Sujan: Audit table, attainment'])
+       'qualitative: bounded against growing by a factor above 10', ['MATH-20', 'MATH-04', 'Mansi: Recovery within a shrinking cluster (K known)', 'Mansi: Audit table, attainment'])
 def pf26():
     A = Acc()
     p = (.4, .18823529411764706, 1., .25)
@@ -2009,7 +2009,7 @@ def pf26():
 
 @check('PF-27', 'A finite population approximates a population with a density in its kernel and in Wasserstein distance, never in total '
        'variation; record laws of the approximants converge.', 'Supp. Remark (populations that are not finitely supported)',
-       'exact total variation; kernel error below 1e-12 at 12 atoms', ['MATH-04', 'MATH-21', 'MATH-20', 'Sujan: General linear population'])
+       'exact total variation; kernel error below 1e-12 at 12 atoms', ['MATH-04', 'MATH-21', 'MATH-20', 'Mansi: General linear population'])
 def pf27():
     A = Acc()
     W, lo, hi = .2, .2, .6
@@ -2036,7 +2036,7 @@ def pf27():
 @check('PF-28', 'Rounding by one common rule cannot raise the divergence of two record laws; different grids for the two candidates '
        'can; rounding inside the dynamics is another mechanism; the sub-cell coincidence of part (i).',
        'Tech. Thm T9.1(i)-(ii)', '1e-10 slack on the data-processing inequality',
-       ['MATH-21', 'MATH-10', 'Sujan: Tick-grid rounding', 'Sujan: Tick-grid information bound (same grid)', 'Sujan: Further checks, quadrature and ticks', 'Sujan: Lower bound and price observation'])
+       ['MATH-21', 'MATH-10', 'Mansi: Tick-grid rounding', 'Mansi: Tick-grid information bound (same grid)', 'Mansi: Further checks, quadrature and ticks', 'Mansi: Lower bound and price observation'])
 def pf28():
     A = Acc()
     g = rng_for('PF-28')
@@ -2112,7 +2112,7 @@ def pf28():
 
 @check('PF-29', 'Arithmetic of Table 3 from the archived per-cell results: fallback shares, medians, the fallback error, calendar conversions '
        'and the two extrapolations; the estimator takes only prices, known primitives and class bounds.', 'Main Table 3 and Section 7.4; Main Thm 7.4(i)',
-       'printed digits', ['MATH-24', 'Sujan: Table 3 (unconditional error and failure rate)', 'Sujan: Numerical return estimators (denominators)', 'Sujan: Calendar-year illustration', 'Sujan: Taiwan and Table 5 (units of a conversion)'])
+       'printed digits', ['MATH-24', 'Mansi: Table 3 (unconditional error and failure rate)', 'Mansi: Numerical return estimators (denominators)', 'Mansi: Calendar-year illustration', 'Mansi: Taiwan and Table 5 (units of a conversion)'])
 def pf29():
     A = Acc()
     z = json.loads((HERE / 'estimator_as_defined_1205b_results.json').read_text())
@@ -2189,8 +2189,8 @@ def pf30():
 @check('PF-31', 'Before-minus-pilot tap variance is sigma^2 (1/N0 + 1/N1) for independent reset means, balanced or not; with shared '
        'shocks or one dependent record the covariance term -2 Cov must be added; the summed budget effect has variance '
        'kappa^2 L sigma^2 (1/N0 + 1/N1).', 'Main Thm 7.5(ii)-(iii); Supp. proof of Main Thm 7.5', 'four Monte Carlo standard errors (5,000 replications)',
-       ['MATH-26', 'Sujan: Pilot subtraction', 'Sujan: Pilot intervention (covariance term)', 'Sujan: Pilot variance repair (unbalanced case)', 'Sujan: Further checks, pilot and information value',
-        'Sujan: Claims register, recovery and instruments'], 'Monte Carlo')
+       ['MATH-26', 'Mansi: Pilot subtraction', 'Mansi: Pilot intervention (covariance term)', 'Mansi: Pilot variance repair (unbalanced case)', 'Mansi: Further checks, pilot and information value',
+        'Mansi: Claims register, recovery and instruments'], 'Monte Carlo')
 def pf31():
     A = Acc()
     g = rng_for('PF-31')
@@ -2238,7 +2238,7 @@ def pf31():
 
 @check('PF-32', 'In the dealer equilibrium the taps before minus the taps during a pilot are not the removed kernel; the printed '
        'correction recovers it exactly; D and D\' are read off the first autoregressive coefficients.', 'Main Thm 7.5(iv), displayed identity',
-       '1e-8 relative', ['MATH-26', 'MODEL-06', 'Sujan: Further checks, reset and equilibrium pilot', 'Sujan: Intervention and equilibrium correction'])
+       '1e-8 relative', ['MATH-26', 'MODEL-06', 'Mansi: Further checks, reset and equilibrium pilot', 'Mansi: Intervention and equilibrium correction'])
 def pf32():
     A = Acc()
     g = rng_for('PF-32')
@@ -2310,7 +2310,7 @@ def tag_closed(chi, nH, nB, bH, cR, pi):
 @check('PF-33', 'Relabeling and audits with fines: routing best response, closed forms for both signs of the uniform value, threshold '
        'pi >= b_H, corner cases (nothing routed, cap), bounds and limits, every entry of Table T16.',
        'Main Prop. 7.6; Supp. Prop. S9.3; Tech. Prop. T19.1, Table T16', '2e-5 of V_A against brute force; printed digits',
-       ['MATH-27', 'MODEL-06', 'Sujan: Routing with fines (corners)', 'Sujan: Table T16', 'Sujan: Disclosure comparative statics', 'Sujan: Payoffs and strategic disclosure (signs)', 'Sujan: General disclosure primitives'])
+       ['MATH-27', 'MODEL-06', 'Mansi: Routing with fines (corners)', 'Mansi: Table T16', 'Mansi: Disclosure comparative statics', 'Mansi: Payoffs and strategic disclosure (signs)', 'Mansi: General disclosure primitives'])
 def pf33():
     A = Acc()
     g = rng_for('PF-33')
@@ -2358,8 +2358,8 @@ def pf33():
 @check('PF-34', 'Crowding: bounds (i)-(ii) of the paradox, record-value bounds, the asymptotic constant [4 c_d d_0/(n w L)]^(2/(n-2)), '
        'J* of order N^(-2/(n-2)), two-sided orders N^(-1/(n-1)), low-stakes separation, n = 2 hiding, tags, deterrence threshold.',
        'Main Thm 7.7; Supp. Thms S9.4, S9.5, Prop. S11.2(i); Tech. Prop. T19.3',
-       'no violated bound; constants within 1% at N = 1e14; slopes within 0.02', ['MATH-27', 'MATH-29', 'Sujan: Asymptotic best response (constants in the right regime)', 'Sujan: Surveillance paradox',
-                                                                             'Sujan: Value of owner-linked records', 'Sujan: Commitment and deterrence value', 'Sujan: Endogenous monitoring'])
+       'no violated bound; constants within 1% at N = 1e14; slopes within 0.02', ['MATH-27', 'MATH-29', 'Mansi: Asymptotic best response (constants in the right regime)', 'Mansi: Surveillance paradox',
+                                                                             'Mansi: Value of owner-linked records', 'Mansi: Commitment and deterrence value', 'Mansi: Endogenous monitoring'])
 def pf34():
     A = Acc()
     g = rng_for('PF-34')
@@ -2433,7 +2433,7 @@ def pf34():
 @check('PF-35', 'Mixed equilibrium of the simultaneous game: one p* in (0,1) at which the group is indifferent between a crowded and a '
        'strictly larger distance, admissible group weights that make the supervisor indifferent, no profitable deviation for either '
        'side, and no pure equilibrium.', 'Supp. Prop. S11.2(ii); Main Thm 7.7(iii)', 'indifference to 1e-9; deviations searched on grids',
-       ['MATH-27', 'Sujan: Mixed equilibrium argument (weights and indifference at the endpoints)', 'Sujan: Endogenous monitoring (who commits first)'])
+       ['MATH-27', 'Mansi: Mixed equilibrium argument (weights and indifference at the endpoints)', 'Mansi: Endogenous monitoring (who commits first)'])
 def pf35():
     A = Acc()
     n, c, d0, cd, Ls, V, am = 4, 1., .2, 1., 1., 1., .05
@@ -2481,7 +2481,7 @@ def pf35():
 
 @check('PF-36', 'Repeated surveillance: value difference, separation threshold d_S a_T (B - L) >= L (d_S >= L/B for a permanent restriction), '
        'supervisor value, myopic limit and Table T17, against own value iteration.', 'Tech. Prop. T19.2, Table T17 and check',
-       '1e-9 on values; printed digits', ['MATH-27', 'Sujan: Repeated surveillance', 'Sujan: Discount-factor table', 'Sujan: Market-wide inference and repeat play (discounting)'])
+       '1e-9 on values; printed digits', ['MATH-27', 'Mansi: Repeated surveillance', 'Mansi: Discount-factor table', 'Mansi: Market-wide inference and repeat play (discounting)'])
 def pf36():
     A = Acc()
     n, c, d0, cd, Ls, al = 4, 1., .2, 1., 1., .05
@@ -2540,8 +2540,8 @@ def pf36():
        'charge on changes of exposure is not; white-noise tax incidence d sqrt(1+r); exit and cap kinks are transversal at interior '
        'memories and give budget gaps of order d eta on matched pairs; denominators bounded on the disk for small charges.',
        'Main Thm 7.8 and text; Supp. Prop. S20.1(i)-(iv), Section S20', '1e-6 against search; slopes within 0.05',
-       ['MATH-28', 'MODEL-06', 'MODEL-03', 'Sujan: Exit kink (transversality)', 'Sujan: Analytic continuation of incidence', 'Sujan: Instrument incidence (held-fixed inputs)', 'Sujan: Taxes, charges and caps',
-        'Sujan: Scheduled revisions and analytic terms', 'Sujan: Square-summability boundary', 'Sujan: Approximation in the inside disk'])
+       ['MATH-28', 'MODEL-06', 'MODEL-03', 'Mansi: Exit kink (transversality)', 'Mansi: Analytic continuation of incidence', 'Mansi: Instrument incidence (held-fixed inputs)', 'Mansi: Taxes, charges and caps',
+        'Mansi: Scheduled revisions and analytic terms', 'Mansi: Square-summability boundary', 'Mansi: Approximation in the inside disk'])
 def pf37():
     A = Acc()
     g = rng_for('PF-37')
@@ -2639,7 +2639,7 @@ def pf37():
 
 @check('PF-38', 'Desks that re-optimize: with the pre-policy scales and memories fixed, pre-policy prices and tagged flows have one law while '
        'the budget under the same charge takes any value in (a, S_0); uniform only when elasticities agree; Table T9.',
-       'Tech. Prop. T15.1(i)-(iv), Table T9', 'printed digits; 1e-10 on targets', ['MATH-28', 'MODEL-06', 'Sujan: Rules responding to policy', 'Sujan: Policy-response construction', 'Sujan: Table T9 and class-specific impact'])
+       'Tech. Prop. T15.1(i)-(iv), Table T9', 'printed digits; 1e-10 on targets', ['MATH-28', 'MODEL-06', 'Mansi: Rules responding to policy', 'Mansi: Policy-response construction', 'Mansi: Table T9 and class-specific impact'])
 def pf38():
     A = Acc()
     a, k, r, q0, nu = .3, 1., np.array([.3, .9]), np.array([.5, .1]), 1.
@@ -2689,7 +2689,7 @@ def pf38():
 
 @check('PF-39', 'Pro-rata batch: fills do not depend on arrival order and are additive under splitting; full fills when U <= C, with the two '
        'formulas equal at U = C; on a congested side executed flow differs from submitted flow and kernel preservation fails; '
-       'time priority gives order-dependent outcomes.', 'Tech. Prop. T7.1', 'exact arithmetic', ['MODEL-06', 'Sujan: Batch execution model', 'Sujan: Further checks, venue and causal design'], 'exact arithmetic')
+       'time priority gives order-dependent outcomes.', 'Tech. Prop. T7.1', 'exact arithmetic', ['MODEL-06', 'Mansi: Batch execution model', 'Mansi: Further checks, venue and causal design'], 'exact arithmetic')
 def pf39():
     A = Acc()
     g = rng_for('PF-39')
@@ -2736,7 +2736,7 @@ def pf39():
 @check('PF-40', 'A linear question with separate bias and variance (discounted feedback): truncation bias and variance as stated, interval '
        'coverage, and the criterion on Taylor coefficients: bounded cost over delta for 1/(1-beta r), growing for 1/(z-r), z < 1.',
        'Supp. Thm S10.1(i),(iii),(iv), Prop. S10.2', 'coverage at least 95% less four standard errors',
-       ['MATH-17', 'MODEL-02', 'Sujan: Linear policy functionals (bias and variance)', 'Sujan: Parametric functional criterion', 'Sujan: Square-summability boundary'], 'numerical + Monte Carlo')
+       ['MATH-17', 'MODEL-02', 'Mansi: Linear policy functionals (bias and variance)', 'Mansi: Parametric functional criterion', 'Mansi: Square-summability boundary'], 'numerical + Monte Carlo')
 def pf40():
     A = Acc()
     g = rng_for('PF-40')
@@ -2777,7 +2777,7 @@ def pf40():
 
 @check('PF-41', 'Rents from a misjudged kernel and the targeted halt with a fixed dealer rule: exact value against the first-order '
        'weights, the bound 2 S T^2 eps/(1 - lambda eps), sign, and the printed gaps.', 'Supp. Thms S8.3, S8.4 and numerical checks',
-       'printed digits; no violated bound', ['MODEL-06', 'Sujan: Rents and tagging in equilibrium', 'Sujan: Evasion and targeted halt'])
+       'printed digits; no violated bound', ['MODEL-06', 'Mansi: Rents and tagging in equilibrium', 'Mansi: Evasion and targeted halt'])
 def pf41():
     A = Acc()
     g = rng_for('PF-41')
@@ -2818,7 +2818,7 @@ def pf41():
 
 @check('PF-42', 'The impulse response of a positive stable economy is nonnegative, nonincreasing and completely monotone, also with '
        'zero-weight groups; with a nonzero initial state or a signed group this fails.', 'Supp. Lemma S7.1', '1e-12',
-       ['MODEL-05', 'MATH-29', 'Sujan: Positive response geometry (zero weights)', 'Sujan: Response and filtering lemmas (initialization)', 'Sujan: Positive geometry and non-Gaussian bounds'])
+       ['MODEL-05', 'MATH-29', 'Mansi: Positive response geometry (zero weights)', 'Mansi: Response and filtering lemmas (initialization)', 'Mansi: Positive geometry and non-Gaussian bounds'])
 def pf42():
     A = Acc()
     g = rng_for('PF-42')
@@ -2850,8 +2850,8 @@ def pf42():
 
 @check('PF-43', 'Partial tags: the divergence exponent of the hard pair is 4K\'-2 in the number K\' of untagged groups; with at most one '
        'untagged group the weights have no spacing penalty; tagged weights stay at order one and tagged rates at accuracy d eta cost '
-       'order (d eta)^-2.', 'Supp. Thms S5.4, S5.3; Main Thm 7.1(iv)', 'slopes within 0.2', ['MATH-02', 'MATH-03', 'MODEL-02', 'Sujan: Partial disclosure (limiting cases)',
-                                                                                                    'Sujan: Value of class-tagged disclosure', 'Sujan: Disclosure and supervisory separation', 'Sujan: Tagged flow identity'])
+       'order (d eta)^-2.', 'Supp. Thms S5.4, S5.3; Main Thm 7.1(iv)', 'slopes within 0.2', ['MATH-02', 'MATH-03', 'MODEL-02', 'Mansi: Partial disclosure (limiting cases)',
+                                                                                                    'Mansi: Value of class-tagged disclosure', 'Mansi: Disclosure and supervisory separation', 'Mansi: Tagged flow identity'])
 def pf43():
     A = Acc()
     ds = np.array([.1, .05, .025])
@@ -2907,7 +2907,7 @@ def pf43():
 
 @check('PF-44', 'Table S6 at stricter precision: efficient information at 60 and at 120 digits and by a second formula (ratio of Gram '
        'determinants from divided differences), horizon 96, and a horizon of 144; fitted slopes.', 'Supp. Section S13, Table S6 S6',
-       'relative 1e-12 between precisions and formulas; printed slopes', ['MATH-07', 'Sujan: High-precision finite design (stricter precision)', 'Sujan: Smooth-family lower bound'])
+       'relative 1e-12 between precisions and formulas; printed slopes', ['MATH-07', 'Mansi: High-precision finite design (stricter precision)', 'Mansi: Smooth-family lower bound'])
 def pf44():
     A = Acc()
     sys.path.insert(0, str(VALID))
@@ -2952,8 +2952,8 @@ def pf44():
 
 @check('PF-45', 'Temporal aggregation: one root of the loop gain in (r_max, 1), its bracket, equality for one class with a = 0, response '
        'below rho^m, R^2 bound; printed columns; trailing 60-day mean of a random walk has first-order persistence 118/121.',
-       'Tech. Prop. T17.1(i)-(iv), Table T11; Main footnote on the filter', 'printed digits', ['MODEL-01', 'MATH-29', 'Sujan: Temporal aggregation (clock)', 'Sujan: Two timescale regimes', 'Sujan: Trailing-mean filter and sign',
-                                                                                                'Sujan: Further checks, impact and aggregation'])
+       'Tech. Prop. T17.1(i)-(iv), Table T11; Main footnote on the filter', 'printed digits', ['MODEL-01', 'MATH-29', 'Mansi: Temporal aggregation (clock)', 'Mansi: Two timescale regimes', 'Mansi: Trailing-mean filter and sign',
+                                                                                                'Mansi: Further checks, impact and aggregation'])
 def pf45():
     A = Acc()
     g = rng_for('PF-45')
@@ -2987,7 +2987,7 @@ def pf45():
 
 @check('PF-46', 'Class ban: Delta A = -(kappa_0 + d K_rem) K_S with the cross term -d K_rem K_S; class-specific impact: uniform cut and '
        'halt of a class with opposite signs of flow and impact; signed stability counterexample.', 'Supp. Prop. S15.1; Tech. Prop. T16.1(iii),(iv),(vi), Table T10',
-       'symbolic zero; printed digits', ['MODEL-06', 'MATH-28', 'Sujan: Intervention and equilibrium correction (symbolic)', 'Sujan: Class-specific impact proposition', 'Sujan: Sensitivity table and class-ban design'], 'symbolic + numerical')
+       'symbolic zero; printed digits', ['MODEL-06', 'MATH-28', 'Mansi: Intervention and equilibrium correction (symbolic)', 'Mansi: Class-specific impact proposition', 'Mansi: Sensitivity table and class-ban design'], 'symbolic + numerical')
 def pf46():
     A = Acc()
     k, d, Ks, Kr = sp.symbols('kappa d K_S K_rem')
@@ -3009,7 +3009,7 @@ def pf46():
 
 @check('PF-47', 'Units and timing: rescaling the price unit by c and the flow unit by f leaves D, budgets and exponents unchanged and moves '
        'kappa by c/f, A by 1/(c f), w by f/c; future shocks never move past prices, flows or the estimator input.', 'Main Sections 3-5, Theorems 5.1, 7.3, 7.4',
-       '1e-9 relative', ['MODEL-01', 'Sujan: Dynamics and notation', 'Sujan: Payoffs (units)', 'Sujan: Audit table, dealer primitives'])
+       '1e-9 relative', ['MODEL-01', 'Mansi: Dynamics and notation', 'Mansi: Payoffs (units)', 'Mansi: Audit table, dealer primitives'])
 def pf47():
     A = Acc()
     g = rng_for('PF-47')
@@ -3042,7 +3042,7 @@ def pf47():
 @check('PF-48', 'What initial conditions and shock laws do: stationary and zero starts give different finite divergences with a boundary term '
        'that does not grow with the record; non-Gaussian news obeys KL <= 2 sigma^2 C_f KL_Gauss for a logistic law from a common '
        'observed start.', 'Supp. Lemma S7.2; Supp. Thm S4.4 proof', 'bounded boundary term; inequality with Monte Carlo error',
-       ['MODEL-05', 'MATH-09', 'Sujan: Non-Gaussian news', 'Sujan: Passive information cost (boundary terms)'], 'numerical')
+       ['MODEL-05', 'MATH-09', 'Mansi: Non-Gaussian news', 'Mansi: Passive information cost (boundary terms)'], 'numerical')
 def pf48():
     A = Acc()
     s1, w1, s2, w2 = pair(2)
@@ -3073,7 +3073,7 @@ def pf48():
 
 @check('PF-49', 'One economy, five interventions with the same nominal removal of feedback weight: uniform cut at fixed impact, uniform cut in '
        'equilibrium, class halt, charge on exposure changes, cap. The resulting effective budgets are different numbers.',
-       'Main Sections 7.1, 7.2, 7.6; Tech. Table T8', 'pairwise differences above 1e-4; equilibrium identities to 1e-9', ['MODEL-06', 'MODEL-03', 'MATH-28', 'Sujan: Taxes, charges and caps', 'Sujan: Institutional mapping'])
+       'Main Sections 7.1, 7.2, 7.6; Tech. Table T8', 'pairwise differences above 1e-4; equilibrium identities to 1e-9', ['MODEL-06', 'MODEL-03', 'MATH-28', 'Mansi: Taxes, charges and caps', 'Mansi: Institutional mapping'])
 def pf49():
     A = Acc()
     p = (.4, .18823529411764706, 1., .25)
@@ -3111,7 +3111,7 @@ def pf49():
 
 @check('PF-50', 'Random search for counterexamples near the margins: post-cut Lipschitz bound of Thm 7.3(iii) and orders of the budget gap, '
        'near-fold direction, near-instability, long memory, near-equal memories, tiny and huge weights.', 'Main Thms 5.1, 7.3(i)-(iii); Supp. Prop. S16.1',
-       'no violation; slopes of matched-pair gaps within 0.25 of 2K-1', ['MATH-29', 'MATH-15', 'MATH-22', 'MATH-06', 'MATH-10', 'Sujan: Uniform root refinement', 'Sujan: Hard pairs at principal roots'])
+       'no violation; slopes of matched-pair gaps within 0.25 of 2K-1', ['MATH-29', 'MATH-15', 'MATH-22', 'MATH-06', 'MATH-10', 'Mansi: Uniform root refinement', 'Mansi: Hard pairs at principal roots'])
 def pf50():
     A = Acc()
     g = rng_for('PF-50')

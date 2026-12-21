@@ -258,7 +258,7 @@ def main() -> None:
     anon_text = "\n".join((p.extract_text() or "") for p in r_anon.pages)
     assert "??" not in anon_text, "Found '??' in anonymous referee bundle!"
     assert "two interior atoms" not in anon_text, "Stale 'two interior atoms' typo still present!"
-    leaks = re.findall(r"niroula|pratik|prashant|khatiwada|sujan|mnsu|fianince|minnesota|tribhuvan|github\.com", anon_text, re.I)
+    leaks = re.findall(r"niroula|pratik|prashant|bhavsar|mansi|mnsu|fianince|minnesota|tribhuvan|github\.com", anon_text, re.I)
     assert not leaks, f"Anonymity leak in referee bundle: {set(leaks)}"
     assert (r_anon.metadata or {}).get("/Author", "") == "", "Non-empty Author metadata in anonymous referee bundle!"
 

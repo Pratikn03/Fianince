@@ -134,4 +134,4 @@ The author asked for the audit items to be fixed first ("Fix the audit items fir
 
 ## Author verification (11 November 2026)
 
-The author stated in chat that all three authors (Pratik Niroula, Prashant Niroula, Sujan Khatiwada) have checked every proof, including the three results added on 11 November (Supplement S5.1, Propositions 5.5 and 6.4), the Lean formalizations and the empirical calculations. At the author's instruction the manuscripts now say so. No response table from an outside reader has been received, and the whole-project Lean receipt is still the 9 November run.
+The author stated in chat that all three authors (Pratik Niroula, Prashant Niroula, Mansi Bhavsar) have checked every proof, including the three results added on 11 November (Supplement S5.1, Propositions 5.5 and 6.4), the Lean formalizations and the empirical calculations. At the author's instruction the manuscripts now say so. No response table from an outside reader has been received, and the whole-project Lean receipt is still the 9 November run.

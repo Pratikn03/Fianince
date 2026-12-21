@@ -1,7 +1,7 @@
 """
 Generate the 30 Deep, Detailed Questions and Model Answers for Paper 1.
 - Exactly 30 deep, thorough questions covering every section, theorem, lemma, table, and appendix of Paper 1.
-- No "who to focus" (both Sujan and Prashant read and do the full work).
+- No "who to focus" (both Mansi and Prashant read and do the full work).
 - No empty gaps or fill-in boxes.
 - Strictly Paper 1 ONLY.
 """
@@ -716,7 +716,7 @@ def build_questions_doc():
     # Note
     p_note = doc.add_paragraph()
     p_note.paragraph_format.space_before = Pt(0); p_note.paragraph_format.space_after = Pt(14)
-    r_nb = p_note.add_run("To Co-Authors (Sujan Khatiwada and Prashant Niroula): ")
+    r_nb = p_note.add_run("To Co-Authors (Mansi Bhavsar and Prashant Niroula): ")
     r_nb.font.name = "Calibri"; r_nb.font.size = Pt(9.5); r_nb.font.bold = True; r_nb.font.color.rgb = RGBColor(11, 37, 69)
     r_nt = p_note.add_run(
         "This master reading guide contains 30 comprehensive, deep questions covering our latest Paper 1 draft. "
@@ -778,7 +778,7 @@ def build_answers_doc():
     p_sub.paragraph_format.space_before = Pt(0); p_sub.paragraph_format.space_after = Pt(14)
     r_sub = p_sub.add_run(
         "Exhaustive, Publication-Grade Reference Solutions for all 30 Questions (Development Revision: 2 November 2026)\n"
-        "Lead Author: Pratik Niroula | Co-Authors: Sujan Khatiwada and Prashant Niroula"
+        "Lead Author: Pratik Niroula | Co-Authors: Mansi Bhavsar and Prashant Niroula"
     )
     r_sub.font.name = "Calibri"; r_sub.font.size = Pt(10.5); r_sub.font.italic = True; r_sub.font.color.rgb = RGBColor(19, 64, 116)
 

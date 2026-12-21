@@ -261,7 +261,7 @@ SUPP = [
     ('R2-6', r"The two rates use separately fitted single-memory comparators.",
      r"The two rates use separately fitted single-memory comparators. The tag rate is $\tfrac12\E[d_t^\top\Omega^{-1}d_t]$ per stock-day, where $\Omega$ is the covariance of the three rule residuals and $d_{c,t} = w_c x_{t-1} - W_c(1 - r_cL)(1 - RL)^{-1}x_{t-1}$ is the difference between the two economies' conditional mean flows of class $c$, with $L$ the lag operator; given the flows, the price equation is the same in both. Both rates are divergences from the estimated economy to the alternative."),
     ('R6-7', r"\hypersetup{pdftitle={When Can Prices Guide Trading Restrictions?: Online Supplement}}",
-     r"\hypersetup{pdftitle={When Can Prices Guide Trading Restrictions?: Online Supplement}, pdfauthor={Pratik Niroula, Prashant Niroula, Sujan Khatiwada}}", 1, 'named'),
+     r"\hypersetup{pdftitle={When Can Prices Guide Trading Restrictions?: Online Supplement}, pdfauthor={Pratik Niroula, Prashant Niroula, Mansi Bhavsar}}", 1, 'named'),
     ('R2-2', r"tags carry about $5 \times 10^5$ times the information of prices per stock-day at the baseline when each record has its own closest alternative, and far less against one common alternative (Main Section~\ref{M-sec:taiwan})",
      r"feedback of this form is small, and tags carry about $200$ times the information of prices per stock-day against one alternative without feedback and more when each record has its own closest alternative (Main Section~\ref{M-sec:taiwan})"),
     ('R6-11', r"Table~\ref{tab:mainmap} ", r"Figure~\ref{fig:overview} shows the paper in one picture. Table~\ref{tab:mainmap} "),

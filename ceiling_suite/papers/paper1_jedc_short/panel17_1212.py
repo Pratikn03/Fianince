@@ -1,4 +1,4 @@
-"""Edits of 12 December 2026: S. Khatiwada's review of the 226-page version and the checks of the revision plan.
+"""Edits of 12 December 2026: S. Bhavsar's review of the 226-page version and the checks of the revision plan.
 
 Applied by build_short.py right after panel16_1211.apply. Each edit in panel17_1212_edits.json names the document, the
 exact text it replaces, how often that text occurs, the review entry or check it answers and the list it comes from

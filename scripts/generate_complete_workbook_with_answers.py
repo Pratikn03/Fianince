@@ -318,7 +318,7 @@ def generate_complete_reference_edition():
     meta_items = [
         ("Companion Manuscripts", "Paper 1 (SSRN / WFA / QE) & Paper 2 (Journal of Finance Submission)"),
         ("Lead Author & PI", "Pratik Niroula (Department of Computer Information Science, Minnesota State University, Mankato)"),
-        ("Contributing Co-Authors", "Sujan Khatiwada (Dept. of Electrical, Computer and Robotics Engineering, MNSU Mankato)\nPrashant Niroula (Faculty of Management, Tribhuvan University, Kirtipur, Nepal)"),
+        ("Contributing Co-Authors", "Mansi Bhavsar (Dept. of Electrical, Computer and Robotics Engineering, MNSU Mankato)\nPrashant Niroula (Faculty of Management, Tribhuvan University, Kirtipur, Nepal)"),
         ("Workbook Edition", "Complete Reference Edition (Contains Full 12-Question Syllabus + 12 Full-Page Model Solutions)"),
         ("Target Submissions", "Econometrica / Journal of Finance / Quantitative Economics / Western Finance Association 2027"),
         ("Formal Verification State", "787 Lean 4 Kernel-Verified Declarations across 81 Modules; 0 sorry; Mathlib Standard Axioms")
@@ -351,7 +351,7 @@ def generate_complete_reference_edition():
             "\"This volume is the authoritative Master Reference Edition of the Machine Markets research curriculum. "
             "Unlike the student workbook, this document contains both the comprehensive doctoral examination questions "
             "AND the complete, rigorous, peer-reviewed model answers written to the publication standard of top finance and economics journals. "
-            "Sujan Khatiwada and Prashant Niroula must study these model solutions thoroughly to internalize every theorem, proof step, "
+            "Mansi Bhavsar and Prashant Niroula must study these model solutions thoroughly to internalize every theorem, proof step, "
             "empirical result, and referee defense argument before final submission and defense.\"",
             "— Research Leadership Directive (November 2026)"
         ],
@@ -719,7 +719,7 @@ def generate_complete_reference_edition():
             "Part C: Critical Review, Boundary Conditions & Journal Defense Strategy": (
                 "When submitting to top journals, the existence of a 100% kernel-verified Lean 4 repository preemptively crushes mathematical referee "
                 "objections. If a referee questions whether an algebraic cancellation holds for general K, or whether a quadratic form is strictly positive "
-                "definite, our rebuttal points directly to the Lean theorem identifier. Co-authors Sujan Khatiwada and Prashant Niroula will co-maintain "
+                "definite, our rebuttal points directly to the Lean theorem identifier. Co-authors Mansi Bhavsar and Prashant Niroula will co-maintain "
                 "this Lean formalization, ensuring that any journal revision requests are formally integrated into the machine-checked codebase."
             )
         }
@@ -783,8 +783,8 @@ def generate_complete_reference_edition():
         style_heading_3(p_co_hdr)
         p_co_hdr.add_run("Targeted Domain Specialization Inquiries")
         
-        p_sujan = doc.add_paragraph()
-        style_body(p_sujan, "For Sujan Khatiwada (Control & Robotics Focus): ", q["sujan_prompt"])
+        p_mansi = doc.add_paragraph()
+        style_body(p_mansi, "For Mansi Bhavsar (Control & Robotics Focus): ", q["mansi_prompt"])
         
         p_prashant = doc.add_paragraph()
         style_body(p_prashant, "For Prashant Niroula (Microstructure & Policy Focus): ", q["prashant_prompt"])
@@ -804,7 +804,7 @@ def generate_complete_reference_edition():
     style_body(
         p_end_text,
         "Formal Declaration of Co-Authorship Contribution: ",
-        "By studying this Master Reference Edition and mastering the written analyses for all 12 modules, Sujan Khatiwada and Prashant Niroula "
+        "By studying this Master Reference Edition and mastering the written analyses for all 12 modules, Mansi Bhavsar and Prashant Niroula "
         "formally demonstrate complete mastery, rigorous peer verification, and full intellectual ownership of the Machine Markets research program. "
         "In accordance with CRediT (Contributor Roles Taxonomy) standards for scientific publication, their contributions encompass: "
         "Conceptualization, Formal Analysis, Methodology, Investigation, Validation, and Writing – Review & Editing. "
@@ -825,7 +825,7 @@ def generate_complete_reference_edition():
         
     signers = [
         ("Pratik Niroula\n(Lead Author & PI)", "Minnesota State University, Mankato\nDept. of Computer Information Science"),
-        ("Sujan Khatiwada\n(Co-Author)", "Minnesota State University, Mankato\nDept. of Electrical, Computer & Robotics Engineering"),
+        ("Mansi Bhavsar\n(Co-Author)", "Minnesota State University, Mankato\nDept. of Electrical, Computer & Robotics Engineering"),
         ("Prashant Niroula\n(Co-Author)", "Tribhuvan University, Nepal\nFaculty of Management")
     ]
     

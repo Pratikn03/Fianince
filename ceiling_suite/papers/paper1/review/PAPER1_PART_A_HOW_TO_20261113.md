@@ -21,7 +21,7 @@ My recommendation is (a).
 3. Nothing is registered, and no amendment made, without the authors' approval.
 4. No number enters the paper without a script that produces it. No theorem is stated before it is proved.
 
-**Who does what.** Pratik: decisions, data runs, theory attempts. Prashant and Sujan: proof checks. The AI
+**Who does what.** Pratik: decisions, data runs, theory attempts. Prashant and Mansi: proof checks. The AI
 system: drafts, simulations, Lean, builds. It does not approve, register or submit.
 
 ---

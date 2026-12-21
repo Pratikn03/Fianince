@@ -339,7 +339,7 @@ def build_questions_doc():
     p_sub.paragraph_format.space_before = Pt(0); p_sub.paragraph_format.space_after = Pt(16)
     r_sub = p_sub.add_run(
         "20 Core Questions on Paper 1 (Development Revision: 2 November 2026)\n"
-        "Lead Author: Pratik Niroula | Co-Authors: Sujan Khatiwada and Prashant Niroula"
+        "Lead Author: Pratik Niroula | Co-Authors: Mansi Bhavsar and Prashant Niroula"
     )
     r_sub.font.name = "Calibri"; r_sub.font.size = Pt(10.5); r_sub.font.italic = True; r_sub.font.color.rgb = RGBColor(19, 64, 116)
 
@@ -394,7 +394,7 @@ def build_answers_doc():
     p_sub.paragraph_format.space_before = Pt(0); p_sub.paragraph_format.space_after = Pt(16)
     r_sub = p_sub.add_run(
         "Complete Reference Answers for all 20 Reading Questions (Development Revision: 2 November 2026)\n"
-        "Lead Author: Pratik Niroula | Co-Authors: Sujan Khatiwada and Prashant Niroula"
+        "Lead Author: Pratik Niroula | Co-Authors: Mansi Bhavsar and Prashant Niroula"
     )
     r_sub.font.name = "Calibri"; r_sub.font.size = Pt(10.5); r_sub.font.italic = True; r_sub.font.color.rgb = RGBColor(19, 64, 116)
 

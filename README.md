@@ -8,15 +8,15 @@
 
 [Read Main Manuscript](pdf_delivered/Paper1_JEDC_main.pdf) · [Read Online Supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) · [Reproduce Results](#replication) · [Cite](CITATION.cff)
 
-## Paper 1 · What Public Prices Certify: Dormant Strategies and the Netting Atom
+## Paper 1 · What Public Prices Certify: Dormant Strategies, the Netting Atom, and Fee Design
 
-Pratik Niroula, Prashant Niroula, and Sujan Khatiwada (December 2026)
+Mansi Bhavsar, Pratik Niroula, and Prashant Niroula (December 2026)
 
 | Document | Contents | Pages |
 | --- | --- | ---: |
-| [Main Manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Public-price equivalence and invisibility, the netting law (netting atom), smooth-fee impossibility, characterization of certifiable fees, billing units and attribution, kernel sufficiency and composition rates, adaptive feedback, the SEC Tick Size Pilot classifier, and machine-checked verification | 49 |
+| [Main Manuscript](pdf_delivered/Paper1_JEDC_main.pdf) | Public-price equivalence and invisibility, the netting law (netting atom), smooth-fee impossibility, characterization of certifiable fees, billing units and attribution, kernel sufficiency and composition rates, adaptive feedback, the SEC Tick Size Pilot classifier, and machine-checked verification | 50 |
 | [Online Supplement](pdf_delivered/Paper1_JEDC_online_supplement.pdf) | Complete proofs, weaker conditions and the (H1) analysis, attribution, welfare and dynamics, composition-cost extensions, post hoc robustness, the SEC MIDAS and Uniswap exploratory checks, and the Lean 4 audit table | 233 |
-| [Double-Blind Main](elevated_adaptive_ai/submission_kit_qe_jedc/pdfs/Main_BLIND.pdf) · [Double-Blind Supplement](elevated_adaptive_ai/submission_kit_qe_jedc/pdfs/Supp_BLIND.pdf) | Anonymized submission builds (zero blind leaks verified via `pdftotext`) | 49 / 233 |
+| [Double-Blind Main](elevated_adaptive_ai/submission_kit_qe_jedc/pdfs/Main_BLIND.pdf) · [Double-Blind Supplement](elevated_adaptive_ai/submission_kit_qe_jedc/pdfs/Supp_BLIND.pdf) | Anonymized submission builds (zero blind leaks verified via `pdftotext`) | 50 / 233 |
 
 ### Empirical Diagnostics & Theory Stress-Tests
 

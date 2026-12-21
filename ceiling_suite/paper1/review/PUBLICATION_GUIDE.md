@@ -20,7 +20,7 @@ realistic; journal acceptance is never guaranteed.
 | A3 | **Funding, conflicts, acknowledgments** | Tell me the facts: any funding? any competing interests? anyone to thank (ask Dr. Bhavsar first)? |
 | A4 | **Companion paper** | Confirm its author list (the bibliography has 5 authors) and whether it is public (SSRN link?) |
 | A5 | **CFTC re-run with CME futures** | Say "approve", then run the draft script in Colab (Part D) and send me the result file |
-| A6 | **Human proof check** | Ask 1–2 people (Prashant, Sujan, or a professor) to check the packets in `proof_review_packets.md`; the priority list is in Part C |
+| A6 | **Human proof check** | Ask 1–2 people (Prashant, Mansi, or a professor) to check the packets in `proof_review_packets.md`; the priority list is in Part C |
 | A7 | **Repository name** | Keep `Fianince` or rename (GitHub redirects old links); I then create the release tag `paper1-ssrn-v1` |
 | A8 | **Thesis branches** | Two unmerged branches (`codex/thesis-completion-20261022`, `codex/thesis-readiness-20261026`); merge or close. One changes CI, which needs your explicit approval |
 | A9 | **Journal and preprint policy** | Confirm Quantitative Finance; email its editorial office about SSRN (T&F's policy names non-commercial servers), or also post to arXiv q-fin |

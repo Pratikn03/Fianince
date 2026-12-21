@@ -2,7 +2,7 @@
 Generate the 30 Master Questions and Answers files for Paper 1:
 - Exactly 30 deep, thorough questions.
 - Merged 'What to focus on:' for each question (combining mathematical derivation, control dynamics, microstructure, and empirics into ONE).
-- ZERO mentions of 'Focus for Sujan' or 'Focus for Prashant'.
+- ZERO mentions of 'Focus for Mansi' or 'Focus for Prashant'.
 - ZERO empty boxes or fill-in gaps.
 - Strictly Paper 1 ONLY.
 """

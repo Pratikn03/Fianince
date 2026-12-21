@@ -52,4 +52,4 @@ of it"). This was after he was asked to read and check the proofs of:
 - Theorems n:minimax and n:minimaxtags, and Corollary cor:robustuniform.
 
 The Declarations now say these proofs "were read and checked by the first author". Nothing is claimed for the
-co-authors. If Prashant Niroula and Sujan Khatiwada also check them, the sentence can say "the authors".
+co-authors. If Prashant Niroula and Mansi Bhavsar also check them, the sentence can say "the authors".

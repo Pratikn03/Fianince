@@ -26,7 +26,7 @@ FRONT_NEW = (r"Extensions that no main-text argument needs, the declaration-by-d
              r"text uses in full")
 
 TECH_TITLE = (r"\begin{center}{\Large Technical Appendix}\\[4pt]{\large Observationally Equivalent Algorithms}\\[2pt]"
-              r"{\normalsize Niroula, Niroula and Khatiwada, November 2026}\end{center}" + "\n\n"
+              r"{\normalsize Bhavsar, Niroula and Niroula, November 2026}\end{center}" + "\n\n"
               r"\noindent This appendix is part of the replication archive. It collects extensions that no argument of the main "
               r"text needs, the declaration-by-declaration Lean~4 tables and the dated log of pre-specified tests. Numbers "
               r"beginning with S refer to the Online Supplement and numbers prefixed Main to the main text." + "\n\n")

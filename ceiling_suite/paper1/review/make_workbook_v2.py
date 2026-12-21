@@ -2,7 +2,7 @@ import docx, sys
 from docx.shared import Pt
 Q = [
 ("Model and identification",[
-("State-space realization", "Using equations (1)–(6) of Section 2 (price x_t = a x_{t-1} + κ qᵀ y_{t-1} + κ v_t; beliefs y_t = R y_{t-1} + η x_t with R = diag(r_i), r_i = 1 − η_i), write the state matrix, input vector and output map. Derive the transfer function H in s = z⁻¹ and explain where the rank-one coupling κ η qᵀ comes from.", "Q1 (Sujan). Use the manuscript's timing, not a separate negative-feedback plant."),
+("State-space realization", "Using equations (1)–(6) of Section 2 (price x_t = a x_{t-1} + κ qᵀ y_{t-1} + κ v_t; beliefs y_t = R y_{t-1} + η x_t with R = diag(r_i), r_i = 1 − η_i), write the state matrix, input vector and output map. Derive the transfer function H in s = z⁻¹ and explain where the rank-one coupling κ η qᵀ comes from.", "Q1 (Mansi). Use the manuscript's timing, not a separate negative-feedback plant."),
 ("Zeros, poles and stability", "Show that in the manuscript model the numerator of H is κ z ∏(z − r_i), so the nondegenerate memory rates are zeros of H, and that positive-cohort stability is a + κ Σ q_i < 1 (Lemma 2.3 and Theorem 5.4). Why does no memory rate cancel against the denominator?", "Q2. Keep any interlacing exercise for a separate plant clearly apart from the manuscript's stability argument."),
 ("What matching poles does and does not give", "Count free parameters (normalized weights, rates, a, κ). Show that matching K closed-loop poles leaves a (K+1)-dimensional level set, so pole matching alone does not identify the groups. Then state the extra assumptions (single innovation, minimum phase, known primitives) under which Theorem 5.4 identifies the merged measure from the spectrum.", "Q3. Two systems can share decay rates and differ in impact taps."),
 ("Merged measure and moments (Theorem 3.1)", "Prove Theorem 3.1(i): with common zero initial state, equal responses to all inputs ⇔ equal impulse responses ⇔ equal merged measure. Show that taps h_0,…,h_{2K} give moments m_0,…,m_{2K−1}, and use a Vandermonde/Lagrange argument to show the signed difference of two K-atom measures vanishes. Example: five desks at two shared rates versus two desks with the same combined weights at those rates.", "Q4. State the finite-atom assumption."),
@@ -43,9 +43,9 @@ Q = [
 d=docx.Document()
 st=d.styles["Normal"]; st.font.name="Calibri"; st.font.size=Pt(11)
 d.add_heading("Paper 1 co-author workbook (version 2, 6 November 2026)",0)
-d.add_paragraph("What Prices Cannot Tell a Market Supervisor — Niroula, Niroula and Khatiwada")
+d.add_paragraph("What Prices Cannot Tell a Market Supervisor — Bhavsar, Niroula and Niroula")
 d.add_paragraph("This version replaces the workbook of 2 November 2026, whose model, numbering and several claims did not match the manuscript. "
- "Questions now follow the SSRN working paper of 5–6 November 2026 (theorem numbers as in that PDF), and incorporate the corrections Sujan Khatiwada recorded after reading the 2–3 November PDFs. "
+ "Questions now follow the SSRN working paper of 5–6 November 2026 (theorem numbers as in that PDF), and incorporate the corrections Mansi Bhavsar recorded after reading the 2–3 November PDFs. "
  "The note under each question says which of his items it reflects.")
 n=0
 for part,qs in Q:

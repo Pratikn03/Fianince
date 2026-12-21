@@ -659,9 +659,9 @@ MAIN_MORE = [
      r"The trend-following class fails in $4$ of $8$ CFTC markets and the less persistent class in $3$ of $12$; of the "
      r"$11$ registered Binance tests, $6$ fail and $1$ is not supported. Two outcomes, a return-forecast check (fail) "
      r"and a state-tracking check (pass), were exploratory and not registered;", 'R4-006 sec 8.3'),
-    (r"\item Niroula, P., Niroula, P., Khatiwada, S., 2026c. After a breach, and beyond linear rules: Companion results "
+    (r"\item Niroula, P., Niroula, P., Bhavsar, S., 2026c. After a breach, and beyond linear rules: Companion results "
      r"to ``Observationally equivalent algorithms''. Working paper.",
-     r"\item Niroula, P., Niroula, P., Khatiwada, S., 2026c. After a breach, and beyond linear rules: Companion results "
+     r"\item Niroula, P., Niroula, P., Bhavsar, S., 2026c. After a breach, and beyond linear rules: Companion results "
      r"to ``Observationally equivalent algorithms''. Working paper, 13 November 2026.", 'R2-026 refs'),
 ]
 
@@ -1099,8 +1099,8 @@ MAIN_B3 = [
     (r"$-1.3 \times 10^{-4} \; [-1.8 \times 10^{-4}, -8.2 \times 10^{-5}]$", r"$-1.3 \; [-1.8, -0.82]$",
      'R5-055 Table 7 Dealers'),
     # R5-059: one running head
-    (r"\fancyhead[L]{\small\scshape Niroula, Niroula, and Khatiwada}",
-     r"\fancyhead[L]{\small\scshape Niroula, Niroula and Khatiwada}", 'R5-059 head'),
+    (r"\fancyhead[L]{\small\scshape Bhavsar, Niroula, and Niroula}",
+     r"\fancyhead[L]{\small\scshape Bhavsar, Niroula and Niroula}", 'R5-059 head'),
     # R5-071: no banner on the title page
     ("  {\\large\\scshape Working Paper\\par}\n  \\vspace{1.2em}\n", "", 'R5-071 banner'),
     # R5-068: affiliations with symbols, so text footnotes are numbered alike in the named and the blind copy
@@ -1312,8 +1312,8 @@ def anon_technical(t):
     t, n = re.subn(r"\\author\{.*?\}\}\s*\n", lambda m: "\\author{Anonymous}\n", t, count=1, flags=re.S)
     if n != 1:
         raise SystemExit('panel_1205 [anon tech]: author block not found')
-    t = _sub(t, r"\fancyhead[L]{\small Niroula, Niroula and Khatiwada}", r"\fancyhead[L]{\small Anonymous}", 'anon tech head')
-    t = _sub(t, r"{\normalsize Niroula, Niroula and Khatiwada, \paperdate}", r"{\normalsize Anonymous submission, \paperdate}",
+    t = _sub(t, r"\fancyhead[L]{\small Bhavsar, Niroula and Niroula}", r"\fancyhead[L]{\small Anonymous}", 'anon tech head')
+    t = _sub(t, r"{\normalsize Bhavsar, Niroula and Niroula, \paperdate}", r"{\normalsize Anonymous submission, \paperdate}",
              'anon tech title')
     t = anonymize_1129.SELF_CITE.sub("Anonymous, ", t).replace("Anonymous, , ", "Anonymous, ")
     t = re.sub(r"Anonymous,\s*\(", "Anonymous (", t)

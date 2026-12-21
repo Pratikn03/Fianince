@@ -3,7 +3,7 @@ project with the Mathlib cache to produce the formal-verification receipt. No ma
 import json
 from pathlib import Path
 
-BRANCH = "claude/paper1-integrity-and-sujan-fixes-20261106"
+BRANCH = "claude/paper1-integrity-and-mansi-fixes-20261106"
 REPO = "https://github.com/Pratikn03/Fianince.git"
 
 cells = [

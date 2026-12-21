@@ -75,8 +75,8 @@ def supplement_tex():
             old = '\\' + cmd + '{' + lab + '}'
             n += body.count(old)
             body = body.replace(old, '\\' + cmd + '{M-' + lab + '}')
-    body = body.replace('{\\normalsize Niroula, Niroula and Khatiwada, 21 November 2026}',
-                        '{\\normalsize Niroula, Niroula and Khatiwada, November 2026}')
+    body = body.replace('{\\normalsize Bhavsar, Niroula and Niroula, 21 November 2026}',
+                        '{\\normalsize Bhavsar, Niroula and Niroula, November 2026}')
     b0 = t.index('\\begin{thebibliography}')
     b1 = t.index('\\end{thebibliography}') + len('\\end{thebibliography}')
     bib = t[b0:b1].replace('\\end{thebibliography}', SUPP_EXTRA_BIBITEMS + '\\end{thebibliography}')
@@ -635,11 +635,11 @@ def main():
 \usepackage{listings}
 \usepackage{needspace}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={When Can Prices Guide Trading Restrictions?: Lean Statements}, pdfauthor={Pratik Niroula, Prashant Niroula, Sujan Khatiwada}}
+\hypersetup{pdftitle={When Can Prices Guide Trading Restrictions?: Lean Statements}, pdfauthor={Pratik Niroula, Prashant Niroula, Mansi Bhavsar}}
 \begin{document}
 \begin{center}{\large\scshape Companion to the Online Supplement}\\[6pt]
 {\Large\bfseries When Can Prices Guide Trading Restrictions?}\\[6pt]
-Pratik Niroula, Prashant Niroula and Sujan Khatiwada\\[2pt] November 2026\end{center}
+Mansi Bhavsar, Pratik Niroula and Prashant Niroula\\[2pt] November 2026\end{center}
 ''' + lean_body.replace('__CLAIMSNO__', claims_no) + '\n\\end{document}\n')
     (HERE / (LEAN + '.tex')).write_text(authors_1211.named(master_1204.lean_companion(lean_doc), 'lean'))
     decision_revision.apply(LEAN)

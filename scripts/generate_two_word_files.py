@@ -3,7 +3,7 @@ Script to generate TWO clean, collaborative, reading-focused Word files:
 1. Paper1_Questions_Workbook.docx (Raw Questions, Required Answer Points & Workspaces Only)
 2. Paper1_Answers_Solution_Manual.docx (Complete Section Walkthrough & Full Model Answers Only)
 
-Framed naturally as a Co-Author Reading Guide & Contribution Workbook for Sujan Khatiwada and Prashant Niroula.
+Framed naturally as a Co-Author Reading Guide & Contribution Workbook for Mansi Bhavsar and Prashant Niroula.
 Strictly Paper 1 ONLY. No Paper 2 references. No exam/doctoral posturing.
 """
 
@@ -237,7 +237,7 @@ def build_questions_only_file():
     p_sub = doc.add_paragraph()
     p_sub.paragraph_format.space_before = Pt(0); p_sub.paragraph_format.space_after = Pt(18)
     r_sub = p_sub.add_run(
-        "Section-by-Section Raw Questions & Required Analysis for Co-Authors (Sujan Khatiwada and Prashant Niroula)\n"
+        "Section-by-Section Raw Questions & Required Analysis for Co-Authors (Mansi Bhavsar and Prashant Niroula)\n"
         "Development Revision: 2 November 2026 (Strictly Paper 1 Only)"
     )
     r_sub.font.name = "Calibri"; r_sub.font.size = Pt(11.5); r_sub.font.italic = True; r_sub.font.color.rgb = RGB_SLATE
@@ -248,7 +248,7 @@ def build_questions_only_file():
     meta_items = [
         ("Manuscript", "What Prices Cannot Tell a Market Supervisor: The Cost of Identifying Trader Groups and the Value of Class Disclosure"),
         ("Lead Author & PI", "Pratik Niroula (Minnesota State University, Mankato)"),
-        ("Co-Authors", "Sujan Khatiwada (Minnesota State University, Mankato) & Prashant Niroula (Tribhuvan University)"),
+        ("Co-Authors", "Mansi Bhavsar (Minnesota State University, Mankato) & Prashant Niroula (Tribhuvan University)"),
         ("Target Revision", "Latest November 2026 Draft (Registered 12-Market Replication, Binance Tests, Lean 4 Verification)")
     ]
     for idx, (k, v) in enumerate(meta_items):
@@ -302,7 +302,7 @@ def build_questions_only_file():
             r_sq = p_sq.add_run(sq)
             r_sq.font.name = "Calibri"; r_sq.font.size = Pt(9.5); r_sq.font.color.rgb = RGB_CHARCOAL
             
-        p_sujan = doc.add_paragraph(); style_body(p_sujan, "Focus for Sujan: ", q["sujan_note"])
+        p_mansi = doc.add_paragraph(); style_body(p_mansi, "Focus for Mansi: ", q["mansi_note"])
         p_prashant = doc.add_paragraph(); style_body(p_prashant, "Focus for Prashant: ", q["prashant_note"])
         
         # Dedicated Clean Response Workspace
@@ -375,7 +375,7 @@ def build_answers_only_file():
     meta_items = [
         ("Manuscript", "What Prices Cannot Tell a Market Supervisor: The Cost of Identifying Trader Groups and the Value of Class Disclosure"),
         ("Lead Author & PI", "Pratik Niroula (Minnesota State University, Mankato)"),
-        ("Co-Authors", "Sujan Khatiwada (Minnesota State University, Mankato) & Prashant Niroula (Tribhuvan University)"),
+        ("Co-Authors", "Mansi Bhavsar (Minnesota State University, Mankato) & Prashant Niroula (Tribhuvan University)"),
         ("Technical Coverage", "Complete derivations, proofs, empirical calibrations, and regulatory policy analysis across all 12 modules")
     ]
     for idx, (k, v) in enumerate(meta_items):

@@ -88,5 +88,5 @@ that version is about 73. I am replacing those numbers, not adding to them.
   letter.
 - **What to post:** one PDF with the main text followed by the supplement, built after edits 1–4. Edits 5–7 are
   better done first but can come in an SSRN revision.
-- **Co-author consent.** SSRN lists every author publicly, so Prashant and Sujan should agree to the posting and to
+- **Co-author consent.** SSRN lists every author publicly, so Prashant and Mansi should agree to the posting and to
   the CRediT wording first.

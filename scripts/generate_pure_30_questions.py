@@ -2,7 +2,7 @@
 Generate PURE 30 Questions and Answers files:
 - Only the 30 questions, numbered 1 to 30.
 - NO 'where to read', NO 'key objects', NO 'how to give answer'.
-- NO author names (no Sujan, no Prashant).
+- NO author names (no Mansi, no Prashant).
 - NO empty boxes, NO fill-in gaps.
 - Strictly Paper 1 only.
 """

@@ -3,7 +3,7 @@ Generate the 31 Master Questions and Answers files for Paper 1:
 - Questions 1 to 30: Deep theoretical, empirical, and institutional questions covering every theorem and page.
 - Question 31: Section-by-Section Editorial & Revision Log (documenting edits in Paper1_Full_Manuscript.docx).
 - Merged 'What to focus on:' for each question (combining derivation, microstructure, empirics, and policy).
-- ZERO mentions of 'Focus for Sujan' or 'Focus for Prashant'.
+- ZERO mentions of 'Focus for Mansi' or 'Focus for Prashant'.
 - ZERO empty boxes or fill-in gaps.
 - Strictly Paper 1 ONLY.
 """

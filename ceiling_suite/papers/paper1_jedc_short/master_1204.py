@@ -128,8 +128,8 @@ def fix1_dates(main, supp, tech):
     for name in ('supp', 'tech'):
         doc = supp if name == 'supp' else tech
         doc = _sub(doc, r"\date{November 2026}", INPUT_DATE + r"\date{\paperdate}", 1, who)
-        doc = _sub(doc, r"{\normalsize Niroula, Niroula and Khatiwada, November 2026}",
-                   r"{\normalsize Niroula, Niroula and Khatiwada, \paperdate}", 1, who)
+        doc = _sub(doc, r"{\normalsize Bhavsar, Niroula and Niroula, November 2026}",
+                   r"{\normalsize Bhavsar, Niroula and Niroula, \paperdate}", 1, who)
         if name == 'supp':
             supp = doc
         else:
@@ -293,7 +293,7 @@ def fix6_returns(main, supp, tech):
 
 def anon_supplement_pre(text):
     """Before anonymize_1129.supplement: the title block of the supplement, which now carries the date macro."""
-    return _sub(text, r"Niroula, Niroula and Khatiwada, \paperdate}", r"Anonymous submission, \paperdate}", 1, 'fix1 anon')
+    return _sub(text, r"Bhavsar, Niroula and Niroula, \paperdate}", r"Anonymous submission, \paperdate}", 1, 'fix1 anon')
 
 
 def fix7_instruments(main, supp, tech):

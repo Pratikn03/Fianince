@@ -8,7 +8,7 @@ used the same model that helped write the paper. Two kinds of human review remai
 
 | Review | Who | Required before | What it certifies |
 |---|---|---|---|
-| Team review | Pratik, Prashant, Sujan | SSRN posting | The authors understand and stand behind every step |
+| Team review | Pratik, Prashant, Mansi | SSRN posting | The authors understand and stand behind every step |
 | Outside specialist review | one statistician or system-identification researcher; one finance/microstructure reader | Journal submission | The central proofs are correct and the contribution is not an immediate consequence of known results |
 
 ## Part 1. Team review (before SSRN)
@@ -22,10 +22,10 @@ record table); `review/edge_case_search.json`, `review/phase7_checks.json`, `rev
 | Area | Results | First | Second |
 |---|---|---|---|
 | A. Model timing and merged equivalence | (1)–(6), Lemmas micro and cm, Theorem merged | Pratik | Prashant |
-| B. Quantity, losses and capital | quantity, Toeplitz lemma, cap, capital, spectral, adaptive, Rayleigh–Hölder | Prashant | Sujan |
-| C. Unknown-mixture bounds | CRB, two-cohort, K-cohort, Prony upper bound, uniform W₁, moment pairs, general memory | Sujan | Prashant |
+| B. Quantity, losses and capital | quantity, Toeplitz lemma, cap, capital, spectral, adaptive, Rayleigh–Hölder | Prashant | Mansi |
+| C. Unknown-mixture bounds | CRB, two-cohort, K-cohort, Prony upper bound, uniform W₁, moment pairs, general memory | Mansi | Prashant |
 | D. Passive identification and testing | minimum phase, passive cost, passive known pair | Prashant | Pratik |
-| E. Tagged information and disclosure choice | tagged flow, value of disclosure, disclosure choice | Sujan | Pratik |
+| E. Tagged information and disclosure choice | tagged flow, value of disclosure, disclosure choice | Mansi | Pratik |
 | F. Whole argument | abstract, introduction, conclusion against the theorems | all three | all three |
 
 **How to review a proof.**
@@ -119,5 +119,5 @@ repository; offer it.
     fresh-day range 0.65–0.99, so there is no conflict.
   - The CAT figures 99,192/149,901 are not in the current build. |
 | Editorial leftovers | AI on request | **Checked (7 Nov):** no "Part 13" references and no stray commas in the SSRN source; the remaining space-before-punctuation hits are display-math punctuation. |
-| Modelling wording | Sujan | the inventory term in the microfoundation remark; "tabular Q-learning has the same form"; the Δη > 1 region in the disclosure-choice proposition |
+| Modelling wording | Mansi | the inventory term in the microfoundation remark; "tabular Q-learning has the same form"; the Δη > 1 region in the disclosure-choice proposition |
 | Novelty after the new citations | outside statistics reviewer | with Wu–Yang, Rebafka–Roueff, Shahram–Milanfar, Castelli–Cover and Katz–Diab–Batenkov now cited, is what remains (closed-loop extraction, passive Whittle bound for K clustered modes, sample-to-capital conversion, value of class records) enough for a journal contribution? |
