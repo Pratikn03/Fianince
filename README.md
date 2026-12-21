@@ -30,6 +30,8 @@ Mansi Bhavsar, Pratik Niroula, and Prashant Niroula (December 2026)
 The [Lean 4 counts manifest](lean_proofs/lean_counts.json) and [formal verification receipt](formal_verification_receipt.json) record the unified verified Lean 4.34.1 build (`cd lean_proofs && lake build`):
 - **33 compiled modules**, **253 public theorems** (**+6 private helpers**, **133 definitions**), **0 `sorry`**, **0 `admit`**, **0 `axiom`**, and **0 `native_decide`** (standard classical axioms `[propext, Classical.choice, Quot.sound]` only).
 
+In the legacy baseline coverage matrix ([COVERAGE.md](COVERAGE.md); `research_extension/current_manuscript_lean_20261008/`), the archive lists 1754 named theorems across 76 environments (30 `full`, 27 `conditional`, and 19 `arithmetic`).
+
 See Main Section 5.1 and Online Supplement Table S11 for the Lean 4 theorem-to-declaration mapping.
 
 ## Replication
