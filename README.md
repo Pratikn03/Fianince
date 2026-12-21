@@ -7,17 +7,17 @@
 
 **Which fee rules can a supervisor certify from public prices alone?** Dormant trading strategies and internal netting leave the public tape unchanged. A fee netted at the firm keeps only the netting-atom share of its kink, smooth fees with zero slope at zero wake dormant strategies, and a gross kink charged on billing units that do not commingle strategies keeps them dormant up to a posited profit bound. See the main manuscript for the full results, proofs (with Lean 4 checks of their algebraic and measure-theoretic cores), and empirical checks.
 
-[Read Main Manuscript (v63)](pdf_delivered/What_Public_Prices_Certify_v63_Main.pdf) · [Read Online Supplement (v63)](pdf_delivered/What_Public_Prices_Certify_v63_Online_Supplement.pdf) · [Zenodo Archive (DOI: 10.5281/zenodo.25492961)](https://doi.org/10.5281/zenodo.25492961) · [Reproduce Results](#replication) · [Cite](CITATION.cff)
+[Read Main Manuscript (v65)](pdf_delivered/What_Public_Prices_Certify_v65_Main.pdf) · [Read Online Supplement (v65)](pdf_delivered/What_Public_Prices_Certify_v65_Online_Supplement.pdf) · [Zenodo Archive (DOI: 10.5281/zenodo.25492961)](https://doi.org/10.5281/zenodo.25492961) · [Reproduce Results](#replication) · [Cite](CITATION.cff)
 
-## Paper 1 · What Public Prices Certify: Dormant Strategies, the Netting Atom, and Fee Design (`v63`)
+## Paper 1 · What Public Prices Certify: Dormant Strategies, the Netting Atom, and Fee Design (`v65`)
 
 Mansi Bhavsar, Pratik Niroula, and Prashant Niroula (December 2026)
 
 | Document | Contents | Pages |
 | --- | --- | ---: |
-| [Main Manuscript (`v63`)](pdf_delivered/What_Public_Prices_Certify_v63_Main.pdf) | Public-price equivalence and invisibility, the netting law (netting atom), smooth-fee impossibility, characterization of certifiable fees, billing units and attribution, kernel sufficiency and composition rates, adaptive feedback, the SEC Tick Size Pilot classifier, and machine-checked verification | 54 |
-| [Online Supplement (`v63`)](pdf_delivered/What_Public_Prices_Certify_v63_Online_Supplement.pdf) | Complete proofs, weaker conditions and the (H1) analysis, attribution, welfare and dynamics, composition-cost extensions, post hoc robustness, the SEC MIDAS and Uniswap exploratory checks, and the Lean 4 audit table | 136 |
-| [Double-Blind Main (`v63`)](pdf_delivered/What_Public_Prices_Certify_v63_Main_Blind.pdf) · [Double-Blind Supplement (`v63`)](pdf_delivered/What_Public_Prices_Certify_v63_Online_Supplement_Blind.pdf) | Anonymized SIFIN submission builds (zero blind leaks verified via `pdftotext`) | 54 / 136 |
+| [Main Manuscript (`v65`)](pdf_delivered/What_Public_Prices_Certify_v65_Main.pdf) | Public-price equivalence and invisibility, the netting law (netting atom), binary bang-bang optimal audited-kink mechanism, $(M,B)^{-1/2}$ phase diagram, full-exponent nonlinear-AR KL barrier, $N$-player nonlinear Bayesian Kyle–Nash equilibrium, 2025–2026 institutional calibration, 200-seed Student-$t_4$/$t_5$ benchmarks, and machine-checked verification | 60 |
+| [Online Supplement (`v65`)](pdf_delivered/What_Public_Prices_Certify_v65_Online_Supplement.pdf) | Complete proofs, weaker conditions and the (H1) analysis, attribution, welfare and dynamics, composition-cost extensions, post hoc robustness, the SEC MIDAS and Uniswap exploratory checks, and the Lean 4 audit table | 136 |
+| [Double-Blind Main (`v65`)](pdf_delivered/What_Public_Prices_Certify_v65_Main_Blind.pdf) · [Double-Blind Supplement (`v65`)](pdf_delivered/What_Public_Prices_Certify_v65_Online_Supplement_Blind.pdf) | Anonymized SIFIN submission builds (zero blind leaks verified via `pdftotext`) | 60 / 136 |
 
 ### Empirical Diagnostics & Theory Stress-Tests
 
