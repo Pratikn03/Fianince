@@ -16,8 +16,8 @@ Mansi Bhavsar, Pratik Niroula, and Prashant Niroula (December 2026)
 | Document | Contents | Pages |
 | --- | --- | ---: |
 | [Main Manuscript (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Main.pdf) | Public-price equivalence and invisibility, the netting law (netting atom), binary bang-bang optimal audited-kink mechanism, $(M,B)^{-1/2}$ phase diagram, full-exponent nonlinear-AR KL barrier, $N$-player nonlinear Bayesian Kyle–Nash equilibrium, 2025–2026 institutional calibration, 200-seed Student-$t_4$/$t_5$ benchmarks, and machine-checked verification | 51 |
-| [Online Supplement (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement.pdf) | Complete proofs, weaker conditions and the (H1) analysis, attribution, welfare and dynamics, composition-cost extensions, post hoc robustness, the SEC MIDAS and Uniswap exploratory checks, and the Lean 4 audit table | 172 |
-| [Double-Blind Main (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Main_Blind.pdf) · [Double-Blind Supplement (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement_Blind.pdf) | Anonymized SIFIN submission builds (zero blind leaks verified via `pdftotext`) | 50 / 172 |
+| [Online Supplement (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement.pdf) | Complete proofs, weaker conditions and the (H1) analysis, attribution, welfare and dynamics, composition-cost extensions, post hoc robustness, the SEC MIDAS and Uniswap exploratory checks, and the Lean 4 audit table | 173 |
+| [Double-Blind Main (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Main_Blind.pdf) · [Double-Blind Supplement (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement_Blind.pdf) | Anonymized SIFIN submission builds (zero blind leaks verified via `pdftotext`) | 50 / 173 |
 
 ### Empirical Diagnostics & Theory Stress-Tests
 
@@ -28,7 +28,7 @@ Mansi Bhavsar, Pratik Niroula, and Prashant Niroula (December 2026)
 ### Formal Verification (Lean 4.34.1)
 
 The [Lean 4 counts manifest](lean_proofs/lean_counts.json) and [formal verification receipt](formal_verification_receipt.json) record the unified verified Lean 4.34.1 build (`cd lean_proofs && lake build`):
-- **37 compiled modules**, **294 public theorems** (**+27 private helpers**, **152 definitions**), **0 `sorry`**, **0 `admit`**, **0 `axiom`**, and **0 `native_decide`** (standard classical axioms `[propext, Classical.choice, Quot.sound]` only).
+- **38 compiled modules**, **302 public theorems** (**+27 private helpers**, **160 definitions**), **0 `sorry`**, **0 `admit`**, **0 `axiom`**, and **0 `native_decide`** (standard classical axioms `[propext, Classical.choice, Quot.sound]` only).
 
 These modules check rational-arithmetic cores. The limit and one-sided-derivative arguments of Section 2 are checked with Mathlib in `v38_empirical_staging/lean_verification` (51 modules, 643 public theorems).
 
@@ -44,7 +44,7 @@ cd machine-markets
 python3 -m venv .venv-paper1 && source .venv-paper1/bin/activate
 pip install -r research_extension/paper1_publication_revision/requirements-validation.txt
 
-# 1. Verify Lean 4.34.1 formal proofs (37 modules, 294 public theorems, 0 sorry)
+# 1. Verify Lean 4.34.1 formal proofs (38 modules, 302 public theorems, 0 sorry)
 (cd lean_proofs && lake build)
 
 # 2. Frozen benchmark (200 seeds)

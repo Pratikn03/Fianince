@@ -24,6 +24,10 @@ def tokens(path):
 a, b = tokens(sys.argv[1]), tokens(sys.argv[2])
 if a == b:
     sys.exit(0)
+# A hyphenated word can break at a different letter, with a formula between its two parts; the letters and
+# digits in order must still agree exactly.
+if "".join(a) == "".join(b):
+    sys.exit(0)
 # Allow local reordering within a 300-token window (multi-column tables and display equations
 # where Ubuntu vs macOS poppler extracts cells column-first vs row-first) while requiring
 # the exact same token count and multiset across the document.
