@@ -36,6 +36,9 @@ jobs:
           python3 scripts/check_audit_tradeoff.py
           python3 scripts/check_marginal_kl.py
           python3 scripts/check_kyle_local.py
+          python3 scripts/check_ratchet_ladder.py
+          python3 scripts/check_feedback_coordination.py
+          python3 scripts/check_tiers.py
           python3 scripts/policy_example/policy_calc.py
       - name: Simulation self-test and stored-result hash
         working-directory: scripts/frozen_benchmark_v2
@@ -126,7 +129,7 @@ jobs:
           used = set(a.strip() for m in re.findall(r"depends on axioms: \[([^\]]*)\]", t) for a in m.split(","))
           assert used <= allowed, f"unexpected axioms: {used - allowed}"
           n = len(re.findall(r"depends on axioms|does not depend on any axioms", t))
-          assert n >= 968, f"audit printed only {n} declarations"
+          assert n >= 1218, f"audit printed only {n} declarations"
           print("audited declarations:", n, "axioms used:", sorted(used))
           PY
       - name: Stored bundle counts match the sources

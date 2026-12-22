@@ -78,3 +78,8 @@ import Proofs.Formal.V77_TargetNumbers
 import Proofs.Formal.V77_TrilemmaNumbers
 import Proofs.Formal.V77_NetNonconvex
 import Proofs.Formal.V77_UnitRate
+import Proofs.Formal.V77_JumpFormula
+import Proofs.Formal.V77_AuditExact
+import Proofs.Formal.V77_GlobalLock
+import Proofs.Formal.V77_ReactingAtom
+import Proofs.Formal.V77_AtomActivity

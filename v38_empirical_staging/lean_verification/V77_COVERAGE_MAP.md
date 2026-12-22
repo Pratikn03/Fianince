@@ -14,7 +14,7 @@ No Lean statement is Theorem A, B or C itself. Each clause is a case of these te
 | thm:mf_smooth_imposs | MF_SmoothClarke.thm_2_5_smooth_imposs | FULL | same |
 | thm:mf_clarke_char | MF_SmoothClarke: thm_2_6_sufficiency, thm_2_6_necessity, thm_2_6_L1_kink; V77_LeastKink: least_locking_fee, add_on_form | FULL | same; last sentence is new |
 | prop:mf_attribution | V77_BillingUnits: split_sandwich, split_marginal_fee, split_pure_kink, merge_marginal_fee, sign_pair_awakens, expost_*; V77_BorelFee: borel_marginal_fee, borel_pair_awakens | FULL | an absolutely continuous density is stated as f(b)-f(a)=∫f' |
-| thm:bang_bang_mechanism | V77_BangBang: bang_bang_i, _ii_threshold, _ii_growth, _iii, partial_audit_violates | FULL | not checked: the remarks in (ii) on other losses and on flow that reacts to the rate |
+| thm:bang_bang_mechanism | V77_BangBang: bang_bang_i, _ii_threshold, _ii_growth, _iii, partial_audit_violates | FULL | the remark in (ii) on other losses is S-prop:audit_exact (iii), checked in V77_AuditExact; in the remark on flow that reacts to the rate the growth with √M is not checked |
 | thm:unified_netting_scaling | V77_Scaling: scaling_i, scaling_ii, scaling_ii_uniform, scaling_iv; V77_LocalLimit.llt_uniform; V77_Crowding: crowd_variance, crowding, crowding_regimes | FULL | local CLT with rate is proved for (i),(ii). (iii) takes the bounds S-eq:crowd_llt as hypotheses, as the paper does; the corrected rate max{M⁻¹B^-½, M^-½B⁻¹} is what is proved |
 | thm:kink_reveals | V77_KinkCurve: B_convex, unit_response, buy_curve_identifies, _truncated, curve_iff, tape_law_eq, two_sided_iff, two_sided_cancel, count_estimate, count_exact, zero_flow_unseen; V77_KinkReveals | FULL | (i)–(v); "unit point mass" is stated as jumps of the right derivative -N_h |
 | prop:audit_floor | V77_AuditFloor: audit_floor_printed, audit_floor_sup_value | FULL | [0,∞]-valued, as printed; the supremum claim is stated for any family that approaches the ceiling or is unbounded |
@@ -28,7 +28,7 @@ Also in the main text:
 | Result | Lean names | Status | What Lean proves versus the paper |
 |---|---|---|---|
 | prop:mf_invisibility (remark) | MF_SmoothClarke: tape_eq_of_dormant, tape_law_eq_of_dormant; V77_Invisibility.netting_invisible | FULL | same |
-| prop:reacting_atom | – | NONE | paper proof only, as for the results on it in the Online Supplement |
+| prop:reacting_atom | V77_ReactingAtom: atom_eq, F_mono, F_tendsto_one, reacting_lock, tauN_le_exog, tauN_tendsto, own_friction_limit, conditioning_deriv, conditioning_enters, full_stop_iff, joint_deriv, joint_expected, joint_enters | PARTIAL | (i) and (iii) as printed; of (ii) only the limit τ_N → ḡ when each pod has its own friction. Not proved: the rate τ_N² = ḡ b √(πvM/2)(1+O(M^-¼)) |
 
 ## Results that moved from the main text to the Online Supplement (Section S9)
 
@@ -43,7 +43,7 @@ Also in the main text:
 | cor:h1_trilemma_derived | V77_Copycat: copycat_engine, cor_derived_sup, cor_h1_trilemma_derived; V77_TrilemmaNumbers: sign_threshold, peak_rise, change_at_one, kappa_act, activation_cost, ordering | FULL | the closing numbers have exact rational bounds |
 | thm:natural_uncond_witness | V77_NaturalWitness: natural_i, natural_ii, natural_ii_locked, natural_iii_gross, _smooth, _netted, natural_iii_forces_kink | FULL | matches the current sign (μ0-\|τ'±(0)\|)₊²; the earlier sign is refuted by printed_minus_floor_false |
 | thm:duality_bahadur | (i) V77_Oscillation: locks_iff, locks_with_spread_iff; V77_Intrinsic: spread_locks_iff, spread_least_fee, crossing_margin, crossing_spread. (ii) V77_Bahadur.bahadur_savage; V77_SelfCert: no_self_certifying, gaussian_no_self_certifying | FULL | integrability of R and measurability of U are explicit; self-certification uses (N2) as now printed |
-| thm:conservation_law | V77_BangBang: conservation_law, conservation_all_q, conservation_regimes; V77_ConservationSample.conservation_sample_barrier | PARTIAL | the inequality, both regimes and the sample-size display are proved, the last with an explicit constant and KL ≥ log(4/3) in place of Pinsker. Not proved: the equivalence over all q in [0,1] (only that locking implies the inequality) |
+| thm:conservation_law | V77_BangBang: conservation_law, conservation_all_q, conservation_regimes; V77_AuditExact.conservation_equiv; V77_ConservationSample.conservation_sample_barrier | FULL | the inequality, the equivalence over all q in [0,1], both regimes and the sample-size display are proved, the last with an explicit constant and KL ≥ log(4/3) in place of Pinsker |
 | n:suff | RE Paper1EquilibriumInvariance.p1_eq_market_invariance | FULL | path by path, laws follow |
 | n:ident | V77_PriceLaws: ident_stationary, ident_rest, perturbation_low, perturbation_high, perturbation_order; RE p1_thm_merged_model_identification, _converse | FULL | for the stationary price law and for the law from rest |
 | prop:stress_invisible | V77_StressInvisible: calm_invisible, visible_only_after_binding, calm_law, gap_at_first_binding, stress_reveals_caps, stress_reveals_caps_law; RE p1_sat_stress_invariance | FULL | caps are identified up to groups with equal memory rate and equal cap/weight ratio |
@@ -64,7 +64,7 @@ Also in the main text:
 | n:separation | V77_HaltSample.halt_sample_size; V77Passive.uniform_cut_decision (V77_PassiveUpper); RE p1_thm_reset_budget, p1_targetK_separation | FULL | for spacing below some Δ₀ and for a matched pair that includes the Gauss rule; not proved that the Gauss/Gauss–Radau pair of n:cost has different largest weights for every K |
 | n:target | MF_Gaps: uniform_cut_decision, two_market_example, targeted_halt, ex_halt_closed, panelB_arith; V77_TargetNumbers: tests_iff, quantile95, quantile975, gap_bounds, count_95, count_975, printed_formula, halt_other | PARTIAL | budgets, halts and both test counts (2.03e6, 2.88e6) proved for every test; the count of 2 class reports is not formalised |
 
-Totals for the 34 numbered results that the main text had before results were moved (nine of the ten above, prop:mf_invisibility, and the two tables of moved results): FULL 31, PARTIAL 2, CORE 1, NONE 0.
+Totals for the 34 numbered results that the main text had before results were moved (nine of the ten above, prop:mf_invisibility, and the two tables of moved results): FULL 32, PARTIAL 1, CORE 1, NONE 0.
 
 ## Other results in the Online Supplement and the Technical Appendix
 
@@ -74,14 +74,22 @@ Totals for the 34 numbered results that the main text had before results were mo
 | T-thm:constructive_frontier | V77_Frontier: frontier_i, frontier_i_pod_threshold, frontier_i_gain_theta, frontier_ii, frontier_ii_junction_unique, frontier_iii_bound, frontier_iii_statics | FULL | pod-count statements take M·p²→c_p as input |
 | T-thm:kyle_nash_endogenous | V77_KyleNash: kyle_i_desk, kyle_slope, kyle_bayes, kyle_i_equation, kyle_i_equilibrium, kyle_ii_desk, kyle_ii_market, kyle_iii | FULL | same |
 | T-thm:s12_pooling_DK | – | NONE | the corrected order K-1+ceil(K/D) is not in any V77 file |
-| S-app:reacting_atom, S-prop:audit_exact, S-prop:atom_activity | – | NONE | paper proofs; numerical checks in `scripts/check_reacting_atom.py` and `scripts/check_audit_tradeoff.py` |
+| S-thm:gab_jump | V77_JumpFormula: gab_jump (all parts); right_deriv, left_deriv, subdiff, halfWidth_eq, deadband_zero_iff | FULL | any measure is allowed in place of a probability |
+| S-cor:gab_cases | V77_JumpFormula: netting_subdiff, netting_halfWidth, merging, merging_indep, sign_pair, indep_deadband, indep_share, effective_kink_suff, effective_kink_nec | FULL | same |
+| S-thm:gab_react | V77_ReactingAtom: resp_isMax, resp_unique, choke_isLeast, atom_eq, deadband, reacting_lock, quad_resp, fixed_flow_never_locks, conditioning_enters, full_stop_iff, joint_expected, joint_enters | FULL | E\|f\|<∞ is not used; that the class contains a balanced strategy at the ceiling is a hypothesis, as printed |
+| S-thm:gab_global | V77_GlobalLock: global_iff, concave_line, global_iff_marginal, cubic_marginal, cubic_not_global | FULL | in (ii) the marginal lock means that C'₊(0) is finite and at least g, as now printed |
+| S-thm:gab_nonconvex | V77_GlobalLock: marginal_suff, marginal_nec_const, marginal_nec_limit, global_suff, global_nec, least_global, capped_marginal, capped_global_iff | FULL | the integrable bound in (ii) is a function G with τ(ws)/w ≤ G |
+| S-prop:audit_exact | V77_AuditExact: lock_iff, least_distortion, quad_lock_iff, corners, corner_compare, window_iff, ratio_tendsto_zero, unaudited_little_o, audit_never_better, stair_marginal, stair_charge_ge, stair_alone, stair_sign_twin | FULL | (ii) needs less smoothness than printed; (iv) has the condition E s² < ∞ for the exact marginal fee, as now printed in the proof |
+| S-prop:atom_activity | V77_AtomActivity: activity_bounds, activity_bounds_print, activity_limit, activity_union | FULL | proved with 0.627 in place of 0.905, by characteristic functions instead of the printed Bernoulli decomposition |
+| S-thm:gab_rate, S-cor:gab_nonquad, S-thm:gab_audit, remarks "Any convex fee", "Pods that respond separately" and "Drift" of S-app:reacting_atom | – | NONE | paper proofs; numerical check in `scripts/check_reacting_atom.py` |
+| S-sec:widen (S-prop:wid_*, S-thm:wid_search, S-rem:wid_compete) | – | NONE | paper proofs; numerical checks in `scripts/check_ratchet_ladder.py`, `scripts/check_feedback_coordination.py` and `scripts/check_tiers.py` |
 | T-thm:marginal_kl_exact | – | NONE | paper proof; numerical check in `scripts/check_marginal_kl.py` |
 | T-sec:kyle_local | – | NONE | paper proofs; numerical check in `scripts/check_kyle_local.py` |
 
 ## Build and audit
 
-37 modules + V77_Audit; 968 theorem/lemma declarations; 966 use exactly propext, Classical.choice, Quot.sound and 2 use none.
-Whole bundle: 88 modules, 1,610 public theorems (`lean_counts.json`, written by `scripts/count_mathlib_bundle.py`).
+42 modules + V77_Audit; 1218 theorem/lemma declarations; 1216 use exactly propext, Classical.choice, Quot.sound and 2 use none.
+Whole bundle: 93 modules, 1,860 public theorems (`lean_counts.json`, written by `scripts/count_mathlib_bundle.py`).
 
 ## Printed statements corrected after the Lean work
 
