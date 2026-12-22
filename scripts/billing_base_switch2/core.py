@@ -4,10 +4,11 @@ OUT = "/Users/pratik_n/Downloads/Machine_Markets_Local_Backups/power_events/eth"
 FORK = 9_069_000
 
 def slots(writes):
-    """{(owner, slot): [(before, written), ...]} in order; values as integers."""
+    """{(owner, slot): [(current, written), ...]} in order; values as integers. The node's "value before" is the value at the start
+    of the TRANSACTION for every write, not the current one (AMENDMENTS.md, 1), so current values are chained from the writes."""
     d = {}
-    for a, s, old, new in writes:
-        d.setdefault((a, s), []).append((int(old, 16), int(new, 16) if new else 0))
+    for a, s, start, new in writes:
+        w = d.setdefault((a, s), []); w.append((w[-1][1] if w else int(start, 16), int(new, 16) if new else 0))
     return d
 
 def old_gas(w):
