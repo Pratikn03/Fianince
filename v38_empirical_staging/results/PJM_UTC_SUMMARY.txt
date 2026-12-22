@@ -1,0 +1,38 @@
+PJM UP-TO-CONGESTION (UTC) TRADES START PAYING UPLIFT, 1 NOVEMBER 2020
+Exploratory test with a frozen plan (not registered). Plan frozen 2026-12-22T04:46:02Z, commit 4bc43e78, sha256 15b0bb8d...
+Code, plan and amendments: scripts/pjm_utc_fee/
+
+VERDICT. As frozen: NOT COMPUTABLE (the monitor stopped printing four top-ten lists in 2021 and prints one).
+Frozen rule applied to the amended input: SUPPORTS. The input was amended AFTER the 2021 list of ten paths had been seen, and only
+6 paths are seen in both years, the minimum the rule allows. Read it as suggestive, weaker than a clean pass.
+
+RULE. From 1 Nov 2020 a UTC pays uplift as if it were a decrement bid (DEC) at its sink (FERC, 172 FERC 61,046, 16 July 2020; PJM
+settlements notice, 15 Oct 2020). Increment offers (INC) and DEC already paid.
+DATA. Market monitor quarterly and annual reports 2018-2021, section 3: ten largest paths by class with MW and realised day-ahead minus
+real-time profit; monthly average cleared MW. PJM publishes no path volumes. Its daily feed was not used: scripted access needs an account.
+
+NEW: MARGIN GRADIENT (log change in path volume on pre-change profit per MWh; + means low-margin paths lose more)
+  Precision fixed before: standard error 0.67, minimum detectable slope 1.88 per $/MWh.
+  (a) Jan-Sep 2020 to Jan-Sep 2021   18 paths, 6 seen in both years, others known only to be below 629,077 MWh
+      slope 2.49, permutation p 0.024; frozen interval [1.00, 3.99] (faulty code, Amendment 5); profile likelihood [0.86, 4.79]
+      second implementation (own table reader, EM algorithm): 2.49, agrees to 2e-6
+  (b) Oct-Dec 2020 against Jan-Sep 2020 (added in Amendment 1 before its data were read)   23 paths, 21 seen
+      slope 3.08 [0.58, 4.82], permutation p 0.049; rank correlation 0.57 (p 0.005)
+  Placebos: 2018 to 2019 0.53 [0.10, 1.14]; 2019 to 2020 0.07 [-0.52, 1.05]; fourth quarter 2019 0.21 [-1.00, 1.48], 2018 -0.01
+      [-0.60, 0.37]; built with one floor like (a), 2019 to 2020: 1.19 [-0.51, 2.82] with 3 paths seen
+AGAINST OR WEAKENING
+  - Margin taken from 2019 instead of 2020 in (b): 0.68 [-0.64, 5.62], p 0.51, 15 paths (same paths with the 2020 margin: 3.54). Margins of
+    the two years correlate only 0.32. The gradient is seen only with the margin of the months just before the change.
+  - Three of the six stayers in (a) end at the same sink. Without that sink: (a) 1.05 with 2 paths seen, (b) 2.01 with 16 seen.
+  - By class the ordering is the other way: internal paths had the lowest margin ($0.14/MWh) and fell 58%; imports ($0.30) 83%, exports
+    ($0.36) 64%, wheels ($0.22) 90%. Without paths at closed or merged points: imports 68%, exports 39%, wheels 56%, internal 58%.
+REPLICATION: AGGREGATE (already published, not new)
+  UTC cleared MW, Nov 2020-Oct 2021 against the 12 months before: -65%; relative to INC+DEC -65%, log change -1.06 [-1.21, -0.91].
+  INC -10% [-21, 2]; DEC +9% [-17, 44]. Same change a year earlier +4%, two years earlier -10% (neither different from zero).
+  Monthly average MW: Sep 22,900, Oct 19,587, Nov 8,667, Dec 7,156. The step is at 1 November. Pre-trend of the ratio: -3.3% a month.
+CONFOUND. PJM closed the NORTHWEST interface to virtual trades on 1 Oct 2020 and NIPSCO on 1 June 2020. NORTHWEST paths in the lists were
+  10.7% of UTC MW in Jan-Sep 2020. Total UTC MW fell 64.3% (Jan-Sep 2020 to 2021); without those paths in the base, 60.0%.
+LIMITATIONS
+ - Only large paths are listed; no trader identity; paths share end points and are not independent. Realised profit is not expected profit.
+ - Five amendments, all after some outcome was seen. The planned bootstrap kept only 396 of 1,999 resamples in (a).
+ - PJM's Data Miner forbids redistribution of its data; nothing from it is used here.

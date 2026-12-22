@@ -1,0 +1,45 @@
+A SECOND SWITCH FROM GROSS TO NET BILLING: ETHEREUM STORAGE GAS, 8 DECEMBER 2019
+Exploratory test with a frozen plan (not registered). Plan frozen 2026-12-22T05:34:52Z, commit 4c43e9d0, sha256 9b3ff2ba...
+Code, plan and amendments: scripts/billing_base_switch2/
+
+RESULT. The parts disagree, so the frozen overall rule gives UNINFORMATIVE. Read the parts:
+  A  Share of exactly offset positions rises:            AGAINST. It did not move, and the estimate is precise.
+  B  Activity grows in proportion to the netting benefit: SUPPORTS.
+  C  Entry of contracts that hold offset positions:       SUPPORTS.
+The pattern found after the fact in the MISO data (14.3% to 27.3%) is NOT confirmed here as a prediction.
+ALL NUMBERS ARE FROM A CORRECTED RUN. The frozen code misread one data field; the second implementation exposed it after the outcomes had been
+seen (Amendment 1). The faulty run gave A 0.14 [-0.11, 0.40], B 1.48 [-0.13, 3.09], C p 0.003, and also UNINFORMATIVE overall.
+
+RULE. EIP-2200, in force from block 9,069,000 (EIP-1679). Before: every write to a storage slot pays by itself. After: only the change from the
+value at the start of the transaction pays the full price. A round trip falls from 10,000 to 1,600 gas; the rate for a single
+change is unchanged. Other prices changed the same day (storage reads up, input data down); they are controlled for.
+NOT A TRADING MARKET. Positions are values stored by computer programs, among them token balances; participants are contracts.
+DATA. One block in 100 drawn at random, 31 Oct 2018 to 5 Apr 2020, re-executed by a public archive node: about 32,000 blocks, 2.1 million contract
+calls used, 76,000 with a failed or reverted call dropped.
+
+A (contract-days with a slot changed twice or more; share ending exactly at the start value; 60 days after against 60 before)
+  34.4% -> 33.6%; log ratio -0.025 [-0.110, 0.059]; 3,023 contracts, 7,079 and 7,249 contract-days. MISO's change was 0.65.
+  Standard error 0.042 (minimum detectable 0.12). Eight placebo dates: -0.08 to 0.07.
+  Second implementation: -0.025, agrees to 1e-14.
+B (growth of contract use on the share of gas the net rule would have saved, measured 61-120 days before; HC3)
+  slope 1.32 [0.42, 2.23]; 1,878 contracts, 389 with a saving of 2% or more. Placebos -1.36 to -0.04, all below.
+  Minimum detectable slope 1.26. Second implementation agrees to 1e-14.
+  Weighted by size 2.38 [0.37, 4.39] (placebos -4.57 to 1.14); stricter activity limit 2.93 [1.27, 4.59], 838 contracts.
+  By saving: under 0.5% growth -0.76 (s.e. 0.03); 0.5-5% -0.67 (0.06); 5% and more -0.61 (0.06). All groups shrink, as contracts age.
+C (contracts first seen in the 60 days after): 117 of 905 hold an exactly offset position, 12.9%; placebo dates 843 of 9,100, 9.3%
+  (highest single date 11.2%); one-sided p 0.0004.
+SECONDARY (no weight)
+  A, pooled positions -0.01 [-0.22, 0.20]; token contracts only 0.02 [-0.24, 0.27]; days 60 to 119 0.09 [-0.00, 0.18]
+  Offset positions among all positions 2.1% -> 2.4%, log ratio 0.13 [-0.11, 0.40]
+  Contracts present in both windows 36.2% -> 39.1%; contracts that left 35.0%, new ones 27.9% (pooled positions)
+  Inside a contract: mean change -0.1 points over 195 contracts; 27 up and 27 down by more than 5 points
+
+OTHER CANDIDATES (reasons in PLAN.md, section 0)
+  Australia 8 Jun 2025 (portfolio to unit): rule verified; formula, period and sign changed the same day; exact offset not defined.
+  Australia 2 Jun 2024 (net to gross, storage and mixed sites): rule verified; right kind of change; meter data not public.
+  PJM, ISO New England, SPP, NYISO, CAISO, ERCOT: no dated change of base with participant records found. The search was not exhaustive.
+LIMITATIONS
+ - The correction came after outcomes were seen. The estimator for A was picked for precision on faulty pre-change numbers and was kept.
+ - Contracts cannot be edited after deployment, so A can move only through which contracts are used; 60 days may be too short.
+ - B is a comparison of contracts, not an experiment. Round trips are common in some kinds of programs that may have grown for other reasons.
+ - Transactions with any failed call are dropped. Contracts of one owner are not linked. "First seen" is approximate in a 1% sample.
