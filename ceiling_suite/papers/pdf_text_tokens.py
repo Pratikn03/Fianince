@@ -47,7 +47,25 @@ def same_up_to_hyphenation(pa, pb, span=6):
         t = re.sub(r"-\s*\n\s*", "", read_body(path))
         return re.findall(r"[A-Za-z]{2,}|[0-9]+(?:[.,][0-9]+)+|[0-9]{3,}", t)
     x, y = words(pa), words(pb)
-    i = j = 0
+
+    def moved(u, i, v, j, reach=6000):
+        """A run of at most 12 words that u has here and v has later, on the far side of a float: a page break
+        that falls a word earlier in one build puts a table between the two halves of a sentence. The run must
+        reappear in v word for word, and the words around it there must be adjacent in u. Returns its length
+        and removes it from v, or returns 0."""
+        for m in range(1, 13):
+            if len(v[j:j + 6]) < 6 or u[i + m:i + m + 6] != v[j:j + 6]:
+                continue
+            run = u[i:i + m]
+            for p in range(j + 6, min(len(v) - m - 3, j + reach)):
+                if v[p:p + m] == run:
+                    ctx = v[p - 3:p] + v[p + m:p + m + 3]
+                    if any(u[q:q + 6] == ctx for q in range(i + m, min(len(u) - 6, i + m + reach))):
+                        del v[p:p + m]
+                        return m
+        return 0
+
+    i = j = moves = 0
     while i < len(x) and j < len(y):
         if x[i] == y[j]:
             i, j = i + 1, j + 1
@@ -60,6 +78,10 @@ def same_up_to_hyphenation(pa, pb, span=6):
             i += 1
         elif len(y[j]) == 2 and y[j].isalpha():
             j += 1
+        elif moves < 12 and (m := moved(x, i, y, j)):
+            i, moves = i + m, moves + 1
+        elif moves < 12 and (m := moved(y, j, x, i)):
+            j, moves = j + m, moves + 1
         else:
             return False
     return all(len(w) == 2 and w.isalpha() for w in x[i:] + y[j:])
