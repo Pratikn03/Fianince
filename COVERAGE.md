@@ -1,5 +1,7 @@
 # Lean 4 Formalization Coverage Matrix (`COVERAGE.md`)
 
+> **Scope.** This matrix covers earlier versions of Paper 1 and Paper 2. For the current Paper 1 (v77) see `v38_empirical_staging/lean_verification/V77_COVERAGE_MAP.md` and Online Supplement Tables S7 and S8.
+
 This document provides an explicit, item-by-item audit of what is formalized in the repository's Lean 4 projects and how each Lean declaration relates to the mathematical statements across the manuscripts (**Paper 1**: `ceiling_suite/papers/paper1_jedc_short/` & `ceiling_suite/paper1/`; **Paper 2**: `ceiling_suite/paper2/`).
 
 ## Summary of Lean 4 Projects
@@ -125,7 +127,7 @@ Every numbered formal environment in **Paper 2** (33 items including shared fini
 ## Reproducing the Formal Verification Audit
 
 ```bash
-# 1. Verify the Mathlib formalization (1516 named theorems, 0 sorry) and generate axiom_audit.jsonl:
+# 1. Verify the Mathlib formalization (1754 named theorems, 0 sorry) and generate axiom_audit.jsonl:
 python3 research_extension/current_manuscript_lean_20261008/verify_formalization.py
 
 # 2. Verify the label-to-declaration mapping across Paper 1 and Paper 2:

@@ -8,6 +8,9 @@ Programmatically extracts numerical values from Main Tables 1-6 in
 cross-checks them against their backing JSON outputs and exact solvers,
 verifies byte-for-byte parity with `ceiling_suite/papers/paper1_jedc_short/`,
 and writes `results_master_repro_audit.json`.
+
+This audit was written for the December 2026 v39 text. Several of its tables (for example tab:returnsvserrors) are no
+longer in the paper, so it stops with "Label ... not found" on the v77 sources. The stored JSON is the v39 record.
 """
 
 import hashlib

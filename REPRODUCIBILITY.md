@@ -1,7 +1,9 @@
 # Complete End-to-End Reproduction Guide
+
+> **This guide describes an earlier project (the 95-page *Machine Markets* volume and AMIP RFC-001).** Its counts (170 theorems, 548 tests, 95 pages), its Lean version (v4.14.0) and its clone address do not apply to Paper 1, *What Public Prices Certify*. For Paper 1 use the Replication section of `README.md`.
 ## Machine Markets & The Agentic Market Invariant Protocol (AMIP RFC-001)
 
-This repository provides an institutional-grade, zero-trust reproduction harness designed to verify all theoretical theorems, mechanized Lean 4 formal proofs, empirical microstructure calculations, and publication PDF artifacts with 100% reproducibility.
+This repository provides an institutional-grade, zero-trust reproduction harness designed to verify all theoretical theorems, mechanized Lean 4 formal proofs, empirical microstructure calculations, and publication PDF artifacts.
 
 ---
 

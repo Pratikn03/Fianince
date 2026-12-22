@@ -2,9 +2,11 @@
 
 | File | Content | Pages |
 |---|---|---:|
-| `Paper1_Elevated_Adaptive_AI_Main.pdf` / `Paper1_JEDC_main.pdf` | Paper 1 main manuscript, v39: *What Public Prices Certify: Dormant Strategies, the Netting Atom, and Fee Design* | 50 |
-| `Paper1_JEDC_main_anon.pdf` | Double-blind main manuscript, v39 (same as `v38_empirical_staging/Main_v39_BLIND.pdf`) | 50 |
-| `Paper1_Elevated_Adaptive_AI_Online_Supplement.pdf` / `Paper1_JEDC_online_supplement.pdf` | Online Supplement, v39 | 233 |
+| `What_Public_Prices_Certify_v77_Main.pdf` / `Paper1_Elevated_Adaptive_AI_Main.pdf` | Paper 1 main manuscript, v77: *What Public Prices Certify: Dormant Strategies, the Netting Atom, and Fee Design* | 25 |
+| `What_Public_Prices_Certify_v77_Main_Blind.pdf` / `What_Public_Prices_Certify_v77_Online_Supplement_Blind.pdf` / `What_Public_Prices_Certify_v77_Technical_Appendix_Blind.pdf` | Double-blind main manuscript, Online Supplement and Technical Appendix, v77 | 25 / 188 / 142 |
+| `What_Public_Prices_Certify_v77_Online_Supplement.pdf` / `Paper1_Elevated_Adaptive_AI_Online_Supplement.pdf` | Online Supplement, v77 | 188 |
+| `What_Public_Prices_Certify_v77_Technical_Appendix.pdf` / `Paper1_Elevated_Adaptive_AI_Technical_Appendix.pdf` | Technical Appendix, v77 | 142 |
+| `Paper1_Repository_Technical_Companion.pdf` | Repository Technical Companion | 74 |
 | `paper2.pdf` | Companion working paper (Paper 2) | 152 |
 
-Double-blind submission builds (`Main_BLIND.pdf`, `Supp_BLIND.pdf`) live in `elevated_adaptive_ai/submission_kit_qe_jedc/pdfs/`. Journal-tailored editions (`Main_JFM*.pdf`, `Main_MathFinance*.pdf`) live in `elevated_adaptive_ai/submission_kit_jfm_mf/pdfs/`. The legacy Colab notebooks in this folder are archived historical checks.
+`Main_BLIND.pdf` and `Supp_BLIND.pdf` in `elevated_adaptive_ai/submission_kit_qe_jedc/pdfs/` are the same files as the v77 double-blind main manuscript and Online Supplement. `Companion_BLIND.pdf` there and the earlier journal editions (`Main_JFM*.pdf`, `Main_MathFinance*.pdf`) in `elevated_adaptive_ai/submission_kit_jfm_mf/pdfs/` are superseded by v77. The legacy Colab notebooks in this folder are archived historical checks.

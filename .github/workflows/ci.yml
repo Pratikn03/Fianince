@@ -270,23 +270,28 @@ jobs:
       - name: Rebuild the elevated Paper 1 PDFs and compare with the delivered PDFs
         run: |
           python -m pip install pypdf
-          # The delivered PDFs are built from elevated_adaptive_ai/tex (synced from v38_empirical_staging, the source of truth).
+          # The delivered PDFs are built from elevated_adaptive_ai/tex, the source of the current paper
+          # (the copies in v38_empirical_staging are an earlier version).
           cp pdf_delivered/Paper1_Elevated_Adaptive_AI_Main.pdf /tmp/paper1_main_committed.pdf
           cp pdf_delivered/Paper1_Elevated_Adaptive_AI_Online_Supplement.pdf /tmp/paper1_supp_committed.pdf
-          # Three documents cross-reference each other through xr-hyper, so all three are compiled, three passes.
+          cp pdf_delivered/Paper1_Elevated_Adaptive_AI_Technical_Appendix.pdf /tmp/paper1_ta_committed.pdf
+          # Four documents cross-reference each other through xr-hyper, so all four are compiled, three passes.
           (cd elevated_adaptive_ai/tex && for pass in 1 2 3; do \
-            for f in Paper1_Elevated_Adaptive_AI_Online_Supplement Paper1_Repository_Technical_Companion Paper1_Elevated_Adaptive_AI_Main; do \
+            for f in Paper1_Elevated_Adaptive_AI_Online_Supplement Paper1_Elevated_Adaptive_AI_Technical_Appendix Paper1_Repository_Technical_Companion Paper1_Elevated_Adaptive_AI_Main; do \
               pdflatex -interaction=nonstopmode $f.tex > /dev/null || { grep -m5 -A3 '^!' $f.log; exit 1; }; \
             done; done)
           python - <<'PY'
           from pypdf import PdfReader
           for p in ("elevated_adaptive_ai/tex/Paper1_Elevated_Adaptive_AI_Main.pdf",
-                    "elevated_adaptive_ai/tex/Paper1_Elevated_Adaptive_AI_Online_Supplement.pdf"):
+                    "elevated_adaptive_ai/tex/Paper1_Elevated_Adaptive_AI_Online_Supplement.pdf",
+                    "elevated_adaptive_ai/tex/Paper1_Elevated_Adaptive_AI_Technical_Appendix.pdf",
+                    "elevated_adaptive_ai/tex/Paper1_Repository_Technical_Companion.pdf"):
               txt = "\n".join(page.extract_text() or "" for page in PdfReader(p).pages)
               assert "??" not in txt, f"Unresolved ?? in {p}"
           PY
           for pair in "/tmp/paper1_main_committed.pdf:elevated_adaptive_ai/tex/Paper1_Elevated_Adaptive_AI_Main.pdf" \
-                      "/tmp/paper1_supp_committed.pdf:elevated_adaptive_ai/tex/Paper1_Elevated_Adaptive_AI_Online_Supplement.pdf"; do
+                      "/tmp/paper1_supp_committed.pdf:elevated_adaptive_ai/tex/Paper1_Elevated_Adaptive_AI_Online_Supplement.pdf" \
+                      "/tmp/paper1_ta_committed.pdf:elevated_adaptive_ai/tex/Paper1_Elevated_Adaptive_AI_Technical_Appendix.pdf"; do
             committed="${pair%%:*}"
             rebuilt="${pair##*:}"
             matched=0

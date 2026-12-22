@@ -22,6 +22,32 @@ jobs:
           python3 scripts/verify_cross_venue_migration.py
           python3 scripts/verify_internal_netting.py
           python3 scripts/verify_welfare_frontier.py
+      - name: Numerical checks of the main theorems, the billing-base theorems and the corrected statements
+        run: |
+          python3 scripts/check_main_theorems.py
+          python3 scripts/check_kink_reveals.py
+          python3 scripts/check_corrected_statements.py
+      - name: Numerical checks of the worked example, the unit-rate theorem, net and reacting flow, audits, KL and Kyle results
+        run: |
+          python3 scripts/check_worked_example.py
+          python3 scripts/check_billing_unit_rate.py
+          python3 scripts/check_net_nonconvex.py
+          python3 scripts/check_reacting_atom.py
+          python3 scripts/check_audit_tradeoff.py
+          python3 scripts/check_marginal_kl.py
+          python3 scripts/check_kyle_local.py
+          python3 scripts/check_ratchet_ladder.py
+          python3 scripts/check_feedback_coordination.py
+          python3 scripts/check_tiers.py
+          python3 scripts/check_kyle_uniqueness.py
+          python3 scripts/check_kyle_uniqueness_350.py
+          python3 scripts/check_rate_notice.py
+          python3 scripts/policy_example/policy_calc.py
+      - name: Simulation self-test and stored-result hash
+        working-directory: scripts/frozen_benchmark_v2
+        run: |
+          python3 selftest.py
+          echo "074d6bbf863d0f3c6d28d5c577a12b789744083ba03247337e322bc332750f2a  results.json" | sha256sum -c -
 
   lean-verify:
     runs-on: ubuntu-latest
@@ -35,7 +61,9 @@ jobs:
         run: |
           python3 - << 'EOF'
           import pathlib, re, sys
-          mods = ["EndogenousKKTVaR", "InfiniteHorizonCarry", "CrossVenueMigration", "InternalNetting", "SocialWelfareFrontier"]
+          mods = ["EndogenousKKTVaR", "InfiniteHorizonCarry", "CrossVenueMigration", "InternalNetting", "SocialWelfareFrontier",
+                  "BangBangMechanismDesign", "NonlinearARContraction", "KyleNashDormancy", "HermiteConservationCore",
+                  "NettedLockingScope"]
           for m in mods:
               p = pathlib.Path(f"lean_proofs/Proofs/{m}.lean")
               if not p.is_file():
@@ -44,11 +72,13 @@ jobs:
               bad = [w for w in ["sorry", "admit", "axiom", "native_decide", "Mathlib"] if re.search(rf"\b{w}\b", txt)]
               if bad:
                   sys.exit(f"Forbidden tokens in {p}: {bad}")
-          print("Lean static hygiene PASSED across all 5 modules.")
+          print("Lean static hygiene PASSED across all 10 modules.")
           EOF
       - name: Build umbrella Proofs library
         working-directory: lean_proofs
-        run: lake build Proofs
+        run: lake build Proofs && lake env lean AxiomAudit.lean
+      - name: Check the published Lean counts against the sources
+        run: python3 scripts/count_lean_proofs.py --check
 
   blind-leak-check:
     runs-on: ubuntu-latest
@@ -72,3 +102,38 @@ jobs:
                   sys.exit(f"BLIND LEAK in {p}: {hits}")
           print("Blind-leak check PASSED: 0 leaks.")
           EOF
+
+  mathlib-bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.34.1
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.34.1
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: No sorry, admit, native_decide or new axioms in the billing-base modules
+        run: |
+          ! grep -nE '\b(sorry|admit|native_decide|implemented_by)\b|^\s*(axiom|unsafe)\b' v38_empirical_staging/lean_verification/Proofs/Formal/V77_*.lean
+      - name: Build the Mathlib bundle
+        working-directory: v38_empirical_staging/lean_verification
+        run: |
+          lake exe cache get || true
+          lake build
+      - name: Axiom audit of the billing-base modules
+        working-directory: v38_empirical_staging/lean_verification
+        run: |
+          lake env lean Proofs/Formal/V77_Audit.lean > /tmp/v77_audit.txt
+          ! grep -n "sorryAx" /tmp/v77_audit.txt
+          python3 - <<'PY'
+          import re
+          t = open("/tmp/v77_audit.txt").read()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          used = set(a.strip() for m in re.findall(r"depends on axioms: \[([^\]]*)\]", t) for a in m.split(","))
+          assert used <= allowed, f"unexpected axioms: {used - allowed}"
+          n = len(re.findall(r"depends on axioms|does not depend on any axioms", t))
+          assert n >= 2463, f"audit printed only {n} declarations"
+          print("audited declarations:", n, "axioms used:", sorted(used))
+          PY
+      - name: Stored bundle counts match the sources
+        run: python3 scripts/count_mathlib_bundle.py --check

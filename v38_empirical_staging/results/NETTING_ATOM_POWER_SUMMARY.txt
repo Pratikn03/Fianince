@@ -1,0 +1,71 @@
+NETTING ATOM IN ERCOT AND ISO NEW ENGLAND: PLANNED REPLICATION OF THE MISO MEASUREMENT
+Exploratory, frozen plan, not registered. Plan frozen 2026-12-22T04:36:35Z, commit ad567b01, sha256 27c19b89...
+Code, plan, amendments: scripts/netting_atom_power/   Full output: netting_atom_power.json
+
+VERDICTS BY THE FROZEN RULE             ERCOT           ISO New England    Both markets
+(a) falls with M at about M^-1/2        UNINFORMATIVE   AGAINST            no joint verdict; neither supports
+(b) falls with the period, B^-1/2       UNINFORMATIVE   SUPPORTS           no joint verdict
+(c) discrete-lot formula                AGAINST         AGAINST            AGAINST
+S1 whole book, slope in M / in B        UNINF / UNINF   UNINF / SUPPORTS   M: UNINFORMATIVE; B: no joint verdict
+Band for a -1/2 slope: [-0.75, -0.25]; SUPPORTS needs the whole 95% interval inside, AGAINST the whole interval outside.
+In both markets the atom clearly falls with M and with the period. In M it falls faster than M^-1/2, as the MISO pilot suggested.
+
+DATA. Delivery days 1 Aug 2024-31 Jul 2026, 730 of 730 days in both, 4 clock-change days dropped.
+ERCOT 60-day disclosure: cleared energy-only offers and bids, 22,986,969 non-zero award rows, 19,339,028 participant-location-hours,
+  627 QSEs, 996 settlement points. Eligible (at least 200 hours with 3+ locations; smaller side >= 10%): 162, with 45% of MWh;
+  1,144,854 participant-hours. They are idle in 45% of hours.
+ISO New England: submitted virtual bids (9,759,242 segments), cleared here against the hub day-ahead price; 4,039,716
+  participant-location-hours, 83 participants, 1,193 locations. Eligible: 38, 82% of MWh; 189,862 participant-hours; idle 58%.
+
+ESTIMATES [95%, participant bootstrap]        ERCOT                       ISO New England
+a1 slope in log M_rest, pooled               -0.91 [-1.46, -0.54]        -1.57 [-2.42, -0.82]
+a2 same, participant effects                 -1.08 [-1.47, -0.79]        -1.21 [-1.98, -0.67]
+b  slope in log hours, participant effects   -0.81 [-1.04, -0.61]        -0.54 [-0.67, -0.41]
+c  observed on predicted atom, b (1 = right)  0.63 [0.44, 0.83]           0.63 [0.47, 0.81]
+c  mean observed / mean predicted             1.27 [0.83, 1.85]           1.11 [0.83, 1.55]
+c' with drift correction, b                   0.72 [0.53, 0.92]           0.59 [0.44, 0.76]
+S1 whole book, slope in M, pooled             0.59 [-0.27, 0.97]          0.36 [-2.01, 1.17]
+S1 whole book, slope in hours                -0.50 [-0.86, -0.38]        -0.50 [-0.63, -0.37]
+Mean atom, hour / day / week / month (eligible, M_rest >= 2)
+   ERCOT   0.82% / 0.082% / 0.022% / 0.0003%       ISO-NE  2.05% / 0.41% / 0.12% / 0.06%
+Whole-book zero, hour: ERCOT 1.1%, ISO-NE 9.2%. No fall with M is detected; some large books match supply and demand exactly.
+
+TABLE AS IN THE PILOT, ALL PARTICIPANTS. Share of positions whose owner's other net flow is exactly zero (one location: 1 by definition)
+  locations       2       3-5     6-10    11-25   26+
+  ERCOT  hour   0.15%    0.90%   0.37%   0.43%   0.12%
+  ERCOT  day    0.13%    0.22%   0.12%   0.12%   0.03%
+  ISO-NE hour   0.05%    3.85%   0.36%   0.61%   0.26%
+  ISO-NE day    0.09%    2.25%   0.21%   0.07%   0.16%
+  MISO   hour   0.1%     4.3%    1.4%    0.8%    0.4%     (pilot)
+  Weighted by MWh, ISO-NE 26+ is 7.2% per hour.
+
+PLACEBOS (20 draws; slopes are means over draws)
+  d1 random signs (independence and mean zero hold, real sizes kept): a1 ERCOT -0.53, ISO-NE -1.16; a2 -0.94, -1.27.
+     So with these sizes and few locations even independent flows do not give -1/2: in a2 for both markets, and in a1 for ISO-NE,
+     the placebo is itself outside the band. The comparison with -1/2 is weak there. The verdicts do not change.
+     (b) under d1 (one draw): ERCOT -0.68, ISO-NE -0.52.
+  d2 each location's flows permuted across its hours in the month: a1 -1.01, -1.35; a2 -1.14, -1.16.
+  Level, observed / placebo: d1 0.32 [0.23, 0.42] and 0.46 [0.28, 0.65]; d2 0.78 [0.65, 0.92] and 0.79 [0.61, 0.95].
+     The atom is a third to a half of what mean-zero independent flows would give; most of the gap is steady direction of locations.
+  Whole-book zero, observed / d2: ERCOT 1.73 [0.87, 3.58], ISO-NE 2.40 [1.37, 5.02]: exact matching of supply and demand.
+
+SENSITIVITY (a1; b)
+  One-sided included: ERCOT (216) -0.82 [-1.34, -0.47]; -0.77 [-1.02, -0.59].  ISO-NE (43) -1.60 [-2.37, -0.90]; -0.54 [-0.67, -0.41]
+  ISO-NE submitted MW, no clearing (43): -0.85 [-1.87, -0.21]; -0.62 [-0.74, -0.51]
+  ISO-NE hours with no segment within 5 dollars of the hub price (35): -1.49 [-2.66, -0.68]; -0.50 [-0.60, -0.39]
+  By year, a1: ERCOT -1.09, -0.75; ISO-NE -2.14, -1.42. Leaving out one participant: ERCOT -1.02 to -0.80; ISO-NE -1.96 to -1.47
+CONCENTRATION. Three participants hold 23% (ERCOT) and 46% (ISO-NE) of the atoms; 14 and 6 participants have none.
+
+POST-HOC (Amendment 2, no weight). Observed minus sign-placebo slope, paired: ERCOT a1 -0.38 [-0.87, -0.02], a2 -0.14 [-0.51, 0.15];
+  ISO-NE a1 -0.41 [-1.22, 0.37], a2 0.05 [-0.63, 0.65]. With 7 or more locations: ERCOT a1 -0.50 [-1.02, -0.12], a2 -0.93 [-1.28, -0.67];
+  ISO-NE a1 -0.06 [-1.39, 0.45] (33 participants). Too wide to rescue or reject the rate.
+
+CHECKS. Atom counts redone from raw files in plain Python on 10 random days per market: identical (320,028 positions, one-location cases
+  included). a1 and a2 for ISO-NE refitted with another package: identical. On synthetic i.i.d. flows where the theorem holds, a1 comes out between -0.3 and -0.7.
+
+LIMITS
+ - A location is one way to cut a book into units, not the strategies of the theorem. No fee on net flow is observed.
+ - ERCOT: one QSE can serve several owners; hedges of physical load are included; point-to-point obligations and generation are left out.
+ - ISO-NE: cleared MW are approximated with the hub price; locations are masked.
+ - ISO-NE has 38 eligible participants, and its atoms are concentrated in a few of them.
+ - Not used: NYISO (location codes cannot be linked, no virtual flag, no cleared MW), CAISO (server never delivered the file), SPP (no open listing found).
