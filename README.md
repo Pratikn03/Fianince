@@ -16,8 +16,8 @@ Mansi Bhavsar, Pratik Niroula, and Prashant Niroula (December 2026)
 | Document | Contents | Pages |
 | --- | --- | ---: |
 | [Main Manuscript (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Main.pdf) | Public-price equivalence and invisibility, the billing-base rule (a gross kink locks dormant strategies and fee sweeps reveal active ones), the netting atom, audits and merging, identification limits from prices, a rebuilt 200-seed simulation with frozen specification, and real-data tests reported with their verdicts | 42 |
-| [Online Supplement (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement.pdf) | Complete proofs, restored and corrected side results, recomputed numerical tables, the account-level netting measurement, the electricity-market billing-base test, the Tick Size Pilot, Uniswap and transaction-tax checks, and the Lean 4 audit table | 210 |
-| [Double-Blind Main (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Main_Blind.pdf) · [Double-Blind Supplement (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement_Blind.pdf) | Anonymized SIFIN submission builds (zero blind leaks verified via `pdftotext`) | 42 / 210 |
+| [Online Supplement (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement.pdf) | Complete proofs, restored and corrected side results, recomputed numerical tables, the account-level netting measurement, the electricity-market billing-base test, the Tick Size Pilot, Uniswap and transaction-tax checks, and the Lean 4 audit table | 211 |
+| [Double-Blind Main (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Main_Blind.pdf) · [Double-Blind Supplement (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement_Blind.pdf) | Anonymized SIFIN submission builds (zero blind leaks verified via `pdftotext`) | 42 / 211 |
 
 ### Empirical Diagnostics & Theory Stress-Tests
 

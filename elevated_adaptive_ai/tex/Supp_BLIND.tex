@@ -3239,7 +3239,7 @@ Log quoted depth & $+0.794$ $(0.031)$ & $+0.767$ $(0.029)$ & $+0.909$ $(0.034)$ 
 
 \paragraph{Registered tests on futures positions and crypto trades.} Earlier work tested related statements about memory rates and trader positions, not about billing bases. Counting the pass flags in the result files, $7$ of $12$ registered hypotheses on CFTC position data passed, $12$ of $26$ on Binance data and $0$ of $1$ on Kraken data (a second Kraken hypothesis was not tested). One of the four CFTC files survives only as an extract. The five CFTC failures include the first weekly-flow hypothesis, which held in $3$ of $8$ markets. In the October Binance round three of four failed.
 
-\paragraph{Results that do not support the paper.} We list them together. The $(MB)^{-1/2}$ rate is rejected in the account-level sample, where the atom is near one rather than near zero (Section~\ref{sec:supp_s13_colab_slot}). The electricity-market test of a gross-to-net switch is uninformative (Section~\ref{supp:miso}). The Uniswap comparison is uninformative. The French tax effect vanishes against a clean base. Public aggregates separate the Tick Size Pilot groups without order-level records, and the groups differed somewhat before the pilot. Market-level outcomes on GMX are not better predicted by account records. More than half of the registered crypto hypotheses failed. In simulation, a kink below the sleeve's unit profit does not lock it, copycats that learn from realized returns breach a ceiling that expected-return learners respect, and the size of every wake rate depends on the threshold (Section~\ref{app:posthoc_robust}).
+\paragraph{Results that do not support the paper.} We list them together. The $(MB)^{-1/2}$ rate is rejected in the account-level sample, where the atom is near one rather than near zero (Section~\ref{sec:supp_s13_colab_slot}). The electricity-market test of a gross-to-net switch is uninformative (Section~\ref{supp:miso}). The test of a fee introduction on a prediction market is a null, and a weak one (Section~\ref{supp:polymarket}). The Uniswap comparison is uninformative. The French tax effect vanishes against a clean base. Public aggregates separate the Tick Size Pilot groups without order-level records, and the groups differed somewhat before the pilot. Market-level outcomes on GMX are not better predicted by account records. More than half of the registered crypto hypotheses failed. In simulation, a kink below the sleeve's unit profit does not lock it, copycats that learn from realized returns breach a ceiling that expected-return learners respect, and the size of every wake rate depends on the threshold (Section~\ref{app:posthoc_robust}).
 
 \subsection{A change of billing base in an electricity market}\label{supp:miso}
 \paragraph{Event.} In the US Midwest electricity market (MISO), a virtual supply offer sells power day-ahead and buys it back
@@ -3297,6 +3297,52 @@ are identified by their 24 hourly prices, a definition adopted after the bid ide
 95\%. Offsets from physical positions and links between affiliated codes are not observed. The charge formula was read in its
 current tariff version; the market monitor's 2011 report confirms netting by participant, while two academic papers print
 netting by location.
+
+\subsection{A fee introduction on a prediction market}\label{supp:polymarket}
+
+This is an exploratory test with a plan frozen before the sample was downloaded. It is not a registered test. Its result is a null.
+
+\paragraph{The fee.} Polymarket records every trade with the taker's wallet. A taker who trades $C$ shares at price $p$ in a charged
+crypto market pays $0.25\,C\,p\,\{p(1-p)\}^2$, that is $0.25\{p(1-p)\}^2$ per dollar and at most $1.56\%$. The fee attaches to a market
+when the market is created. In Step~A it reached 15-minute markets in early January 2026, and hourly markets stayed free. In Step~B
+it reached hourly markets in early March 2026, and 15-minute markets were already charged. Rebates to makers began with each fee, so
+neither step is a pure charge.
+
+\paragraph{Design.} We use Bitcoin and Ether markets: all hourly ones, and one 15-minute market per hour drawn by a fixed rule. The sample
+has 14.0 million taker trades in Step~A and 23.4 million in Step~B. For each wallet we compute the profit per dollar taken in a 14-day
+window, marking each trade to the average price one to two minutes later, and the fee the same trades would have paid. A wallet
+is \emph{below} if its profit is less than that fee. The outcome is whether it still takes in the 14 days after the fee. We compare below with
+above, charged with comparison markets, and the true date with a placebo date 28 days earlier. Theory predicts a negative number.
+
+\begin{table}[!htbp]\centering
+\caption{Estimates for the two fee introductions}\label{tab:polymarket}
+\small\setlength{\tabcolsep}{4pt}\begin{tabular}{lcc}\hline
+ & Step A & Step B\\\hline
+Continuation, below minus above & $-0.037$ $[-0.158,0.084]$ & $-0.016$ $[-0.093,0.061]$\\
+Jump at the fee threshold & $-0.119$ $[-0.343,0.104]$ & $0.011$ $[-0.131,0.153]$\\
+Log distinct taker wallets & $-0.539$ $[-0.746,-0.333]$ & $0.032$ $[-0.177,0.242]$\\
+Log taker trades under \$10 & $-0.767$ $[-1.140,-0.393]$ & $-0.530$ $[-0.812,-0.247]$\\
+Spread proxy & $-0.0019$ $[-0.0035,-0.0003]$ & $-0.0007$ $[-0.0014,0.0001]$\\
+One-minute volatility & $0.0047$ $[-0.0025,0.0119]$ & $-0.0016$ $[-0.0097,0.0065]$\\
+Squared pricing error & $0.018$ $[-0.020,0.056]$ & $0.057$ $[0.018,0.096]$\\\hline
+\end{tabular}
+
+\smallskip\footnotesize Each entry is the charged-minus-comparison change at the true date less the same change at the placebo date, with
+its 95\% interval. The first two rows use wallets, with errors clustered by wallet. The others use daily means.
+\end{table}
+
+\paragraph{Result.} Wallets below the fee did not leave at a detectably higher rate in either step. By the frozen rule Step~A is a null.
+Step~B is uninformative on its own data, because unit profit has a split-half reliability of only 0.07 there. The null in Step~A is weak
+too. Its reliability is 0.21, against a floor of 0.20, and the final standard error implies a detectable effect of 0.17, larger than the
+0.14 computed in advance. An effect of the predicted sign and moderate size is therefore not excluded.
+
+\paragraph{Activity and prices.} Relative to hourly markets, 15-minute markets lost taker wallets and small trades in Step~A, which meets the
+frozen criterion. This is not evidence of exit. The number of wallets in the charged markets rose, and the number in the free markets rose more,
+so wallets may have moved between them. The relative number of maker wallets also fell, despite the rebates. The spread proxy
+changed at the same date, so this episode does not support the claim that account records reveal a change that prices miss.
+
+\paragraph{Limits.} A wallet is not a person, and we did not link wallets. Step~A's pre-period includes the New Year holiday, and Step~B
+overlaps other rule changes in February 2026. No fee was removed, so the return of dormant accounts is not tested.
 
 % [dYdX fee-holiday test: subsection to be added here]
 
