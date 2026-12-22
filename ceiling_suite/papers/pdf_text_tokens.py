@@ -14,7 +14,7 @@ import sys
 
 def read_body(path):
     """Text without running heads and page numbers. A line that recurs on 20 or more pages (digits ignored) and
-    contains a word is a running head; a line that is only a page label (S-163) is a page number. Removing them
+    contains a word is a running head; a line that is only a page label (S-163, T-99) is a page number. Removing them
     keeps a page break that moves by a word between TeX builds from reordering the word stream. Every other
     line, and so every changed word or number in the text itself, is still compared."""
     lines = open(path, encoding="utf-8", errors="ignore").read().replace("\f", "\n").split("\n")
@@ -22,7 +22,7 @@ def read_body(path):
     freq = Counter(key(l) for l in lines)
     keep = [l for l in lines
             if not (freq[key(l)] >= 20 and len(key(l)) < 160 and re.search(r"[A-Za-z]{3,}", l))
-            and not re.fullmatch(r"\s*S-[0-9]+\s*", l)]
+            and not re.fullmatch(r"\s*[ST]-[0-9]+\s*", l)]
     return "\n".join(keep)
 
 

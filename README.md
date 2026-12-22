@@ -5,9 +5,9 @@
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25492961-blue)](https://doi.org/10.5281/zenodo.25492961)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
 
-**Which fee rules can a supervisor certify from public prices alone?** Dormant trading strategies and internal netting leave the public tape unchanged. Under stated richness conditions, no smooth fee with zero slope at zero can be certified to keep dormant strategies asleep, and for spread twins a fee netted at the firm keeps only the netting-atom share of its kink. A gross kink charged on billing units that do not commingle strategies keeps dormant strategies asleep up to a posited profit bound. Varying the rate of the same kink reveals the number and sizes of the active units, but not the dormant ones. See the main manuscript for the full results, proofs (with Lean 4 checks of their algebraic and measure-theoretic cores), and empirical checks.
+**Which fee rules can a supervisor certify from public prices alone?** The paper has three main theorems, for convex fees and for strategies that take prices as given and enter only if a small trade pays. (A) Public prices show neither a dormant strategy nor the profit it could earn; if each strategy is billed alone, a fee whose kink at zero is at least a posited profit bound keeps out every strategy up to that bound, and under a stated richness condition only such a fee does. (B) If a firm nets first, a strategy that trades independently of the firm's other flow keeps only the netting-atom share of the kink. (C) One fee both locks dormant strategies and, when its rate is varied, counts the active ones only if no active strategy shares a billing unit. The tests on public data are exploratory and mostly null, mixed or adverse. See the main manuscript for the conditions, the proofs and the scope of the Lean 4 checks.
 
-[Read Main Manuscript (v77)](pdf_delivered/What_Public_Prices_Certify_v77_Main.pdf) · [Read Online Supplement (v77)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement.pdf) · [Zenodo Archive (DOI: 10.5281/zenodo.25492961)](https://doi.org/10.5281/zenodo.25492961) · [Reproduce Results](#replication) · [Cite](CITATION.cff)
+[Read Main Manuscript (v77)](pdf_delivered/What_Public_Prices_Certify_v77_Main.pdf) · [Read Online Supplement (v77)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement.pdf) · [Read Technical Appendix (v77)](pdf_delivered/What_Public_Prices_Certify_v77_Technical_Appendix.pdf) · [Zenodo Archive (DOI: 10.5281/zenodo.25492961)](https://doi.org/10.5281/zenodo.25492961) · [Reproduce Results](#replication) · [Cite](CITATION.cff)
 
 ## Paper 1 · What Public Prices Certify: Dormant Strategies, the Netting Atom, and Fee Design (`v77`)
 
@@ -15,9 +15,10 @@ Mansi Bhavsar, Pratik Niroula, and Prashant Niroula (December 2026)
 
 | Document | Contents | Pages |
 | --- | --- | ---: |
-| [Main Manuscript (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Main.pdf) | Public-price equivalence and invisibility, the billing-base rule (a gross kink locks dormant strategies and fee sweeps reveal active ones), the netting atom, audits and merging, identification limits from prices, a rebuilt 200-seed simulation with frozen specification, and real-data tests reported with their verdicts | 43 |
-| [Online Supplement (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement.pdf) | Complete proofs, restored and corrected side results, recomputed numerical tables, the account-level netting measurement, the electricity-market billing-base test, the Tick Size Pilot, Uniswap and transaction-tax checks, and the Lean 4 audit table | 216 |
-| [Double-Blind Main (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Main_Blind.pdf) · [Double-Blind Supplement (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement_Blind.pdf) | Anonymized SIFIN submission builds (zero blind leaks verified via `pdftotext`) | 43 / 216 |
+| [Main Manuscript (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Main.pdf) | Theorems A, B and C (what prices hide and which fee locks; what netting leaves of the lock; when one fee both locks and counts), the ten numbered results that carry them, audits and merging, a worked fee calculation, a 200-seed simulation with frozen specification, and real-data tests reported with their verdicts | 36 |
+| [Online Supplement (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement.pdf) | Proofs of the main results, results moved from the main text, weaker conditions, the simulation tables, the public-data tests (account-level netting, electricity market, Tick Size Pilot, Uniswap, transaction taxes) and the Lean 4 audit table | 144 |
+| [Technical Appendix (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Technical_Appendix.pdf) | Parametric results: dealer equilibrium and repricing, the cost of composition beyond exponential memory, welfare and dynamics, exploring learners, and Kyle–Nash equilibria with a kinked fee | 123 |
+| [Double-Blind Main (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Main_Blind.pdf) · [Double-Blind Supplement (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement_Blind.pdf) · [Double-Blind Technical Appendix (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Technical_Appendix_Blind.pdf) | Anonymized SIFIN submission builds (zero blind leaks verified via `pdftotext`) | 36 / 144 / 123 |
 
 ### Empirical Diagnostics & Theory Stress-Tests
 
@@ -30,11 +31,11 @@ Mansi Bhavsar, Pratik Niroula, and Prashant Niroula (December 2026)
 The [Lean 4 counts manifest](lean_proofs/lean_counts.json) and [formal verification receipt](formal_verification_receipt.json) record the unified verified Lean 4.34.1 build (`cd lean_proofs && lake build`):
 - **38 compiled modules**, **302 public theorems** (**+27 private helpers**, **160 definitions**), **0 `sorry`**, **0 `admit`**, **0 `axiom`**, and **0 `native_decide`** (standard classical axioms `[propext, Classical.choice, Quot.sound]` only).
 
-These modules check rational-arithmetic cores. The limit and one-sided-derivative arguments of Section 2 are checked with Mathlib in `v38_empirical_staging/lean_verification` (76 modules, 1,030 public theorems; the 25 `V77_` modules formalize the billing-base results of the current main text).
+These modules check rational-arithmetic cores. The limit and one-sided-derivative arguments of Section 2 are checked with Mathlib in `v38_empirical_staging/lean_verification` (88 modules, 1,610 public theorems, of which 968 are in the 37 `V77_` modules for the results of the current paper; [coverage map](v38_empirical_staging/lean_verification/V77_COVERAGE_MAP.md)). Of the ten numbered results that carry Theorems A–C, the bundle proves the printed statement of nine and, for the tenth, both rate bounds as separate statements; how the ten combine into Theorems A–C is argued on paper.
 
 In the legacy baseline coverage matrix ([COVERAGE.md](COVERAGE.md); `research_extension/current_manuscript_lean_20261008/`), the archive lists 1754 named theorems across 76 environments (30 `full`, 27 `conditional`, and 19 `arithmetic`).
 
-See Main Section 5.1 and Online Supplement Table S11 for the Lean 4 theorem-to-declaration mapping.
+See Main Section 5.1 and Online Supplement Table S8 for the Lean 4 theorem-to-declaration mapping.
 
 ## Replication
 

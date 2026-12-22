@@ -66,3 +66,15 @@ import Proofs.Formal.V77_Oscillation
 import Proofs.Formal.V77_Rule
 import Proofs.Formal.V77_Scaling
 import Proofs.Formal.V77_SelfCert
+import Proofs.Formal.V77_ConservationSample
+import Proofs.Formal.V77_CostSeparation
+import Proofs.Formal.V77_HaltSample
+import Proofs.Formal.V77_KinkGroups
+import Proofs.Formal.V77_PassiveUpper
+import Proofs.Formal.V77_PriceLaws
+import Proofs.Formal.V77_StressInvisible
+import Proofs.Formal.V77_Sweep
+import Proofs.Formal.V77_TargetNumbers
+import Proofs.Formal.V77_TrilemmaNumbers
+import Proofs.Formal.V77_NetNonconvex
+import Proofs.Formal.V77_UnitRate

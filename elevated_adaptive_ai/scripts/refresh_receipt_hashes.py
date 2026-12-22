@@ -8,6 +8,7 @@ Usage (from your local repository root after running `lake build`):
         --receipt formal_verification_receipt.json \
         --files Paper1_Elevated_Adaptive_AI_Main.tex \
                 Paper1_Elevated_Adaptive_AI_Online_Supplement.tex \
+                Paper1_Elevated_Adaptive_AI_Technical_Appendix.tex \
                 AdaptiveAITheorems.lean \
                 sim_sec6_position_caps.py \
                 sim_nonoracle_deferral.py

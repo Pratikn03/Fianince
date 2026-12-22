@@ -27,6 +27,16 @@ jobs:
           python3 scripts/check_main_theorems.py
           python3 scripts/check_kink_reveals.py
           python3 scripts/check_corrected_statements.py
+      - name: Numerical checks of the worked example, the unit-rate theorem, net and reacting flow, audits, KL and Kyle results
+        run: |
+          python3 scripts/check_worked_example.py
+          python3 scripts/check_billing_unit_rate.py
+          python3 scripts/check_net_nonconvex.py
+          python3 scripts/check_reacting_atom.py
+          python3 scripts/check_audit_tradeoff.py
+          python3 scripts/check_marginal_kl.py
+          python3 scripts/check_kyle_local.py
+          python3 scripts/policy_example/policy_calc.py
       - name: Simulation self-test and stored-result hash
         working-directory: scripts/frozen_benchmark_v2
         run: |
@@ -116,7 +126,7 @@ jobs:
           used = set(a.strip() for m in re.findall(r"depends on axioms: \[([^\]]*)\]", t) for a in m.split(","))
           assert used <= allowed, f"unexpected axioms: {used - allowed}"
           n = len(re.findall(r"depends on axioms|does not depend on any axioms", t))
-          assert n >= 380, f"audit printed only {n} declarations"
+          assert n >= 968, f"audit printed only {n} declarations"
           print("audited declarations:", n, "axioms used:", sorted(used))
           PY
       - name: Stored bundle counts match the sources

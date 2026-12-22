@@ -1,6 +1,6 @@
 # Lean 4 Formalization Coverage Matrix (`COVERAGE.md`)
 
-> **Scope.** This matrix covers earlier versions of Paper 1 and Paper 2. For the current Paper 1 (v77) see `v38_empirical_staging/lean_verification/V77_COVERAGE_MAP.md` and Online Supplement Tables S10 and S11.
+> **Scope.** This matrix covers earlier versions of Paper 1 and Paper 2. For the current Paper 1 (v77) see `v38_empirical_staging/lean_verification/V77_COVERAGE_MAP.md` and Online Supplement Tables S7 and S8.
 
 This document provides an explicit, item-by-item audit of what is formalized in the repository's Lean 4 projects and how each Lean declaration relates to the mathematical statements across the manuscripts (**Paper 1**: `ceiling_suite/papers/paper1_jedc_short/` & `ceiling_suite/paper1/`; **Paper 2**: `ceiling_suite/paper2/`).
 
