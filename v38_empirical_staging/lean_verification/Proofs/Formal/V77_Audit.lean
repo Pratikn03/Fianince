@@ -47,6 +47,7 @@ import Proofs.Formal.V77_ContinuousNetting
 import Proofs.Formal.V77_EntryCost
 import Proofs.Formal.V77_FeedbackCoord
 import Proofs.Formal.V77_IdleCount
+import Proofs.Formal.V77_KinkBound
 import Proofs.Formal.V77_KyleBayes
 import Proofs.Formal.V77_KyleCertificate
 import Proofs.Formal.V77_KyleVerification
@@ -1652,6 +1653,91 @@ Expected: only `propext`, `Classical.choice`, `Quot.sound` (or fewer).
 #print axioms V77IdleCount.all_locked_iff
 #print axioms V77IdleCount.tauN_expansion
 #print axioms V77IdleCount.identical_books
+#print axioms V77KinkBound.soft_eq
+#print axioms V77KinkBound.soft_odd
+#print axioms V77KinkBound.soft_of_nonneg
+#print axioms V77KinkBound.soft_zero
+#print axioms V77KinkBound.soft_incr
+#print axioms V77KinkBound.soft_mono
+#print axioms V77KinkBound.soft_lipschitz
+#print axioms V77KinkBound.soft_continuous
+#print axioms V77KinkBound.abs_soft_le
+#print axioms V77KinkBound.R_continuous
+#print axioms V77KinkBound.R_noFee
+#print axioms V77KinkBound.R_ge
+#print axioms V77KinkBound.exists_big
+#print axioms V77KinkBound.D0_pos
+#print axioms V77KinkBound.D0_mul
+#print axioms V77KinkBound.Dreset_le
+#print axioms V77KinkBound.Dbar_le
+#print axioms V77KinkBound.Dreset_mem
+#print axioms V77KinkBound.Dbar_mem
+#print axioms V77KinkBound.Dreset_eq
+#print axioms V77KinkBound.Dbar_eq
+#print axioms V77KinkBound.A_mono
+#print axioms V77KinkBound.stepX_mono
+#print axioms V77KinkBound.stepX_odd
+#print axioms V77KinkBound.stepX_const
+#print axioms V77KinkBound.box_x
+#print axioms V77KinkBound.convex_abs
+#print axioms V77KinkBound.bridge_lem_box
+#print axioms V77KinkBound.bridge_lem_box_pooled
+#print axioms V77KinkBound.box_forever
+#print axioms V77KinkBound.R_noFee_D0
+#print axioms V77KinkBound.exact_i_upper
+#print axioms V77KinkBound.exact_ii_upper
+#print axioms V77KinkBound.survive_iff
+#print axioms V77KinkBound.exact_iii
+#print axioms V77KinkBound.step_mono
+#print axioms V77KinkBound.path_mono
+#print axioms V77KinkBound.limit_from_const
+#print axioms V77KinkBound.R_at_zero
+#print axioms V77KinkBound.exact_ii_limit
+#print axioms V77KinkBound.exact_ii
+#print axioms V77KinkBound.exact_i
+#print axioms V77KinkBound.noFee_sup
+#print axioms V77KinkBound.exact_iii_sup
+#print axioms V77KinkBound.repair_core
+#print axioms V77KinkBound.repair_i
+#print axioms V77KinkBound.repair_i_noPay
+#print axioms V77KinkBound.R_common
+#print axioms V77KinkBound.repair_ii
+#print axioms V77KinkBound.count_i
+#print axioms V77KinkBound.count_i_equal
+#print axioms V77KinkBound.stepX_noFee
+#print axioms V77KinkBound.path_noFee_congr
+#print axioms V77KinkBound.count_i_no_bound
+#print axioms V77KinkBound.split_le
+#print axioms V77KinkBound.count_ii
+#print axioms V77KinkBound.count_iii
+#print axioms V77KinkBound.exPath_succ
+#print axioms V77KinkBound.exPath_closed
+#print axioms V77KinkBound.ex_one
+#print axioms V77KinkBound.F_is_step
+#print axioms V77KinkBound.G_odd
+#print axioms V77KinkBound.F_odd
+#print axioms V77KinkBound.H_odd
+#print axioms V77KinkBound.G_low
+#print axioms V77KinkBound.G_high
+#print axioms V77KinkBound.F_strictMono
+#print axioms V77KinkBound.wake_dynamics
+#print axioms V77KinkBound.wake_band
+#print axioms V77KinkBound.wake_band_abs
+#print axioms V77KinkBound.wake_noFee
+#print axioms V77KinkBound.reach_succ
+#print axioms V77KinkBound.reach_mono
+#print axioms V77KinkBound.reach_neg
+#print axioms V77KinkBound.reach_path
+#print axioms V77KinkBound.reach_two
+#print axioms V77KinkBound.stage_two
+#print axioms V77KinkBound.reach_mid
+#print axioms V77KinkBound.reach_high
+#print axioms V77KinkBound.wake_reach
+#print axioms V77KinkBound.trade_D
+#print axioms V77KinkBound.trade_forms
+#print axioms V77KinkBound.Drate_zero
+#print axioms V77KinkBound.trade_case_one
+#print axioms V77KinkBound.trade_case_two
 
 #print axioms V77KyleU.lw_pos
 #print axioms V77KyleU.lw_le

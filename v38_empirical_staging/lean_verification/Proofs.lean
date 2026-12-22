@@ -90,6 +90,7 @@ import Proofs.Formal.V77_ContinuousNetting
 import Proofs.Formal.V77_EntryCost
 import Proofs.Formal.V77_FeedbackCoord
 import Proofs.Formal.V77_IdleCount
+import Proofs.Formal.V77_KinkBound
 import Proofs.Formal.V77_KyleBayes
 import Proofs.Formal.V77_KyleCertificate
 import Proofs.Formal.V77_KyleVerification
