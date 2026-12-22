@@ -18,6 +18,10 @@ import Proofs.CrossVenueMigration
 import Proofs.InternalNetting
 import Proofs.SocialWelfareFrontier
 import Proofs.CompanionSuite
+import Proofs.BangBangMechanismDesign
+import Proofs.NonlinearARContraction
+import Proofs.KyleNashDormancy
+import Proofs.HermiteConservationCore
 
 namespace MachineMarkets
 

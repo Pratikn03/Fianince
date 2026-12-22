@@ -35,7 +35,8 @@ jobs:
         run: |
           python3 - << 'EOF'
           import pathlib, re, sys
-          mods = ["EndogenousKKTVaR", "InfiniteHorizonCarry", "CrossVenueMigration", "InternalNetting", "SocialWelfareFrontier"]
+          mods = ["EndogenousKKTVaR", "InfiniteHorizonCarry", "CrossVenueMigration", "InternalNetting", "SocialWelfareFrontier",
+                  "BangBangMechanismDesign", "NonlinearARContraction", "KyleNashDormancy", "HermiteConservationCore"]
           for m in mods:
               p = pathlib.Path(f"lean_proofs/Proofs/{m}.lean")
               if not p.is_file():
@@ -44,11 +45,13 @@ jobs:
               bad = [w for w in ["sorry", "admit", "axiom", "native_decide", "Mathlib"] if re.search(rf"\b{w}\b", txt)]
               if bad:
                   sys.exit(f"Forbidden tokens in {p}: {bad}")
-          print("Lean static hygiene PASSED across all 5 modules.")
+          print("Lean static hygiene PASSED across all 9 modules.")
           EOF
       - name: Build umbrella Proofs library
         working-directory: lean_proofs
-        run: lake build Proofs
+        run: lake build Proofs && lake env lean AxiomAudit.lean
+      - name: Check the published Lean counts against the sources
+        run: python3 scripts/count_lean_proofs.py --check
 
   blind-leak-check:
     runs-on: ubuntu-latest
