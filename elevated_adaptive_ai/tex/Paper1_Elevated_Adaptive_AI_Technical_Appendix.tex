@@ -70,6 +70,17 @@
 \renewcommand{\theequation}{T\arabic{equation}}
 \hypersetup{bookmarksnumbered=true, pdflang={en-US}}
 \renewcommand{\thesection}{T\arabic{section}}
+% Numbers that may change: bounds of the Kyle result, and Lean counts (rewritten by set_counts.py)
+\newcommand{\KyleN}{350}
+\newcommand{\KyleNLean}{18}
+\newcommand{\LeanModules}{121}
+\newcommand{\LeanTheorems}{3{,}105}
+\newcommand{\LeanVModules}{70}
+\newcommand{\LeanVTheorems}{2{,}463}
+\newcommand{\LeanCoreModules}{38}
+\newcommand{\LeanCoreTheorems}{302}
+\newcommand{\LeanCorePrivate}{27}
+\newcommand{\LeanCoreDefs}{160}
 \begin{document}
 \singlespacing\small\sloppy
 \renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.75}
@@ -87,11 +98,11 @@
 \item Section~\ref{sec:univpool}: the cost of composition for other memory shapes, pooled markets, and implied record lengths.
 \item Section~\ref{sec:ta_welfare}: welfare cost of the fee kink, feedback dynamics, anticipating dealers, probes at a fixed rule, and state-contingent fees.
 \item Section~\ref{sec:ta_lqg}: Kalman pricing and the squared-VaR fold.
-\item Sections~\ref{sec:open_conjectures_resolved} and~\ref{sec:supp_further}: trigger gaming, multi-asset netting, supervisory inference, entry costs, budgeted fees, batch auctions, further bounds under a pooled kink, and learners that explore.
-\item Section~\ref{sec:ta_kyle}: Kyle--Nash equilibria with a kinked fee, including existence, uniqueness and small-kink limits; Section~\ref{sec:kyle_local} shows that the linear equilibrium is isolated, treats small fees, and rules out blow-up.
+\item Sections~\ref{sec:open_conjectures_resolved} and~\ref{sec:supp_further}: trigger gaming, multi-asset netting, supervisory inference, entry costs, budgeted fees, batch auctions, further bounds under a pooled kink, and learners that explore; Section~\ref{sec:ta_cts} carries the fee results to continuous time.
+\item Section~\ref{sec:ta_kyle}: Kyle--Nash equilibria with a kinked fee, including existence, uniqueness and small-kink limits; Section~\ref{sec:kyle_local} shows that the linear equilibrium is isolated, treats small fees, and rules out blow-up; Section~\ref{sec:kyle_unique} proves, without a fee and for $N\le\KyleNLean$, that it is the only equilibrium in two classes; Section~\ref{sec:kyle_350} extends this to $N\le\KyleN$ and shows that, as $N\to\infty$, every equilibrium with a continuous aggregate order is asymptotically linear.
 \end{itemize}
 
-\noindent\textbf{What depends on it.} No theorem, proposition, lemma or corollary of the main text uses a result of this document; the main text quotes the four results of Section~\ref{sec:moved_main_ta} as background. In the Online Supplement, the case in which dealers reprice in Online Supplement Remark~\ref{S-n:pilot}, stated as Online Supplement Theorem~\ref{S-thm:pilot_full}(iv), uses Theorems~\ref{thm:inventory}, \ref{thm:eqreduced} and~\ref{n:eqcut}(iv), and Online Supplement Remark~\ref{S-rem:finite_N_scope} and Online Supplement Remark~\ref{S-n:pilot} quote Theorem~\ref{thm:budgeted_finite_N} and Proposition~\ref{n:fee}. Where the main text or the Online Supplement mentions one of the extensions above, it points here. Several proofs below use results that are stated and proved in the Online Supplement.
+\noindent\textbf{What depends on it.} No theorem, proposition, lemma or corollary of the main text uses a result of this document; the main text and the Online Supplement quote the four results of Section~\ref{sec:moved_main_ta} as background. In the Online Supplement, the case in which dealers reprice in Online Supplement Remark~\ref{S-n:pilot}, stated as Online Supplement Theorem~\ref{S-thm:pilot_full}(iv), uses Theorems~\ref{thm:inventory}, \ref{thm:eqreduced} and~\ref{n:eqcut}(iv), and Online Supplement Remark~\ref{S-rem:finite_N_scope} and Online Supplement Remark~\ref{S-n:pilot} quote Theorem~\ref{thm:budgeted_finite_N} and Proposition~\ref{n:fee}. Where the main text or the Online Supplement mentions one of the extensions above, it points here. Several proofs below use results that are stated and proved in the Online Supplement.
 
 \makeatletter\patchcmd{\l@section}{1.5em}{2.6em}{}{}\makeatother
 \begingroup\let\clearpage\relax\setcounter{tocdepth}{1}\renewcommand{\contentsname}{Sections}\tableofcontents\endgroup
@@ -153,7 +164,7 @@ Regime~B: Adaptive (Main Sec.~\ref{M-sec:adaptive_ai}) & $\alpha_{\mathrm{lr}}>0
 \draw[arr] (uni) -- (ins);
 \draw[arr] (tar) -- (lim);
 % magnitudes
-\node[box=13.0cm] (mag) at (7.1, -11.6) {In a two-class construction with large feedback, a halt chosen from prices can miss the ceiling by $0.024$ to $0.084$ of budget (Section~\ref{S-app:fp_weaker}); in daily Taiwan development data, under a common impact that the data reject, feedback of this form is small and sensitive to detrending and differencing, illustrating the limits of daily aggregate records (Section~\ref{S-sec:taiwan})};
+\node[box=13.0cm] (mag) at (7.1, -11.6) {In a two-class construction with large feedback, a halt chosen from prices can miss the ceiling by $0.024$ to $0.084$ of budget (Section~\ref{S-app:fp_weaker}); in daily Taiwan Stock Exchange data for 2013--2016, under a common impact that the data reject, feedback of this form is small and sensitive to detrending and differencing, illustrating the limits of daily aggregate records (Section~\ref{S-sec:taiwan})};
 \draw[arr, dashed] (ins.south) -- (ins.south |- mag.north);
 \draw[arr, dashed] (lim.south) -- (lim.south |- mag.north);
 \end{tikzpicture}
@@ -462,7 +473,7 @@ If the coefficients of $g$ belong to $\ell^2$, truncation gives uniform residual
 
 \section{Responses to records, and instruments}\label{sec:responses}
 
-Main Section~\ref{M-sec:respond} summarizes this section. It collects the statements on relabeling, crowding and instruments in one place; the main proofs appear in Section~\ref{sec:ta_resp_proofs}, with additional extensions in the archived replication repository.
+Online Supplement Section~\ref{S-sec:respond} summarizes this section. It collects the statements on relabeling, crowding and instruments in one place; the main proofs appear in Section~\ref{sec:ta_resp_proofs}, with additional extensions in the archived replication repository.
 
 \subsection{Minimax policy and the strategic limits of tags}\label{sec:strategic}
 
@@ -544,7 +555,7 @@ Hold $(\Sigma_y, \Sigma_\Delta, a, \kappa)$ at their pre-policy values and let $
 
 Parts~(ii)--(iii) apply \citet{cai2011}. Theorem~\ref{n:instruments} is proved in Section~\ref{S-app:proofs}, with supplementary details in the archived replication repository. Lean checks the desk's optimum and, for a polynomial incidence with a kink, the bound of~(ii)--(iii); the sampling rate in~(i) is proved on paper (Main Section~\ref{M-sec:lean_verification}; Section~\ref{S-sec:lean_table}). If $(\beta_{\mathrm{d}}, b)$ differ by class and are unobserved, pre-policy prices do not identify the effect of even the smooth charge; a record under it does (the archived replication repository).
 
-\noindent\emph{How this fits with the kink results.} Theorem~\ref{n:instruments}(ii) concerns records taken without a per-unit kink, or at a rate that does not vary on units' own flows. It does not contradict Main Theorem~\ref{M-thm:kink_reveals} and Online Supplement Corollary~\ref{S-cor:kink_groups}, which use a gross per-unit kink and vary the rate or the probe.
+\noindent\emph{How this fits with the kink results.} Theorem~\ref{n:instruments}(ii) concerns records taken without a per-unit kink, or at a rate that does not vary on units' own flows. It does not contradict Online Supplement Theorem~\ref{S-thm:kink_reveals} and Online Supplement Corollary~\ref{S-cor:kink_groups}, which use a gross per-unit kink and vary the rate or the probe.
 
 \paragraph{The Bayes value of a verified report.} Applying Blackwell (1953) to the ceiling problem (notation local to this paragraph): the supervisor holds public price record $\mathcal E_P$, chooses between common throttle $\mathsf U$ and designated-class halt $\mathsf H$ across two equiprobable markets $i \in \{0,1\}$, and may buy an existing verified class report $\mathcal E_V$ at fee $\psi \ge 0$ (committing before reading $\mathcal E_P$ in the baseline). With action loss $\ell_i(\cdot)$, $b_0 = \ell_0(\mathsf H) - \ell_0(\mathsf U) > 0$, $b_1 = \ell_1(\mathsf U) - \ell_1(\mathsf H) > 0$ (in parts~(i)--(iv)), and record densities $f_0, f_1$ relative to $\lambda$, define
 \[
@@ -721,7 +732,7 @@ In~\eqref{M-eq:baseline} without a kink, with $(a,\kappa,\bar r)$ known and unch
 \looseness=-1 \noindent If dealers reprice after the cut, the budget $(1-\theta)a+\theta S(M)$ no longer applies. The post-cut equilibrium budget then needs its own estimator, whose rate is still free of $K$ and $\Delta\eta$ but slower, and on a lower equilibrium branch a cut can raise the budget (Theorems~\ref{n:eqcut} and~\ref{n:exactrate}).
 
 \begin{proposition}[Market-wide versus targeted action]\label{n:target}
-On the Gauss / Gauss--Radau pair of Online Supplement Theorem~\ref{S-n:cost} (illustrated in Main Figure~\ref{M-fig:intervention} with $S(M_1)=0.5007$, $S(M_2)=0.5006$, $\bar{s}=0.375$), a uniform cut to $\theta=1/3$ brings both economies to $0.367<\bar{s}$, whereas halting the largest group yields $0.395>\bar{s}$ in $M_1$ (whose two groups have equal weight; halting the other one leaves $0.406$, also above $\bar{s}$) and $0.345<\bar{s}$ in $M_2$; separating them from public prices at one-sided $5\%$ type-I and type-II likelihood-ratio error ($z_{0.95}=1.645$; $\approx 2.88\times 10^6$ tests with both errors at most $2.5\%$, $z_{0.975}=1.96$, versus Online Supplement Theorem~\ref{S-n:cost}'s asymptotic Le~Cam error bound $\le 1/4$) requires $2.03\times 10^6$ idealized $30$-lag tests versus $2$ verified class reports (exact parameters in Online Supplement Section~\ref{S-app:posthoc_robust}).
+On the Gauss / Gauss--Radau pair of Online Supplement Theorem~\ref{S-n:cost} (illustrated in Online Supplement Figure~\ref{S-fig:intervention} with $S(M_1)=0.5007$, $S(M_2)=0.5006$, $\bar{s}=0.375$), a uniform cut to $\theta=1/3$ brings both economies to $0.367<\bar{s}$, whereas halting the largest group yields $0.395>\bar{s}$ in $M_1$ (whose two groups have equal weight; halting the other one leaves $0.406$, also above $\bar{s}$) and $0.345<\bar{s}$ in $M_2$; separating them from public prices at one-sided $5\%$ type-I and type-II likelihood-ratio error ($z_{0.95}=1.645$; $\approx 2.88\times 10^6$ tests with both errors at most $2.5\%$, $z_{0.975}=1.96$, versus Online Supplement Theorem~\ref{S-n:cost}'s asymptotic Le~Cam error bound $\le 1/4$) requires $2.03\times 10^6$ idealized $30$-lag tests versus $2$ verified class reports, or $3$ with both errors at most $2.5\%$ (exact parameters in Online Supplement Section~\ref{S-app:posthoc_robust}). Here a \emph{verified class report} is one observation, with independent Gaussian noise, of the first class's own first response, which is $0.10$ in $M_1$ and $0.05$ in $M_2$; the noise standard deviation is $0.02$, so the gap is $2.5$ of them.
 \end{proposition}
 
 \clearpage
@@ -985,7 +996,7 @@ with probability at least $1-\beta$. Hence $N=C'\sigma^2(\Delta\eta)^{-(4K-2)}$ 
 
 \subsection{Welfare cost of the certificate}\label{app:h1_welfare}
 
-\noindent This subsection asks what the gross kink of Main Theorem~\ref{M-thm:mf_clarke_char} costs in welfare, and how it compares with the netted proportional tax and the smooth quadratic fee, in the linear price-taking class~$\mathfrak L$ of Online Supplement Definition~\ref{S-def:h1_linear_class}. Notation is that of Online Supplement equations~\eqref{S-eq:h1_rho}--\eqref{S-eq:h1_quadW}: $\langle u,v\rangle=\E[u(z_{t-1})v(z_{t-1})]$, $\rho=f-\lambda m$, $\mathcal W_x=\lambda^2(\|m\|^2+\sigma_\eta^2)$ and $\mathcal W_\rho=\|\rho\|^2$.
+\noindent This subsection asks what the gross kink of Online Supplement Theorem~\ref{S-thm:mf_clarke_char} costs in welfare, and how it compares with the netted proportional tax and the smooth quadratic fee, in the linear price-taking class~$\mathfrak L$ of Online Supplement Definition~\ref{S-def:h1_linear_class}. Notation is that of Online Supplement equations~\eqref{S-eq:h1_rho}--\eqref{S-eq:h1_quadW}: $\langle u,v\rangle=\E[u(z_{t-1})v(z_{t-1})]$, $\rho=f-\lambda m$, $\mathcal W_x=\lambda^2(\|m\|^2+\sigma_\eta^2)$ and $\mathcal W_\rho=\|\rho\|^2$.
 
 \paragraph{Setting.}
 Except in Proposition~\ref{prop:w_fullclass}, which allows any number of incumbents and any $b$, we take one incumbent ($K=1$) with signal $s_1\neq0$, $b=0$, and an \emph{efficient baseline}: $f=\lambda w^0s_1$ for some $w^0>0$, so that at $\tau\equiv0$ the incumbent trades $w^0$, $\rho_0=0$, and every signal in $L$ is dormant at baseline. Write $\sigma_{11}:=\|s_1\|^2$, $\mu_1:=\E|s_1|$ and $\iota_1:=\langle s_1,f\rangle=\lambda\sigma_{11}w^0$, and assume that $L$ contains some $e\neq0$ with $\langle e,s_1\rangle=0$ (true whenever $z_{t-1}$ takes at least three values). Rules are anonymous: the same schedule applies to the incumbent and to every appended sleeve, and the intrinsic friction of an appended sleeve is $C^1$ with zero slope at zero, as in Online Supplement Corollary~\ref{S-cor:h1_trilemma_derived}. The incumbent bears no intrinsic friction, and we assume $\theta<1$ (with $\theta$ defined below), i.e.\ $\bar g\mu_1<\iota_1$. We compare three families of static rules:
@@ -1028,7 +1039,7 @@ In particular, the three families implement the same set of observed outcomes, a
 \end{lemma}
 
 \begin{proof}
-With one incumbent, $m_A=w_1s_1$ and $g_1=\langle s_1,f-\lambda w_1s_1\rangle=\lambda\sigma_{11}(w^0-w_1)$. Online Supplement Lemma~\ref{S-lem:h1_potential} makes $m_A$, and hence $w_1$, unique. Because the cost $C_1$ is convex with $C_1(0)=0$ and $C_1\ge0$ (for netted costs, Jensen's inequality applied conditionally on $u_0$, with $\E s_1=0$ and $u_0$ independent of $z$), $C'_{1,-}(w)\ge0$ for $w>0$, and the Karush--Kuhn--Tucker conditions give $w_1\le w^0$. (i) For $w_1>0$, $g_1\ge C'_{1,-}(w_1)\ge C'_{1,+}(0)=\tfrac J2\mu_1\ge\bar g\mu_1$, by convexity and Lemma~\ref{S-lem:w_lock}(i); hence $w_1\le w^0-\bar g\mu_1/(\lambda\sigma_{11})=w_{\bar g}$. For $C_1=k\mu_1w$ the condition $\lambda\sigma_{11}(w^0-w)=k\mu_1$ gives the stated $k$. (ii) $C'_{1,+}(0)=0<\iota_1=g_1(0)$ by the dominated-convergence step of Main Lemma~\ref{M-thm:mf_smooth_imposs}, so $w_1>0$. The quadratic case solves $\lambda\sigma_{11}(w^0-w)=\gamma\sigma_{11}w$. (iii) By Main Theorem~\ref{M-thm:mf_netting_atom}(ii) and independence, $C'_{1,+}(0)=\E[\tau_{\mathrm{lin}}\sgn(u_0)+\tau'_{\mathrm{smooth}}(u_0)]\,\E s_1=0$, so $w_1>0$. Let $F_0$ be the distribution function of $u_0$. Conditionally on $s_1$, $\E[\sgn(u_0+ws_1)\mid s_1]=1-2F_0(-ws_1)=:\varphi_w(s_1)$, which is strictly increasing in $s_1$. Hence $M_1(w)=\E[s_1(\varphi_w(s_1)-\varphi_w(0))]>0$ for $w>0$. $M_1$ is the derivative of $\E|u_0+ws_1|$ (no atom at zero) and is continuous. The stated $\tau_{\mathrm{lin}}$ makes $w_1$ a KKT point, hence the equilibrium. In the Gaussian case $\E[s_1\sgn Y]=\Cov(s_1,Y)\,\E|Y|/\Var(Y)$ for $Y=u_0+ws_1$. The formulas for $\rho_A$, $\mathcal W_x$ and $\mathcal W_\rho$ follow from $m_A=w_1s_1$ and $f=\lambda w^0s_1$.
+With one incumbent, $m_A=w_1s_1$ and $g_1=\langle s_1,f-\lambda w_1s_1\rangle=\lambda\sigma_{11}(w^0-w_1)$. Online Supplement Lemma~\ref{S-lem:h1_potential} makes $m_A$, and hence $w_1$, unique. Because the cost $C_1$ is convex with $C_1(0)=0$ and $C_1\ge0$ (for netted costs, Jensen's inequality applied conditionally on $u_0$, with $\E s_1=0$ and $u_0$ independent of $z$), $C'_{1,-}(w)\ge0$ for $w>0$, and the Karush--Kuhn--Tucker conditions give $w_1\le w^0$. (i) For $w_1>0$, $g_1\ge C'_{1,-}(w_1)\ge C'_{1,+}(0)=\tfrac J2\mu_1\ge\bar g\mu_1$, by convexity and Lemma~\ref{S-lem:w_lock}(i); hence $w_1\le w^0-\bar g\mu_1/(\lambda\sigma_{11})=w_{\bar g}$. For $C_1=k\mu_1w$ the condition $\lambda\sigma_{11}(w^0-w)=k\mu_1$ gives the stated $k$. (ii) $C'_{1,+}(0)=0<\iota_1=g_1(0)$ by the dominated-convergence step of Online Supplement Lemma~\ref{S-thm:mf_smooth_imposs}, so $w_1>0$. The quadratic case solves $\lambda\sigma_{11}(w^0-w)=\gamma\sigma_{11}w$. (iii) By Main Theorem~\ref{M-thm:mf_netting_atom}(ii) and independence, $C'_{1,+}(0)=\E[\tau_{\mathrm{lin}}\sgn(u_0)+\tau'_{\mathrm{smooth}}(u_0)]\,\E s_1=0$, so $w_1>0$. Let $F_0$ be the distribution function of $u_0$. Conditionally on $s_1$, $\E[\sgn(u_0+ws_1)\mid s_1]=1-2F_0(-ws_1)=:\varphi_w(s_1)$, which is strictly increasing in $s_1$. Hence $M_1(w)=\E[s_1(\varphi_w(s_1)-\varphi_w(0))]>0$ for $w>0$. $M_1$ is the derivative of $\E|u_0+ws_1|$ (no atom at zero) and is continuous. The stated $\tau_{\mathrm{lin}}$ makes $w_1$ a KKT point, hence the equilibrium. In the Gaussian case $\E[s_1\sgn Y]=\Cov(s_1,Y)\,\E|Y|/\Var(Y)$ for $Y=u_0+ws_1$. The formulas for $\rho_A$, $\mathcal W_x$ and $\mathcal W_\rho$ follow from $m_A=w_1s_1$ and $f=\lambda w^0s_1$.
 \end{proof}
 
 \begin{proposition}[Smooth and netted rules certify nothing]\label{prop:w_fullclass}
@@ -1054,7 +1065,7 @@ Every $C_k\ge0$: gross fees and friction are nonnegative, and netted costs are n
 \]
 where $w^N$ is an equilibrium of $\mathcal P_B^N$. $C^N_a$ and $C^N_b$ are the per-copycat costs, and the inequality holds because $w^N$ minimizes $\Phi$.
 
-\emph{Vanishing aggregate cost.} Under $\mathcal R_{\mathrm{sm}}$, $N\E[\tau(cs/N)]=c\,\E[(\tau(cs/N)/(cs/N))\,s\,\ind_{\{s\neq0\}}]\to0$ by the dominated-convergence step of Main Lemma~\ref{M-thm:mf_smooth_imposs}, and the friction term behaves the same way. Under $\mathcal R_{\mathrm{net}}$, convexity and $C^N(0)=0$ give $N C^N(c/N)\le c\,C^{N\prime}_{+}(c/N)$. The proof of Online Supplement Corollary~\ref{S-cor:h1_trilemma_derived}, applied along every subsequence, shows $C^{N\prime}_{+}(w_N)\to0$ whenever $w_N/\kappa_N\to0$; that argument uses only $\E s=0$ and independence, and here $(c/N)/\kappa_N=c/(N\kappa_N)\to0$. Hence $\rho_B^N\to0$ in $L$, $m_B^N=(f-\rho_B^N)/\lambda\to f/\lambda$, $\mathcal W_x\to\|f\|^2+\lambda^2\sigma_\eta^2$ and $\mathcal W_\rho\to0$. At $\tau\equiv0$, $\rho_0=0$ gives $m_A=f/\lambda$, so the limit equals $\mathcal W_x(\mathcal P_A;0)$ and $\mathcal L_\kappa(\mathcal P_A;0)$.
+\emph{Vanishing aggregate cost.} Under $\mathcal R_{\mathrm{sm}}$, $N\E[\tau(cs/N)]=c\,\E[(\tau(cs/N)/(cs/N))\,s\,\ind_{\{s\neq0\}}]\to0$ by the dominated-convergence step of Online Supplement Lemma~\ref{S-thm:mf_smooth_imposs}, and the friction term behaves the same way. Under $\mathcal R_{\mathrm{net}}$, convexity and $C^N(0)=0$ give $N C^N(c/N)\le c\,C^{N\prime}_{+}(c/N)$. The proof of Online Supplement Corollary~\ref{S-cor:h1_trilemma_derived}, applied along every subsequence, shows $C^{N\prime}_{+}(w_N)\to0$ whenever $w_N/\kappa_N\to0$; that argument uses only $\E s=0$ and independence, and here $(c/N)/\kappa_N=c/(N\kappa_N)\to0$. Hence $\rho_B^N\to0$ in $L$, $m_B^N=(f-\rho_B^N)/\lambda\to f/\lambda$, $\mathcal W_x\to\|f\|^2+\lambda^2\sigma_\eta^2$ and $\mathcal W_\rho\to0$. At $\tau\equiv0$, $\rho_0=0$ gives $m_A=f/\lambda$, so the limit equals $\mathcal W_x(\mathcal P_A;0)$ and $\mathcal L_\kappa(\mathcal P_A;0)$.
 
 \emph{Upper bound when $b=0$.} At an equilibrium, an active sleeve has $g_k\ge C'_{k,-}(w_k)\ge C_k(w_k)/w_k\ge0$, by the subgradient inequality $C_k(0)\ge C_k(w_k)-w_kC'_{k,-}(w_k)$. Summing, $\langle v,\rho\rangle=\sum_kw_kg_k\ge0$. With $b=0$ this reads $\lambda\|v\|^2\le\langle v,f\rangle\le\|v\|\,\|f\|$, so $\lambda^2\|m\|^2\le\|f\|^2$. Finally, $\mathcal W_x(\mathcal P_B^N;\mathcal R)>\bar{\mathcal W}$ for $N$ large, which violates~(C).
 \end{proof}
@@ -1566,13 +1577,13 @@ Kyle fixed point exists, but then the baseline is not first-order efficient, Rem
 \begin{proposition}[Invariance of the netting law and of the gross-kink certificate]\label{prop:ant_invariance}
 Let $\Lambda$ be any dealer pricing rule.
 \begin{enumerate}
-\item[(i)] (Netting law.) Main Theorem~\ref{M-thm:mf_netting_atom} and Main Lemma~\ref{M-thm:mf_smooth_imposs} hold verbatim at every anticipating equilibrium. The netted
+\item[(i)] (Netting law.) Main Theorem~\ref{M-thm:mf_netting_atom} and Online Supplement Lemma~\ref{S-thm:mf_smooth_imposs} hold verbatim at every anticipating equilibrium. The netted
 marginal charge on a twin, $\E[\tau'(u_0)s]$ when $p_{\mathrm{atom}}=0$, involves only the
 exogenous background $u_0$ (a component of $\eta_t$) and the twin's signal, so it does not depend
 on $\lambda$; with $p_{\mathrm{atom}}=0$ the netted deadband is zero whatever the dealer does.
 \item[(ii)] (Sufficiency.) If at an anticipating equilibrium law every appended sleeve has
 $|g_k|/\mu_k\le\bar g$, any convex gross fee with $[-\bar g,\bar g]\subseteq\partial\tau(0)$ keeps
-it at $w_k=0$ (Main Theorem~\ref{M-thm:mf_clarke_char}, sufficiency part, at that law).
+it at $w_k=0$ (Online Supplement Theorem~\ref{S-thm:mf_clarke_char}, sufficiency part, at that law).
 \item[(iii)] (Self-consistency.) If $(w^A,\lambda^A)$ is an anticipating equilibrium of
 $\mathcal P_A$ and the fee locks every twin at the law of $(w^A,\lambda^A)$ (twin KKT at $0$),
 then $((w^A,0),\lambda^A)$ is an anticipating equilibrium of $\mathcal P_B$: anticipation never
@@ -1736,7 +1747,7 @@ Fix a rule $\tau$ and $\kappa\neq0$. Let $\mathcal P_B$ be obtained from $\mathc
 (i) If $(Gx^A)_t=0$ for all $t$, then $\Psi_{\mathcal P_B,\tau}x^A=\Psi_{\mathcal P_A,\tau}x^A$, so $(v,x^A)\in\mathfrak R(\Psi_{\mathcal P_B,\tau})$, and by causality the response of $\mathcal P_B$ to $v$ is unique, so it is $x^A$. Conversely, if both populations respond to $v$ with the same path $x$, subtracting the two recursions gives $(Gx)_t=0$ at every date. For the first date of separation: up to the first $t$ with $(Gx^A)_t\neq0$ both recursions produce $x^A$ (by the same argument on the truncated path, using causality), and at that date they differ by $\kappa(Gx^A)_t\neq0$. (ii) is Proposition~\ref{prop:anypop}(ii) with $\Psi'=\Psi+G$. (iii) With no feedback sleeves, $x_t=ax_{t-1}+\kappa v_t+\varepsilon_t$. On the passive stationary tape the autocovariances are $\gamma(h)=a^h\sigma_\varepsilon^2/(1-a^2)$, so $g=\gamma(2)-\gamma(1)=-a\sigma_\varepsilon^2/(1+a)$. Given $\mathcal H_{t-1}$, $\E[x_{t+1}-x_t\mid\mathcal H_{t-1}]=(a-1)(ax_{t-1}+\kappa v_t)+\kappa v_{t+1}$, which equals $-a(1-a)x_{t-1}$ when $v\equiv0$ and $a\kappa c-a(1-a)x_{t-1}$ when $v_t=v_{t+1}=c$; multiply by the signal $x_{t-1}$. The noise-free step response is $x_0=0$ and $x_t=ax_{t-1}+\kappa c$.
 \end{proof}
 
-\noindent Main Theorem~\ref{M-thm:kink_reveals} does not contradict this corollary: there the rate varies, and here the rule is fixed.
+\noindent Online Supplement Theorem~\ref{S-thm:kink_reveals} does not contradict this corollary: there the rate varies, and here the rule is fixed.
 
 
 Main Assumption~\ref{M-ass:mf_profit_seeking} is myopic. A forward-looking twin with a convex
@@ -1890,7 +1901,7 @@ Under the news-only Kalman CARA equilibrium with an exogenous constant regulator
 
 \section{Further results and extended proofs}\label{sec:open_conjectures_resolved}
 
-This section supplies the complete proofs of Theorems~\ref{thm:trigger_gaming}--\ref{thm:supervisory_protocol} and answers five questions that earlier versions of this paper left open, with dynamic extensions. All results in this section are proved analytically and verified numerically in Python (they are not part of the $302$ bundled Lean~4 public theorems).
+This section supplies the complete proofs of Theorems~\ref{thm:trigger_gaming}--\ref{thm:supervisory_protocol} and answers five questions that earlier versions of this paper left open, with dynamic extensions. All results in this section are proved analytically and verified numerically in Python (they are not part of the $\LeanCoreTheorems$ bundled Lean~4 public theorems).
 
 \subsection{Additional theoretical boundaries: trigger gaming, discrete lots, multi-asset/CFMM netting, and supervisory inference}\label{sec:open_resolved}
 
@@ -1990,7 +2001,7 @@ Using $|\partial_z\tau(u_{0,t};Z_{t-1})|\le L_\tau|u_{0,t}|$, $|\partial_z V|\le
 
 \begin{proof}[Proof of Theorem~\ref{thm:multiasset_cfmm}]
 (i) For $\mathbf{u}_0\neq\mathbf{0}$, $h(w):=\|\mathbf{u}_0+w\mathbf{s}\|_2$ is smooth near $w=0$ with $h'(w)=\langle\mathbf{u}_0+w\mathbf{s},\mathbf{s}\rangle/\|\mathbf{u}_0+w\mathbf{s}\|_2$ and $h''(w)=\|\mathbf{s}\|_2^2/\|\mathbf{u}_0+w\mathbf{s}\|_2-\langle\mathbf{u}_0+w\mathbf{s},\mathbf{s}\rangle^2/\|\mathbf{u}_0+w\mathbf{s}\|_2^3\ge 0$ (by Cauchy--Schwarz); for $\mathbf{u}_0=\mathbf{0}$, its subdifferential is $\|\mathbf{s}\|_2[-1,1]$. Because $|h(w)-h(0)|/|w|\le\|\mathbf{s}\|_2\in L^1$, dominated convergence yields the subdifferential formula and $C^1$ smoothness at $w=0$ whenever $p_{\mathrm{atom}}^{(M)}=0$. When in addition $\mathbf{u}_0\perp\mathbf{s}$, $\E\|\mathbf{s}\|_2^2<\infty$, and $\mathbf{u}_0$ has a bounded density $f_{\mathbf{u}_0}\le B$ on a ball around~$\mathbf{0}$, polar coordinates in $\R^M$ ($M\ge 2$, $\int_0^R r^{-1}\cdot r^{M-1}\,dr<\infty$) give $\sup_{|t|\le\delta}\E[\|\mathbf{u}_0+t\mathbf{s}\|_2^{-1}\mid\mathbf{s}]\le C_M(B)<\infty$ uniformly in $t$ and $\mathbf{s}$, so $\E[|h''(t)|]\le C_M(B)\E\|\mathbf{s}\|_2^2<\infty$ uniformly in $|t|\le\delta$. Applying Tonelli/Fubini to $f'_{\mathrm{port}}(w)-f'_{\mathrm{port}}(0)=\int_0^w\E[h''(t)]\,dt$ and continuity of $t\mapsto\E[h''(t)]$ establishes $C^2$ smoothness and the curvature formula at $w=0$ (and $C^\infty$ for non-degenerate Gaussian $\mathbf{u}_0$ by analyticity of Gaussian convolution).
-(ii) In a CFMM with $C^2$ convex invariant $\varphi$, net pool swap $\Delta_{\mathrm{pool}}$ pays proportional fee $\phi|\Delta_{\mathrm{pool}}|$ plus smooth $O(\Delta_{\mathrm{pool}}^2)$ slippage. Applying Main Theorem~\ref{M-thm:mf_netting_atom} to $\Delta_{\mathrm{pool}}=u_{0,\mathrm{pool}}+w s_{\mathrm{pool}}$ gives kink shrinkage $(1-p_{\mathrm{atom}}^{\mathrm{pool}})$, and Main Theorem~\ref{M-thm:mf_clarke_char} at the router settlement layer yields necessity and sufficiency of gross leg assessment.
+(ii) In a CFMM with $C^2$ convex invariant $\varphi$, net pool swap $\Delta_{\mathrm{pool}}$ pays proportional fee $\phi|\Delta_{\mathrm{pool}}|$ plus smooth $O(\Delta_{\mathrm{pool}}^2)$ slippage. Applying Main Theorem~\ref{M-thm:mf_netting_atom} to $\Delta_{\mathrm{pool}}=u_{0,\mathrm{pool}}+w s_{\mathrm{pool}}$ gives kink shrinkage $(1-p_{\mathrm{atom}}^{\mathrm{pool}})$, and Online Supplement Theorem~\ref{S-thm:mf_clarke_char} at the router settlement layer yields necessity and sufficiency of gross leg assessment.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:supervisory_protocol}]
@@ -2238,7 +2249,7 @@ Hence $-z^{-2}\log D_{\KL}(\Prob_Y^{(1)}\|\Prob_Y^{(2)})\to c(s):=\min\bigl\{1,\
 
 \noindent\emph{Relation to known results.} The exponent is an instance of a known one. With $\sigma_2$ replaced by $0$, $\Prob_Y^{(1)}$ is a Gaussian law contaminated with weight $2\bar\Phi(z)$, and Theorem~2 of \citet{cai2014} on sparse mixtures gives the exponent $c(s)$ for the squared Hellinger distance. We add the case $\sigma_2>0$, both KL divergences and the constants.
 
-\noindent\emph{Limits.} The theorem concerns one observation in the open-loop Gaussian benchmark with the soft-threshold map. The marginal law ignores past prices, which a supervisor does observe and which carry information about the pooled flow. The marginal rate therefore must not be multiplied by the record length $T$ or read as a sample-size bound for a price record. It is not proved for the closed-loop economy. The limit is not uniform in $s$ near $2\sqrt2$: at $s=2.7$, $\sigma_2/\sigma_1=\tfrac12$ and $z=10$ the exact divergence is about $80$ times its leading term, and at $s=2.8$ it is about $377$ times that term at $z=8$, $3200$ times at $z=16$ and $560$ times at $z=32$. The theorem is proved by hand (Section~\ref{sec:ta_further_proofs}) and is not machine-checked.
+\noindent\emph{Limits.} The theorem concerns one observation in the open-loop Gaussian benchmark with the soft-threshold map. The marginal law ignores past prices, which a supervisor does observe and which carry information about the pooled flow. The marginal rate therefore must not be multiplied by the record length $T$ or read as a sample-size bound for a price record. It is not proved for the closed-loop economy. The limit is not uniform in $s$ near $2\sqrt2$: at $s=2.7$, $\sigma_2/\sigma_1=\tfrac12$ and $z=10$ the exact divergence is about $80$ times its leading term, and at $s=2.8$ it is about $377$ times that term at $z=8$, $3200$ times at $z=16$ and $560$ times at $z=32$. The theorem is proved by hand (Section~\ref{sec:ta_further_proofs}) and machine-checked in \nolinkurl{V77_MarginalKL.lean} (\nolinkurl{marginal_kl_exact}); the squared Hellinger distance is taken there between the laws of $Y/\sigma$.
 
 \begin{theorem}[Heavy-tailed ($t_\nu$) and unobserved-$F_t$ Level-2 bridge]\label{thm:heavy_tail_level2}
 \looseness=-1 Relax the Gaussian-innovation and observed-fundamental assumptions of Online Supplement Theorem~\ref{S-thm:kinked_level2_bridge}(iii) as follows. Suppose aggregate flow levels $Q_t^{(j)}$ ($j\in\{1,2\}$) and return innovations $r_t$ admit a finite $p$-th absolute moment $\max\bigl\{\E|Q_t^{(1)}|^p,\,\E|Q_t^{(2)}|^p,\,\E|r_t|^p\bigr\} \le M_p$ ($p > 0$, $M_p > 0$; for Student-$t_\nu$, variance finiteness requires $\nu > 2$, while the fourth-moment Cauchy--Schwarz bound below requires $\nu > \max(p,4)$, so the Student-$t_4$ benchmark of Main Section~\ref{M-sec:adaptive_ai} lies outside the $\nu>4$ bound), and unobserved fundamental innovations $\Delta F_t$ ($\Var(\Delta F_t) = \sigma_F^2 > 0$) and transitory impact innovations $\eta_t$ ($\Var(\eta_t) = \sigma_\eta^2 \ge 0$) are serially uncorrelated and mutually uncorrelated at lags $0, \pm 1$, generating observed returns $r_t = \Delta F_t + \eta_t - \psi\eta_{t-1}$ with known MA(1) decay $\psi > 0$. Then:
@@ -2399,9 +2410,9 @@ and for $N \ge 2$, $\frac{d}{dz}\E[p_z'(y_z)]|_{z=0^+} = \frac{d}{dz}\lambda_{\m
 \subsection{Batch auctions, and proofs of the results of this section}\label{sec:ta_further_proofs}
 \subsubsection*{Three-way comparison with batch auctions (moved from the main text)}
 \begin{theorem}[Constructive welfare-dominance and three-way policy frontier]\label{thm:constructive_frontier}
-\looseness=-1 Adopt the notation of Main Theorem~\ref{M-thm:bang_bang_mechanism}, Main Theorem~\ref{M-thm:unified_netting_scaling}, and Online Supplement Corollary~\ref{S-thm:conservation_law}: let $\bar{g}>0$ be the dormant-twin profit ceiling, $p_{\mathrm{atom}}\in(0,1]$ the netting atom of an $M$-pod diffusive firm, not depending on $\tau$ (if the firm's other flow reacts to the rate, $L_{\mathrm{zero}}$ below is $\tfrac12\alpha\tau_{\mathrm N}^2$, which need not be of order $M$; Main Proposition~\ref{M-prop:reacting_atom}) ($p_{\mathrm{atom}}^2 = \frac{c_p}{M}(1+O(M^{-1/2}))$ with $c_p := \frac{d^2\delta_{\mathrm{lot}}^2}{2\pi\sigma_{\mathrm{LR}}^2}$ for single-period billing $B=1$), $m>1$ the proportional audit assessment multiplier ($F=0$), $c_{\mathrm{audit}}>0$ the unit custody-audit cost, and $D_{\mathrm{liq}}(\tau):=\tfrac{1}{2}\alpha\tau^2$ ($\alpha>0$) the non-netting liquidity distortion with irreducible floor $D_0:=\tfrac{1}{2}\alpha\bar{g}^2>0$. Compare three market architectures that certify dormancy of the balanced spread twins of Main Theorem~\ref{M-thm:bang_bang_mechanism} on a unified total regulatory cost (welfare-loss) functional $L(\cdot)$:
+\looseness=-1 Adopt the notation of Online Supplement Theorem~\ref{S-thm:bang_bang_mechanism}, Online Supplement Theorem~\ref{S-thm:unified_netting_scaling}, and Online Supplement Corollary~\ref{S-thm:conservation_law}: let $\bar{g}>0$ be the dormant-twin profit ceiling, $p_{\mathrm{atom}}\in(0,1]$ the netting atom of an $M$-pod diffusive firm, not depending on $\tau$ (if the firm's other flow reacts to the rate, $L_{\mathrm{zero}}$ below is $\tfrac12\alpha\tau_{\mathrm N}^2$, which need not be of order $M$; Main Proposition~\ref{M-prop:reacting_atom}) ($p_{\mathrm{atom}}^2 = \frac{c_p}{M}(1+O(M^{-1/2}))$ with $c_p := \frac{d^2\delta_{\mathrm{lot}}^2}{2\pi\sigma_{\mathrm{LR}}^2}$ for single-period billing $B=1$), $m>1$ the proportional audit assessment multiplier ($F=0$), $c_{\mathrm{audit}}>0$ the unit custody-audit cost, and $D_{\mathrm{liq}}(\tau):=\tfrac{1}{2}\alpha\tau^2$ ($\alpha>0$) the non-netting liquidity distortion with irreducible floor $D_0:=\tfrac{1}{2}\alpha\bar{g}^2>0$. Compare three market architectures that certify dormancy of the balanced spread twins of Online Supplement Theorem~\ref{S-thm:bang_bang_mechanism} on a unified total regulatory cost (welfare-loss) functional $L(\cdot)$:
 \begin{enumerate}
-  \item[(A)] \emph{Zero-audit firm-netted kink} ($q=0$, $\tau=\bar{g}/p_{\mathrm{atom}}$): $L_{\mathrm{zero}} := D_0/p_{\mathrm{atom}}^2 = \Theta(M)$. If the class contains a profitable conditioning twin, (A) is infeasible (Main Theorem~\ref{M-thm:bang_bang_mechanism}(iii)) and the comparison is between~(B) and~(C) only.
+  \item[(A)] \emph{Zero-audit firm-netted kink} ($q=0$, $\tau=\bar{g}/p_{\mathrm{atom}}$): $L_{\mathrm{zero}} := D_0/p_{\mathrm{atom}}^2 = \Theta(M)$. If the class contains a profitable conditioning twin, (A) is infeasible (Online Supplement Theorem~\ref{S-thm:bang_bang_mechanism}(iii)) and the comparison is between~(B) and~(C) only.
   \item[(B)] \emph{Randomized custody-audited gross kink} ($q^\ast=1/m$, $\tau^\ast=\bar{g}$): $L_{\mathrm{audit}} := D_0 + c_{\mathrm{audit}}/m = O(1)$.
   \item[(C)] \emph{Frequent batch auction (FBA)} with clearing interval $\Delta_b \ge \Delta_{\min}(\bar{g}) > 0$ (the minimum batch interval neutralizing latency-driven dormant sleeves), quadratic inventory/delayed-clearing cost $\tfrac{1}{2}\gamma_{\mathrm{inv}}\sigma_F^2\Delta_b$ ($\gamma_{\mathrm{inv}},\sigma_F>0$), and fixed infrastructure cost $c_{\mathrm{FBA}}\ge 0$: $L_{\mathrm{FBA}}(\Delta_b) := \tfrac{1}{2}\gamma_{\mathrm{inv}}\sigma_F^2\Delta_b + c_{\mathrm{FBA}}$.
 \end{enumerate}
@@ -2434,7 +2445,7 @@ Define the optimal welfare-loss frontier $L^\star(p_{\mathrm{atom}},\Delta_b) :=
 
 \subsubsection*{Full proof of Theorem~\ref{thm:constructive_frontier}}
 \begin{proof}
-Note first that $L_{\mathrm{zero}} = L_{\mathrm{net}}^\ast$ and $L_{\mathrm{audit}} = L_{\mathrm{seg}}^\ast$ from Main Theorem~\ref{M-thm:bang_bang_mechanism}. Since $p_{\mathrm{atom}}>0$, $D_0>0$, and $D_0+c_{\mathrm{audit}}/m>0$,
+Note first that $L_{\mathrm{zero}} = L_{\mathrm{net}}^\ast$ and $L_{\mathrm{audit}} = L_{\mathrm{seg}}^\ast$ from Online Supplement Theorem~\ref{S-thm:bang_bang_mechanism}. Since $p_{\mathrm{atom}}>0$, $D_0>0$, and $D_0+c_{\mathrm{audit}}/m>0$,
 \[
   L_{\mathrm{audit}} < L_{\mathrm{zero}}
   \iff D_0 + \frac{c_{\mathrm{audit}}}{m} < \frac{D_0}{p_{\mathrm{atom}}^2}
@@ -2490,7 +2501,7 @@ For $|\rho| < 1$, the conditional density of $Q_t^{(1)} \mid (\Delta Q_t = d)$ i
 \end{proof}
 
 \subsubsection*{Full proof of Theorem~\ref{thm:marginal_kl_exact}}
-\noindent This proof is by hand. Its constants were checked by numerical evaluation of the exact divergences (\nolinkurl{scripts/check_marginal_kl.py}); it is not machine-checked.
+\noindent This proof is by hand. Its constants were checked by numerical evaluation of the exact divergences (\nolinkurl{scripts/check_marginal_kl.py}). The theorem, the constants of both KL divergences and the constant of $H^2$ for $s<2\sqrt2$ are machine-checked in \nolinkurl{V77_MarginalKL.lean}. The Lean proof splits the line in the same way but bounds the densities differently. The closed form of $I_F$ for $H^2$ and the one-sided map below are not machine-checked.
 
 \noindent\emph{Notation.} All divergences are invariant under $Y\mapsto Y/\sigma$, so take $\sigma=1$. Put $r=\sigma_2/\sigma_1\in(0,1)$, $m=sz=\kappa\theta/\sigma$, $s_1=s$, $s_2=rs$, $z_1=z$, $z_2=z/r$, $\omega_j=\sqrt{1+s_j^2}$ and $\Pi=4s^2z^{-3}\phi(z)$. Then $s_jz_j=m$ for both $j$, $\omega_1=\omega$, $a=m/(\omega-1)$, and $Y=S_j+\varepsilon$ with $S_j=\sgn(Z)\,s_j(|Z|-z_j)_+$. Write $p_j$ for the density of $\Prob_Y^{(j)}$, $h_j=p_j/\phi-1$, $\rho=p_1/p_2-1=(h_1-h_2)/(1+h_2)$ and $H^2=\int(\sqrt{p_1}-\sqrt{p_2})^2$.
 
@@ -2730,6 +2741,132 @@ $\tau/\sigma_v$ & Regime & $\lambda^\ast$ / $\E[p'(y)]$ & $p_{\mathrm{dorm}}$ / 
 \vspace{2pt}\par\noindent{\scriptsize $^\dagger$At $z=1.00$, the $N=1$ Bayes NL column reports $p'(0)=0.2267$ and $R^2=0.1442$; at $z=0.25, 0.50$, continuous-solver rows report $\E[p'(y)]$ and $\lambda_{\mathrm{OLS}}$ relative to linear Kyle $z=0$ benchmarks ($\lambda=0.5000, 0.4714, 0.4330$ for $N=1,2,3$).}
 \end{table}
 
+\clearpage % keeps the floats of the previous subsection before this one
+\subsection{Proportional fees in continuous time}\label{sec:ta_cts}
+
+\noindent This subsection carries the fee results to continuous time. The proofs are by hand; Online Supplement Section~\ref{S-sec:lean_table} says which parts are also machine-checked. Prices are taken as given and the fee is $\tau>0$ per unit traded. Work on a finite horizon $[0,T]$ under the usual conditions. A \emph{strategy} $X$ (cumulative trade) is an adapted c\`adl\`ag process with $X_{0-}=0$; $|X|_t$ is its total variation on $[0,t]$, the jump at $0$ included. It is \emph{locked} if the right derivative at $w=0$ of expected gain minus expected charge at size $wX$ is at most zero. Its \emph{unit profit} is expected gain per unit of $\E|X|_T$.
+
+\paragraph{The lock.} Let $S$ be adapted and c\`adl\`ag with $S_t\in L^1$ for every $t\le T$; it need not be bounded or a semimartingale. Let $\mathcal X$ be the strategies with $0<\E|X|_T<\infty$, $\E[|S_T|\,|X|_T]<\infty$ and $\E\int|S|\,|dX|<\infty$. A \emph{round trip} has $X_T=0$.
+
+\begin{proposition}[Round trips and martingales in the fee band]\label{prop:cts_lock}
+Every round trip in $\mathcal X$ is locked if and only if some $\Prob$-martingale $M$ satisfies $|M_t-S_t|\le\tau$ for all $t\le T$, a.s. Moreover
+\[
+\sup_{X\in\mathcal X,\,X_T=0}\frac{-\E\int S\,dX}{\E|X|_T}\;=\;\min_{M}\,\sup_{t\le T}\|S_t-M_t\|_\infty ,
+\]
+with the minimum over $\Prob$-martingales and both sides $+\infty$ if none is at finite distance. The minimum is attained; the supremum need not be. If strategies hold beliefs $Q_k\sim\Prob$, with the integrability above under $Q_k$, all their round trips are locked if and only if for \emph{every} $k$ some $Q_k$-martingale lies in the band.
+\end{proposition}
+\begin{proof}
+\emph{If.} $|M_T|\le|S_T|+\tau$ and $\E\int|M|\,|dX|\le\E[|M_T|\,|X|_T]<\infty$, so $\E\int M\,dX=\E[M_TX_T]=0$ and $-\E\int S\,dX=\E\int(M-S)\,dX\le\tau\E|X|_T$.
+\emph{Only if.} Let $t_0<\dots<t_n=T$ and $K=\{z\in L^\infty(\mathcal F_T):\|z\|_\infty\le\tau\}$, which is convex and weak$^*$ compact. For bounded $\mathcal F_{t_i}$-measurable $\xi_i$ and $\Sigma=\sum_i\xi_i$ put $L(\xi,z)=\E\sum_i(S_T+z-S_{t_i})\xi_i-\tau\E\sum_i|\xi_i|$. It is affine and weak$^*$ continuous in $z$, and concave and norm continuous in $\xi$, so Sion's theorem gives $\min_z\sup_\xi L=\sup_\xi\min_zL$; compactness is needed in $z$ only. Now $\min_zL=\E[S_T\Sigma-\sum_iS_{t_i}\xi_i]-\tau\E|\Sigma|-\tau\E\sum_i|\xi_i|$ is at most the net gain of the round trip that trades $\xi_i$ at $t_i$ and also $-\Sigma$ at $T$. This is at most $0$ by hypothesis. So some $z\in K$ has $L(\cdot,z)\le0$, and taking one nonzero $\xi_i$ at a time gives $|\E[S_T+z\mid\mathcal F_{t_i}]-S_{t_i}|\le\tau$ a.s.\ for all $i$. The set of such $z$ is weak$^*$ closed and shrinks as the grid is refined, so by compactness one $z$ serves all dyadic grids. The c\`adl\`ag martingale $M_t=\E[S_T+z\mid\mathcal F_t]$ is in the band at dyadic $t$ and at $T$, hence for all $t$ by right-continuity.
+\emph{Formula.} The left side $\ell$ is at least $0$ (use $\pm X$). If it is finite and positive, every round trip is locked at the rate $\ell$, so a martingale lies at distance at most $\ell$, and by the first part none is closer. If $\ell=0$, single trades undone at $T$ show that $S$ is a martingale. The last sentence is the first part under each $Q_k$.
+\end{proof}
+\noindent\emph{Known before.} A martingale in the band under \emph{some} $Q\sim\Prob$ is a consistent price system, and its existence characterizes absence of arbitrage in the models of Jouini and Kallal (1995) and Guasoni, R\'asonyi and Schachermayer (2010). Here the measure is fixed, which is a stronger demand: if $S_0=0$, $S_1=1$ with probability $0.9$ and $-1$ otherwise, and $\tau=0.1$, there is no arbitrage, but buying one unit and selling it gains $0.8$ against a fee of $0.2$. The argument is the usual separation argument.
+
+\paragraph{Netting under continuous billing.} A firm is billed $\tau|U+X|_T$, where the \emph{book} $U$ is the rest of its cumulative flow. Let $\E|U|_T,\E|X|_T<\infty$ and let $dX=\zeta\,|dU|+dX^\perp$ be the pathwise Lebesgue decomposition with respect to $|dU|$, $\nu=dU/|dU|$. (Dividing by $d(|U|+|X|)$ shows that $\zeta$, $\nu$, $X^\perp$ can be chosen optional.)
+
+\begin{proposition}[The kink that survives is the singular part]\label{prop:cts_sing}
+For $U$ held fixed, $C(w)=\tau\E[|U+wX|_T-|U|_T]$ is convex and
+\[
+\partial C(0)=\tau\,\E\!\int\nu\,\zeta\,|dU|+\tau\,\E|X^\perp|_T\,[-1,1].
+\]
+So the share of the stand-alone deadband that survives is $\varsigma=\E|X^\perp|_T/\E|X|_T$. If $dX\perp dU$ a.s., then $C(w)=\tau|w|\,\E|X|_T$ for every $w$ and netting saves nothing.
+\end{proposition}
+\begin{proof}
+$|U+wX|_T=\int|\nu+w\zeta|\,|dU|+|w|\,|X^\perp|_T$, and $(|\nu+w\zeta|-1)/w$ is bounded by $|\zeta|$ and tends to $\nu\zeta$. Use dominated convergence.
+\end{proof}
+\noindent With one billing date this is Main Theorem~\ref{M-thm:mf_netting_atom}(i).
+
+\smallskip\noindent\emph{Banded books.} For a continuous target $f$ and $h>0$ let $P_h[f]$ be the continuous $U$ of finite variation with $|f-U|\le h$ that rises only when $f-U=h$ and falls only when $f-U=-h$. If $f=\sigma W$ and the unit minimizes the long-run average of $\frac b2(f-U)^2\,dt+\tau\,|dU|$, it is optimal to use $P_h[f]$ with
+\begin{equation}\label{eq:cts_band}
+h=\Bigl(\frac{3\tau\sigma^2}{2b}\Bigr)^{1/3},\qquad\E|P_h[f]|_T=\frac{\sigma^2T}{2h}+O(1).
+\end{equation}
+Both facts are known (Martin, 2014, has the half-width); the second is It\^o's formula for $(f-U)^2$.
+
+\begin{lemma}[Banded books do not trade together]\label{lem:cts_corner}
+Let $f^i=\sigma_iW^i$, $i=1,2$, with $(W^1,W^2)$ jointly Brownian with correlation $\rho$, and $U^i=P_{h_i}[f^i]$. If $|\rho|<1$, then a.s.\ $|dU^1|$ does not charge the times at which $|f^2-U^2|=h_2$. In particular $dU^1\perp dU^2$. Also $dU^i\perp dt$.
+\end{lemma}
+\begin{proof}
+The last claim holds because $|dU^i|$ lives on $\{|f^i-U^i|=h_i\}$, which is Lebesgue-null by the occupation formula. The first is a case of a theorem of Reiman and Williams (1988) for orthants and Dai and Williams (1995, Theorem~4.4) for convex polyhedra: $(f^i-U^i)_{i=1,2}$ is a Brownian motion with nondegenerate covariance reflected along the normals of a rectangle, and the pushing processes do not charge the corners. A direct proof follows.
+
+\emph{Cone estimate.} Let $B$ be planar Brownian motion from $x$ in a cone with apex $0$ and angle $\xi<\pi$, with exit time $\mathcal T$, and let $1<\beta<\min\{2,\pi/\xi\}$. With $\vartheta$ the angle from the axis, $r^\beta\cos(\beta\vartheta)$ is harmonic and lies between $c\,r^\beta$, $c>0$, and $r^\beta$. So $\Prob(\mathcal T>t,|B_t|>a)\le|x|^\beta/(ca^\beta)$. The density of $B_t-B_{t/2}$ is at most $1/(\pi t)$, so with $a^2=t/4$, $\Prob(\mathcal T>t)\le\frac14\Prob(\mathcal T>\frac t2)+K(|x|/\sqrt t)^\beta$. Iterating, $\Prob(\mathcal T>t)\le K'(|x|/\sqrt t)^\beta$, because $2^{\beta/2}<4$.
+
+\emph{Time near a corner.} Fix signs $s_i$, put $D^i=h_i-s_i(f^i-U^i)\ge0$, and let $D^1_t,D^2_t<\varepsilon<\min h_i$. If on $[t-\delta,t]$ no book trades in direction $-s_i$, then $s_i(f^i_t-f^i_s)>-\varepsilon$ there. So the time-reversed increments, a planar Brownian motion with correlation $\pm\rho$, stay for a time $\delta$ in a quadrant shifted by $\varepsilon$. After a linear map this is a cone of angle less than $\pi$, and the probability is at most $C(1\wedge\varepsilon/\sqrt\delta)^\beta$. If a book does trade in direction $-s_i$, then since its last such trade $f^i$ has moved by at least $2h_i-\varepsilon\ge h_i$, which has probability at most $Ce^{-c/\delta}$. Take $\delta=t\wedge\varepsilon^\eta$ with $\beta(1-\eta/2)>1$, $\eta>0$, and integrate: $\int_0^T\Prob(D^1_t<\varepsilon,D^2_t<\varepsilon)\,dt=o(\varepsilon)$.
+
+\emph{Conclusion.} $Y=D^1+D^2\ge0$ is a continuous semimartingale with $d\langle Y\rangle=c'dt$, and on $\{Y=0\}$ its finite-variation part is $|dU^1|+|dU^2|$. So its local time at $0$ is $2\int\ind_{\{Y=0\}}(|dU^1|+|dU^2|)$. By Fatou's lemma its mean is at most $\liminf_\varepsilon\varepsilon^{-1}c'\int_0^T\Prob(Y_t<\varepsilon)\,dt=0$. Sum over the four corners.
+\end{proof}
+
+\begin{theorem}[What netting saves for banded books]\label{thm:cts_ratio}
+Let the book be $U=P_{k_2}[f]$, $f=\sigma W$, billed continuously and held fixed.
+\begin{enumerate}
+\item[(i)] If $dX\ll dt$, or $X=P_{k_1}[f^1]$ with $f^1$ and $f$ jointly Brownian with correlation in $(-1,1)$, then $\varsigma=1$. For $M$ such books, pairwise correlated in $(-1,1)$, $|\sum_iU^i|_T=\sum_i|U^i|_T$ a.s.
+\item[(ii)] If $X=\beta P_{k_1}[f]$, $\beta\neq0$, follows the \emph{same} signal, both from $f_0=U_0=X_0=0$, then
+\[
+\varsigma=\Bigl(1-\frac{\E|P_{k_2}[f]|_T}{\E|P_{k_1}[f]|_T}\Bigr)_+\longrightarrow\Bigl(1-\frac{k_1}{k_2}\Bigr)_+\qquad(T\to\infty).
+\]
+If both bands are those of \eqref{eq:cts_band}, with curvature $b_2$ for the book and $b_1$ for a strategy with target $\beta f$, the limit is $(1-(b_2/(|\beta|b_1))^{1/3})_+$ at every rate $\tau$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) Lemma~\ref{lem:cts_corner} and Proposition~\ref{prop:cts_sing}; variations of pairwise singular measures add. (ii) First, $P_k[P_h[f]]=P_{h+k}[f]$. Let $U=P_h[f]$, $V=P_k[U]$. Then $|f-V|\le h+k$. $V$ rises only on $A=\{U-V=k\}$, where $dV=dU$ because $\ind_{\{g=k\}}dg=0$ for a continuous $g$ of finite variation. So where $V$ rises, $U$ rises and $f-V=h+k$; falls are alike, and the band policy from a given start is unique. The proof shows that the wider band trades only when the narrower one does, in the same direction and amount. If $k_1\ge k_2$, then $dX\ll|dU|$. If $k_1<k_2$, then $|X^\perp|_T=|\beta|(|P_{k_1}[f]|_T-|P_{k_2}[f]|_T)$. Use Proposition~\ref{prop:cts_sing} and \eqref{eq:cts_band}. The optimal half-width for the target $\beta f$ is $|\beta|k_1$ with $k_1^3=3\tau\sigma^2/(2b_1|\beta|)$.
+\end{proof}
+\noindent These are two families, not a complete list: $U$ plus a multiple of a strategy that trades at a rate has any share in $(0,1)$. The share jumps at $|\rho|=1$ only because billing is continuous. Venues bill in discrete time, and with strongly correlated targets the limit can be approached slowly: in our simulation with $\rho=0.8$, unit volatility and $h=0.4$, at time steps of $2\times10^{-5}$ about a fifth of one book's trading still fell in steps in which the other was at an edge. We have no proved rate.
+
+\begin{theorem}[If the firm re-optimizes, the kink is gone]\label{thm:cts_joint}
+Let $f$ be adapted with $\E\int_0^Tf^2dt<\infty$, $\E|X|_T<\infty$, $\E\int_0^TX^2dt<\infty$, and
+\[
+W(w)=\inf_U\E\Bigl[\int_0^T\tfrac b2(f-U)^2dt+\tau|U+wX|_T\Bigr].
+\]
+There is a unique optimal $U^*$ at $w=0$, and $W$ is convex and differentiable at $0$ with
+\[
+W'(0)=\E\int p\,dX,\quad p_t=\E\Bigl[\int_t^Tb(f_s-U^*_s)ds\Bigm|\mathcal F_t\Bigr],\quad|p|\le\tau,\quad p=\tau\,\frac{dU^*}{|dU^*|}\ \ |dU^*|\text{-a.e.}
+\]
+If $X$ is independent of $(f,U^*)$ and $\E X_t=0$ for all $t$, then $W'(0)=0$: at every rate its marginal charge is zero.
+\end{theorem}
+\begin{proof}
+\emph{Existence.} The cost at $w=0$ is strictly convex and lower semicontinuous on $L^2(dt\otimes\Prob)$ (the essential variation counted from $U_{0-}=0$ is lower semicontinuous along a.e.\ convergent sequences), and minimizing sequences are bounded there. \emph{Derivative.} With $N=U+wX$ the cost is $\E[\int\frac b2(f+wX-N)^2dt+\tau|N|_T]$, jointly convex in $(w,N)$, so $W$ is convex. Taking $N=U^*$, $W(w)\le W(0)+w\,b\,\E\int(f-U^*)X\,dt+\frac{w^2b}2\E\int X^2dt$, with equality at $0$; hence $W'(0)=b\,\E\int(f-U^*)X\,dt$, which gives the last claim. \emph{Bounds.} Let $G_t=\int_t^Tb(f_s-U^*_s)ds$; $\sup_t|G_t|\in L^2$. For $\xi$ of bounded variation, Fubini and optional projection give $b\,\E\int(f-U^*)\xi\,dt=\E\int G\,d\xi=\E\int p\,d\xi$. Optimality against $U^*+\varepsilon\xi$ gives $\E\int p\,d\xi\le\tau\E|\xi|_T$, so $|p|\le\tau$. \emph{General $X$.} $\int|G|\,|dX|$ need not be integrable, so stop: let $X^n=X\ind_{[0,T_n)}$, $T_n=\inf\{t:|X|_t\ge n\}$. Its variation is at most $2n$ and at most $2|X|_T$, and $|X^n|\le|X|$. Dominated convergence (with $|p|\le\tau$) gives $b\,\E\int(f-U^*)X\,dt=\E\int p\,dX$. The same formula for $X=U^*$ and optimality against $(1\pm\varepsilon)U^*$ give $\E\int p\,dU^*=\tau\E|U^*|_T$, hence the last property of $p$.
+\end{proof}
+\noindent This is the continuous-time form of the last statement of Main Proposition~\ref{M-prop:reacting_atom}(iii). The process $p$ is a shadow price in the usual sense (Kallsen and Muhle-Karbe, 2010).
+
+\paragraph{Billing periods.} Let now the fee be charged on the net flow of each period of length $\Delta$, and let the books be fixed band policies in their stationary regime ($f-U$ uniform on $[-h,h]$, independent of future increments). Put
+\[
+\Theta(y)=\frac8{\pi^2}\sum_{n\ \mathrm{odd}}\frac{e^{-n^2\pi^2y/8}}{n^2}=1-\sqrt{\frac{2y}\pi}+e(y),\qquad 0\le e(y)\le2\sqrt{\frac{2y}\pi}\,e^{-2/y}.
+\]
+
+\begin{theorem}[The netting atom of independent banded books]\label{thm:cts_window}
+\begin{enumerate}
+\item[(i)] $\Prob(U_{t+\Delta}=U_t)=\Theta(\sigma^2\Delta/h^2)$, and the law of $U_{t+\Delta}-U_t$ has no other atom.
+\item[(ii)] For $M$ books with independent targets, the netting atom of the period is $\prod_{i\le M}\Theta(\sigma_i^2\Delta/h_i^2)$, and a dormant strategy independent of them keeps this share of the deadband that it has when billed alone on its own net flow of the period. For identical books and fixed $\Delta$ the share is $\Theta^M$, which falls exponentially in $M$.
+\item[(iii)] Let $h_i(\tau)$ be the half-widths \eqref{eq:cts_band}. Consider dormant strategies with period flows that have mean zero and are independent of the books, with unit profit at most $\bar g$, one having exactly $\bar g$. All are locked if and only if $\tau\ge\tau_{\mathrm N}$, the unique root of $\tau\prod_i\Theta(\sigma_i^2\Delta/h_i(\tau)^2)=\bar g$, and $\tau_{\mathrm N}=\bar g\bigl(1+\sqrt{2\Delta/\pi}\,\sum_i\sigma_i/h_i(\bar g)\bigr)+O(\Delta)$ as $\Delta\to0$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) Up to null events $U$ is constant on the period if and only if $f$, started uniformly in an interval of length $2h$, does not leave it; the eigenfunction expansion gives the series. Termwise $\Theta'(y)=-\sum_{n\ \mathrm{odd}}e^{-n^2\pi^2y/8}=-(2\pi y)^{-1/2}(1+2\sum_{n\ge1}(-1)^ne^{-2n^2/y})$ by the Jacobi identity, so $e(0)=0$ and $0\le e'(y)\le2(2\pi y)^{-1/2}e^{-2/y}$; integrate. \emph{Other atoms.} Suppose $U$ trades and $U_{t+\Delta}-U_t=c$, with the last trade at $t^*$ a rise, say. For some rational $r\in(0,\Delta)$ with $t+r<t^*$, $U$ does not fall on $[t+r,t+\Delta]$. Then $f\le U+h\le f_{t^*}$ there, so $\max_{[t+r,t+\Delta]}(f-f_t)=c+h-(f_t-U_t)$. The left side has a continuous law and is independent of $f_t-U_t$. Take the union over $r$ and both directions. (ii) The increments are independent and atomless off zero, so their sum is zero only if all are, up to a null event; then use Main Theorem~\ref{M-thm:mf_netting_atom}. (iii) $h_i$ increases with $\tau$ and $\Theta$ decreases, so the left side increases continuously from $0$ to $\infty$. The slope term vanishes by independence and mean zero. Expand with (i).
+\end{proof}
+\noindent\emph{Relation to Online Supplement Theorem~\ref{S-thm:unified_netting_scaling}.} There is no conflict. That theorem is about flows on a common grid, where nonzero flows can cancel exactly, and this gives the order $M^{-1/2}$. Here flows are continuous when they are not zero, and exact cancellation has probability zero. On a grid both regimes appear. For $\pm1$ random-walk targets, bands of half-width $5$ and bills over $8$ steps, exact computation gives the atom $0.462$ for two books (the product rule gives $0.447$), $0.097$ for ten (product $0.018$, local limit $0.085$) and $0.0271$ for a hundred (local limit $0.0270$). The band in (iii) is the optimal one for continuous billing; a firm that knows it is billed by the period would trade differently.
+
+\paragraph{What the fee and the flow reveal.} Each of $n$ units is billed alone and continuously, follows $f^i=\sigma_iW^i$ with curvature $b_i$, and uses the half-width $h_i(\tau)$ of \eqref{eq:cts_band}. Only $A=\sum_iU^i$ is recorded.
+
+\begin{theorem}[Average volume does not count units; the timing of flow does]\label{thm:cts_reveal}
+\begin{enumerate}
+\item[(i)] The long-run volume of the units per unit of time is
+\[
+\mathcal V(\tau)=\sum_i\frac{\sigma_i^2}{2h_i(\tau)}=\tfrac12\bigl(\tfrac23\bigr)^{1/3}\Bigl(\sum_i(b_i\sigma_i^4)^{1/3}\Bigr)\tau^{-1/3}.
+\]
+A sweep of $\tau$ over $(0,\infty)$ thus reveals one number and has no bends. One unit $(\sigma,b)$ and $n$ units $(\sigma,b/n^3)$ give the same curve.
+\item[(ii)] If all targets are jointly Brownian with pairwise correlations in $(-1,1)$, then a.s.\ for $|dA|$-a.e.\ $t$ the upper limit of $|A_{t+r}-A_t|/\sqrt{2r\log\log(1/r)}$ as $r\downarrow0$ is $\sigma_i$ for the one unit $i$ that trades at $t$. So the path of $A$ at one rate splits into the flows of the classes of units with equal $\sigma$.
+\item[(iii)] Let the targets be independent. The long-run fraction of times $t$ at which $A$ is constant on $[t,t+r]$ is a.s.\ $\mathcal I(r)=\prod_i\Theta(y_i^2r)$, $y_i=\sigma_i/h_i$. The function $\mathcal I$ determines $n$ and the multiset $\{y_i\}$. With (ii), the infinite noiseless record of $A$ at one known rate determines $n$ and the multiset $\{(\sigma_i,b_i)\}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) Put \eqref{eq:cts_band} into $\sigma_i^2/(2h_i)$. (ii) At $\mathcal T_l=\inf\{t:|U^i|_t>l\}$ the unit is at an edge, say the upper one, and until its next trade the other way $U^i_{\mathcal T_l+r}-U^i_{\mathcal T_l}=\max_{s\le r}(f^i_{\mathcal T_l+s}-f^i_{\mathcal T_l})$. By the strong Markov property and the law of the iterated logarithm the upper limit is $\sigma_i$, a.s.\ for each $l$. The change of variables $\int\ind_{\mathcal N}(t)|dU^i_t|=\int\ind_{\mathcal N}(\mathcal T_l)\,dl$ gives it at $|dU^i|$-a.e.\ $t$. By Lemma~\ref{lem:cts_corner} every other unit is then strictly inside its band, so it is constant for a while and $A$ moves like $U^i$; and $|dA|=\sum_i|dU^i|$. (iii) So $A$ is constant on an interval if and only if every $U^i$ is. Each $f^i-U^i$ is a reflected Brownian motion, which forgets its start exponentially fast, and the ergodic theorem and Theorem~\ref{thm:cts_window} give $\mathcal I$. As $r\downarrow0$, with $x=\sqrt{2r/\pi}$, $\mathcal I(r)=\prod_{i\le n}(1-y_ix)$ up to terms smaller than every power of $x$. So $\mathcal I$ determines this polynomial; its degree is $n$ and its roots are $1/y_i$. Apply this to each class of (ii); then $h_i=\sigma_i/y_i$ and $b_i=3\tau\sigma_i^2/(2h_i^3)$.
+\end{proof}
+
+\noindent\emph{Relation to Online Supplement Theorem~\ref{S-thm:kink_reveals} and Main Theorem~\ref{M-thm:rule}.} Those are about one decision at a fixed history, with a known common friction: each unit then has one size and leaves at one rate. Part~(i) says that this count does not carry over to volume averaged over many periods. Part~(iii) says that in this model fee variation is not needed for counting, if flow is seen continuously and without noise.
+
+\smallskip\noindent\emph{Limits.} (a)~Part~(iii) is about identification, not estimation. The number $n$ is not a continuous function of the curve: a further unit with small $y$ changes $\mathcal I$ as little as one likes. In a simulated record of three units ($y=1,1.4,2$, $\sigma=1$, total time $10^4$, $\mathcal I$ estimated to within about $10^{-3}$), least squares on the idle-time curve ruled out one and two units, but models with three, four and five units fitted about equally well, and the three-unit fit did not return the true $y_i$. (b)~The record must be of flow. A price record with noise is not covered, nor are lots, discrete observation or units that never trade. (c)~Independence is used in the product formula; we do not know whether correlated units can be counted. Two units with the same target and band cannot be told from one of twice the size. (d)~Targets are Brownian, loss is quadratic and coefficients are constant.
+
+\smallskip\noindent\emph{Known before.} The cube-root band, the order $\tau^{-1/3}$ of volume (Gerhold, Guasoni, Muhle-Karbe and Schachermayer, 2014, for share turnover with constant relative risk aversion), the composition rule for bands (play operators), the survival series and the corner property are known. Counting the sources of a superposed record is an old problem: for renewal processes see Cox and Smith (1954) and Dewanji, Kundu and Nayak (2012), and for ion channels Yeo, Edeson, Milne and Madsen (1989), Dabrowski, McDonald and R\"osler (1990) and Horn (1991). In our searches we did not find the singular-part formula of Proposition~\ref{prop:cts_sing}, the atom formula of Theorem~\ref{thm:cts_window} or the identification in Theorem~\ref{thm:cts_reveal}(ii)--(iii); the first two are short consequences of known facts.
+
 \section{Kyle--Nash equilibria with a kinked fee: invertibility, existence, uniqueness and small-kink limits}\label{sec:ta_kyle}
 
 \subsection*{Gaussian-Weighted Invertibility, Global Positivity, and Banach-Space Obstructions (Lemma~\ref{lem:inaction_and_ift}(ii)(a))}
@@ -2910,7 +3047,7 @@ Since $\delta p_z(Q_z(v)+u)/z \to p_1(\sqrt{N}v+u)$ uniformly on compact subsets
   \item[(iv)] \emph{Verified obstructions, overshoot counterexample, and idiosyncratic-signal regularization.}
   (a)~For $N\ge 2$, naive distributional fixed points fail weak$^\ast$ continuity (the odd sequence $x_n(v)=\sgn(v)+\tfrac12\sgn(\sin(nv))$ on $[-1,1]$ has $\lim_n p_{\mu_n}(0.5)=0.2200$ vs.\ $p_\mu(0.5)=0.2682$ with conditional variance gap $0.5$), and naive off-equilibrium best responses break monotonicity for $N\ge 2$; both are bypassed by $\Phi_N$ in~(i).
   (b)~High-precision Newton equilibria ($N\in\{1,2,3\}$, $z\in[0.005,1.0]$, max FOC residual $\le 9.93\times 10^{-13}$) confirm global Nash optimality across $v\in[0,7]$ ($\max$ deviation gain $\le 8.88\times 10^{-15}$) even where concavity fails ($2\bar{p}_z'+X\bar{p}_z''=-11.04$ at $(1,0.5)$, $X=15.63$; $-6.60$ at $(2,0.5)$, $X=18.37$; $-7.07$ at $(3,1.0)$, $X=17.93$), refute naive pointwise domination $x_z(v)\le x_0(v)$ ($x_z(10.738)-v=+0.9602$ at $N=1,z=0.5$ and $+0.0162$ at $N=1,z=0.2$), and satisfy the scaled envelope $\sup_{0<v\le 7}|x_z(v)-x_0(v)|/(z(1+v))=1/(\sqrt{N}(1+z))$ in all $15$ computed pairs $(N,z)$. The equality does not extend to all $v>0$: at $N=1$, $z=0.5$ the equilibrium order jumps up near $v=16.73$, and just above the jump the ratio is $0.6689>1/(1+z)=0.6667$ (\nolinkurl{scripts/numeric_reproduction/kyle_tail.py}).
-  (c)~Upgrading the $z$-independent weighted-$L^1$ bound of~(ii) to uniform-in-$z$ $L^2(\gamma)$ tail tightness \textbf{(H1)}--\textbf{(H2)} (note that superlinear tails $ve^{cv^2}$, $c\in[0.25,0.5)$, keep $\E[V]<\infty$ with $\|x\|_{L^2(\gamma)}=\infty$) and establishing global uniqueness of $x_0(v)=v/\sqrt{N}$ among all odd, nondecreasing $z=0$ equilibria remain open.
+  (c)~Upgrading the $z$-independent weighted-$L^1$ bound of~(ii) to uniform-in-$z$ $L^2(\gamma)$ tail tightness \textbf{(H1)}--\textbf{(H2)} (note that superlinear tails $ve^{cv^2}$, $c\in[0.25,0.5)$, keep $\E[V]<\infty$ with $\|x\|_{L^2(\gamma)}=\infty$) and establishing global uniqueness of $x_0(v)=v/\sqrt{N}$ among all odd, nondecreasing $z=0$ equilibria remain open. For $N\le\KyleN$, Theorems~\ref{thm:kyle_unique} and~\ref{thm:kyle_350} prove the second statement for equilibria whose aggregate order is continuous or maximizes $\Phi_N$.
 \end{enumerate}
 \end{theorem}
 
@@ -2956,7 +3093,7 @@ Now fix $R>z$, $M>0$, and let $\mathcal{K}\subset\mathcal{P}([-R,R]\times[-NM,NM
   (a)~For all $N\ge 1$ and $Q>0$, $\bar{p}_z(Q)\ge(\Phi(Q)-\tfrac12)p_z(Q)$. Any hypothetical blow-up $Q_{z_k}(v_0)=M_k\to\infty$ ($z_k\to 0^+$) forces $f_k(v):=\bar{p}_{z_k}(Q_{z_k}(v))\to v$ uniformly on every compact $[a,b]\subset(v_0,\infty)$ and contradicts $\E[Q_k^2\bar{p}_k'(Q_k)]\le N$ in every smooth regime via the scale-free Cauchy--Schwarz lower bound $\int_a^b Q_k^2\bar{p}_k'(Q_k)\,dv \ge Q_k(a)(\int_a^b\sqrt{f_k'(v)}\,dv)^2$.
   (b)~Comparing $Q_z$ against $Q_0(v)=\sqrt{N}v$ in $\Phi_N$ yields the exact pointwise coercivity inequality $\frac{1}{2\sqrt{N}}\|Q_z-Q_0\|_{L^2(\gamma)}^2 \le z\E[|Q_0|-|Q_z|] + \frac1N\E[Q_0\delta\bar{p}_z(Q_0)-Q_z\delta\bar{p}_z(Q_z)] + \frac{N-1}{N}\E\int_{Q_z}^{Q_0}\delta\bar{p}_z(q)\,dq$, whose linearized first odd-Hermite coercivity ratio is $\frac{3-N}{N+1}$ (strictly positive for $N\in\{1,2,3\}$; negative for $N\ge 4$).
   (c)~Differentiating the Bayes identity at $z=0^+$ yields $\frac{d}{dz}\E[p_z'(y_z)]|_{z=0^+}=\E[p_1'(y_0)]=-\frac{N(N-1)}{(N+1)^2}\E[vx_1]$ (confirming $\E[p_1'(y_0)]=0$ at $N=1$ and strictly positive for all $N\ge 2$). Moreover, because $\|\phi\|_\infty=(2\pi)^{-1/2}$ and $\|\phi'\|_\infty=(2\pi e)^{-1/2}$ are globally bounded, the linear envelope in Proposition~\ref{prop:direct_l2_expansion} \textbf{(H1)} can be dropped for passing the Bayes-rule quotient limit on compact sets, leaving, for that step, only the $L^2(\gamma)$-Lipschitz bound $\sup_z\|(x_z-x_0)/z\|_{L^2(\gamma)}<\infty$ and tail tightness \textbf{(H2)} (numerically, at $z=0.001$ the $R$-truncated constants $C_R=\|x_{z,R}-x_{0,R}\|_{L^2(\gamma_R)}/z$ settle at $1.0281$ ($N=1$) and $0.9686$ ($N=2$) by $R=6$).
-  \item[(iv)] \emph{Exact remaining open frontier.} Two problems remain open: (a)~uniform-in-$z$ $L^2(\gamma)$-Lipschitz tail tightness, $\sup_z\|(x_z-x_0)/z\|_{L^2(\gamma)}<\infty$, for every $N\ge1$. The blow-up in~(iii)(a) is excluded for every $N$ by Theorem~\ref{thm:kyle_bound}, and Theorem~\ref{thm:kyle_small} gives $|x_z-x_0|\le C_\alpha z e^{\alpha v^2}$ for equilibria near $x_0$, but only on $|v|<R_z$ with $R_z$ of order $\sqrt{\log(1/z)}$; the part beyond $R_z$ is not controlled in $L^2(\gamma)$; and (b)~global uniqueness of $x_0(v)=v/\sqrt{N}$ among all odd, nondecreasing $z=0$ equilibria for $N\ge 2$ (where Bessel's $\frac12>\frac{\sqrt{N}}{N+1}$ and the non-canceling integral $\frac{N-1}{N}\int_0^Q q\bar{p}'(q)\,dq$ block the $N=1$ signed-root pinch; $27/27$ fixed-point runs from nine nonlinear odd monotone starting strategies, for each $N\in\{1,2,3\}$, return to $x_0$; \nolinkurl{scripts/numeric_reproduction/kyle_tail.py}). Theorem~\ref{thm:pricing_shape_uniqueness} settles~(b) when the pricing slope is monotone on $(0,\infty)$ and does not decrease to zero. Theorem~\ref{thm:kyle_iso} shows that $x_0$ is isolated: no other continuous odd nondecreasing equilibrium lies near $x_0$ in measure, and no other $\Phi_N$-maximizing equilibrium lies near it in $L^q(\gamma)$, $q\ge1$, $q>N-1$. An equilibrium at a positive distance is not excluded.
+  \item[(iv)] \emph{Exact remaining open frontier.} Two problems remain open: (a)~uniform-in-$z$ $L^2(\gamma)$-Lipschitz tail tightness, $\sup_z\|(x_z-x_0)/z\|_{L^2(\gamma)}<\infty$, for every $N\ge1$. The blow-up in~(iii)(a) is excluded for every $N$ by Theorem~\ref{thm:kyle_bound}, and Theorem~\ref{thm:kyle_small} gives $|x_z-x_0|\le C_\alpha z e^{\alpha v^2}$ for equilibria near $x_0$, but only on $|v|<R_z$ with $R_z$ of order $\sqrt{\log(1/z)}$; the part beyond $R_z$ is not controlled in $L^2(\gamma)$; and (b)~global uniqueness of $x_0(v)=v/\sqrt{N}$ among all odd, nondecreasing $z=0$ equilibria for $N\ge 2$ (where Bessel's $\frac12>\frac{\sqrt{N}}{N+1}$ and the non-canceling integral $\frac{N-1}{N}\int_0^Q q\bar{p}'(q)\,dq$ block the $N=1$ signed-root pinch; $27/27$ fixed-point runs from nine nonlinear odd monotone starting strategies, for each $N\in\{1,2,3\}$, return to $x_0$; \nolinkurl{scripts/numeric_reproduction/kyle_tail.py}). Theorem~\ref{thm:pricing_shape_uniqueness} settles~(b) when the pricing slope is monotone on $(0,\infty)$ and does not decrease to zero. Theorem~\ref{thm:kyle_iso} shows that $x_0$ is isolated: no other continuous odd nondecreasing equilibrium lies near $x_0$ in measure, and no other $\Phi_N$-maximizing equilibrium lies near it in $L^q(\gamma)$, $q\ge1$, $q>N-1$. For $N\le\KyleN$, Theorems~\ref{thm:kyle_unique} and~\ref{thm:kyle_350} settle~(b) for equilibria whose aggregate order is continuous or maximizes $\Phi_N$. For $N>\KyleN$, and for equilibria that jump without maximizing $\Phi_N$, an equilibrium at a positive distance is not excluded.
 \end{enumerate}
 \end{theorem}
 
@@ -3013,7 +3150,7 @@ For $z>0$, rearranging $P_z^3\le 1-2z\E|x_z^\ast|$ gives $\E|x_z^\ast|\le\frac{1
   (b)~at every mesh scale $h_k\ge 4\varepsilon_k$, the total measure of subintervals with jump $\Delta_j\le\sqrt{4\log M_k}$ is $O(M_k^{-1/4})\to 0$;
   (c)~every isolated flat step $I_0=(t_L,t_R)$ of width $h$ separated from $\{V<t_L\}$ by $\Delta>\sqrt{16\log(1/h)}$ violates $\bar{p}_k(Q_k(v))\le v-z_k$ at $v=t_L^+$; and
   (d)~for all $N\ge 1, z>0, z<a<b$, the non-smooth Stieltjes identity $\int_a^b(v-z)\,dQ_z(v)=\int_{Q_z(a)}^{Q_z(b)}\bar{p}_z(q)\,dq+\frac1N\int_{Q_z(a)}^{Q_z(b)}q\bar{p}_z'(q)\,dq$ holds without smoothness of $Q_z$.
-  Parts~(a)--(c) restrict what a blow-up could look like; Theorem~\ref{thm:kyle_bound} excludes it altogether, for every $N\ge1$, every $z\ge0$ and every kind of growth. The condition $\bar p_k(Q_k)\le v-z_k$ cannot be dropped: an explicit staircase adversary without it permits blow-up. Three questions remain open for $N\ge2$: global uniqueness at $z=0$; exact uniqueness of the equilibrium near $x_0$ for $z>0$ (two such equilibria differ by $O(z^m)$ on $|v|<R_z$ for each $m$, Theorem~\ref{thm:kyle_small}(ii)); and uniform $L^2(\gamma)$ control of the tails.
+  Parts~(a)--(c) restrict what a blow-up could look like; Theorem~\ref{thm:kyle_bound} excludes it altogether, for every $N\ge1$, every $z\ge0$ and every kind of growth. The condition $\bar p_k(Q_k)\le v-z_k$ cannot be dropped: an explicit staircase adversary without it permits blow-up. Three questions remain open for $N\ge2$: global uniqueness at $z=0$ beyond Theorems~\ref{thm:kyle_unique} and~\ref{thm:kyle_350}, that is, for $N>\KyleN$ or for equilibria that jump without maximizing $\Phi_N$; exact uniqueness of the equilibrium near $x_0$ for $z>0$ (two such equilibria differ by $O(z^m)$ on $|v|<R_z$ for each $m$, Theorem~\ref{thm:kyle_small}(ii)); and uniform $L^2(\gamma)$ control of the tails.
 \end{enumerate}
 \end{theorem}
 
@@ -3045,7 +3182,7 @@ Retain the normalized Gaussian setting of Theorem~\ref{thm:frontier_closure_v77}
 In both cases $\E[r(Q(V))]=r_\infty$ while $r-r_\infty$ has one sign on $(0,\infty)$, so $r(Q(v))=r_\infty$ for almost every $v>0$. As $r$ is monotone and $Q(v)\to\infty$, $r=r_\infty$ on a half-line, hence everywhere, because $\bar p$ is real-analytic. The first-order condition becomes $v=\frac{N+1}{N}r_\infty Q(v)$, that is $Q(v)=\sqrt N\,v$.
 \end{proof}
 
-\noindent\emph{What remains open for $N\ge2$.} The theorem assumes the shape of $r$; it does not derive it. Uniqueness is still open when $r$ decreases to $0$ and when $r$ is not monotone on $(0,\infty)$. The bound in~(i) and the tail slope were checked numerically (\nolinkurl{scripts/check_pricing_shape.py}); the theorem is not formalized in Lean.
+\noindent\emph{What remains open for $N\ge2$.} The theorem assumes the shape of $r$; it does not derive it. When $r$ decreases to $0$, or is not monotone on $(0,\infty)$, uniqueness is proved for $N\le\KyleN$ in the two classes of Theorem~\ref{thm:kyle_unique} (Theorem~\ref{thm:kyle_350}) and is otherwise open. The bound in~(i) and the tail slope were checked numerically (\nolinkurl{scripts/check_pricing_shape.py}); the theorem is not formalized in Lean.
 
 \begin{lemma}[Lower bounds at a jump]\label{lem:jump_lower_bounds}
 Let $V,U$ be independent standard normals, $Q$ nondecreasing, $Y=Q(V)+U$, $p(y)=\E[V\mid Y=y]$ and $\bar p(x)=\E[p(x+U)]$. Fix $t$ and $q_0\in[Q(t^-),Q(t^+)]$ with $\Delta:=q_0-Q(t^-)>0$. Put $w_-(y):=\Prob(V<t\mid Y=y)$, $w_+:=1-w_-$, $L(y):=\E[(t-V)_+\mid Y=y]$ and $R(y):=\E[(V-t)_+\mid Y=y]$.
@@ -3081,11 +3218,11 @@ Drop $k$ and take $s\ge2$, $z<v_0$. Let $I_j$ be the intervals in question, with
 \emph{Other steps.} Letting $v$ decrease to $\max(t_j,z)$ inside $I_j$ gives $\bar p(q_j)\le t_j$. For $y\ge q_j$ we have $\Prob(V\ge t_j\mid Y=y)\ge\frac12$. Given $V\ge t_j$ and $Y=y$, the excess $V-t_j$ is at least $h_j$ outside $(t_j,t_j+h_j)$, and inside this interval, where the law is proportional to $\phi$, its mean is at least $\frac12h_j\phi(b)/\phi(0)$. Hence $\E[R(q_j+U)]\ge\frac18h_je^{-b^2/2}$, and Lemma~\ref{lem:jump_lower_bounds}(ii) gives $\bar p'(q_j)\ge c_1h_j$ with $c_1:=\frac18c(2)e^{-b^2/2}$, as $c(\cdot)$ is increasing. Therefore $N\ge\phi(b)c_1\sum_jq_j^2h_j^2\ge\phi(b)c_1\bigl(\sum_jh_j\bigr)^2\big/\sum_jq_j^{-2}$, and the spacing gives $\sum_jq_j^{-2}\le\sum_{i\ge0}(M+is)^{-2}\le M^{-2}+(Ms)^{-1}$.
 \end{proof}
 
-\noindent\emph{Scope.} The proposition gives an explicit rate, but only for flat steps whose jumps grow without bound. Theorem~\ref{thm:kyle_bound} removes that restriction: for every $N\ge1$ and $v_0>0$, $Q(v_0)\le C(N,v_0)$ for every odd nondecreasing solution of the first-order condition and every $z\ge0$. Bounded jumps, singular-continuous growth and many small jumps inside one mesh interval are included, so no blow-up sequence exists. The constant is not explicit. The bound is local in $v$: it does not control $\|Q_z\|_{L^2(\gamma)}$ uniformly in $z$, and it does not give uniqueness at $z=0$ for $N\ge2$. The inequalities of the proposition were checked numerically on random staircases (\nolinkurl{scripts/check_staircase_exclusion.py}); neither result is formalized in Lean.
+\noindent\emph{Scope.} The proposition gives an explicit rate, but only for flat steps whose jumps grow without bound. Theorem~\ref{thm:kyle_bound} removes that restriction: for every $N\ge1$ and $v_0>0$, $Q(v_0)\le C(N,v_0)$ for every odd nondecreasing solution of the first-order condition and every $z\ge0$. Bounded jumps, singular-continuous growth and many small jumps inside one mesh interval are included, so no blow-up sequence exists. The constant is not explicit. The bound is local in $v$: it does not control $\|Q_z\|_{L^2(\gamma)}$ uniformly in $z$, and it does not by itself give uniqueness at $z=0$ for $N\ge2$ (see Theorems~\ref{thm:kyle_unique} and~\ref{thm:kyle_350} for $N\le\KyleN$). The inequalities of the proposition were checked numerically on random staircases (\nolinkurl{scripts/check_staircase_exclusion.py}); neither result is formalized in Lean.
 
 \subsection{Isolation of the linear equilibrium, small fees, and no blow-up}\label{sec:kyle_local}
 
-\noindent\emph{Status.} The results of this subsection are proved by hand. The proofs were checked by a second reading and by numerical checks (\nolinkurl{scripts/check_kyle_local.py}); they are not machine-checked.
+\noindent\emph{Status.} The results of this subsection are proved by hand. The proofs were checked by a second reading and by numerical checks (\nolinkurl{scripts/check_kyle_local.py}). Theorems~\ref{thm:kyle_iso}, \ref{thm:kyle_small} and~\ref{thm:kyle_bound} are not machine-checked. \nolinkurl{V77_KyleLocal.lean} checks some of their steps: the linear equilibrium at $z=0$ and its uniqueness among symmetric linear strategies, the domination lemma for every $z\ge0$ and nonnegative positions, the action of $\mathcal L$ on Hermite polynomials with $d_n\ge\min\{\frac{n+1}{N+1},1\}$ and its trivial kernel in terms of $L^2(\gamma)$ coefficients, the covariance inequalities, and the paragraph ``The claim suffices'' in the proof of Theorem~\ref{thm:kyle_bound}, with the Claim as a hypothesis.
 
 \paragraph{Setting.}
 $V,U$ are independent standard normals, $\gamma$ is the law of $V$, $N\ge1$, $z\ge0$. For a strategy $x$ put $Q=Nx$,
@@ -3339,17 +3476,479 @@ Theorem~\ref{thm:kyle_bound} and Helly give the subsequence. As $Q_k(1)\le C$, $
 
 \paragraph{Limits.}
 \begin{itemize}
-\item Theorem~\ref{thm:kyle_iso} is local. Global uniqueness at $z=0$ for $N\ge2$ is \emph{not} proved. For $N=1$ the value function is $W=Q^2\bar p'(Q)$ and the signed-root inequality $4\,\E[W]\,\E[W/Q^2]\ge1$ becomes $4\mathcal E^2\ge1$, $\mathcal E=\E[\bar p'(Q)]$, which meets the Bessel bound $\mathcal E\le\frac12$. For $N\ge2$, $W=\frac1NQ^2\bar p'(Q)+\frac{N-1}N\int_0^Qs\,\bar p'(s)\,ds$ contains the slope at orders $s<Q$ that may never be traded (inside jumps), so $\E[W]$ and $\E[W/Q^2]$ are not functions of $\mathcal E$; and $\frac12>\lambda_0$, so the Bessel bound is not tight at $x_0$. By Corollary~\ref{cor:kyle_compact} another equilibrium could not approach $x_0$ within the stated classes, but its existence is not excluded.
+\item Theorem~\ref{thm:kyle_iso} is local. Global uniqueness at $z=0$ is proved in Theorems~\ref{thm:kyle_unique} and~\ref{thm:kyle_350} for $N\le\KyleN$, for equilibria whose aggregate order is continuous or maximizes the potential; outside that range and those classes it is \emph{not} proved for $N\ge2$. The one-trader argument does not extend. For $N=1$ the value function is $W=Q^2\bar p'(Q)$ and the signed-root inequality $4\,\E[W]\,\E[W/Q^2]\ge1$ becomes $4\mathcal E^2\ge1$, $\mathcal E=\E[\bar p'(Q)]$, which meets the Bessel bound $\mathcal E\le\frac12$. For $N\ge2$, $W=\frac1NQ^2\bar p'(Q)+\frac{N-1}N\int_0^Qs\,\bar p'(s)\,ds$ contains the slope at orders $s<Q$ that may never be traded (inside jumps), so $\E[W]$ and $\E[W/Q^2]$ are not functions of $\mathcal E$; and $\frac12>\lambda_0$, so the Bessel bound is not tight at $x_0$. By Corollary~\ref{cor:kyle_compact} another equilibrium could not approach $x_0$ within the stated classes. Where Theorems~\ref{thm:kyle_unique} and~\ref{thm:kyle_350} do not apply, its existence is not excluded.
 \item The constants $\eta_N,K,\epsilon,z_0$ are not computed: $M_\alpha$ comes from the Fredholm alternative. No explicit radius is claimed.
 \item Without continuity or the growth bound $Q\le Ae^{bv^2}$, $b<\frac1{2(N-1)}$, equilibria that agree with $x_0$ up to an error $e^{-cR^2}$ on $|v|<R$ and then jump to a height of order at least $e^{R^2/(2(N-1))}$ (to leading order in the exponent) are not excluded for $N\ge2$; at that height \eqref{eq:ky_def} no longer decides the comparison. For $N=1$ no growth condition is needed.
 \item Theorem~\ref{thm:kyle_small} does not give a unique branch for $z>0$: two equilibria near $x_0$ may differ by $O(z^m)$ on $|v|<R_z$, for each $m$, and in an uncontrolled way beyond $R_z\sim\sqrt{\log(1/z)}$. Nothing is claimed about continuity in $z$. Since $\E[Q_z^2]$ is not controlled beyond $R_z$, (iv) covers $\E[p_z'(Y_z)]$ but not the regression slope $\lambda_{\rm OLS}$, and no $L^2(\gamma)$ rate is claimed.
-\item Theorem~\ref{thm:kyle_small}(i) gives existence of equilibria near $x_0$; it does not say that every family of equilibria converges to $x_0$ as $z\to0$ when $N\ge2$. By Corollary~\ref{cor:kyle_compact} each limit of symmetric Nash equilibria along $z_k\to0$ is a symmetric Nash equilibrium without a fee, and only convergence along subsequences is proved.
+\item Theorem~\ref{thm:kyle_small}(i) gives existence of equilibria near $x_0$; it does not say that every family of equilibria converges to $x_0$ as $z\to0$ when $N\ge2$. For $N\le\KyleN$ and potential-maximizing families, Corollary~\ref{cor:kyle_unique_fee} does (with Theorem~\ref{thm:kyle_350} for $N>\KyleNLean$). In general, by Corollary~\ref{cor:kyle_compact} each limit of symmetric Nash equilibria along $z_k\to0$ is a symmetric Nash equilibrium without a fee, and outside Corollary~\ref{cor:kyle_unique_fee} and Theorem~\ref{thm:kyle_350} only convergence along subsequences is proved for $N\ge2$.
 \item Theorem~\ref{thm:kyle_bound} is qualitative; its exponents are not sharp.
 \item The proofs use Proposition~\ref{prop:raw_kink_banach_audit}(i), Lemma~\ref{lem:fredholm_invertibility}, the domination lemma in Theorem~\ref{thm:all_n_existence_and_z0_limit}(i), and $c_1(N)<0$ from Theorem~\ref{thm:exact_n_nonmono}.
 \end{itemize}
 
+\subsection{Uniqueness without a fee, for at most \KyleNLean{} traders}\label{sec:kyle_unique}
+
+\noindent\emph{Status.} The result is for $z=0$ and $N\le\KyleNLean$; Section~\ref{sec:kyle_350} extends it. The proof below is by hand except for one step: the strict positivity of an explicit function of three variables on a compact box, which is verified by computer in outward-rounded interval arithmetic (\nolinkurl{scripts/check_kyle_uniqueness.py}). Both parts of Theorem~\ref{thm:kyle_unique}, including a proof of that step that needs no floating-point arithmetic, are also formalized in Lean~4 (\nolinkurl{V77_KyleUniqueFinal.lean}). Corollary~\ref{cor:kyle_unique_fee} on small fees and the bound $\E[a]\le1$, which the theorem does not need, are not.
+
+\paragraph{Setting.} $V,U$ are independent standard normals and $\phi$ is the normal density. Trader $i\in\{1,\dots,N\}$ observes $V$ and orders $x_i(V)$ (pure, Borel). Prices need not be linear in order flow. $Q=\sum_ix_i$, $Y=Q(V)+U$, $p(y)=\E[V\mid Y=y]$, $\bar p(t)=\E[p(t+U)]$. The profile is an \emph{equilibrium} if for a.e.\ $v$ and every $i$, $x_i(v)$ maximizes $x\mapsto x\,(v-\bar p(\sum_{j\ne i}x_j(v)+x))$. Put
+\[
+ F(t)=\bar p(t)+\tfrac1Nt\,\bar p'(t),\qquad \Phi(v,q)=\int_0^q(v-F(t))\,dt=qv-\tfrac1Nq\bar p(q)-\tfrac{N-1}N\int_0^q\bar p .
+\]
+\begin{theorem}[Uniqueness without a fee, $N\le\KyleNLean$]\label{thm:kyle_unique}
+Let $1\le N\le\KyleNLean$ and $z=0$.
+\begin{enumerate}
+\item[(C)] If $(x_1,\dots,x_N)$ is an equilibrium, not assumed symmetric, odd or monotone, and the aggregate order $Q$ agrees a.e.\ with a continuous function, then $x_i(v)=v/\sqrt N$ a.e.\ for every $i$.
+\item[(P)] If $Q$ is nondecreasing and $Q(v)$ maximizes $\Phi(v,\cdot)$ for a.e.\ $v$ (oddness is not assumed), then $Q(v)=\sqrt N\,v$ a.e.
+\end{enumerate}
+No moment of $Q$ is assumed.
+\end{theorem}
+For $N=1$, uniqueness among all Borel strategies is due to Monteiro and Tourky (2026, arXiv:2607.23585), and (C) is weaker than their theorem. Their proof shows that the noise traders' loss $\E[\bar p'(Q)]$ attains its upper bound $\frac12$ in equilibrium. For $N\ge2$ the linear equilibrium has $\E[\bar p'(Q)]=\frac{\sqrt N}{N+1}<\frac12$, so that argument does not apply, and a different inequality is used here.
+
+\begin{lemma}[Preliminaries]\label{lem:ku_prelim}
+In both cases, after changing $Q$ on a null set, $Q$ is nondecreasing and not constant, $\bar p$ is smooth with $\bar p'>0$, and with $m=\bar p(Q(v))$, $u=v-m$, $a=\bar p'(Q(v))$,
+\begin{equation}\label{eq:ku_foc}
+ F(Q(v))=v,\quad\text{i.e.}\quad u=\tfrac1N\,aQ,\qquad\text{so } Qu\ge0,\qquad\text{for a.e. }v .
+\end{equation}
+In case (C), $x_1=\dots=x_N=Q/N$ a.e.
+\end{lemma}
+\noindent In case (P) we use the right-continuous version of the nondecreasing function $Q$, which differs from it on a countable set.
+\begin{proof}
+Choose $M$ with $\Prob(|Q(V)|\le M)\ge\frac12$. The density of $Y$ is at least $\frac12\phi(|y|+M)$, so $\Prob(|V|>t\mid Y=y)\le\min(1,Ce^{((|y|+M)^2-t^2)/2})$ and $|p(y)|\le|y|+C$. Hence $\bar p$ is finite and smooth. Given $Y=y$, all moments of $V$ and $Q(V)$ are finite, and $p'(y)=\Cov(V,Q(V)\mid Y=y)$. If $Q$ is a.e.\ constant, then $p=0$ and there is no maximizer; so $Q$ is not constant.
+
+(P): the first-order condition of $\Phi(v,\cdot)$ is \eqref{eq:ku_foc}. As $Q$ is nondecreasing and not constant, and the law of $V$ given $Y=y$ has a positive density, $p'(y)=\Cov(V,Q(V)\mid Y=y)>0$. So $\bar p'>0$.
+
+(C): trader $i$'s first-order condition is $v-\bar p(Q)=x_i\,\bar p'(Q)$ at $Q=Q(v)$. Summing over $i$ gives $F(Q(v))=v$ a.e., hence for all $v$ for the continuous version of $Q$. So $Q$ is injective and, being continuous, strictly monotone. Suppose it is decreasing. Then $p'<0$, $\bar p'<0$, and the sum of the traders' profits is $Q\,(v-\bar p(Q))=\frac1NQ^2\bar p'(Q)\le0$. Each profit is nonnegative, because $x=0$ is allowed, so $Q=0$ a.e., a contradiction. So $Q$ increases, $\bar p'>0$ as in (P), and $x_i=(v-\bar p(Q))/\bar p'(Q)=Q/N$.
+\end{proof}
+
+\begin{lemma}[Two consequences of Bayes' rule]\label{lem:ku_bayes}
+$\E[a]\le1$, $\E[Qu]\le\E[a]$ and $\E[a^2]\le\E[m\,u]$. Hence, with $\mu=\frac{\sqrt N}{N+1}$,
+\begin{equation}\label{eq:ku_J}
+ \mathcal J:=\E\bigl[a^2-m\,u+\mu(Qu-a)\bigr]\le0 ,
+\end{equation}
+and each term is integrable.
+\end{lemma}
+\begin{proof}
+By Gaussian integration by parts $a(v)=\E[U\,p(Q(v)+U)]$, so $\E[a]=\E[Up(Y)]\le(\E[p(Y)^2])^{1/2}\le1$.
+
+Let $g_K(y)=\max(-K,\min(K,y))$. As $g_K$ is bounded, $\E[(V-p(Y))g_K(Y)]=0$. Given $V=v$ the conditional expectation is $u\,\hat g_K(Q)-\Cov(p(Q+U),g_K(Q+U))$ with $\hat g_K(t)=\E[g_K(t+U)]$ and $Q=Q(v)$ fixed. Since $p$ and $y-g_K(y)$ are nondecreasing, $\Cov(p(Q+U),g_K(Q+U))\le\Cov(p(Q+U),Q+U)=a$. So $\E[u\,\hat g_K(Q)]\le\E[a]$. The function $\hat g_K$ is odd and nondecreasing, so $u\,\hat g_K(Q)\ge0$ by \eqref{eq:ku_foc}; Fatou's lemma as $K\to\infty$ gives $\E[uQ]\le\E[a]$.
+
+For fixed $v$ the projections of $p(Q(v)+U)\in L^2$ on the orthonormal functions $1$ and $U$ are $m$ and $a$, so $\E[p(Y)^2\mid V=v]\ge m^2+a^2$. Hence $m,a\in L^2$. Also $\E[p(Y)^2]=\E[Vp(Y)]=\E[Vm]$. Subtract $\E[m^2]$.
+\end{proof}
+
+\paragraph{A change of variable.} Let $v_0=\sup\{v:Q(v)\le0\}$. It is finite: if $Q>0$ on all of $\R$, then $u\ge0$ gives $v\ge m\ge\bar p(0)$ for a.e.\ $v$, which is absurd; likewise for $Q\le0$. By \eqref{eq:ku_foc} $Q$ is not constant on any interval, so also $v_0=\inf\{v:Q(v)\ge0\}$. On $v>v_0$ let $I=Q^Nu>0$ and define $y,x>0$ by
+\[
+ I=\frac{N^{N/2}}{N+1}\,y^{N+1},\qquad \frac1x=\Bigl(\frac Q{\sqrt N\,y}\Bigr)^{N}.
+\]
+At the linear equilibrium $y=v$ and $x=1$.
+\begin{lemma}\label{lem:ku_y}
+On $(v_0,\infty)$, $y$ is nondecreasing (after a change on a null set) and its derivative measure satisfies $dy\ge\frac1x\,dv$. With $\varepsilon=\frac1N$, $k=1+\varepsilon$,
+\begin{equation}\label{eq:ku_L}
+\begin{gathered}
+ a^2-mu+\mu(Qu-a)=\frac{k N}{(N+1)^2}\,L(v,y,x),\qquad L=y^2s(x)-v\,y\,x+C(x),\\
+ s(x)=\frac{x^{1-\varepsilon}+\varepsilon x^2}{1+\varepsilon},\qquad C(x)=\frac{x^{2k}-x^k}{k}.
+\end{gathered}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Since $(t^N\bar p(t))'=Nt^{N-1}F(t)$, we have $I(v)=\int_0^{Q(v)}(v-F(t))\,Nt^{N-1}dt$. For $v_0<v<v'$ in the full-measure set where \eqref{eq:ku_foc} (and, in case (P), maximality) holds, with $q=Q(v)\le q'=Q(v')$,
+\[
+ I(v')-I(v)=q^N(v'-v)+\int_q^{q'}(v'-F(t))\,Nt^{N-1}dt .
+\]
+The last integral is nonnegative. In case (C), every $t\in[q,q']$ is $Q(w)$ for some $w\le v'$, and $F(t)=w\le v'$. In case (P), $\int_s^{q'}(v'-F)dt=\Phi(v',q')-\Phi(v',s)\ge0$ for all $s\in[q,q']$, and
+\[
+ \int_q^{q'}(v'-F)Nt^{N-1}dt=Nq^{N-1}\!\int_q^{q'}(v'-F)dt+\int_q^{q'}N(N-1)s^{N-2}\!\int_s^{q'}(v'-F)dt\,ds\ge0
+\]
+(the second term is absent for $N=1$). Summing over partitions, $I(v')-I(v)\ge\int_v^{v'}Q^N$, i.e.\ $dI\ge Q^Ndv$. Since $y$ is a smooth increasing function of $I$, $dy\ge Q^N\bigl(N^{N/2}y^N\bigr)^{-1}dv=\frac1xdv$ on the absolutely continuous part; the singular and jump parts are nonnegative.
+
+From the definitions $Q=\sqrt N\,y\,x^{-\varepsilon}$, $u=\frac{yx}{N+1}$, $a=\frac{Nu}Q=\frac{\sqrt N}{N+1}x^{k}$, $m=v-u$. So the left side of \eqref{eq:ku_L} is $\frac N{(N+1)^2}\bigl[x^{2k}-kvyx+\varepsilon y^2x^2+y^2x^{1-\varepsilon}-x^k\bigr]$.
+\end{proof}
+
+\paragraph{The certificate.} For $y\ge0$ let
+\[
+ G(v,y)=\begin{cases}(y-v)\bigl(1+\tfrac{v^2}2\bigr),&v\le0,\\[2pt](y-v)-\tfrac v2(y-v)^2,&v>0,\ y\le v,\\[2pt] \dfrac{2y(y-v)}{2y+v^2(y-v)},&y>v>0.\end{cases}
+\]
+$G$ is continuous on $\R\times[0,\infty)$; at $v=0$ all formulas give $y$. It is $C^1$ for $y>0$ on $\{v<0\}$ and on $\{v>0\}$: at $y=v$ both formulas have $G=0$, $G_y=1$, $G_v=-1$. Moreover $G_y\ge0$: for $y>v>0$, $1/G=\frac1{y-v}+\frac{v^2}{2y}$ is decreasing in $y$; the other cases are clear. Finally $G(w,0)+G(-w,0)=0$ for every $w$.
+
+\begin{lemma}\label{lem:ku_cert}
+Let $\varepsilon\in[\frac1{18},1]$. For all $x>0$ and $y>0$, $v\neq0$,
+\[
+ \mathcal F:=L(v,y,x)+G_v+\tfrac1xG_y-vG\ \ge0,
+\]
+with equality only if $v>0$, $y=v$ and $x=1$.
+\end{lemma}
+\begin{proof}
+\emph{Elementary bounds.} By the weighted arithmetic--geometric mean inequality $x^{-\varepsilon}+\varepsilon x\ge1+\varepsilon$, so $s\ge x$. Both $s$ and $C$ are nondecreasing in $\varepsilon$: $(1+\varepsilon)^2\partial_\varepsilon(s/x)=x^{-\varepsilon}\bigl(x^{1+\varepsilon}-1-(1+\varepsilon)\ln x\bigr)\ge0$ by $e^\ell\ge1+\ell$, and $C=\ln x\int_1^2x^{jk}dj$ has $\partial_kC=(\ln x)^2\int_1^2jx^{jk}dj\ge0$. The value $k=1$ gives $C\ge x^2-x$, hence
+\begin{equation}\label{eq:ku_c0}
+ c_0:=C+\tfrac1x-1\ \ge\ (x-1)^2\bigl(1+\tfrac1x\bigr).
+\end{equation}
+
+\emph{Case $v<0$.} Put $w=-v$. Then
+\[
+ \mathcal F=y^2s+wyx+c_0+\tfrac{w^2}2\bigl(\tfrac1x-1\bigr)+\tfrac{w^4}2+\tfrac{w^3y}2 .
+\]
+If $x\le1$ every term is nonnegative; if $x>1$, $\frac{w^2(x-1)}{2x}\le\frac{w^4}2+\frac{(x-1)^2}{8x^2}$, and the last term is at most $c_0$ by \eqref{eq:ku_c0}. As $y^2s>0$, $\mathcal F>0$.
+
+\emph{Case $0<y\le v$.} Put $d=v-y\in[0,v)$. Using $s\ge x$ and \eqref{eq:ku_c0},
+\[
+ \mathcal F\ge(x-1)^2\bigl(1+\tfrac1x\bigr)-vd(x-1)\bigl(1+\tfrac1x\bigr)+d^2\bigl(x-\tfrac12+\tfrac{v^2}2\bigr).
+\]
+For $x\ge1$ the right side is $(1+\frac1x)(x-1-\frac{vd}2)^2+d^2\bigl(x-\frac12+\frac{v^2}4(1-\frac1x)\bigr)$. For $x<1$, use $vd\ge d^2$ and $1+\frac1x\ge2$: it is at least $2(1-x)^2+d^2\bigl(2(1-x)+x-\frac12\bigr)\ge2(1-x)^2+\frac{d^2}2$. Both are nonnegative, and zero only for $x=1$, $d=0$.
+
+\emph{Case $y>v>0$.} By monotonicity in $\varepsilon$ ($G$ does not depend on $\varepsilon$) it suffices to take $\varepsilon=\frac1{18}$. Put $w=y/v=1+h$, $h>0$, and $T=\frac{v^2(y-v)}{2y}>0$. Then $v^2=2wT/h$, $G=(y-v)/(1+T)$, and a direct computation gives $\mathcal F=P/(1+T)^2$ with
+\begin{equation}\label{eq:ku_P}
+\begin{gathered}
+ P=c_0+c_1T+c_2T^2+\alpha T^3,\qquad \alpha=\tfrac{2w^2(ws-x)}h=2w^2s+\tfrac{2w^2(s-x)}h,\\
+ c_1=\alpha-4w+2+2C+\tfrac h{wx},\qquad c_2=2\alpha-2w+C .
+\end{gathered}
+\end{equation}
+We show $P>0$. Note $\alpha\ge2w^2x>0$. Write $\beta=1-x$.
+
+(a) $x\ge1$. Here $C\ge0$, $c_0\ge0$, $c_1\ge2w^2-4w+2\ge0$, $c_2\ge4w^2-2w>0$; so $P\ge\alpha T^3>0$.
+
+From now on $x<1$; then $C\ge-x\beta\ge-\frac14$.
+
+(b) $0.95\le x<1$. We have $c_0\ge2\beta^2$ and $c_2\ge4w^2x-2w-x\beta\ge\frac74$. Next, $s(1)=s'(1)=1$, and on $[0.95,1]$
+$s''=\frac{\varepsilon}{1+\varepsilon}\bigl(2-(1-\varepsilon)x^{-1-\varepsilon}\bigr)\ge0.0527$, so $s-x\ge0.0263\,\beta^2$. Then
+\[
+ c_1\ge2h^2-2\beta(1+h)^2-2x\beta+\frac h{1+h}+\frac{2(s-x)}h\ge-4\beta+h\Bigl[\frac1{1+h}+(2-2\beta)h-4\beta\Bigr]+\frac{2(s-x)}h .
+\]
+The bracket is at least $1-4\beta\ge0.8$, because $\frac1{1+h}+1.9h$ is increasing. By the arithmetic--geometric mean inequality $c_1\ge-4\beta+2\sqrt{1.6(s-x)}\ge-(4-0.41)\beta=-3.59\beta$. As $3.59^2<12.9<14=4\cdot2\cdot\frac74$, $c_0+c_1T+c_2T^2>0$.
+
+(c) $w\ge3$. With $\alpha\ge2w^2x$ and $t=2wxT$,
+\[
+ \alpha T^3+\tfrac{h}{wx}T\ge2\sqrt{2w(w-1)}\,T^2\ge(2w+0.9)T^2,\qquad 4w^2xT^2-4wT+\tfrac1x=\tfrac{(t-1)^2}x,\qquad\alpha T\ge wt\ge3t,
+\]
+and $C(1+T)^2\ge-x\beta-\frac12T-\frac14T^2$. So $P\ge\frac{(t-1)^2}x+3t-1-x\beta+\frac32T+0.65T^2$. Since $\frac1x\ge1+\beta$, it is enough that $(1+\beta)(t-1)^2+3t\ge1+x\beta$ for $t\ge0$. If $\beta\le\frac12$ the left side is nondecreasing in $t$ and equals $1+\beta$ at $t=0$. If $\beta>\frac12$ its minimum is $3-\frac9{4(1+\beta)}\ge\frac32$.
+
+(d) $x\le1.9^{-18}$. Then $s\ge\rho x$ with $\rho=x^{-\varepsilon}/(1+\varepsilon)\ge1.8$, and $\alpha\ge2w^2x\,\frac{\rho w-1}h\ge2\rho w^2x$. So
+\[
+ \alpha T^3+\tfrac h{wx}T\ge2\sqrt{2w(\rho w-1)}\,T^2\ge2wT^2,
+\]
+because $2(\rho w-1)\ge w$. Also $2\alpha T^2\ge7.2w^2xT^2$, $4wT\le5w^2xT^2+\frac{0.8}x$ and $C(1+T)^2\ge-2x-2xT^2$. Together $P\ge(2.2w^2-2)xT^2+\frac{0.2}x-1-2x>0$.
+
+(e) $xT\ge4$, $w\le3$. Then $T\ge4$, $\alpha T\ge8w^2$, $c_1\ge-4w+\frac32$, and $P/T^2\ge8w^2-2w-\frac14-\frac14(4w-\frac32)>0$.
+
+(f) \emph{Computer step.} What remains is the box $1.9^{-18}\le x\le0.95$, $0<h\le2$, $0\le xT\le4$. Write $x=r^{18}$, so that $s$, $C$ and all the coefficients are rational functions of $(r,h,T)$. On a sub-box, lower bounds of $s$, $C$, $\frac{s-x}x$ (decreasing in $x$), $\frac h{w}$ and $\alpha=2w^2(s+\frac{s-x}h)$ at the appropriate corners give lower bounds of $c_0,c_1,c_2,\alpha$, and then of $P$, either term by term, by Horner's rule, or from $c_0-c_1^2/(4(c_2+\alpha T_{\min}))$ when $c_1<0<c_2+\alpha T_{\min}$. The program subdivides until the lower bound is positive on every sub-box. It stops after about $2.1\cdot10^7$ boxes. The coefficients are formed from double-precision numbers by additions, multiplications and divisions only, and every rounded result is moved one unit in the last place in the safe direction, so rounding cannot produce a false positive bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:kyle_unique}]
+Let $H_+=\int_{v_0}^\infty\phi L\,dv$, which converges absolutely by Lemma~\ref{lem:ku_bayes}. The function $v\mapsto\phi(v)G(v,y(v))$ has locally bounded variation on $(v_0,\infty)$. As $G$ is continuous, $C^1$ off $v=0$, locally Lipschitz on $\R\times(0,\infty)$, and $G_y\ge0$, and as $\phi'=-v\phi$ and $dy\ge\frac1xdv$, the chain rule for functions of bounded variation gives (jumps of $y$ contribute nonnegative amounts)
+\[
+ d\bigl(\phi\,G(v,y)\bigr)\ \ge\ \phi\bigl(G_v-vG+\tfrac1xG_y\bigr)dv .
+\]
+Integrate over $(v_0,R)$. Since $G(v_0,y(v_0^+))\ge G(v_0,0)$,
+\[
+ \int_{v_0}^R\phi L\,dv\ \ge\ \int_{v_0}^R\phi\,\mathcal F\,dv+\phi(v_0)G(v_0,0)-\phi(R)G(R,y(R)).
+\]
+\emph{The last term is at least $-\phi(R)y(R)$, which vanishes along a sequence $R\to\infty$.} For $R>0$, $G(R,y)\le y$. Suppose $\phi(v)y(v)\ge c>0$ for all large $v$. By Lemma~\ref{lem:ku_bayes}, $\E[Qu]<\infty$, and $Qu=\frac{\sqrt N}{N+1}y^2x^{1-\varepsilon}$; so $\int\phi y^2x^{1-\varepsilon}dv<\infty$ and $\int yx^{1-\varepsilon}dv<\infty$ near $\infty$. For $N=1$ this contradicts $y\ge c/\phi$. For $N\ge2$ put $\theta=\frac1{2-\varepsilon}$; H\"older's inequality with exponents $\frac1\theta,\frac1{1-\theta}$ gives
+\[
+ 1=\int_n^{n+1}\!\bigl(yx^{1-\varepsilon}\bigr)^{\theta}\bigl(y^{-\theta/(1-\theta)}x^{-1}\bigr)^{1-\theta}dv\le\Bigl(\int_n^{n+1}\!yx^{1-\varepsilon}dv\Bigr)^{\theta}\Bigl(\int_n^{n+1}\!y^{-1/(1-\varepsilon)}\tfrac{dv}x\Bigr)^{1-\theta},
+\]
+since $\frac{(1-\varepsilon)\theta}{1-\theta}=1$ and $\frac\theta{1-\theta}=\frac1{1-\varepsilon}>1$. As $\frac{dv}x\le dy$, the last integral is at most $\int_{y(n)}^\infty\eta^{-1/(1-\varepsilon)}d\eta$ ($\eta^{-1/(1-\varepsilon)}$ is decreasing, so jumps only help). Both factors tend to $0$, a contradiction.
+
+So $H_+\ge\int_{v_0}^\infty\phi\mathcal F\,dv+\phi(v_0)G(v_0,0)$. The aggregate order $\tilde Q(v)=-Q(-v)$ satisfies the same hypotheses with $-v_0$ in place of $v_0$, because $v_0=\inf\{Q\ge0\}$, and $\mathcal J$ is the sum of the contributions of the two half-lines. Adding, and using $G(v_0,0)+G(-v_0,0)=0$,
+\[
+ \tfrac{(N+1)^2}{kN}\,\mathcal J\ \ge\ \int_{v_0}^\infty\phi\,\mathcal F\,dv+\int_{-v_0}^\infty\phi\,\tilde{\mathcal F}\,dv\ \ge\ 0 .
+\]
+By \eqref{eq:ku_J} both integrals vanish, so $\mathcal F=0$ a.e.\ on $(v_0,\infty)$. By Lemma~\ref{lem:ku_cert} this excludes $v_0<0$, and by symmetry $v_0>0$. So $v_0=0$ and, for a.e.\ $v>0$, $y=v$ and $x=1$, i.e.\ $Q(v)=\sqrt N\,yx^{-\varepsilon}=\sqrt N\,v$; likewise for $v<0$. In case (C), $x_i=Q/N=v/\sqrt N$.
+\end{proof}
+
+\begin{corollary}[Small fees, $N\le\KyleNLean$]\label{cor:kyle_unique_fee}
+Let $1\le N\le\KyleNLean$ and, for $z\downarrow0$, let $Q_z$ be odd nondecreasing potential-maximizing solutions at fee $z$. Then $Q_z\to\sqrt N\,v$, $\bar p_z\to\lambda_0\,\mathrm{id}$ and $\bar p_z'\to\lambda_0$, locally uniformly and without passing to a subsequence.
+\end{corollary}
+\begin{proof}
+By Corollary~\ref{cor:kyle_compact} every sequence $z_k\downarrow0$ has a subsequence along which $Q_{z_k}\to Q_\ast$ a.e.\ and the prices converge locally uniformly with their first derivatives, where $Q_\ast$ is nondecreasing and potential-maximizing at $z=0$. By Theorem~\ref{thm:kyle_unique}(P), $Q_\ast=\sqrt N\,v$. Monotone functions that converge a.e.\ to a continuous function converge locally uniformly. As the limit does not depend on the subsequence, the whole family converges.
+\end{proof}
+
+\paragraph{Limits.}
+\begin{itemize}
+\item \emph{Large $N$.} For $\KyleNLean<N\le\KyleN$ uniqueness in the same two classes is proved in Section~\ref{sec:kyle_350} with another choice of $G$. For $N>\KyleN$ global uniqueness is open. At $N=19$ the function $P$ in \eqref{eq:ku_P}, with $\varepsilon=\frac1{19}$, takes negative values (near $x=0.0056$, $h=0.149$, $T=27.7$), so this choice of $G$ fails. This says nothing about the existence of another equilibrium.
+\item \emph{Other classes.} For $2\le N\le\KyleN$ an equilibrium whose aggregate order jumps and does not maximize $\Phi$ is not covered: at such a jump $I$ could fall. Nor are mixed strategies, or equilibria whose aggregate order is neither continuous nor monotone.
+\item \emph{Fees.} Nothing is proved about the number of equilibria at a given $z>0$.
+\item \emph{Prior work.} For one informed trader, Monteiro and Tourky (2026) prove that Kyle's equilibrium is the only one among all Borel strategies, completing earlier partial results of Boulatov, Kyle and Livdan (2012) and McLennan, Monteiro and Tourky (2017). For several traders with the same information, Bagnoli, Viswanathan and Holden (2001) show that a linear price rule forces equal linear strategies and that there is only one linear equilibrium; Lambert, Ostrovsky and Panov (2018) prove uniqueness within the linear class for general Gaussian information. We do not assume that the price rule is linear. With Section~\ref{sec:kyle_350} we prove uniqueness for $2\le N\le\KyleN$ among pure-strategy equilibria whose aggregate order is, up to null sets, a continuous function of the value. We claim nothing new for strategies that are locally analytic, a class to which the argument of McLennan, Monteiro and Tourky seems to extend. We did not find an earlier uniqueness result for $N\ge2$ that allows nonlinear price rules.
+\end{itemize}
+
+\subsection{More traders: uniqueness for $N\le\KyleN$, and bounds for every $N$}\label{sec:kyle_350}
+
+\noindent\emph{Status.} Setting and notation are those of Section~\ref{sec:kyle_unique}; there is no fee ($z=0$). Theorem~\ref{thm:kyle_350} replaces the function $G$ on one region and extends Theorem~\ref{thm:kyle_unique} to $N\le\KyleN$. Its proof is by hand except for one step: the positivity of an explicit function of three variables on a compact box, which is verified by computer in outward-rounded interval arithmetic (\nolinkurl{scripts/check_kyle_uniqueness_350.py}). Theorems~\ref{thm:kyle_bounds} and~\ref{thm:kyle_asym} and Propositions~\ref{prop:kyle_zero} and~\ref{prop:kyle_shape} hold for the stated $N$ without a computer step. None of the results of this subsection is formalized in Lean.
+
+\begin{theorem}[Uniqueness without a fee, $N\le\KyleN$]\label{thm:kyle_350}
+Parts (C) and (P) of Theorem~\ref{thm:kyle_unique}, and Corollary~\ref{cor:kyle_unique_fee}, hold for $1\le N\le\KyleN$.
+\end{theorem}
+
+\paragraph{The modified function.} For $h\ge0$ and $A>0$ let
+\[
+ D(h,A)=0.62+3.9\,h+\frac{0.9\,h}{h+0.5}+\frac{1.15}{1+0.0088\,A}.
+\]
+Keep $G$ as in Section~\ref{sec:kyle_unique} for $v\le0$ and for $0<y\le v$, and for $y>v>0$ put
+\begin{equation}\label{eq:kx_G}
+ G(v,y)=\frac{y-v}{1+T},\qquad T=\frac{v(y-v)}{D(h,A)}=\frac{Ah}D,\qquad h=\frac yv-1,\quad A=v^2 .
+\end{equation}
+(The choice $D=2+2h$ gives the function of Section~\ref{sec:kyle_unique}.)
+
+\begin{lemma}[Regularity]\label{lem:kx_reg}
+$G$ is continuous on $\R\times[0,\infty)$ and $C^1$ on $\{v<0,\,y>0\}$ and on $\{v>0,\,y>0\}$. Moreover $G_y\ge0$; $G(v,y)\le y$ for $v>0$; $G(w,0)+G(-w,0)=0$ for every $w$; and for $v\ne0$, $y>0$
+\begin{equation}\label{eq:kx_slope}
+ G_v-vG\ \ge\ -(1+2v^2+2|v|y).
+\end{equation}
+Consequently, if $y(\cdot)>0$ is nondecreasing on $[\alpha,\beta]$, there is $K$ such that $v\mapsto\phi(v)G(v,y(v))+Kv$ is nondecreasing on $[\alpha,\beta]$.
+\end{lemma}
+\begin{proof}
+Only $y>v>0$ is new. There $D$ is smooth, $D\ge0.62$, and $T\ge0$, so $0\le G\le y-v$. Put $\kappa=hD_h/D$ and $g=-D_A=\frac{1.15\cdot0.0088}{(1+0.0088A)^2}$. As $\frac h{h+0.5}$ is concave in $h$ and vanishes at $0$, $0\le\kappa\le1$. Differentiation of \eqref{eq:kx_G} gives
+\begin{equation}\label{eq:kx_der}
+ G_y=\frac{1+\kappa T}{(1+T)^2},\qquad G_v=-\frac1{1+T}-\frac{(y-v)T_v}{(1+T)^2},\qquad T_v=\frac{y-2v+\kappa y}D+\frac{2vgT}D .
+\end{equation}
+At $y=v$: $T=0$, $G=0$, $G_y=1$, $G_v=-1$, the values of the branch $y\le v$. As $v\downarrow0$ with $y$ in a compact subset of $(0,\infty)$, $h\to\infty$ and $T\to0$, so $G\to y$; near the origin $|G|\le y$ on this branch, and the other branches tend to $0$. So $G$ is continuous, and $C^1$ as stated. The identity for $G(\pm w,0)$ involves only the unchanged branches.
+
+For \eqref{eq:kx_slope} with $y>v>0$: $y-2v+\kappa y\le2(y-v)=2vh\le\frac{2v}{3.9}D$ and $\frac{2g}D\le0.0178$ (because $D\ge1.15\,(1+0.0088A)^{-1}$), so $T_v\le0.52\,v+0.0178\,vT$ and $G_v\ge-1-0.53\,v(y-v)$, while $vG\le vy$. For $0<y\le v$, $G_v=-1-\frac12(y-v)^2+v(y-v)\ge-1-\frac32v^2$ and $-vG\ge0$. For $v<0$, $G_v=-1-\frac{v^2}2+v(y-v)\ge-1-\frac32v^2-|v|y$ and $-vG\ge0$.
+
+For the last statement let $s<t$ in $[\alpha,\beta]$ and let $K$ be an upper bound of $1+2v^2+2|v|y(\beta)$ on $[\alpha,\beta]$. The function $w\mapsto\phi(w)G(w,y(s))+Kw$ is continuous with nonnegative derivative $\phi(G_v-wG)+K$ off $w=0$, so it does not decrease from $s$ to $t$; and $G(t,y(s))\le G(t,y(t))$.
+\end{proof}
+
+\begin{lemma}[Certificate]\label{lem:kx_cert}
+Let $1\le N\le\KyleN$ and $\varepsilon=\frac1N$. With the modified $G$, $\mathcal F=L+G_v+\frac1xG_y-vG\ge0$ for all $x>0$, $y>0$, $v\ne0$, with equality only if $v>0$, $y=v$ and $x=1$.
+\end{lemma}
+\begin{proof}
+The cases $v<0$ and $0<y\le v$ in the proof of Lemma~\ref{lem:ku_cert} use only $\varepsilon\in(0,1]$. So let $y>v>0$, i.e.\ $h,A,T>0$, and put $w=1+h$. From \eqref{eq:kx_der}, $(1+T)^2\mathcal F=P$ with
+\begin{equation}\label{eq:kx_P}
+\begin{gathered}
+ P=c_0+c_1T+c_2T^2+\alpha T^3,\qquad \alpha=\frac{Dw(ws-x)}h=Dx\Bigl(w+\frac{w^2\psi}h\Bigr),\quad \psi=\frac sx-1\ge0,\\
+ c_0=C+\tfrac1x-1,\qquad c_1=\alpha+2C-D-h-\kappa w+\tfrac\kappa x,\qquad c_2=2\alpha+C-D-2g .
+\end{gathered}
+\end{equation}
+Since $G$ does not depend on $\varepsilon$ and $s$, $C$ are nondecreasing in $\varepsilon$, it is enough to prove $P>0$ for $\varepsilon=\frac1{350}$. Recall $s\ge x$, $C\ge x^2-x$ and \eqref{eq:ku_c0}. Also $0<2g\le0.0203$ and $2g\le0.0177D$.
+
+(a) $x\ge1$. Here $C\ge x-1\ge1-\frac1x\ge0$ and $\alpha\ge Dw$. As $\kappa\le1$, $2C-\kappa(1-\frac1x)\ge0$, so $c_1\ge h(D-1-\kappa)$; and $c_2\ge D+2Dh-2g$. With $T=Ah/D$,
+\[
+ P\ \ge\ \alpha T^3+hT\bigl[D-1-\kappa+A(1+2h-2g/D)\bigr].
+\]
+If $A\le41$, then $D\ge1.464+3.9h$, and $hD_h=3.9h+\frac{0.45h}{(h+0.5)^2}\le5.7h$ gives $\kappa\le3.9h$; so $D-1-\kappa\ge0.46$. If $A>41$, the bracket is at least $-2+0.98\cdot41>0$.
+
+(b) $x<1$, $h\ge20$. Now $0.62+3.9h\le D\le2.67+3.9h$. Put $\Lambda=D+2h+1\ge D+h+\kappa w$ and $D^+=D+0.03\ge D+2g$.
+
+If $T\ge\frac3{Dw}$, then $\alpha\ge Dwx$, $C\ge-x$ and the arithmetic--geometric mean inequality give
+\[
+\begin{aligned}
+ P&\ge x(DwT-1)(1+T)^2+\tfrac{1+\kappa T}x-1-\Lambda T-D^+T^2\\
+ &\ge2(1+T)\sqrt{(DwT-1)(1+\kappa T)}-(1+\Lambda T+D^+T^2).
+\end{aligned}
+\]
+As $D\kappa=hD_h\ge3.9h$ and $\kappa\le1$, $(DwT-1)(1+\kappa T)\ge-1+(Dw-1)T+3.9hwT^2$. So it suffices that
+\[
+ 4(1+T)^2\bigl(-1+(Dw-1)T+3.9hwT^2\bigr)-(1+\Lambda T+D^+T^2)^2>0 .
+\]
+The coefficients of $T^0,\dots,T^4$ are $-5$; $4Dw-12-2\Lambda$; $15.6hw+8Dw-12-\Lambda^2-2D^+$; $31.2hw+4Dw-4-2\Lambda D^+$; $15.6hw-(D^+)^2$. With the bounds on $D$ the last three are at least $11.9h^2-30$, $0.7h^2-12h-28$ and $0.39h^2-5.5h-7.3$, which are positive for $h\ge20$. The first two terms add up to at least $7-\frac{3(12+2\Lambda)}{Dw}>0$, because $T\ge\frac3{Dw}$ and $\frac{12+2\Lambda}{Dw}\le0.16$.
+
+If $T<\frac3{Dw}$, then $(D^++\frac14)T\le\frac3w\bigl(1+\frac{0.28}D\bigr)\le\frac12$ and $C(1+T)^2\ge C-\frac14(2T+T^2)$, so $P\ge(1-x)^2(1+\frac1x)+T(Dwx-\Lambda-1)$. For $x\ge\frac14$ the last factor is positive. For $x<\frac14$ the first term is at least $2.8$ and $T(\Lambda+1)\le0.23$.
+
+(c) $x\le3^{-350}$, $h\le20$. Then $x^{-\varepsilon}\ge3$, so $\psi\ge\frac3{1+\varepsilon}-1\ge1.99$, and
+\[
+ \alpha T^3+\tfrac\kappa xT\ge2T^2\sqrt{\alpha\kappa/x}=2T^2\sqrt{D_h(hw+w^2\psi)}\ge2wT^2\sqrt{3.9\cdot1.99}\ge5.5\,wT^2 .
+\]
+Also $D+2g\le4w$, $D+h+\kappa w\le6w$ and $C(1+T)^2\ge-2x-2xT^2$. Hence $P\ge\frac1x-1-2x-6wT+1.4wT^2>0$, because $36w^2<5.6w(\frac1x-1-2x)$ for $w\le21$.
+
+(d) \emph{Computer step.} There remains the set $\frac13<r<1$ ($x=r^{350}$), $0<h\le20$, $0<A<\infty$. With $\theta=(1+0.0088A)^{-1}$ it lies in the compact box $[\frac13,1]\times[0,20]\times[0,1]$ of $(r,h,\theta)$. On a sub-box the program computes lower bounds $\underline c_i\le c_i$, $\underline\alpha\le\alpha$ and an interval $[T_0,T_1]\ni T$, possibly with $T_1=\infty$. It uses that $\psi$ and $c_0$ decrease in $x\in(0,1]$. A sub-box is accepted if one of three sufficient conditions holds.
+\begin{itemize}
+\item[(d1)] For some $t\ge0$, $\underline c_0+(\underline c_1-\underline\alpha t^2)T+(\underline c_2+2\underline\alpha t)T^2>0$ on $[T_0,T_1]$. This is enough because $T(T-t)^2\ge0$.
+\item[(d2)] The same with $\alpha T^3+\frac\kappa xT$ replaced by its lower bound $2T^2\sqrt{D_h(hw+w^2\psi)}$.
+\item[(d3)] (Near the equality set.) Let $\xi=1-x$ and $x\ge x_0>0.6$. Taylor's formula at $x=1$ gives $s-x\ge\sigma\xi^2$, $\sigma=\max\bigl(0,\frac{\varepsilon}{2k}(2-x_0^{-2})\bigr)$, and $\partial_kC\ge\frac32x^{2k}(\ln x)^2$ gives $C\ge x^2-x+\frac{3\varepsilon}2x_0^5\xi^2$. Since $\alpha T=DwxT+Aw^2(s-x)$ and $hT=DT^2/A$,
+\[
+ P\ge q_0\xi^2-(Dw+2-\kappa)\,\xi T+q_2T^2,\qquad q_0=1+\tfrac1{x}+\tfrac{3\varepsilon}2x_0^5+Aw^2\sigma,
+\]
+\[
+ q_2=D(2wx_0-1)-(1-x_0)-2g+\frac{(D-1-\kappa)D}A .
+\]
+The box is accepted if $q_2>0$ and $(Dw+2-\kappa)^2<4q_0q_2$ with the worst values on the box. Then $P>0$, because $T>0$.
+\end{itemize}
+No sub-box is left out near $x=1$, $T=0$. The program subdivides until every sub-box is accepted; this takes about $8.3\cdot10^6$ accepted sub-boxes. Every arithmetic operation is an IEEE double-precision operation whose result is moved to the neighbouring double in the safe direction, so rounding cannot produce a false bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:kyle_350}]
+Lemmas~\ref{lem:ku_prelim}, \ref{lem:ku_bayes} and~\ref{lem:ku_y} hold for every $N\ge1$. The proof of Theorem~\ref{thm:kyle_unique} uses $G$ only through the properties in Lemmas~\ref{lem:kx_reg} and~\ref{lem:kx_cert}. In detail, let $v_0<\alpha<\beta$ and $f(v)=\phi(v)G(v,y(v))$. By Lemma~\ref{lem:kx_reg} $f(v)+Kv$ is nondecreasing on $[\alpha,\beta]$, so $f(\beta)-f(\alpha)\ge\int_\alpha^\beta f'(v)\,dv$. For a.e.\ $v$, $y$ is differentiable with $y'\ge\frac1x$ (Lemma~\ref{lem:ku_y}), and as $G_y\ge0$,
+\[
+ f'=\phi\,(G_v-vG+G_yy')\ \ge\ \phi\,\bigl(G_v-vG+\tfrac1xG_y\bigr)=\phi\,(\mathcal F-L).
+\]
+Let $\alpha\downarrow v_0$, with $f(\alpha)\ge\phi(\alpha)G(\alpha,0)$, and $\beta\to\infty$ along the sequence of that proof, with $f(\beta)\le\phi(\beta)y(\beta)\to0$. The rest is unchanged. The proof of Corollary~\ref{cor:kyle_unique_fee} uses only Theorem~\ref{thm:kyle_unique}(P) and Corollary~\ref{cor:kyle_compact}, which holds for every $N$.
+\end{proof}
+
+\paragraph{Every $N$: rescaling.} In the rest of this subsection $N\ge1$ is arbitrary, and \emph{an equilibrium in class (C)} is one whose aggregate order $Q$ agrees a.e.\ with a continuous function; we use that version of $Q$. By Lemma~\ref{lem:ku_prelim}, $Q$ is strictly increasing, $\bar p'>0$, $x_i=Q/N$ and $F(Q(v))=v$ for all $v$. As $|p(y)|\le|y|+C$, $\bar p$ and $F$ are real-analytic and finite on $\R$. So $Q$ cannot be bounded above or below, $Q(\R)=\R$, and $F$ is the increasing inverse of $Q$. The zeros of $F'$ are isolated, so $Q$ is locally absolutely continuous. Let $v_0=F(0)=\bar p(0)$, so that $Q(v_0)=0$. With $\varepsilon=\frac1N$ put
+\[
+ S=\frac{Q}{\sqrt N},\quad \pi(t)=p(\sqrt N\,t),\quad \Pi(t)=\bar p(\sqrt N\,t)=\E[\pi(t+\sqrt\varepsilon\,U)],\quad H=\Pi+\varepsilon t\,\Pi',\quad B=\Pi'(S(V)).
+\]
+Then $H(S(v))=v$, $B=\sqrt N\,a$, $u=V-m=\varepsilon SB$ with $m=\Pi(S)$, and $B,m\in L^2$ by Lemma~\ref{lem:ku_bayes}. At the linear equilibrium $S(v)=v$ and $\Pi(t)=\frac t{1+\varepsilon}$. We write $S$ for $S(V)$ inside expectations, $\|\cdot\|_2$ for the norm of $L^2(\phi\,dv)$, $\Phi$ for the normal distribution function, and $\Cov_U$, $\Var_U$ for moments over $U$ at fixed $V$.
+
+\begin{lemma}[Identities]\label{lem:kb_ids}
+For bounded Borel $g$ and $\hat g(t)=\E[g(t+\sqrt\varepsilon\,U)]$,
+\begin{equation}\label{eq:kb_bayes}
+\varepsilon\,\E[SB\,\hat g(S)]=\E\bigl[\Cov_U\bigl(\pi(S+\sqrt\varepsilon U),g(S+\sqrt\varepsilon U)\bigr)\bigr].
+\end{equation}
+Moreover $\E[SB]=0$, $\E[S^2B]=\E[B]$, and
+\begin{equation}\label{eq:kb_var}
+\varepsilon\,\E[B^2]\le\E[\Var_U\pi(S+\sqrt\varepsilon U)]=\varepsilon\,\E[m\,SB],\qquad \E[(V-p(Y))^2]=\varepsilon\,\E[V\,SB].
+\end{equation}
+\end{lemma}
+\begin{proof}
+$\E[(V-p(Y))g(Y/\sqrt N)]=0$, and conditionally on $V$ the expectation is $u\,\hat g(S)-\Cov_U$. This is \eqref{eq:kb_bayes}; $g=1$ gives $\E[SB]=0$. For $g_K(t)=\max(-K,\min(K,t))$, $|\hat g_K|$ increases with $K$ to $|t|$ and $S\hat g_K(S)\ge0$, while $0\le\Cov_U(\pi,g_K)\uparrow\Cov_U(\pi,\sqrt\varepsilon U)=\varepsilon\Pi'(S)$, because $\pi$, $g_K$ and $g_{K'}-g_K$ ($K'>K$) are nondecreasing. Monotone convergence gives $\E[S^2B]=\E[B]$. Next $\E[p(Y)^2]=\E[Vp(Y)]=\E[Vm]$, so $\E[\Var_U\pi]=\E[Vm]-\E[m^2]=\E[mu]$ and $\E[(V-p(Y))^2]=1-\E[Vm]=\E[Vu]$. Finally $\Cov_U(\pi,U)=\sqrt\varepsilon\,B$, so $\Var_U\pi\ge\varepsilon B^2$.
+\end{proof}
+
+\begin{theorem}[Bounds for every equilibrium and every $N$]\label{thm:kyle_bounds}
+For every $N\ge1$ and every equilibrium in class (C):
+\begin{enumerate}
+\item[(i)] $\E[\bar p'(Q)^2]\le\sqrt3/N$, and the traders' total expected profit $\E[Q\,(V-\bar p(Q))]$ equals $\E[\bar p'(Q)]$ and is at most $3^{1/4}/\sqrt N$;
+\item[(ii)] the mean squared pricing error satisfies $\E[(V-p(Y))^2]\le\sqrt3/N$;
+\item[(iii)] $\E[B\,|S|^j]\le C_j$ for every $j\ge0$, with $C_j$ independent of $N$ and of the equilibrium;
+\item[(iv)] if $N\ge2$, then $|Q(v)|\le\sqrt N\,R(v)$ for all $v$, with a finite function $R$ that is independent of $N$ and of the equilibrium.
+\end{enumerate}
+\end{theorem}
+At the linear equilibrium $\E[\bar p'(Q)^2]=\frac N{(N+1)^2}$, the total profit is $\frac{\sqrt N}{N+1}$ and the mean squared pricing error is $\frac1{N+1}$. So every equilibrium in class (C) has upper bounds of the order of the linear one.
+\begin{proof}
+\emph{(i), (ii).} We claim $mS\le|V||S|$. If $S>0$, then $v>v_0$ and $m\le v$ because $u=\varepsilon SB\ge0$; so either $m\le0$ or $0<m\le v$. The case $S<0$ is symmetric. By \eqref{eq:kb_var}, the Cauchy--Schwarz inequality, $\E[V^4]=3$ and $\E[S^2B]=\E[B]\le\|B\|_2$,
+\[
+\|B\|_2^2\le\E[|V||S|B]\le\E[V^2B]^{1/2}\,\E[S^2B]^{1/2}\le(\sqrt3\,\|B\|_2)^{1/2}\|B\|_2^{1/2}=3^{1/4}\|B\|_2 .
+\]
+So $\|B\|_2\le3^{1/4}$ and $\E[|V||S|B]\le\sqrt3$; \eqref{eq:kb_var} gives (ii). The profit is $\E[Qu]=\E[S^2B]/\sqrt N=\E[B]/\sqrt N=\E[a]$.
+
+\emph{(iii).} Let $\ell(s)=\E[B;S>s]\le3^{1/4}$ and $0<\delta\le s$. Use \eqref{eq:kb_bayes} with $g(t)=\min((t-s)^+,K)$. As $t-g(t)$ is nondecreasing, $0\le\Cov_U(\pi,g)\le\varepsilon B$. On $\{S\le s-\delta\}$, $g(S+\sqrt\varepsilon U)\le(\sqrt\varepsilon U-\delta)^+$. As $\E[((U-x)^+)^2]\le\frac12e^{-x^2/2}$ for $x\ge0$, \eqref{eq:kb_var} and (i) give
+\[
+\E[\Cov_U;S\le s-\delta]\le\E[\Var_U\pi]^{1/2}\bigl(\tfrac\varepsilon2e^{-N\delta^2/2}\bigr)^{1/2}\le\varepsilon\,e^{-N\delta^2/4}.
+\]
+On $\{S<0\}$, $\hat g(S)\le\sqrt\varepsilon\,\phi(\sqrt N(s+|S|))$ and $|S|e^{-NS^2/2}\le\sqrt\varepsilon$, so this part of $\E[SB\hat g(S)]$ is at least $-e^{-Ns^2/2}$. On $\{S>s\}$, $\hat g(S)$ increases to a limit that is at least $S-s$ as $K\to\infty$. Hence $s\,\E[B(S-s)^+]\le\ell(s-\delta)+2e^{-N\delta^2/4}$. With $s=0.8\rho$, $\delta=0.2\rho$,
+\[
+\ell(\rho)\le\frac{6.25}{\rho^2}\bigl(\ell(0.6\,\rho)+2e^{-\rho^2/100}\bigr),\qquad\rho>0.
+\]
+Iterating, $\ell(\rho)\le C\rho^{-j}$ for each $j$, with $C$ depending on $j$ only. The same holds for $\E[B;S<-\rho]$ by reflection, and (iii) follows.
+
+\emph{(iv).} The reflected order $\tilde Q(v)=-Q(-v)$ is again the aggregate order of an equilibrium in class (C). So it is enough to bound $S(b)$ from above for $b\in\R$. Assume $S(b)\ge R\ge1$. Then $v_0<b$.
+
+First, $\E[BS^3;S>0]\le C\,\Phi(v_0)^{1/8}$ with $C$ universal. Indeed, by $\E[SB]=0$,
+\[
+\E[SB;S>0]=\E[|S|B;V<v_0]\le\E[S^2B]^{1/2}\bigl(\|B\|_2\Phi(v_0)^{1/2}\bigr)^{1/2}\le3^{1/4}\Phi(v_0)^{1/4},
+\]
+and $\E[BS^3;S>0]\le\E[BS;S>0]^{1/2}\,\E[BS^5;S>0]^{1/2}$; use (iii).
+
+Let $v_1\in[b,b+1]$, $t_1=S(v_1)$ and $t_2=S(b+3)$. Since $H'=(1+\varepsilon)\Pi'+\varepsilon t\,\Pi''$, integration by parts gives
+\begin{equation}\label{eq:kb_ibp}
+\int_{t_1}^{t_2}\Pi'H't^3dt=(1-\varepsilon)\int_{t_1}^{t_2}\Pi'^2t^3dt+\tfrac\varepsilon2t_2^4\,\Pi'(t_2)^2-\tfrac\varepsilon2t_1^4\,\Pi'(t_1)^2 .
+\end{equation}
+The left side is $\int_{v_1}^{b+3}BS^3dv$, where $B$ and $S$ are now functions of $v$. In the last term $\varepsilon SB=u=v_1-m\le|b|+1+|v_0|$ at $v_1$, because $m\ge\Pi(0)=v_0$; so this term is at most $\frac12(|b|+1+|v_0|)\,B(v_1)S(v_1)^3$. Average \eqref{eq:kb_ibp} over $v_1\in[b,b+1]$, use $\varepsilon\le\frac12$, and bound $\phi$ from below on $[b,b+3]$:
+\[
+\tfrac12\int_{S(b+1)}^{t_2}\Pi'^2t^3dt+\tfrac\varepsilon2t_2^4\,\Pi'(t_2)^2\le X:=C(b)(1+|v_0|)\,\E[BS^3;S>0]\le C'(b),
+\]
+because $(1+|v_0|)\,\Phi(v_0)^{1/8}$ is bounded on $v_0<b$. As $S(b+1)\ge R$,
+\[
+\Pi(t_2)-\Pi(S(b+1))\le\Bigl(\int_{S(b+1)}^{t_2}\Pi'^2t^3dt\Bigr)^{1/2}\Bigl(\int_R^\infty t^{-3}dt\Bigr)^{1/2}\le\frac{\sqrt X}R,\qquad \varepsilon t_2\Pi'(t_2)\le\frac{\sqrt{2X}}{t_2}\le\frac{\sqrt{2X}}R .
+\]
+Since $\Pi(S(b+1))\le b+1$, we get $b+3=H(t_2)=\Pi(t_2)+\varepsilon t_2\Pi'(t_2)\le b+1+(1+\sqrt2)\sqrt X/R$, i.e.\ $R\le\frac{1+\sqrt2}2\sqrt{C'(b)}$.
+\end{proof}
+
+\begin{theorem}[Every equilibrium is asymptotically linear]\label{thm:kyle_asym}
+For each $N$ take any equilibrium in class (C), with aggregate order $Q_N$ and price $p_N$. As $N\to\infty$,
+\[
+\frac{Q_N(v)}{\sqrt N}\to v\quad\text{and}\quad \bar p_N(\sqrt N\,t)\to t\quad\text{locally uniformly},\qquad \sqrt N\,\bar p_N'(Q_N(V))\to1\ \text{ in }L^2,
+\]
+$N\,\E[(V-p_N(Y))^2]\to1$, and $\sqrt N$ times the total expected profit tends to $1$. The convergence is uniform over the choice of the equilibria in class (C). No rate is given.
+\end{theorem}
+\begin{proof}
+It suffices to show that every subsequence has a further subsequence with these limits; uniformity follows by choosing, for each $N$, an equilibrium that is nearly worst for the quantity in question. Write $S_N$, $B_N$, and so on. By Theorem~\ref{thm:kyle_bounds}(iv) and Helly's theorem, along a subsequence $S_N\to S$ pointwise with $S$ finite and nondecreasing. By (i) we may also assume $B_N\rightharpoonup B$ weakly in $L^2(\phi\,dv)$, $B\ge0$.
+
+\emph{Step 1: the image of $B\phi\,dv$ under $S$ is $c\,\phi(t)dt$, $c=\E[B]$.} Let $g\in C_c^\infty(\R)$ and $Z=\pi(S_N+\sqrt\varepsilon U)-\Pi(S_N)$. By Taylor's formula
+\[
+\Cov_U(\pi,g)=\E_U\bigl[Z\,(g(S_N+\sqrt\varepsilon U)-g(S_N))\bigr]=\varepsilon B_Ng'(S_N)+O\bigl(\varepsilon\,\E_U[|Z|U^2]\bigr),
+\]
+and $\E[|Z|U^2]\le\sqrt3\,\E[Z^2]^{1/2}=O(\sqrt\varepsilon)$ by \eqref{eq:kb_var} and (i). Also $|\hat g-g|=O(\varepsilon)$ and $\E|S_NB_N|\le\E[S_N^2B_N]^{1/2}\E[B_N]^{1/2}\le3^{1/4}$. So \eqref{eq:kb_bayes} gives $\E[S_NB_Ng(S_N)]=\E[B_Ng'(S_N)]+O(\sqrt\varepsilon)$. Here $S_Ng(S_N)$ and $g'(S_N)$ are bounded and converge pointwise, hence strongly in $L^2(\phi\,dv)$, so
+\[
+\E[SB\,g(S)]=\E[B\,g'(S)]\qquad(g\in C_c^\infty(\R)).
+\]
+The image $\nu$, a finite measure of mass $c$ because $S$ is finite, satisfies $t\nu=-\nu'$ as a distribution, i.e.\ $(e^{t^2/2}\nu)'=0$. So $\nu=c\,\phi\,dt$.
+
+\emph{Step 2: $(\beta-\alpha)^2\le\int_\alpha^\beta B\,dv\,\bigl(S(\beta)-S(\alpha)\bigr)$ for $\alpha<\beta$.} Let $I=[\alpha,\beta]$ and $m_N(v)=\Pi(S_N(v))$. For a.e.\ $v$, $S_N'=1/H'(S_N)$ and $m_N'=B_NS_N'=\Pi'/H'$ at $t=S_N(v)$. By the Cauchy--Schwarz inequality $(\int_I\sqrt{m_N'}\,dv)^2\le\int_IB_Ndv\,(S_N(\beta)-S_N(\alpha))$. As $\sqrt{z}\ge1-|1-z|$ for $z\ge0$, it suffices that
+\[
+\int_I|1-m_N'|\,dv=\int_{S_N(I)}|H'-\Pi'|\,dt\longrightarrow0 .
+\]
+Since $\E|u|=\varepsilon\,\E|S_NB_N|\le3^{1/4}\varepsilon$, after enlarging $I$ by at most $1$ on each side (depending on $N$) we may assume $|u|\le C_I\varepsilon$ at its endpoints. Then $\int_{S_N(I)}\Pi'dt=\int_Im_N'dv\le|I|+2C_I\varepsilon$. Let $|S_N|\le R$ on $I$, with $R$ from (iv). We have $H'-\Pi'=\varepsilon\Pi'+\varepsilon t\,\Pi''$.
+
+For fixed $t$ let $E_t$ be the average over $y$ with weight proportional to $\pi'(y)\phi(\sqrt N(y-t))$. Then $\varepsilon\Pi''/\Pi'=E_t[y-t]$, and by Jensen's inequality
+\[
+\exp\Bigl(E_t\frac{(y-t)^2}{4\varepsilon}\Bigr)\le E_t\,e^{(y-t)^2/4\varepsilon}=\frac{\sqrt2\,M(t)}{\Pi'(t)},\qquad M(t)=\E[\pi'(t+\sqrt{2\varepsilon}\,U)] .
+\]
+So $\varepsilon|\Pi''|\le\Pi'\bigl(4\varepsilon\log(\sqrt2M/\Pi')\bigr)^{1/2}$. Next, $M\le C_RN$ for $|t|\le R$. Indeed, by (iv), $|Q_N|\le\bar q:=C\sqrt N$ on $|v|\le1$, an event of probability at least $\frac12$, so the density of $Y$ at $y$ is at least $\frac12\phi(r)$ with $r=|y|+\bar q$, and $\Prob(|V|>x\mid Y=y)\le2e^{(r^2-x^2)/2}$. Hence $|p_N(y)|\le r+3$ and $|\pi(t)|\le C\sqrt N(1+|t|)$; and $M(t)=\E[U\pi(t+\sqrt{2\varepsilon}U)]/\sqrt{2\varepsilon}$. Where $\Pi'\ge\frac1N$, $\varepsilon|\Pi''|\le\Pi'(4\varepsilon\log(CN^2))^{1/2}$. Where $\Pi'<\frac1N$, $\varepsilon|\Pi''|\le\frac1N(4\varepsilon\log(CN^2))^{1/2}$ for large $N$, as $x\mapsto x(\log(C'N/x))^{1/2}$ is increasing for $x\le C'N/\sqrt e$. Integrating over $S_N(I)\subset[-R,R]$ gives the claim for the enlarged interval, hence for the original one. Let $N\to\infty$ in the Cauchy--Schwarz bound.
+
+\emph{Step 3: identification.} By Step 2, $\int_\alpha^\beta B\,dv>0$ and $S(\beta)>S(\alpha)$ for all $\alpha<\beta$; so $c>0$ and $S$ is strictly increasing. If $S$ jumped over an interval, or were bounded above or below, $\nu$ would vanish on a nonempty open set, contrary to Step 1. So $S$ is continuous with $S(\R)=\R$. By Step 1, $\int_\alpha^\beta B\phi\,dv=c\,[\Phi(S(\beta))-\Phi(S(\alpha))]$. Hence $S$ is locally absolutely continuous and, a.e.,
+\begin{equation}\label{eq:kb_id}
+B\,\phi(v)=c\,\phi(S)\,S' ,\qquad B\,S'\ge1,
+\end{equation}
+the second by dividing Step 2 by $(\beta-\alpha)^2$. Put $\chi(v)=c\,\phi(S(v))>0$ and $\rho=(BS')^{1/2}\ge1$. By \eqref{eq:kb_id}, $\rho^2=\chi S'^2/\phi$ and $B^2\phi=\chi\rho^2$.
+
+By \eqref{eq:kb_var} and $m=V-\varepsilon S_NB_N$, $\E[B_N^2]\le\E[mS_NB_N]\le\E[VS_NB_N]$. The part of the last expectation on $\{|S_N|>K\}$ is at most $\E[V^2B_N]^{1/2}\E[S_N^2B_N;|S_N|>K]^{1/2}$ in absolute value, which tends to $0$ as $K\to\infty$ uniformly in $N$ by (iii). On $\{|S_N|\le K\}$, $VS_N\ind_{\{|S_N|\le K\}}\to VS\ind_{\{|S|\le K\}}$ a.e.\ and is dominated by $K|V|$, so it converges strongly in $L^2$. Hence $\E[|VS|B]\le\sqrt3$ and $\E[VS_NB_N]\to\E[VSB]$. By \eqref{eq:kb_id} $\chi'=-SB\phi$, and $\chi(v)\to0$ as $v\to\pm\infty$. So $0\le v\chi(v)\le\int_v^\infty zS(z)B\phi\,dz\to0$ as $v\to\infty$, similarly at $-\infty$, and integration by parts gives $\E[VSB]=\int_{\R}\chi\,dv<\infty$. Thus
+\begin{equation}\label{eq:kb_chain}
+\int\chi\,\rho^2dv=\E[B^2]\le\liminf\E[B_N^2]\le\limsup\E[B_N^2]\le\E[VSB]=\int\chi\,dv .
+\end{equation}
+As $\rho\ge1$ and $\chi>0$, $\rho=1$ a.e., that is, $\sqrt c\,\sqrt{\phi(S)}\,S'=\sqrt{\phi(v)}$. Integrating over $\R$, with $S(\R)=\R$, gives $c=1$. So $\int_{-\infty}^{S(v)}\sqrt\phi=\int_{-\infty}^v\sqrt\phi$, i.e.\ $S(v)=v$; then $B=1$.
+
+\emph{Step 4: the other limits.} Monotone functions converging pointwise to a continuous one converge locally uniformly. Equality holds in \eqref{eq:kb_chain}, so $\|B_N\|_2\to\|B\|_2$ and $B_N\to1$ in $L^2$. Next, $N\,\E[(V-p_N(Y))^2]=\E[VS_NB_N]\to1$, and $\sqrt N$ times the profit is $\E[B_N]\to1$. Finally $\Pi(S_N(v))=v-u$ with $u\to0$ in $L^1(\phi\,dv)$, so a.e.\ along a further subsequence; as $S_N\to\mathrm{id}$ locally uniformly and $\Pi$ is increasing, $\Pi\to\mathrm{id}$ locally uniformly.
+\end{proof}
+
+\paragraph{Two conditions that force linearity.} Let $f(y)=\int\phi(v)\phi(y-Q(v))dv$ be the density of $Y$. It extends to an entire function.
+\begin{proposition}\label{prop:kyle_zero}
+Let $N\ge1$. An equilibrium in class (C) is the linear one if and only if the entire function $f$ has no complex zeros. In particular it is linear if $Y$ is normal.
+\end{proposition}
+\begin{proof}
+At the linear equilibrium $f$ is a normal density. Conversely $|f(\alpha+i\beta)|\le e^{\beta^2/2}f(\alpha)\le e^{\beta^2/2}$, so $f$ has order at most $2$. If it has no zeros, Hadamard's factorization theorem gives $f=e^g$ with $g$ a polynomial of degree at most $2$; as $f$ is a probability density on $\R$, $Y$ is normal. Dividing characteristic functions, $Q(V)$ is normal or constant, and Lemma~\ref{lem:ku_prelim} excludes the latter. As $Q$ is continuous and increasing, $Q=\mu+\tau v$ with $\tau>0$. Then $p(y)=\bar p(y)=\frac{\tau(y-\mu)}{1+\tau^2}$, and $F(\mu+\tau v)=v$ reads $\tau^2(1+\frac1N)=1+\tau^2$ and $\mu\tau=0$. So $\tau=\sqrt N$, $\mu=0$.
+\end{proof}
+\begin{proposition}\label{prop:kyle_shape}
+Let $N\ge1$. An equilibrium in class (C) with $Q$ odd is the linear one if either $F'$ is nondecreasing on $(0,\infty)$, or $F'$ is nonincreasing on $(0,\infty)$ and $Q(v)=O(v)$ as $v\to\infty$.
+\end{proposition}
+\begin{proof}
+$F$ is odd, and convex or concave on $(0,\infty)$, so $F(q)/q$ is monotone there with a limit $\Lambda$ as $q\to\infty$. From $(t^N\bar p)'=Nt^{N-1}F$ we get $\frac{\bar p(q)}q=N\int_0^1\eta^N\frac{F(\eta q)}{\eta q}d\eta\to\frac N{N+1}\Lambda$. In the first case $\Lambda>0$, and $\Lambda<\infty$ because $|\bar p(q)|\le|q|+C$. In the second case $\Lambda<\infty$, and $\Lambda>0$ because $Q(v)=O(v)$.
+
+\emph{$\Lambda=1/\sqrt N$.} Given $Y=y$, the density of $V/y$ at $x$ is proportional to $e^{-y^2\omega_y(x)}$, $\omega_y(x)=\frac{x^2}2+\frac12(1-Q(yx)/y)^2\ge\frac{x^2}2$. As $y\to\infty$, $Q(yx)/y\to x/\Lambda$ locally uniformly, so $\omega_y$ converges locally uniformly to a function with the unique minimizer $\frac\Lambda{1+\Lambda^2}$. By Laplace's method $p(y)/y\to\frac\Lambda{1+\Lambda^2}$, and then $\bar p(q)/q$ has the same limit. So $\frac\Lambda{1+\Lambda^2}=\frac{N\Lambda}{N+1}$.
+
+By $\bar p'(q)=N\int_0^1\eta^NF'(\eta q)d\eta$, $a=\bar p'(Q(V))$ is a bounded even function of $V$ and monotone in $|V|$ in the same direction as $F'$. By Lemma~\ref{lem:kb_ids}, $\E[Q^2a]=N\,\E[a]$. If $F'$ is nondecreasing, then $F(q)\le q/\sqrt N$ for $q>0$, so $Q^2\ge NV^2$, and
+\[
+N\,\E[a]=\E[Q^2a]\ge N\,\E[V^2a]\ge N\,\E[V^2]\,\E[a]=N\,\E[a],
+\]
+since two nondecreasing functions of $|V|$ have nonnegative covariance. As $a>0$, $Q^2=NV^2$. If $F'$ is nonincreasing, both inequalities are reversed.
+\end{proof}
+
+\paragraph{Limits.}
+\begin{itemize}
+\item \emph{$N>\KyleN$.} Global uniqueness is open. Theorem~\ref{thm:kyle_asym} says that, for large $N$, any other equilibrium in class (C) is close to the linear one on compact sets of $v$. It does not exclude one, and it gives neither a rate nor an explicit $N$. The constants $C_j$ and the function $R$ in Theorem~\ref{thm:kyle_bounds} are not computed.
+\item \emph{The certificate.} The coefficients of $D$ were found by a numerical search and have no economic meaning. The bound $350$ is not optimal, but it cannot be raised far with these coefficients: at $N=400$, $x=(0.9939)^{400}$, $v=11.2$, $y=11.88$ the function $\mathcal F$ is negative (exact rational arithmetic). This says nothing about the existence of another equilibrium.
+\item \emph{Computer step.} Theorem~\ref{thm:kyle_350} for $\KyleNLean<N\le\KyleN$ depends on a floating-point interval computation, not on a proof checked in Lean.
+\item \emph{Classes.} Theorem~\ref{thm:kyle_350} covers classes (C) and (P) only. Theorems~\ref{thm:kyle_bounds} and~\ref{thm:kyle_asym} and the two propositions cover class (C) only. Mixed strategies, aggregate orders that jump outside class (P), and positive fees at a given $z$ are not covered.
+\end{itemize}
+
+
+
 
 \begin{thebibliography}{99}\setlength{\itemsep}{2pt}\small
+
+\bibitem[Cox and Smith(1954)]{coxsmith1954} Cox, D.R., Smith, W.L., 1954. On the superposition of renewal processes. \emph{Biometrika} 41(1--2), 91--99.
+
+\bibitem[Dabrowski et al.(1990)]{dabrowski1990} Dabrowski, A.R., McDonald, D., R\"osler, U., 1990. Renewal theory properties of ion channels. \emph{Annals of Statistics} 18(3), 1091--1115.
+
+\bibitem[Dai and Williams(1995)]{daiwilliams1995} Dai, J.G., Williams, R.J., 1995. Existence and uniqueness of semimartingale reflecting Brownian motions in convex polyhedrons. \emph{Theory of Probability and Its Applications} 40(1), 1--40. Correctional note: 50(2), 346--347, 2006.
+
+\bibitem[Dewanji et al.(2012)]{dewanji2012} Dewanji, A., Kundu, S., Nayak, T.K., 2012. Nonparametric estimation of the number of components of a superposition of renewal processes. \emph{Journal of Statistical Planning and Inference} 142(9), 2710--2718.
+
+\bibitem[Gerhold et al.(2014)]{gerhold2014} Gerhold, S., Guasoni, P., Muhle-Karbe, J., Schachermayer, W., 2014. Transaction costs, trading volume, and the liquidity premium. \emph{Finance and Stochastics} 18(1), 1--37.
+
+\bibitem[Guasoni et al.(2010)]{guasoni2010} Guasoni, P., R\'asonyi, M., Schachermayer, W., 2010. The fundamental theorem of asset pricing for continuous processes under small transaction costs. \emph{Annals of Finance} 6(2), 157--191.
+
+\bibitem[Horn(1991)]{horn1991} Horn, R., 1991. Estimating the number of channels in patch recordings. \emph{Biophysical Journal} 60(2), 433--439.
+
+\bibitem[Jouini and Kallal(1995)]{jouinikallal1995} Jouini, E., Kallal, H., 1995. Martingales and arbitrage in securities markets with transaction costs. \emph{Journal of Economic Theory} 66(1), 178--197.
+
+\bibitem[Kallsen and Muhle-Karbe(2010)]{kallsen2010} Kallsen, J., Muhle-Karbe, J., 2010. On using shadow prices in portfolio optimization with transaction costs. \emph{Annals of Applied Probability} 20(4), 1341--1358.
+
+\bibitem[Martin(2014)]{martin2014} Martin, R.J., 2014. Universal trading under proportional transaction costs. \emph{Risk} 27(8), 54--59. arXiv:1603.06558.
+
+\bibitem[Reiman and Williams(1988)]{reimanwilliams1988} Reiman, M.I., Williams, R.J., 1988. A boundary property of semimartingale reflecting Brownian motions. \emph{Probability Theory and Related Fields} 77(1), 87--97. Correction: 80(4), 633, 1989.
+
+\bibitem[Yeo et al.(1989)]{yeo1989} Yeo, G.F., Edeson, R.O., Milne, R.K., Madsen, B.W., 1989. Superposition properties of independent ion channels. \emph{Proceedings of the Royal Society of London B} 238(1291), 155--170.
+
+\bibitem[Bagnoli et~al.(2001)]{bagnoli2001} Bagnoli, M., Viswanathan, S., Holden, C., 2001. On the existence of linear equilibria in models of market making. \emph{Mathematical Finance} 11(1), 1--31.
+
+\bibitem[Boulatov et~al.(2012)]{boulatov2012} Boulatov, A., Kyle, A.S., Livdan, D., 2012. Uniqueness of equilibrium in the single-period Kyle'85 model. Working paper, draft of 7 November 2012.
 
 \bibitem[Cai and Low(2011)]{cai2011} Cai, T.T., Low, M.G., 2011. Testing composite hypotheses, Hermite polynomials and optimal estimation of a nonsmooth functional. \emph{Annals of Statistics} 39(2), 1012--1041.
 
@@ -3361,7 +3960,13 @@ Theorem~\ref{thm:kyle_bound} and Helly give the subsequence. As $Q_k(1)\le C$, $
 
 \bibitem[Grabovsky and Hovsepyan(2021)]{grabovsky2021} Grabovsky, Y., Hovsepyan, N., 2021. Optimal error estimates for analytic continuation in the upper half-plane. \emph{Communications on Pure and Applied Mathematics} 74(1), 140--171.
 
+\bibitem[Lambert et~al.(2018)]{lambert2018} Lambert, N.S., Ostrovsky, M., Panov, M., 2018. Strategic trading in informationally complex environments. \emph{Econometrica} 86(4), 1119--1157.
+
 \bibitem[Lehmann and Romano(2005)]{lehmann2005} Lehmann, E.L., Romano, J.P., 2005. \emph{Testing Statistical Hypotheses}, 3rd ed. Springer, New York.
+
+\bibitem[McLennan et~al.(2017)]{mclennan2017} McLennan, A., Monteiro, P.K., Tourky, R., 2017. On uniqueness of equilibrium in the Kyle model. \emph{Mathematics and Financial Economics} 11(2), 161--172.
+
+\bibitem[Monteiro and Tourky(2026)]{monteiro2026} Monteiro, P.K., Tourky, R., 2026. The one-period Kyle model has one equilibrium. Working paper, arXiv:2607.23585.
 
 \bibitem[Polyanskiy and Wu(2026)]{polyanskiy2026} Polyanskiy, Y., Wu, Y., 2026. Dualizing Le Cam's method for functional estimation I: General theory. \emph{Annals of Statistics} 54(1), 1--24.
 

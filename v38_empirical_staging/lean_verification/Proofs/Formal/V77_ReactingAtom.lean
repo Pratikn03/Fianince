@@ -26,8 +26,8 @@ Differences from print.
   derives it when `V` depends on `ω` through a state variable independent of `s`.
 * The class is a set of pairs (signal, marginal profit); as in print, that it contains a balanced
   strategy at the ceiling at the given rate is a hypothesis.
-* Not proved: the rate `τ_N² = ḡ b √(πvM/2) (1 + O(M^{-1/4}))` of prop:reacting_atom (ii), which needs
-  a Berry-Esseen or local limit bound at distances of order `M^{1/4}`.
+* The rate `τ_N² = ḡ b √(πvM/2) (1 + O(M^{-1/4}))` of prop:reacting_atom (ii) is not proved here; it is
+  `V77Rate.rate_sqrt` in `V77_ReactRate.lean`.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology Set MFNettingAtom V77Jump
