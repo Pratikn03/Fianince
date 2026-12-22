@@ -22,6 +22,16 @@ jobs:
           python3 scripts/verify_cross_venue_migration.py
           python3 scripts/verify_internal_netting.py
           python3 scripts/verify_welfare_frontier.py
+      - name: Numerical checks of the main theorems, the billing-base theorems and the corrected statements
+        run: |
+          python3 scripts/check_main_theorems.py
+          python3 scripts/check_kink_reveals.py
+          python3 scripts/check_corrected_statements.py
+      - name: Simulation self-test and stored-result hash
+        working-directory: scripts/frozen_benchmark_v2
+        run: |
+          python3 selftest.py
+          echo "074d6bbf863d0f3c6d28d5c577a12b789744083ba03247337e322bc332750f2a  results.json" | sha256sum -c -
 
   lean-verify:
     runs-on: ubuntu-latest

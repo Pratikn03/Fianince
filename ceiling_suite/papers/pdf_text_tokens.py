@@ -12,8 +12,22 @@ import re
 import sys
 
 
+def read_body(path):
+    """Text without running heads and page numbers. A line that recurs on 20 or more pages (digits ignored) and
+    contains a word is a running head; a line that is only a page label (S-163) is a page number. Removing them
+    keeps a page break that moves by a word between TeX builds from reordering the word stream. Every other
+    line, and so every changed word or number in the text itself, is still compared."""
+    lines = open(path, encoding="utf-8", errors="ignore").read().replace("\f", "\n").split("\n")
+    key = lambda l: re.sub(r"[0-9]+", "#", " ".join(l.split()))
+    freq = Counter(key(l) for l in lines)
+    keep = [l for l in lines
+            if not (freq[key(l)] >= 20 and len(key(l)) < 160 and re.search(r"[A-Za-z]{3,}", l))
+            and not re.fullmatch(r"\s*S-[0-9]+\s*", l)]
+    return "\n".join(keep)
+
+
 def tokens(path):
-    t = open(path, encoding="utf-8", errors="ignore").read()
+    t = read_body(path)
     t = re.sub(r"-\s*\n\s*", "", t)            # undo end-of-line hyphenation
     # Extract prose words (>=3 letters) and multi-digit/decimal numbers; single-letter math
     # variables/subscripts and 2-digit stacked fractions (\tfrac{1}{2} -> 12 vs 21) vary in
@@ -30,7 +44,7 @@ def same_up_to_hyphenation(pa, pb, span=6):
     two parts of a hyphenated word, which hides the hyphen; short runs of fragments must join to the same
     letters. A changed, missing or added word or number still fails."""
     def words(path):
-        t = re.sub(r"-\s*\n\s*", "", open(path, encoding="utf-8", errors="ignore").read())
+        t = re.sub(r"-\s*\n\s*", "", read_body(path))
         return re.findall(r"[A-Za-z]{2,}|[0-9]+(?:[.,][0-9]+)+|[0-9]{3,}", t)
     x, y = words(pa), words(pb)
     i = j = 0
