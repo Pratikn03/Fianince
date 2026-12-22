@@ -3239,7 +3239,7 @@ Log quoted depth & $+0.794$ $(0.031)$ & $+0.767$ $(0.029)$ & $+0.909$ $(0.034)$ 
 
 \paragraph{Registered tests on futures positions and crypto trades.} Earlier work tested related statements about memory rates and trader positions, not about billing bases. Counting the pass flags in the result files, $7$ of $12$ registered hypotheses on CFTC position data passed, $12$ of $26$ on Binance data and $0$ of $1$ on Kraken data (a second Kraken hypothesis was not tested). One of the four CFTC files survives only as an extract. The five CFTC failures include the first weekly-flow hypothesis, which held in $3$ of $8$ markets. In the October Binance round three of four failed.
 
-\paragraph{Results that do not support the paper.} We list them together. The $(MB)^{-1/2}$ rate is rejected in the account-level sample, where the atom is near one rather than near zero (Section~\ref{sec:supp_s13_colab_slot}). The electricity-market test of a gross-to-net switch is uninformative (Section~\ref{supp:miso}). The test of a fee introduction on a prediction market is a null, and a weak one (Section~\ref{supp:polymarket}). The Uniswap comparison is uninformative. The French tax effect vanishes against a clean base. Public aggregates separate the Tick Size Pilot groups without order-level records, and the groups differed somewhat before the pilot. Market-level outcomes on GMX are not better predicted by account records. More than half of the registered crypto hypotheses failed. In simulation, a kink below the sleeve's unit profit does not lock it, copycats that learn from realized returns breach a ceiling that expected-return learners respect, and the size of every wake rate depends on the threshold (Section~\ref{app:posthoc_robust}).
+\paragraph{Results that do not support the paper.} We list them together. The $(MB)^{-1/2}$ rate is rejected in the account-level sample, where the atom is near one rather than near zero (Section~\ref{sec:supp_s13_colab_slot}). The electricity-market test of a gross-to-net switch is uninformative (Section~\ref{supp:miso}). The test of a fee introduction on a prediction market is a null, and a weak one (Section~\ref{supp:polymarket}). In two more electricity markets the netting atom falls with the number of locations and with the netting period, but the $M^{-1/2}$ rate is rejected in one and undecided in the other, and the discrete-lot formula fails across participants in both (Section~\ref{supp:atom_power}). The Uniswap comparison is uninformative. The French tax effect vanishes against a clean base. Public aggregates separate the Tick Size Pilot groups without order-level records, and the groups differed somewhat before the pilot. Market-level outcomes on GMX are not better predicted by account records. More than half of the registered crypto hypotheses failed. In simulation, a kink below the sleeve's unit profit does not lock it, copycats that learn from realized returns breach a ceiling that expected-return learners respect, and the size of every wake rate depends on the threshold (Section~\ref{app:posthoc_robust}).
 
 \subsection{A change of billing base in an electricity market}\label{supp:miso}
 \paragraph{Event.} In the US Midwest electricity market (MISO), a virtual supply offer sells power day-ahead and buys it back
@@ -3353,6 +3353,65 @@ Four limits matter. Ordinary cost sensitivity gives the same sign, so the test d
 
 \subsection{India's futures-tax cut of 1 June 2013, by trader class}\label{supp:india2013}
 On 1 June 2013 the tax on the sale of a future fell from $0.017\%$ to $0.010\%$, with the taxes on options and shares unchanged (NSE circular FATAX/23500). The design is that of Section~\ref{supp:india2026} with the sign reversed, March--May against June--August 2013. The estimate is $D=+0.052$ ($[-0.106,0.209]$): the predicted sign, but uninformative. The plan had stated that the test could detect an effect of $0.22$, against a predicted $0.08$. With the proprietary share of cash-equity turnover as the control, the estimate is $-0.009$ ($[-0.214,0.197]$).
+
+\subsection{The netting atom in two more electricity markets}\label{supp:atom_power}
+\paragraph{Question and plan.} Theorem~\ref{M-thm:unified_netting_scaling}(i) says that for independent, mean-zero flows the chance
+that a book nets to exactly zero falls like $(MB)^{-1/2}$ in the number of units $M$ and billing periods $B$. The Midwest records in
+Section~\ref{supp:miso} suggested a fall, read without a plan. We repeated the measurement in two other markets with a plan frozen
+before any net flow was computed. It is exploratory and was not registered.
+
+\paragraph{Data.} Both samples cover delivery days from 1 August 2024 to 31 July 2026. For Texas (ERCOT) we use cleared energy-only
+offers and bids by scheduling entity, settlement point and hour. For New England (ISO-NE) we use virtual bids with masked participant and
+location codes. That file does not say which bids cleared, so we clear each segment against the hub day-ahead price. A unit is a location, a
+position is a participant's non-zero net flow at a location in a period, and the atom is the share of positions for which the
+participant's net flow at all other locations is exactly zero. The theorem concerns active units with mean-zero flow, so we keep
+participants with at least 200 hours of three or more active locations and at least 10\% of their volume on the smaller side. This leaves 162
+participants in ERCOT and 38 in ISO-NE. Hours with no position are excluded.
+
+\paragraph{Rule.} Slopes come from Poisson pseudo-likelihood on participant-periods, with $95\%$ intervals from resampling participants.
+Finite $M$ moves the slope away from $-1/2$ even when the theorem holds, so the plan counts a slope as supporting the rate if its whole
+interval lies in $[-0.75,-0.25]$ and as against it if the whole interval lies outside.
+
+\begin{table}[!htbp]\centering\footnotesize
+\caption{The netting atom in ERCOT and ISO New England}\label{tab:atom_power}
+\begin{tabular}{lrr}
+\hline
+ & ERCOT & ISO New England\\
+\hline
+Atom per hour, 3--5 / 6--10 locations (\%) & 0.90 / 0.37 & 3.85 / 0.36\\
+Atom per hour, 11--25 / 26+ locations (\%) & 0.43 / 0.12 & 0.61 / 0.26\\
+Slope in other active locations & $-0.91\ [-1.46,-0.54]$ & $-1.57\ [-2.42,-0.82]$\\
+\quad with participant effects & $-1.08\ [-1.47,-0.79]$ & $-1.21\ [-1.98,-0.67]$\\
+\quad random signs, mean of 20 draws & $-0.53$ & $-1.16$\\
+Slope in active hours of the netting period & $-0.81\ [-1.04,-0.61]$ & $-0.54\ [-0.67,-0.41]$\\
+Observed on predicted atom, lot formula & $0.63\ [0.44,0.83]$ & $0.63\ [0.47,0.81]$\\
+Mean observed over mean predicted & $1.27\ [0.83,1.85]$ & $1.11\ [0.83,1.55]$\\
+\hline
+\end{tabular}
+\par\smallskip\footnotesize The first two rows use all participants; the others use eligible participants with at least two other active locations.
+\end{table}
+
+\paragraph{Result.} In both markets the atom falls with the number of locations and with the length of the netting period. The rates
+are only partly those of the theorem.
+\emph{Locations:} the fall is steeper than $M^{-1/2}$. By the rule this is against the rate in ISO-NE and uninformative in ERCOT.
+\emph{Period:} the rate $B^{-1/2}$ is supported in ISO-NE and uninformative in ERCOT, where the fall is again steeper.
+\emph{Lot formula:} Theorem~\ref{thm:discrete_pos}(i), fitted on odd days and compared on even days, gets the average level about right. It
+fails across participants: the calibration slope is $0.63$ in both markets and its interval excludes one. This is against the formula as a
+prediction for a given participant.
+
+\paragraph{What independence alone gives.} When we give every position a random sign, so that independence and mean zero hold
+and the sizes stay real, the slope in ISO-NE is $-1.16$, also outside the band. At these sizes and numbers of locations the
+comparison with $-1/2$ is therefore weak. The verdicts are not changed for this reason. The observed atom is $0.32$
+$[0.23,0.42]$ of the random-sign level in ERCOT and $0.46$ $[0.28,0.65]$ in ISO-NE. Most of the gap is due to locations
+that keep one direction.
+
+\paragraph{The whole book.} A dormant strategy faces the whole active book, not the book less one position. With at least three active
+locations that book is exactly zero in 1.1\% of hours in ERCOT and 9.2\% in ISO-NE. Neither shows a fall with $M$
+(slopes $0.59$ $[-0.27,0.97]$ and $0.36$ $[-2.01,1.17]$). Some large participants match supply and demand exactly, which the theorem does not cover.
+
+\paragraph{Limits.} Locations stand in for strategies. No fee on net flow is observed. One ERCOT entity can act for several owners, and its bids
+include hedges of physical load. Clearing in ISO-NE is approximated. Three participants hold 46\% of the ISO-NE atoms and 23\% of those in ERCOT.
+Atom counts were reproduced from the raw files by a second program on ten random days per market.
 
 % [dYdX fee-holiday test: subsection to be added here]
 

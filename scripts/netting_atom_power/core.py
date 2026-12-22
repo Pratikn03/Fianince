@@ -57,6 +57,7 @@ def cells(i, cols, y):
     g, f = group([i] + cols); return i[f], [c[f] for c in cols], np.bincount(g, y), np.bincount(g).astype(float)
 
 def slope(i, m, y, fe, B, seed):
+    if len(i) == 0: return dict(est=[np.nan], lo=[np.nan], hi=[np.nan], failed=1., participants=0, rows=0, mean_atom=np.nan)
     ci, (cm,), sy, cn = cells(i, [m], y); u, c = np.unique(ci, return_inverse=True); x = np.log(cm)
     return dict(boot(lambda w: ppml(sy / cn, x, c, w[c] * cn, fe), len(u), B, seed), participants=len(u), rows=int(cn.sum()), mean_atom=float(sy.sum() / cn.sum()))
 
