@@ -3241,109 +3241,6 @@ Log quoted depth & $+0.794$ $(0.031)$ & $+0.767$ $(0.029)$ & $+0.909$ $(0.034)$ 
 
 \paragraph{Results that do not support the paper.} We list them together. The $(MB)^{-1/2}$ rate is rejected in the account-level sample, where the atom is near one rather than near zero (Section~\ref{sec:supp_s13_colab_slot}). The electricity-market test of a gross-to-net switch is uninformative (Section~\ref{supp:miso}). The test of a fee introduction on a prediction market is a null, and a weak one (Section~\ref{supp:polymarket}). In two more electricity markets the netting atom falls with the number of locations and with the netting period, but the $M^{-1/2}$ rate is rejected in one and undecided in the other, and the discrete-lot formula fails across participants in both (Section~\ref{supp:atom_power}). After a second switch from gross to net billing the share of exactly offsetting positions did not rise (Section~\ref{supp:billing-base-2}). The Uniswap comparison is uninformative. The French tax effect vanishes against a clean base. Public aggregates separate the Tick Size Pilot groups without order-level records, and the groups differed somewhat before the pilot. Market-level outcomes on GMX are not better predicted by account records. More than half of the registered crypto hypotheses failed. In simulation, a kink below the sleeve's unit profit does not lock it, copycats that learn from realized returns breach a ceiling that expected-return learners respect, and the size of every wake rate depends on the threshold (Section~\ref{app:posthoc_robust}).
 
-\subsection{A change of billing base in an electricity market}\label{supp:miso}
-\paragraph{Event.} In the US Midwest electricity market (MISO), a virtual supply offer sells power day-ahead and buys it back
-at the real-time price. From November 2008 the whole cleared virtual supply volume of a participant paid an uplift charge.
-From 1 April 2011 the main part of the charge, about 90\% of the allocated cost, fell on the positive part of the participant's
-hourly supply minus demand, summed over all locations. A participant with matched supply and demand then paid nothing. The
-rate also changed, so only a comparison across participants bears on the base.
-
-\paragraph{Data and design.} We use MISO's public cleared-bid files for August 2009 to December 2012 (180 million rows), which
-carry a consistent code for each participant. In these files total cleared virtual volume rises by 32.8\% from 2010 to 2011; the
-market monitor reports 33\%. That rise was known to us beforehand. The plan was frozen before the bid data were read. It
-was not registered. For each participant $i$ the netting benefit is
-$b_i=\sum_h\min(S_{ih},D_{ih})/\sum_h S_{ih}$, measured in April--September 2010 only. We estimate
-\[
-\mathbb{E}[S_{it}]=\exp\bigl(a_i+d_{t,\mathrm{type}(i)}+\beta\, b_i\,\mathrm{Post}_t\bigr)
-\]
-by Poisson pseudo-likelihood on October 2010--March 2011 against April--September 2011, clustering by participant. Net billing
-predicts $\beta>0$.
-
-\begin{table}[ht]\centering\small
-\caption{Virtual supply and the netting benefit, 60 participants}
-\begin{tabular}{lrrr}
-\hline
-Estimate & $\beta$ & 95\% interval & $p$ (permutation)\\
-\hline
-Main, 1 April 2011 & 1.12 & $[-0.37,\ 2.62]$ & 0.26\\
-Post period April--May only & 0.29 & $[-1.01,\ 1.58]$ & --\\
-Non-physical participants (49) & 1.25 & $[-0.45,\ 2.94]$ & 0.28\\
-Placebo, 1 April 2010 & $-0.06$ & $[-0.92,\ 0.79]$ & 0.91\\
-Placebo, 1 January 2011 & 0.32 & $[-0.57,\ 1.21]$ & 0.50\\
-Placebo, 1 July 2011 & 1.18 & $[0.70,\ 1.66]$ & 0.01\\
-Placebo, 1 April 2012 & $-0.12$ & $[-1.18,\ 0.93]$ & 0.82\\
-\hline
-\end{tabular}
-\end{table}
-
-\paragraph{Result.} By the frozen rule the test is \emph{uninformative}. The estimate has the predicted sign, but its interval
-contains zero. The smallest effect the design could detect, computed before the post-change data were read, was 1.21,
-against 0.285 for the effect we set out to find. The timing is also unclear. The difference between participants opens
-in June and July 2011, not in April, and the placebo at 1 July 2011 is significant; a large utility left the market on 1 June.
-The matched share of supply rises from 45\% to 57\% (change 12 points, interval $-6$ to 27). Entry does not stand out: 21 codes
-start virtual supply in the six months after the change, against 16 and 23 in the same months of 2010 and 2012. Day-ahead and
-real-time prices at four hubs show no change in their average gap.
-
-One pattern was found after the data were seen and carries no weight in the verdict. Among participant-hours with both
-supply and demand, the share with the two exactly equal rises from 14.3\% to 27.3\% (interval for the change 4.7 to 22.3 points),
-with no such change in 2010 or 2012. It fades by early 2012. A test of this pattern as a prediction, on a second switch from gross to net billing, did not confirm it (Section~\ref{supp:billing-base-2}).
-
-\paragraph{How often is the rest of the book exactly zero?} The same records give the share of a participant's positions for which
-its net flow at all other locations is exactly zero. From April 2010 to March 2011 the hourly share is 4.3\% with 3--5 active
-locations, 1.4\% with 6--10, 0.8\% with 11--25 and 0.4\% with more. Netted over a day it is 1.0\%, 0.3\%, 0.1\% and 0.1\%. Locations
-are identified by their 24 hourly prices, a definition adopted after the bid identifier in the files proved not to be a location.
-
-\paragraph{Limits.} The sample is small and unequal, and in simulations the planned intervals cover less often than their nominal
-95\%. Offsets from physical positions and links between affiliated codes are not observed. The charge formula was read in its
-current tariff version; the market monitor's 2011 report confirms netting by participant, while two academic papers print
-netting by location.
-
-\subsection{A fee introduction on a prediction market}\label{supp:polymarket}
-
-This is an exploratory test with a plan frozen before the sample was downloaded. It is not a registered test. Its result is a null.
-
-\paragraph{The fee.} Polymarket records every trade with the taker's wallet. A taker who trades $C$ shares at price $p$ in a charged
-crypto market pays $0.25\,C\,p\,\{p(1-p)\}^2$, that is $0.25\{p(1-p)\}^2$ per dollar and at most $1.56\%$. The fee attaches to a market
-when the market is created. In Step~A it reached 15-minute markets in early January 2026, and hourly markets stayed free. In Step~B
-it reached hourly markets in early March 2026, and 15-minute markets were already charged. Rebates to makers began with each fee, so
-neither step is a pure charge.
-
-\paragraph{Design.} We use Bitcoin and Ether markets: all hourly ones, and one 15-minute market per hour drawn by a fixed rule. The sample
-has 14.0 million taker trades in Step~A and 23.4 million in Step~B. For each wallet we compute the profit per dollar taken in a 14-day
-window, marking each trade to the average price one to two minutes later, and the fee the same trades would have paid. A wallet
-is \emph{below} if its profit is less than that fee. The outcome is whether it still takes in the 14 days after the fee. We compare below with
-above, charged with comparison markets, and the true date with a placebo date 28 days earlier. Theory predicts a negative number.
-
-\begin{table}[!htbp]\centering
-\caption{Estimates for the two fee introductions}\label{tab:polymarket}
-\small\setlength{\tabcolsep}{4pt}\begin{tabular}{lcc}\hline
- & Step A & Step B\\\hline
-Continuation, below minus above & $-0.037$ $[-0.158,0.084]$ & $-0.016$ $[-0.093,0.061]$\\
-Jump at the fee threshold & $-0.119$ $[-0.343,0.104]$ & $0.011$ $[-0.131,0.153]$\\
-Log distinct taker wallets & $-0.539$ $[-0.746,-0.333]$ & $0.032$ $[-0.177,0.242]$\\
-Log taker trades under \$10 & $-0.767$ $[-1.140,-0.393]$ & $-0.530$ $[-0.812,-0.247]$\\
-Spread proxy & $-0.0019$ $[-0.0035,-0.0003]$ & $-0.0007$ $[-0.0014,0.0001]$\\
-One-minute volatility & $0.0047$ $[-0.0025,0.0119]$ & $-0.0016$ $[-0.0097,0.0065]$\\
-Squared pricing error & $0.018$ $[-0.020,0.056]$ & $0.057$ $[0.018,0.096]$\\\hline
-\end{tabular}
-
-\smallskip\footnotesize Each entry is the charged-minus-comparison change at the true date less the same change at the placebo date, with
-its 95\% interval. The first two rows use wallets, with errors clustered by wallet. The others use daily means.
-\end{table}
-
-\paragraph{Result.} Wallets below the fee did not leave at a detectably higher rate in either step. By the frozen rule Step~A is a null.
-Step~B is uninformative on its own data, because unit profit has a split-half reliability of only 0.07 there. The null in Step~A is weak
-too. Its reliability is 0.21, against a floor of 0.20, and the final standard error implies a detectable effect of 0.17, larger than the
-0.14 computed in advance. An effect of the predicted sign and moderate size is therefore not excluded.
-
-\paragraph{Activity and prices.} Relative to hourly markets, 15-minute markets lost taker wallets and small trades in Step~A, which meets the
-frozen criterion. This is not evidence of exit. The number of wallets in the charged markets rose, and the number in the free markets rose more,
-so wallets may have moved between them. The relative number of maker wallets also fell, despite the rebates. The spread proxy
-changed at the same date, so this episode does not support the claim that account records reveal a change that prices miss.
-
-\paragraph{Limits.} A wallet is not a person, and we did not link wallets. Step~A's pre-period includes the New Year holiday, and Step~B
-overlaps other rule changes in February 2026. No fee was removed, so the return of dormant accounts is not tested.
-
 \subsection{India's futures-tax rise of 1 April 2026, by trader class}\label{supp:india2026}
 On 1 April 2026 India raised the tax on the sale of a future from $0.02\%$ to $0.05\%$ of price (NSE circular FATAX/73524). The tax on options rose from $0.10\%$ to $0.15\%$ of the premium, which is small against option spreads. The National Stock Exchange publishes daily contracts by class. We froze a plan before computing any outcome after January 2026; the test is exploratory, not registered. Proprietary traders were named in advance as the class with the smallest profit per contract, from the regulator's figures for April 2023--March 2024 (about Rs~2.9, against 24.7 for foreign investors). The outcome $D$ is the log-odds of the proprietary share of futures volume minus the same for options, April--June against January--March. Standard errors come from 139 placebo windows without a tax change (26 non-overlapping).
 
@@ -3351,13 +3248,19 @@ The estimate is $D=-0.258$ (95\% interval $[-0.416,-0.101]$); no placebo window 
 
 Four limits matter. Ordinary cost sensitivity gives the same sign, so the test does not identify the kink or a dormant strategy. The contrast with foreign investors alone is not significant ($-0.279$, $[-0.653,0.096]$). The rises of April 2023 ($D=-0.065$) and October 2024 ($-0.005$) show no detectable effect, so the support rests on one event. Other rules for brokers were changing in the same months.
 
-\subsection{India's futures-tax cut of 1 June 2013, by trader class}\label{supp:india2013}
-On 1 June 2013 the tax on the sale of a future fell from $0.017\%$ to $0.010\%$, with the taxes on options and shares unchanged (NSE circular FATAX/23500). The design is that of Section~\ref{supp:india2026} with the sign reversed, March--May against June--August 2013. The estimate is $D=+0.052$ ($[-0.106,0.209]$): the predicted sign, but uninformative. The plan had stated that the test could detect an effect of $0.22$, against a predicted $0.08$. With the proprietary share of cash-equity turnover as the control, the estimate is $-0.009$ ($[-0.214,0.197]$).
+\subsection{A charge added to one type of trade}
+\label{supp:pjm-utc}
+On 1 November 2020 the electricity market PJM began to charge up-to-congestion trades the uplift that increment offers and decrement bids already paid. These trades are purely financial: they buy at one location and sell at another in the day-ahead market and close at real-time prices. The predicted effect is that routes with the smallest margin per unit lose the most volume. We froze a plan before reading data from after the change; the test is exploratory and not registered.
+
+The fall in total volume is already published, so we treat it as a replication. Average cleared volume fell by 65\% in the following twelve months. Relative to the two types that already paid, the log change is $-1.06$ (95\% interval $-1.21$ to $-0.91$), against $+0.04$ a year earlier. Part of the fall has another cause. PJM closed one heavily used location to these trades a month before. Without the listed routes at that location, the fall between January--September 2020 and 2021 is 60\% instead of 64\%.
+
+The new test uses the market monitor's lists of the largest routes, with their volume and realised profit. We regress the log change in volume on profit per megawatt-hour before the change, with effects for four route classes. Routes that leave the list are treated as censored. The slope is 2.49 (profile-likelihood interval 0.86 to 4.79; permutation $p=0.024$; 18 routes, 6 observed in both years). A second version, for the fourth quarter of 2020, gives 3.08 (0.58 to 4.82; $p=0.049$; 23 routes, 21 observed). The same slopes in earlier years lie between $-0.01$ and $0.53$, or 1.19 (interval $-0.51$ to 2.82) in a check built like the first version, with only 3 routes observed.
+
+Four facts weaken this result. First, the monitor changed its tables in 2021, so the planned estimate could not be computed, and we chose the replacement after seeing the new list. Second, with the 2019 margin in place of the 2020 margin the slope is 0.68 and not distinguishable from zero ($p=0.51$, 15 routes). Third, three of the six routes observed in both years end at the same location. Fourth, across the four classes the order is not the predicted one: the class with the lowest margin did not lose the most. We read the result as suggestive.
 
 \subsection{The netting atom in two more electricity markets}\label{supp:atom_power}
 \paragraph{Question and plan.} Theorem~\ref{M-thm:unified_netting_scaling}(i) says that for independent, mean-zero flows the chance
-that a book nets to exactly zero falls like $(MB)^{-1/2}$ in the number of units $M$ and billing periods $B$. The Midwest records in
-Section~\ref{supp:miso} suggested a fall, read without a plan. We repeated the measurement in two other markets with a plan frozen
+that a book nets to exactly zero falls like $(MB)^{-1/2}$ in the number of units $M$ and billing periods $B$. The Midwest records of Section~\ref{supp:miso}, read without a plan, suggested a fall: from April 2010 to March 2011 the hourly share is 4.3\% with 3--5 active locations, 1.4\% with 6--10, 0.8\% with 11--25 and 0.4\% with more, and netted over a day 1.0\%, 0.3\%, 0.1\% and 0.1\%. We repeated the measurement in two other markets with a plan frozen
 before any net flow was computed. It is exploratory and was not registered.
 
 \paragraph{Data.} Both samples cover delivery days from 1 August 2024 to 31 July 2026. For Texas (ERCOT) we use cleared energy-only
@@ -3413,16 +3316,6 @@ locations that book is exactly zero in 1.1\% of hours in ERCOT and 9.2\% in ISO-
 include hedges of physical load. Clearing in ISO-NE is approximated. Three participants hold 46\% of the ISO-NE atoms and 23\% of those in ERCOT.
 Atom counts were reproduced from the raw files by a second program on ten random days per market.
 
-\subsection{A charge added to one type of trade}
-\label{supp:pjm-utc}
-On 1 November 2020 the electricity market PJM began to charge up-to-congestion trades the uplift that increment offers and decrement bids already paid. These trades are purely financial: they buy at one location and sell at another in the day-ahead market and close at real-time prices. The predicted effect is that routes with the smallest margin per unit lose the most volume. We froze a plan before reading data from after the change; the test is exploratory and not registered.
-
-The fall in total volume is already published, so we treat it as a replication. Average cleared volume fell by 65\% in the following twelve months. Relative to the two types that already paid, the log change is $-1.06$ (95\% interval $-1.21$ to $-0.91$), against $+0.04$ a year earlier. Part of the fall has another cause. PJM closed one heavily used location to these trades a month before. Without the listed routes at that location, the fall between January--September 2020 and 2021 is 60\% instead of 64\%.
-
-The new test uses the market monitor's lists of the largest routes, with their volume and realised profit. We regress the log change in volume on profit per megawatt-hour before the change, with effects for four route classes. Routes that leave the list are treated as censored. The slope is 2.49 (profile-likelihood interval 0.86 to 4.79; permutation $p=0.024$; 18 routes, 6 observed in both years). A second version, for the fourth quarter of 2020, gives 3.08 (0.58 to 4.82; $p=0.049$; 23 routes, 21 observed). The same slopes in earlier years lie between $-0.01$ and $0.53$, or 1.19 (interval $-0.51$ to 2.82) in a check built like the first version, with only 3 routes observed.
-
-Four facts weaken this result. First, the monitor changed its tables in 2021, so the planned estimate could not be computed, and we chose the replacement after seeing the new list. Second, with the 2019 margin in place of the 2020 margin the slope is 0.68 and not distinguishable from zero ($p=0.51$, 15 routes). Third, three of the six routes observed in both years end at the same location. Fourth, across the four classes the order is not the predicted one: the class with the lowest margin did not lose the most. We read the result as suggestive.
-
 \subsection{A second switch from gross to net billing}
 \label{supp:billing-base-2}
 In the US Midwest data, the share of exactly balanced positions rose after the billing base became net. We noticed this only after seeing the data. Here we test it as a prediction on a second event. We looked for dated changes of billing base in seven electricity markets and in futures-like transmission contracts. Two Australian changes have verified rules, but one altered several terms on the same day and the other has no public meter data. We found no usable event in the rest.
@@ -3436,6 +3329,41 @@ The event we use is a rule change on the Ethereum network. Before 8 December 201
 \emph{Entry.} Of 905 programs first seen in the 60 days after the change, 12.9\% held an offsetting position, against 9.3\% at the placebo dates (one-sided $p=0.0004$). This also supports the prediction.
 
 Because the parts disagree, the frozen rule calls the test as a whole uninformative. A second, independent implementation exposed an error in our first code after the results had been seen. All numbers here come from the corrected code; the first run gave the same overall label. Programs cannot be edited once deployed, so the first measure can change only through which programs are used, and 60 days may be too short.
+
+\subsection{A change of billing base in an electricity market}\label{supp:miso}
+From 1 April 2011 the US Midwest electricity market (MISO) charged most of its uplift on the positive part of a participant's
+hourly virtual supply minus demand, summed over locations, instead of on all of its virtual supply. Net billing predicts that participants
+with more to gain from netting raise supply more. The plan was frozen before the bid data were read; it was not registered. We
+regress supply on the netting benefit $b_i=\sum_h\min(S_{ih},D_{ih})/\sum_h S_{ih}$, measured in April--September 2010, by Poisson
+pseudo-likelihood on six months either side of the change, for 60 participants (180 million rows of public cleared bids).
+
+By the frozen rule the test is \emph{uninformative}. The coefficient is $1.12$ ($95\%$ interval $[-0.37,2.62]$, permutation $p=0.26$):
+the predicted sign, but the smallest detectable effect was $1.21$ against $0.285$ for the effect sought. The difference opens in June and
+July, not April, and a placebo at 1 July 2011 is significant ($1.18$, $[0.70,1.66]$); three other placebos are not. The matched share
+of supply and entry show no clear change.
+
+One pattern was found after the data were seen: among participant-hours with both supply and demand, the share exactly equal rose from
+14.3\% to 27.3\% and faded by early 2012. A test of this pattern as a prediction, on a second switch from gross to net billing, did not
+confirm it (Section~\ref{supp:billing-base-2}). The sample is small, the planned intervals cover less often than $95\%$ in simulations,
+and physical offsets and affiliated codes are not observed. Two academic papers print netting by location; the market monitor's 2011
+report confirms netting by participant.
+
+\subsection{A fee introduction on a prediction market}\label{supp:polymarket}
+Polymarket began charging takers on its 15-minute crypto markets in early January 2026 (Step~A) and on hourly ones in early March
+(Step~B); the fee is at most $1.56\%$ per dollar, and rebates to makers began with it. The plan was frozen before the sample was
+downloaded; it was not registered. The sample has 37.4 million taker trades. A wallet is \emph{below} the fee if its profit per dollar in
+the 14 days before is less than the fee. Theory predicts that such wallets stop more often than others, relative to comparison
+markets and to a placebo date 28 days earlier.
+
+They did not detectably do so. The difference in continuation is $-0.037$ ($[-0.158,0.084]$) in Step~A, a \emph{null} by the frozen rule, and
+$-0.016$ ($[-0.093,0.061]$) in Step~B, which is uninformative on its own data. The null is weak: the split-half reliability of unit profit is
+$0.21$ in Step~A and $0.07$ in Step~B, and the detectable effect in Step~A is about $0.17$, so a moderate effect is not excluded. Relative
+to free markets the charged markets lost taker wallets in Step~A ($-0.539$ log points, $[-0.746,-0.333]$), but their own number of wallets rose, so this is
+not evidence of exit. A spread proxy moved at the same date ($-0.0019$, $[-0.0035,-0.0003]$), so the episode does not support the claim
+that account records reveal a change that prices miss. Wallets are not persons, and other rules changed in February 2026.
+
+\subsection{India's futures-tax cut of 1 June 2013, by trader class}\label{supp:india2013}
+On 1 June 2013 the tax on the sale of a future fell from $0.017\%$ to $0.010\%$, with the taxes on options and shares unchanged (NSE circular FATAX/23500). The design is that of Section~\ref{supp:india2026} with the sign reversed, March--May against June--August 2013. The estimate is $D=+0.052$ ($[-0.106,0.209]$): the predicted sign, but uninformative. The plan had stated that the test could detect an effect of $0.22$, against a predicted $0.08$. With the proprietary share of cash-equity turnover as the control, the estimate is $-0.009$ ($[-0.214,0.197]$).
 
 % [dYdX fee-holiday test: subsection to be added here]
 
