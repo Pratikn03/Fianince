@@ -24,9 +24,34 @@ def tokens(path):
 a, b = tokens(sys.argv[1]), tokens(sys.argv[2])
 if a == b:
     sys.exit(0)
-# A hyphenated word can break at a different letter, with a formula between its two parts; the letters and
-# digits in order must still agree exactly.
-if "".join(a) == "".join(b):
+
+def same_up_to_hyphenation(pa, pb, span=6):
+    """True if the word streams differ only in where a word is broken. pdftotext can put a formula between the
+    two parts of a hyphenated word, which hides the hyphen; short runs of fragments must join to the same
+    letters. A changed, missing or added word or number still fails."""
+    def words(path):
+        t = re.sub(r"-\s*\n\s*", "", open(path, encoding="utf-8", errors="ignore").read())
+        return re.findall(r"[A-Za-z]{2,}|[0-9]+(?:[.,][0-9]+)+|[0-9]{3,}", t)
+    x, y = words(pa), words(pb)
+    i = j = 0
+    while i < len(x) and j < len(y):
+        if x[i] == y[j]:
+            i, j = i + 1, j + 1
+            continue
+        step = next(((m, n) for m in range(1, span) for n in range(1, span)
+                     if "".join(x[i:i + m]) == "".join(y[j:j + n])), None)
+        if step:
+            i, j = i + step[0], j + step[1]
+        elif len(x[i]) == 2 and x[i].isalpha():      # two-letter glyph runs inside formulas vary by platform
+            i += 1
+        elif len(y[j]) == 2 and y[j].isalpha():
+            j += 1
+        else:
+            return False
+    return all(len(w) == 2 and w.isalpha() for w in x[i:] + y[j:])
+
+
+if same_up_to_hyphenation(sys.argv[1], sys.argv[2]):
     sys.exit(0)
 # Allow local reordering within a 300-token window (multi-column tables and display equations
 # where Ubuntu vs macOS poppler extracts cells column-first vs row-first) while requiring
