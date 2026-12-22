@@ -86,3 +86,38 @@ jobs:
                   sys.exit(f"BLIND LEAK in {p}: {hits}")
           print("Blind-leak check PASSED: 0 leaks.")
           EOF
+
+  mathlib-bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.34.1
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.34.1
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: No sorry, admit, native_decide or new axioms in the billing-base modules
+        run: |
+          ! grep -nE '\b(sorry|admit|native_decide|implemented_by)\b|^\s*(axiom|unsafe)\b' v38_empirical_staging/lean_verification/Proofs/Formal/V77_*.lean
+      - name: Build the Mathlib bundle
+        working-directory: v38_empirical_staging/lean_verification
+        run: |
+          lake exe cache get || true
+          lake build
+      - name: Axiom audit of the billing-base modules
+        working-directory: v38_empirical_staging/lean_verification
+        run: |
+          lake env lean Proofs/Formal/V77_Audit.lean > /tmp/v77_audit.txt
+          ! grep -n "sorryAx" /tmp/v77_audit.txt
+          python3 - <<'PY'
+          import re
+          t = open("/tmp/v77_audit.txt").read()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          used = set(a.strip() for m in re.findall(r"depends on axioms: \[([^\]]*)\]", t) for a in m.split(","))
+          assert used <= allowed, f"unexpected axioms: {used - allowed}"
+          n = len(re.findall(r"depends on axioms|does not depend on any axioms", t))
+          assert n >= 380, f"audit printed only {n} declarations"
+          print("audited declarations:", n, "axioms used:", sorted(used))
+          PY
+      - name: Stored bundle counts match the sources
+        run: python3 scripts/count_mathlib_bundle.py --check

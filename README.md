@@ -30,7 +30,7 @@ Mansi Bhavsar, Pratik Niroula, and Prashant Niroula (December 2026)
 The [Lean 4 counts manifest](lean_proofs/lean_counts.json) and [formal verification receipt](formal_verification_receipt.json) record the unified verified Lean 4.34.1 build (`cd lean_proofs && lake build`):
 - **38 compiled modules**, **302 public theorems** (**+27 private helpers**, **160 definitions**), **0 `sorry`**, **0 `admit`**, **0 `axiom`**, and **0 `native_decide`** (standard classical axioms `[propext, Classical.choice, Quot.sound]` only).
 
-These modules check rational-arithmetic cores. The limit and one-sided-derivative arguments of Section 2 are checked with Mathlib in `v38_empirical_staging/lean_verification` (51 modules, 643 public theorems).
+These modules check rational-arithmetic cores. The limit and one-sided-derivative arguments of Section 2 are checked with Mathlib in `v38_empirical_staging/lean_verification` (76 modules, 1,030 public theorems; the 25 `V77_` modules formalize the billing-base results of the current main text).
 
 In the legacy baseline coverage matrix ([COVERAGE.md](COVERAGE.md); `research_extension/current_manuscript_lean_20261008/`), the archive lists 1754 named theorems across 76 environments (30 `full`, 27 `conditional`, and 19 `arithmetic`).
 
