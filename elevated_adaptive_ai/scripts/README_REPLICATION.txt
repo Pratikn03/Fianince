@@ -1,12 +1,13 @@
 What Public Prices Certify — Complete Code, TeX Sources, Lean 4 Module, and Figures
 ====================================================================================
 
-Title: What Public Prices Certify: Market-Wide Restrictions, Targeted Halts, and Adaptive Feedback
+Title: What Public Prices Certify: Dormant Strategies, the Netting Atom, and Fee Design
+Note: this file describes an earlier version. Its section, theorem and page numbers do not match v77 (Main 42 pages, Online Supplement 210 pages).
 
 Contents:
   1. LaTeX Sources (Synchronized via xr-hyper):
-     - Paper1_Elevated_Adaptive_AI_Main.tex (51 pages, 0 errors/warnings/overfull)
-     - Paper1_Elevated_Adaptive_AI_Online_Supplement.tex (134 pages, 0 errors/warnings/overfull)
+     - Paper1_Elevated_Adaptive_AI_Main.tex (42 pages in v77)
+     - Paper1_Elevated_Adaptive_AI_Online_Supplement.tex (210 pages in v77)
      - paperdate.tex
      Note: Flip \anonymousfalse -> \anonymoustrue in both .tex files for double-blind submission
      (verified: 0 errors, 0 identity leaks).
