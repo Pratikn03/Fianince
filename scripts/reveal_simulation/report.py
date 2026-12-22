@@ -26,7 +26,7 @@ net = '\n'.join(f"| {o['par']['m']} | {100 * o['noise_free_net_exact']:.0f}% | {
 cl = {(o['K'], o['d_eta'], o['mode']): o for o in r['C_closed']}; ei = {(o['K'], o['d_eta']): o for o in x['exact_information']}; cr = []
 for o in r['C_ideal']:
     k = (o['K'], o['d_eta']); c = cl.get((*k, 'none'), {}); d = c.get('N_quarter_direct') or (x['direct_d_eta_.05']['N_quarter_direct'] if k == (2, .05) else None); e = ei.get(k); g = r['C_kink_first'][o['K'] - 2]; q = cl.get((*k, 'pooled'))
-    cr.append(f"| {o['K']} | {o['d_eta']:g} | {o['N_quarter']:,} | {o['N_5pct']:,} | {f'{d:,.0f}' if d else '-'} | {f'{e['N_quarter']:,.0f}' if e else '-'} | {f'{e['N_5pct']:,.0f}' if e else '-'} | {g['N_quarter']} | {g['N_5pct']} | {('none found' if q['N_quarter_info'] > 1e20 else f'{q['N_quarter_info']:.0e}') if q else '-'} |")
+    cr.append(f"| {o['K']} | {o['d_eta']:g} | {o['N_quarter']:,} | {o['N_5pct']:,} | {f'{d:,.0f}' if d else '-'} | {'{:,.0f}'.format(e['N_quarter']) if e else '-'} | {'{:,.0f}'.format(e['N_5pct']) if e else '-'} | {g['N_quarter']} | {g['N_5pct']} | {('none found' if q['N_quarter_info'] > 1e20 else '{:.0e}'.format(q['N_quarter_info'])) if q else '-'} |")
 hb = '\n'.join(f"| {o['df'] if o['df'] == 'normal' else 't(%s)' % o['df']} | {o['n0']} | {100 * o['miss']['0.05']:.2f}% | {100 * o['miss']['0.01']:.2f}% | {100 * o['miss']['0.001']:.3f}% |" for o in r['B_heavy_bound'])
 nl = '\n'; fz = open(os.path.join(h, 'SPEC.sha256')).readline().strip(); d5 = x['direct_d_eta_.05']; kz = r['C_kink_first'][0]
 open(os.path.join(h, 'RESULTS.md'), 'w').write(f"""# Results: simulation of "what a kink reveals"
