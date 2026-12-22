@@ -8,12 +8,12 @@ MIN, DAY, SEED = 60_000, 86_400_000, 20261221
 BS = (1, 5, 15, 60, 240)
 def firm_arrays(firm, start, end, skip):
     """{coin: (pods, minute, signed integer size)}, price per coin; minutes counted from the firm's window start."""
-    cut = [min(f[0] for f in d["fills"]) for d in firm.values() if len(d["fills"]) >= 9900]
+    cut = [min(f[0] for f in d["fills"]) for d in firm.values() if len(d["fills"]) >= 9900] + [d["cut"] for d in firm.values() if d.get("cut")]   # AMENDMENTS.md A1
     t0 = max([start] + cut); t0 = -(-t0 // (240 * MIN)) * 240 * MIN      # whole 4-hour windows
     rows = {}
     for k, d in enumerate(firm.values()):
         for t, c, side, sz, px, _ in d["fills"]:
-            if t < t0 or t >= end or c.startswith("@") or "/" in c or c in skip: continue
+            if t < t0 or t >= end or c[0] in "@#" or "/" in c or c in skip: continue
             q = int(Decimal(sz).scaleb(8)); rows.setdefault(c, []).append((k, (t - t0) // MIN, q if side == "B" else -q, float(px)))
     out = {}
     for c, r in rows.items():
@@ -108,6 +108,11 @@ if __name__ == "__main__":
     if sys.argv[1] == "--selftest": selftest(); sys.exit()
     D = Path(sys.argv[1]); M = json.loads((D / "meta.json").read_text()); st = json.loads((D / "state.json").read_text())
     skip = set(json.loads((Path(__file__).resolve().parents[2] / "thesis/evidence/H1_universe.json").read_text())["symbols"])
-    R = analyse([json.load(gzip.open(f)) for f in sorted(glob.glob(str(D / "firm_*.json.gz")))], M["start"], M["end"], skip)
+    firms = [json.load(gzip.open(f)) for f in sorted(glob.glob(str(D / "firm_*.json.gz")))]
+    if "--no-probe" not in sys.argv:
+        cuts = json.loads((D / "truncation.json").read_text())                    # AMENDMENTS.md A1
+        for firm in firms:
+            for p, d in firm.items(): d["cut"] = cuts[p]
+    R = analyse(firms, M["start"], M["end"], skip)
     R["sample"] = dict(frame=M["frame"], walked=st["i"], fewer_than_3_pods=st["few_pods"], no_fill=st["no_fill"], kept=len(st["kept"]), start_ms=M["start"], end_ms=M["end"], h1_coins_excluded=len(skip))
     Path(sys.argv[2]).write_text(json.dumps(R, indent=1) + "\n"); print(json.dumps(R, indent=1))

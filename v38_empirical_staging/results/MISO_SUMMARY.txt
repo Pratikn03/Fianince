@@ -1,0 +1,57 @@
+MISO VIRTUAL SUPPLY: GROSS-TO-NET CHARGE BASE, 1 APRIL 2011
+Exploratory test with a frozen plan (not registered). Plan frozen 2026-12-22T03:25:42Z, commit da5f1931,
+sha256 f6268f51...  Code, plan and amendments: scripts/miso_netting/
+
+VERDICT BY THE FROZEN RULE: UNINFORMATIVE. The sign is as predicted; the effect cannot be told apart from zero, and the
+sample could only have detected a very large one.
+
+RULE. Before: the whole cleared virtual supply volume pays the uplift rate. After: the main charge (about 90% of cost) falls
+on the positive part of supply minus demand, per owner, per hour, over the whole footprint. The rate changed as well.
+
+DATA. MISO monthly cleared-bid files Aug 2009-Dec 2012: 180,057,307 rows, 1 missing day (Oct 2009), 409 duplicate rows
+dropped. Validation: total cleared virtual volume rises 32.8% from 2010 to 2011 (market monitor: 33%).
+SAMPLE. 60 participants (11 with physical demand), 94% of virtual supply in Oct 2010-Mar 2011. Netting benefit b, from
+Apr-Sep 2010 only: median 0.21, mean 0.31, range 0-0.97; 46 with b >= 0.05, 14 below.
+
+PRIMARY (Poisson, Oct 2010-Mar 2011 against Apr-Sep 2011, coefficient on b x Post)
+  beta 1.124, SE 0.747, 95% [-0.370, 2.619], p 0.138; permutation p 0.264; jackknife SE 0.947; leave-one-out 0.36 to 1.50
+  MDE fixed before post data were read: 1.21 (1.52 with the jackknife SE); smallest effect of interest 0.285
+  Second implementation from raw files: beta 1.124, SE 0.747 (agrees to 1e-14)
+CHECKS. C1 joint leads p 0.104 pass; C2 pass; C3 pass (one of four placebos significant); C4 pass. The estimate itself fails.
+TIMING. Month coefficients relative to March 2011: Apr 0.20, May 0.60, Jun 1.19, Jul 2.07, Aug 1.94, Sep 1.54. No jump at
+  the rule date; growth comes from June on, when FirstEnergy left (1 June) and a loss-model fix was under way.
+PLACEBOS (beta, 95%, permutation p)
+  1 Apr 2010  -0.065 [-0.917, 0.788] 0.91     1 Apr 2012  -0.122 [-1.177, 0.932] 0.82
+  1 Jan 2011   0.319 [-0.574, 1.213] 0.50     1 Jul 2011   1.177 [ 0.695, 1.660] 0.012  <- significant
+SECONDARY (no Holm-adjusted p below 0.68)
+  6.1 equal-weighted growth             0.352 [-0.685, 1.389] p 0.50
+  6.2 offset volume                     1.598 [-0.399, 3.594] p 0.11
+      unmatched supply                 -0.194 [-1.445, 1.056] p 0.76
+      virtual demand                    1.154 [-0.393, 2.701] p 0.14
+  6.3 matched share of supply           0.451 -> 0.573, +0.122 [-0.062, 0.274]; 2010 -0.006, 2012 -0.051
+  6.4 entry (P1)                        21 entrants, against 16 (2010) and 23 (2012); one-sided p 0.44: NULL
+  6.5 terciles of b, change in supply   low -10%, middle -3%, high +83%; high against low 0.718 [-0.322, 1.758] p 0.17
+  6.7 prices                            premium change 0.00 $/MWh (t 0.0); absolute gap +1.30 (t 1.3; a year earlier +1.90,
+                                        t 2.9). Prices do not show a change.
+ROBUSTNESS (beta, 95%)
+  R1 non-physical 1.246 [-0.450, 2.942]       R2 base Oct-Nov 1.394 [-0.479, 3.267]
+  R3 post Apr-May 0.286 [-1.006, 1.578]       R4 size control 1.311 [-0.122, 2.745]
+  R5 post to Mar 2012 1.142 [-0.080, 2.363]   R7 marginal share 1.653 [-0.330, 3.635]
+  R8 without largest 1.502 [-0.181, 3.185]    R6 location netting: not identified (mean b 0.01; jackknife SE 17)
+NETTING ATOM (descriptive, by location, Apr 2010-Mar 2011; Amendment 3). Share of positions whose owner's other net flow is
+exactly zero:
+  locations  1     2      3-5    6-10   11-25  26+    all    all, MWh-weighted
+  hour       1.000 0.001  0.043  0.014  0.008  0.004  0.042  0.244
+  day        1.000 0.002  0.010  0.003  0.001  0.001  0.009  0.189
+  One location gives 1 by definition; the weighted totals are mostly these one-location cases.
+POST-HOC (Amendment 4, no weight). Share of two-sided participant-hours with supply exactly equal to demand: 14.3% -> 27.3%,
+  +13.1 points [4.7, 22.3]; same change in 2010 -1.1 [-5.9, 4.1], in 2012 +1.8 [-3.8, 7.6]. What zeroing the net base would
+  look like, but found after seeing the data. It peaks Jun-Sep 2011 (27-33%) and is back at 13-15% by early 2012.
+
+LIMITATIONS
+ - 60 participants, unequal sizes. On synthetic data the planned interval covers about 85%, not 95% (Amendment 1).
+ - The aggregate rise was known beforehand. The rate and the base changed on the same day.
+ - Offsets from physical load, generation and schedules are not observed; affiliated codes cannot be linked.
+ - Tariff formula read in its current version; 2011 participant-level netting confirmed by the 2011 monitor report. The March
+   2011 order was not obtained. Two academic papers print the formula as node-by-node netting, which conflicts.
+ - Bid ID is not a location, so the planned node table was replaced after outcomes were seen (Amendment 3).

@@ -15,9 +15,9 @@ Mansi Bhavsar, Pratik Niroula, and Prashant Niroula (December 2026)
 
 | Document | Contents | Pages |
 | --- | --- | ---: |
-| [Main Manuscript (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Main.pdf) | Public-price equivalence and invisibility, the netting law (netting atom), binary bang-bang optimal audited-kink mechanism, $(M,B)^{-1/2}$ phase diagram, full-exponent nonlinear-AR KL barrier, $N$-player nonlinear Bayesian Kyle–Nash equilibrium, 2025–2026 institutional calibration, 200-seed Student-$t_4$/$t_5$ benchmarks, and machine-checked verification | 42 |
-| [Online Supplement (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement.pdf) | Complete proofs, weaker conditions and the (H1) analysis, attribution, welfare and dynamics, composition-cost extensions, post hoc robustness, the SEC MIDAS and Uniswap exploratory checks, and the Lean 4 audit table | 190 |
-| [Double-Blind Main (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Main_Blind.pdf) · [Double-Blind Supplement (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement_Blind.pdf) | Anonymized SIFIN submission builds (zero blind leaks verified via `pdftotext`) | 42 / 190 |
+| [Main Manuscript (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Main.pdf) | Public-price equivalence and invisibility, the billing-base rule (a gross kink locks dormant strategies and fee sweeps reveal active ones), the netting atom, audits and merging, identification limits from prices, a rebuilt 200-seed simulation with frozen specification, and real-data tests reported with their verdicts | 41 |
+| [Online Supplement (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement.pdf) | Complete proofs, restored and corrected side results, recomputed numerical tables, the account-level netting measurement, the electricity-market billing-base test, the Tick Size Pilot, Uniswap and transaction-tax checks, and the Lean 4 audit table | 207 |
+| [Double-Blind Main (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Main_Blind.pdf) · [Double-Blind Supplement (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement_Blind.pdf) | Anonymized SIFIN submission builds (zero blind leaks verified via `pdftotext`) | 41 / 207 |
 
 ### Empirical Diagnostics & Theory Stress-Tests
 

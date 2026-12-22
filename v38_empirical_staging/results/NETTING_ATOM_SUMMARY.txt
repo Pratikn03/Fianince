@@ -1,0 +1,93 @@
+NETTING ATOM ON PUBLIC MULTI-ACCOUNT HYPERLIQUID RECORDS: SUMMARY
+Exploratory. Plan frozen 2026-12-22T01:44:39Z, before any fill was downloaded (scripts/netting_atom_hl/PLAN.md,
+sha256 fce3ef7fc5fb4fbdcc6285407ebcf98f09e4a0e661238d084b4fa1b0ed8b2a4e). Changes: AMENDMENTS.md (A1, A2, both
+written before the analysis was run on real data; A1 changed no number). Full output: netting_atom_hl.json.
+
+SAMPLE
+Window: 15 to 21 December 2026 (UTC), 7 full days. Perpetuals only; the 30 coins of H1's universe excluded.
+Frame: 8,997 leaderboard accounts with month volume of at least $1 million, random order (seed 20261221).
+Walked 620: 553 had fewer than 3 accounts, 7 had no fill in the window, 60 kept (target 60).
+Of the 60 (342 pods): 30 dropped with fewer than 2 active pods (29 had fills in at most one pod; 1 more had two active
+pods but only non-perpetual fills; none is due to the 30 excluded coins); 1 dropped with under 24 hours (20 hours
+left after API truncation).
+ANALYSED: 29 firms, 92,867 fills. Active pods per firm: 11 firms with 2, 9 with 3, 2 with 4, 1 with 5, 3 with 6, and
+one each with 7, 8 and 9. Median window 168 hours. 3 of the 29 have shortened
+windows: 136 and 76 hours (API truncation), and 144 hours (caught by the plan code's 9,900-fill rule although older fills
+were still served, so it lost a day it need not have; the frozen rule was left as it was).
+The three firms with most fills hold 59% of all fills; every firm counts equally in the medians, means and intervals.
+
+MEASURES (over firms; brackets are bootstrap 95% intervals, resampling firms)
+p_atom
+    1 min  n=29  median 0.9992 [0.9985, 1.0000]   mean 0.9970 [0.9946, 0.9988]
+    5 min  n=29  median 0.9963 [0.9932, 0.9999]   mean 0.9904 [0.9834, 0.9956]
+   15 min  n=29  median 0.9911 [0.9804, 0.9996]   mean 0.9786 [0.9638, 0.9897]
+   60 min  n=29  median 0.9696 [0.9337, 0.9985]   mean 0.9448 [0.9140, 0.9700]
+  240 min  n=29  median 0.9144 [0.8402, 1.0000]   mean 0.8743 [0.8184, 0.9215]
+kink share
+    1 min  n=29  median 0.9908 [0.9494, 1.0000]   mean 0.8991 [0.8399, 0.9538]
+    5 min  n=29  median 0.9698 [0.9267, 1.0000]   mean 0.8747 [0.8085, 0.9391]
+   15 min  n=29  median 0.9288 [0.8947, 1.0000]   mean 0.8511 [0.7791, 0.9161]
+   60 min  n=29  median 0.8635 [0.7979, 1.0000]   mean 0.8090 [0.7309, 0.8864]
+  240 min  n=29  median 0.7692 [0.6083, 1.0000]   mean 0.7322 [0.6320, 0.8319]
+active-window atom (21 firms)
+    1 min  n=21  median 0.0000 [0.0000, 0.0009]   mean 0.0509 [0.0013, 0.1480]
+    5 min  n=21  median 0.0007 [0.0000, 0.0087]   mean 0.0579 [0.0040, 0.1580]
+   15 min  n=21  median 0.0030 [0.0000, 0.0382]   mean 0.0760 [0.0168, 0.1763]
+   60 min  n=21  median 0.0024 [0.0000, 0.0440]   mean 0.1031 [0.0236, 0.2139]
+  240 min  n=21  median 0.0190 [0.0027, 0.0998]   mean 0.1724 [0.0544, 0.3158]
+cross-pod netting
+    1 min  n=29  median 0.0000 [0.0000, 0.0000]   mean 0.0006 [0.0002, 0.0012]
+    5 min  n=29  median 0.0000 [0.0000, 0.0006]   mean 0.0044 [0.0008, 0.0106]
+   15 min  n=29  median 0.0000 [0.0000, 0.0042]   mean 0.0064 [0.0025, 0.0119]
+   60 min  n=29  median 0.0002 [0.0000, 0.0107]   mean 0.0144 [0.0067, 0.0244]
+  240 min  n=29  median 0.0100 [0.0000, 0.0200]   mean 0.0285 [0.0135, 0.0462]
+kink share / p_atom
+    1 min  n=29  median 0.9926 [0.9522, 1.0000]
+    5 min  n=29  median 0.9755 [0.9422, 1.0000]
+   15 min  n=29  median 0.9491 [0.9229, 1.0000]
+   60 min  n=29  median 0.9275 [0.8578, 1.0000]
+  240 min  n=29  median 0.9015 [0.7104, 1.0000]
+The active-window atom exists for 21 firms: in the other 8, no two pods ever traded the same coin in the window.
+
+SLOPES (prediction of the diffusive case: -0.5; plan's reading: consistent if the 95% interval contains -0.5)
+  B_all_windows     -0.0262 [-0.0405, -0.0142]  29 firms, zeros replaced: 0  -> REJECTED
+  B_active_windows  +0.8254 [+0.5824, +1.0489]  21 firms, zeros replaced: 40  -> REJECTED
+  M_all_windows     -0.0371 [-0.0521, -0.0206]  29 firms, zeros replaced: 0  -> REJECTED
+  M_active_windows  -0.1059 [-0.3957, +0.2404]  29 firms, zeros replaced: 30  -> REJECTED
+All four are rejected.
+The active-window B slope is not a clean estimate: 40 of its 105 points are exact zeros replaced by 1/(2n), and
+1/(2n) itself rises one for one with B. The active-window M slope has 30 replaced zeros and a wide interval.
+
+POST-HOC CHECKS (not in the plan; made after seeing the results above)
+  Share of windows in which no other pod traded the coin, median over firms: 0.9992, 0.9962, 0.9911, 0.9684, 0.8994
+  (1, 5, 15, 60, 240 min). The atom is therefore almost all inactivity.
+  9 of the 29 firms have p_atom = 1 at every window length.
+  B slope, all windows, only the 21 firms whose pods share a coin: -0.036 [-0.054, -0.021].
+  B slope, active windows, only the 7 firms with no zero: +0.462 [+0.201, +0.812].
+
+CHECKS OF THE CODE
+  Self-test on simulated independent pods: B slope -0.492, M slope -0.494, kink/atom ratio 0.992: PASS.
+  Firms 000, 006, 021 (truncated) and 032 recomputed with separate code (dictionaries and exact decimals) at 1 and 60 minutes:
+  all four measures, window start, hours and coin count agree to 6 decimals.
+  API truncation: 9 of 342 pods, by the probe; same output with and without the extra probe. No pod hit the collector's page limit.
+
+WHAT THE RESULTS SHOW
+  1. Between accounts of one firm on this venue, the atom is large, not small: in most windows the other accounts do not
+     trade the coin at all. The median atom is 0.999 at 1 minute and 0.914 at 4 hours.
+  2. Most of the kink share survives account-level netting: mean 0.90 at 1 minute, 0.73 at 4 hours. In this sample
+     netting across accounts would remove little of a proportional fee's deadband.
+  3. When another account does trade the same coin, exact offsetting is rare for the typical firm (median 0.000 to
+     0.019), but not for all firms (mean 0.05 to 0.17).
+  4. Cross-account netting of volume is small: median at most 1.0%, mean at most 2.9%.
+  5. The atom falls with window length and with the number of accounts, but far more slowly than (MB)^(-1/2).
+  6. The kink share is below the atom (median ratio 0.99 at 1 minute, 0.90 at 4 hours): accounts tend to trade more when the
+     firm's other accounts trade. The interval includes 1 at every window length.
+
+WHAT THEY DO NOT SHOW
+  - They do not support the diffusive (MB)^(-1/2) rate; all four slopes reject it. The theorem assumes pods that trade every
+    period with independent increments, which these mostly idle accounts do not do, so this rejects the rate as a
+    description of these accounts, not the proof.
+  - They do not support the earlier figures (median atom 5.0%-7.3%, 60-minute netting 57.7%).
+  - Accounts are not strategies. Netting between strategies inside one account is invisible, and so is a pod that never
+    traded. No fee changed, so nothing here tests whether a fee wakes a dormant strategy.
+  - One venue, one week, 29 firms, mostly with 2 or 3 active accounts.
