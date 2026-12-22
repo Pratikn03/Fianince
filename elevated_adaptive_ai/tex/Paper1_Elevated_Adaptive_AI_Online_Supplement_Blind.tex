@@ -5089,7 +5089,7 @@ For $z>0$, rearranging $P_z^3\le 1-2z\E|x_z^\ast|$ gives $\E|x_z^\ast|\le\frac{1
   (b)~at every mesh scale $h_k\ge 4\varepsilon_k$, the total measure of subintervals with jump $\Delta_j\le\sqrt{4\log M_k}$ is $O(M_k^{-1/4})\to 0$;
   (c)~every isolated flat step $I_0=(t_L,t_R)$ of width $h$ separated from $\{V<t_L\}$ by $\Delta>\sqrt{16\log(1/h)}$ violates $\bar{p}_k(Q_k(v))\le v-z_k$ at $v=t_L^+$; and
   (d)~for all $N\ge 1, z>0, z<a<b$, the non-smooth Stieltjes identity $\int_a^b(v-z)\,dQ_z(v)=\int_{Q_z(a)}^{Q_z(b)}\bar{p}_z(q)\,dq+\frac1N\int_{Q_z(a)}^{Q_z(b)}q\bar{p}_z'(q)\,dq$ holds without smoothness of $Q_z$.
-  This narrows the $N\ge 2$ blow-up obstruction strictly to ultra-fine staircases in the window $\Delta_k\in[\sqrt{4\log(1/h_k)},\sqrt{16\log(1/h_k)}]$ and multi-scale non-uniform staircases where heavy left neighbors pull $\bar{p}_k(q_j)\le t_{j-1}$ (and an explicit staircase adversary confirms that dropping $\bar{p}_k(Q_k)\le v-z_k$ permits blow-up).
+  This narrows the $N\ge 2$ blow-up obstruction strictly to ultra-fine staircases in the window $\Delta_k\in[\sqrt{4\log(1/h_k)},\sqrt{16\log(1/h_k)}]$ and multi-scale non-uniform staircases where heavy left neighbors pull $\bar{p}_k(q_j)\le t_{j-1}$ (Proposition~\ref{prop:staircase_exclusion} below excludes both when every jump grows without bound; and an explicit staircase adversary confirms that dropping $\bar{p}_k(Q_k)\le v-z_k$ permits blow-up).
 \end{enumerate}
 \end{theorem}
 
@@ -5122,6 +5122,42 @@ In both cases $\E[r(Q(V))]=r_\infty$ while $r-r_\infty$ has one sign on $(0,\inf
 \end{proof}
 
 \noindent\emph{What remains open for $N\ge2$.} The theorem assumes the shape of $r$; it does not derive it. Uniqueness is still open when $r$ decreases to $0$ and when $r$ is not monotone on $(0,\infty)$. The bound in~(i) and the tail slope were checked numerically (\nolinkurl{scripts/check_pricing_shape.py}); the theorem is not formalized in Lean.
+
+\begin{lemma}[Lower bounds at a jump]\label{lem:jump_lower_bounds}
+Let $V,U$ be independent standard normals, $Q$ nondecreasing, $Y=Q(V)+U$, $p(y)=\E[V\mid Y=y]$ and $\bar p(x)=\E[p(x+U)]$. Fix $t$ and $q_0\in[Q(t^-),Q(t^+)]$ with $\Delta:=q_0-Q(t^-)>0$. Put $w_-(y):=\Prob(V<t\mid Y=y)$, $w_+:=1-w_-$, $L(y):=\E[(t-V)_+\mid Y=y]$ and $R(y):=\E[(V-t)_+\mid Y=y]$.
+\begin{enumerate}
+  \item[(i)] For every $y$, $-L'(y)\ge\Delta\,w_+(y)L(y)$ and $p'(y)\ge\Delta\,(w_+(y)L(y)+w_-(y)R(y))$.
+  \item[(ii)] If $w_-(q_0)\le\frac12$, then $\bar p'(q_0)\ge c(\Delta)\,\E[L(q_0+U)]$ with $c(\Delta):=\Delta\big/\bigl(\sqrt{\pi/2}\,(\Delta+4)+2\bigr)$. If also $\bar p(q_0)\le t$, then $\bar p'(q_0)\ge c(\Delta)\,\E[R(q_0+U)]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(i)}~Let $V_\pm:=(V-t)_\pm$, and let $Q_-:=(q_0-Q(V))\mathbf 1_{V<t}$ and $Q_+:=(Q(V)-q_0)\mathbf 1_{V\ge t}$, which are nonnegative almost surely. Since $\frac{d}{dy}\E[g(V)\mid Y=y]=\Cov(g(V),Q(V)\mid Y=y)$ and $V_+Q_-=V_-Q_+=0$,
+\[
+  -L'=\Cov(V_-,Q_-\mid Y)+L\,\E[Q_+\mid Y],\qquad R'=\Cov(V_+,Q_+\mid Y)+R\,\E[Q_-\mid Y].
+\]
+By total covariance, $\Cov(V_-,Q_-\mid Y)=w_-\Cov(V_-,Q_-\mid V<t,Y)+w_+L\,\E[Q_-\mid V<t,Y]$. Both covariances of comonotone variables are nonnegative, and $Q_-\ge\Delta$ on $\{V<t\}$. So $-L'\ge\Delta w_+L$ and $R'\ge\Delta w_-R$; add them, since $p'=R'-L'$.
+
+\emph{(ii)}~Let $I:=\E[-L'(q_0+U)]$, so $\bar p'(q_0)\ge I$, and $I=-\E[U\,L(q_0+U)]$ by parts. By~(i), $\E[w_+L]\le I/\Delta$ (arguments $q_0+U$ suppressed). The function $w_-$ is nonincreasing, so $w_+\ge\frac12$ for $U>0$. As $L$ is nonincreasing and $\phi(1)<\Phi(1)-\frac12$, $\E[UL\mathbf 1_{U>1}]\le L(q_0+1)\phi(1)\le\E[L\mathbf 1_{0<U\le1}]$; hence $\E[UL\mathbf 1_{U>0}]\le2\E[L\mathbf 1_{U>0}]\le4\E[w_+L]\le4I/\Delta$, and $\E[-UL\mathbf 1_{U\le0}]\le(1+4/\Delta)I$. Let $u_*\le0$ be the supremum of the $u$ with $w_-(q_0+u)\ge\frac12$. The superlevel sets of $u\mapsto L(q_0+u)\mathbf 1_{u\le u_*}$ are left half-lines ending at some $a\le0$, where $\phi(a)\ge\sqrt{2/\pi}\,\Phi(a)$; integrating over levels, $\E[L\mathbf 1_{U\le u_*}]\le\sqrt{\pi/2}\,(1+4/\Delta)I$. For $U>u_*$, $w_+\ge\frac12$, so $\E[L\mathbf 1_{U>u_*}]\le2I/\Delta$. Adding the two gives the first claim. The second follows because $\bar p(q_0)-t=\E[R]-\E[L]\le0$.
+\end{proof}
+
+\begin{proposition}[Flat steps with large jumps carry no blow-up]\label{prop:staircase_exclusion}
+Let $N\ge1$ and $z_k\to0^+$. Let $Q_k$ be odd and nondecreasing with $\bar p_k(Q_k(v))\le v-z_k$ for $v>z_k$ and $\E[Q_k(V)^2\bar p_k'(Q_k(V))]\le N$, and suppose $M_k:=Q_k(v_0)\to\infty$ for some $v_0>0$. Fix $[a,b]\subset(v_0,\infty)$ and any $s_k\to\infty$. Let $S_k\subset[a,b]$ be the part of $[a,b]$ covered by maximal intervals on which $Q_k$ is constant and whose left endpoint is a jump of at least $s_k$. For all large $k$, with a constant $C$ that depends only on $b$ and $N$,
+\[
+  |S_k|\;\le\;\frac{2}{\phi(b)}\,e^{-s_k^2/2}+C\Bigl(\frac1{M_k^2}+\frac1{M_ks_k}\Bigr)^{1/2}\;\longrightarrow\;0 .
+\]
+In particular no blow-up sequence consists, on $[a,b]$, of flat steps whose jumps all exceed some $s_k\to\infty$, whatever their widths.
+\end{proposition}
+
+\begin{proof}
+Drop $k$ and take $s\ge2$, $z<v_0$. Let $I_j$ be the intervals in question, with left endpoints $t_j\ge0$, heights $q_j\ge M$, and $h_j:=|I_j\cap[a,b]|$. If $q_i<q_j$ then $q_j-q_i\ge s$, because $Q(t_j^-)\ge q_i$.
+
+\emph{Swamped steps.} If $\Prob(V<t_j\mid Y=q_j)>\frac12$, comparing posterior weights gives $\Prob(I_j)\le\int_{-\infty}^{t_j}\phi(v)e^{-(q_j-Q(v))^2/2}dv$. For fixed $v$, the heights $q_j$ with $t_j>v$ satisfy $q_j-Q(v)\ge s,2s,3s,\dots$ in increasing order. So these steps have total probability at most $\sum_{r\ge1}e^{-r^2s^2/2}\le2e^{-s^2/2}$, and total length in $[a,b]$ at most $2e^{-s^2/2}/\phi(b)$.
+
+\emph{Other steps.} Letting $v$ decrease to $\max(t_j,z)$ inside $I_j$ gives $\bar p(q_j)\le t_j$. For $y\ge q_j$ we have $\Prob(V\ge t_j\mid Y=y)\ge\frac12$. Given $V\ge t_j$ and $Y=y$, the excess $V-t_j$ is at least $h_j$ outside $(t_j,t_j+h_j)$, and inside this interval, where the law is proportional to $\phi$, its mean is at least $\frac12h_j\phi(b)/\phi(0)$. Hence $\E[R(q_j+U)]\ge\frac18h_je^{-b^2/2}$, and Lemma~\ref{lem:jump_lower_bounds}(ii) gives $\bar p'(q_j)\ge c_1h_j$ with $c_1:=\frac18c(2)e^{-b^2/2}$, as $c(\cdot)$ is increasing. Therefore $N\ge\phi(b)c_1\sum_jq_j^2h_j^2\ge\phi(b)c_1\bigl(\sum_jh_j\bigr)^2\big/\sum_jq_j^{-2}$, and the spacing gives $\sum_jq_j^{-2}\le\sum_{i\ge0}(M+is)^{-2}\le M^{-2}+(Ms)^{-1}$.
+\end{proof}
+
+\noindent\emph{Scope.} This removes the window left by Theorem~\ref{thm:frontier_closure_v77}(iii) for staircases whose individual jumps grow without bound, with uniform or uneven steps. It does not finish the blow-up problem. Theorem~\ref{thm:frontier_closure_v77}(iii)(b) controls the increase of $Q_k$ over a mesh interval, not over a single step, so three cases stay open: staircases with bounded jumps, singular-continuous growth, and many small jumps inside one mesh interval. The inequalities were checked numerically on random staircases (\nolinkurl{scripts/check_staircase_exclusion.py}); they are not formalized in Lean.
 
 
 \section{Exploratory Account-Level Netting Measurement and Lean Check}\label{sec:supp_s13_colab_slot}

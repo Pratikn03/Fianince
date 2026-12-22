@@ -7,7 +7,7 @@
 
 ## Delivered PDFs (`pdf_delivered/`, `elevated_adaptive_ai/tex/`, and `elevated_adaptive_ai/submission_kit_qe_jedc/pdfs/`)
 - `Paper1_Elevated_Adaptive_AI_Main.pdf` (**43 pages**): Main manuscript (Sections 1–5: introduction; distribution-free bounds for certifiable market design, including the netting atom, audits and merging; what prices reveal about active strategies with and without a kink; an illustrative simulation and exploratory evidence; conclusion and limitations, with the Lean 4 scope in Section 5.1).
-- `Paper1_Elevated_Adaptive_AI_Online_Supplement.pdf` (**215 pages**): Online Supplement (Sections S1–S15, Tables S1–S28, Figures S1–S4, full proofs, the Lean 4 audit in Table S10, the statement-to-code map in Table S11, and the public-data tests).
+- `Paper1_Elevated_Adaptive_AI_Online_Supplement.pdf` (**216 pages**): Online Supplement (Sections S1–S15, Tables S1–S28, Figures S1–S4, full proofs, the Lean 4 audit in Table S10, the statement-to-code map in Table S11, and the public-data tests).
 - `Paper1_Repository_Technical_Companion.pdf` (**72 pages**): Repository Technical Companion (Sections C1–C17.1, Tables C1–C20, Figures C1–C2, extended numerical, microstructure, and historical robustness tables).
 - Double-blind TeX sources: `Paper1_Elevated_Adaptive_AI_Main_Blind.tex` and `Paper1_Elevated_Adaptive_AI_Online_Supplement_Blind.tex`. The `*_v39_BLIND.tex` and `*_BLIND.tex` files are earlier versions.
 
