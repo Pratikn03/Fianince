@@ -152,7 +152,7 @@ static Out contact(const Par& P) {
       return addD(addD(sum.lo, -lam.hi), -o.tail);
     };
     // admissible c: c > u-L(u) on the cell (u-L(u) is convex, so its maximum is at an end)
-    D cmin = nextup(dmax((iv(ua) - L[2 * ju + Z]).hi, (iv(ub) - L[2 * ju + 2 + Z]).hi)); cmin = dmax(cmin, 0) + 1e-13;
+    D cmin = nxtup(dmax((iv(ua) - L[2 * ju + Z]).hi, (iv(ub) - L[2 * ju + 2 + Z]).hi)); cmin = dmax(cmin, 0) + 1e-13;
     const D NEED = 1e-12; D lo = cmin, hi = dmax(cprev, cmin * 1.5 + 1e-3 * mud), Nh = Nlow(hi); int it = 0;
     while (Nh < NEED) { lo = hi; hi = hi * 1.5 + 1e-4 * mud; Nh = Nlow(hi); if (++it > 80 || mud * (hi - ub) > 10) { char b[120]; snprintf(b, 120, "no c for the u-cell [%.5f,%.5f]", ua, ub); return fail(b); } }
     D step = hi * .02;  // move down from hi, then bisect

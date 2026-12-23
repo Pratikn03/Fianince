@@ -9,17 +9,17 @@
 #include <cstring>
 typedef double D;
 [[noreturn]] inline void die(const char* s) { printf("ABORT: %s\n", s); fflush(stdout); _Exit(3); }
-static inline D nextup(D x) { if (x == 0) return 4.9406564584124654e-324; int64_t i; memcpy(&i, &x, 8); i += x > 0 ? 1 : -1; memcpy(&x, &i, 8); return x; }
-static inline D nextdn(D x) { return -nextup(-x); }
+static inline D nxtup(D x) { if (x == 0) return 4.9406564584124654e-324; int64_t i; memcpy(&i, &x, 8); i += x > 0 ? 1 : -1; memcpy(&x, &i, 8); return x; }
+static inline D nextdn(D x) { return -nxtup(-x); }
 static inline D twosumerr(D a, D b, D s) { D bb = s - a; return (a - (s - bb)) + (b - bb); }
 static inline D addD(D a, D b) { D s = a + b; return twosumerr(a, b, s) < 0 ? nextdn(s) : s; }
-static inline D addU(D a, D b) { D s = a + b; return twosumerr(a, b, s) > 0 ? nextup(s) : s; }
+static inline D addU(D a, D b) { D s = a + b; return twosumerr(a, b, s) > 0 ? nxtup(s) : s; }
 static const D TINY = 1e-280, GUARD = 1e-290;
 static inline D mulD(D a, D b) { if (a == 0 || b == 0) return 0; D p = a * b; if (std::fabs(p) < TINY) return p - GUARD; return std::fma(a, b, -p) < 0 ? nextdn(p) : p; }
-static inline D mulU(D a, D b) { if (a == 0 || b == 0) return 0; D p = a * b; if (std::fabs(p) < TINY) return p + GUARD; return std::fma(a, b, -p) > 0 ? nextup(p) : p; }
+static inline D mulU(D a, D b) { if (a == 0 || b == 0) return 0; D p = a * b; if (std::fabs(p) < TINY) return p + GUARD; return std::fma(a, b, -p) > 0 ? nxtup(p) : p; }
 static inline D divres(D a, D b, D q) { D r = std::fma(-q, b, a); return b > 0 ? r : -r; }  // sign of a/b - q
 static inline D divD(D a, D b) { if (a == 0) return 0; D q = a / b; if (std::fabs(q) < TINY || std::fabs(a) < TINY) return q - GUARD - std::fabs(q) * 1e-15; return divres(a, b, q) < 0 ? nextdn(q) : q; }
-static inline D divU(D a, D b) { if (a == 0) return 0; D q = a / b; if (std::fabs(q) < TINY || std::fabs(a) < TINY) return q + GUARD + std::fabs(q) * 1e-15; return divres(a, b, q) > 0 ? nextup(q) : q; }
+static inline D divU(D a, D b) { if (a == 0) return 0; D q = a / b; if (std::fabs(q) < TINY || std::fabs(a) < TINY) return q + GUARD + std::fabs(q) * 1e-15; return divres(a, b, q) > 0 ? nxtup(q) : q; }
 static inline D dmin(D a, D b) { return a < b ? a : b; }
 static inline D dmax(D a, D b) { return a > b ? a : b; }
 struct iv {
@@ -54,7 +54,7 @@ static inline iv isqrt(iv a) {
   if (!(a.lo > 0)) die("sqrt of a non-positive number");
   D l = std::sqrt(a.lo), h = std::sqrt(a.hi);
   if (std::fma(-l, l, a.lo) < 0) l = nextdn(l);
-  if (std::fma(-h, h, a.hi) > 0) h = nextup(h);
+  if (std::fma(-h, h, a.hi) > 0) h = nxtup(h);
   return iv(l, h);
 }
 static inline iv rat(long a, long b) { return iv((D)a) / iv((D)b); }
