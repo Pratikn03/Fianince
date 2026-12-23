@@ -2,9 +2,9 @@ What Public Prices Certify: Dormant Strategies, the Netting Atom, and Fee Design
 ====================================================================
 
 Contents:
-- tex/Paper1_Elevated_Adaptive_AI_Main.pdf (27 pages)
-- tex/Paper1_Elevated_Adaptive_AI_Online_Supplement.pdf (197 pages)
-- tex/Paper1_Elevated_Adaptive_AI_Technical_Appendix.pdf (153 pages)
+- tex/Paper1_Elevated_Adaptive_AI_Main.pdf (32 pages)
+- tex/Paper1_Elevated_Adaptive_AI_Online_Supplement.pdf (205 pages)
+- tex/Paper1_Elevated_Adaptive_AI_Technical_Appendix.pdf (373 pages)
 - tex/: Complete self-contained LaTeX sources and all vector figures for Main, Online Supplement and Technical Appendix
 - scripts/: checks written for earlier versions (their theorem numbers refer to those versions); the scripts for the current paper are in ../scripts/
 
