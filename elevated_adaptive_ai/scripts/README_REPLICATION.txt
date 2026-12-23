@@ -2,13 +2,13 @@ What Public Prices Certify — Complete Code, TeX Sources, Lean 4 Module, and Fi
 ====================================================================================
 
 Title: What Public Prices Certify: Dormant Strategies, the Netting Atom, and Fee Design
-Note: this file describes an earlier version. Its section, theorem and page numbers do not match v77 (Main 32 pages, Online Supplement 205 pages, Technical Appendix 373 pages).
+Note: this file describes an earlier version. Its section, theorem and page numbers do not match v77 (Main 32 pages, Online Supplement 205 pages, Technical Appendix 390 pages).
 
 Contents:
   1. LaTeX Sources (Synchronized via xr-hyper):
      - Paper1_Elevated_Adaptive_AI_Main.tex (32 pages in v77)
      - Paper1_Elevated_Adaptive_AI_Online_Supplement.tex (205 pages in v77)
-     - Paper1_Elevated_Adaptive_AI_Technical_Appendix.tex (373 pages in v77)
+     - Paper1_Elevated_Adaptive_AI_Technical_Appendix.tex (390 pages in v77)
      - paperdate.tex
      Note: Flip \anonymousfalse -> \anonymoustrue in the .tex files for double-blind submission
      (verified: 0 errors, 0 identity leaks).
