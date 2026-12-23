@@ -135,10 +135,29 @@ Labels are those of the drafts of 22 Dec 2026 (S: Online Supplement, T: Technica
 | T-thm:cts_reveal | V77_IdleCount: volumeCurve_eq, volume_does_not_count, product_determines, idle_expansion, idle_determines, classes_determine | PARTIAL | (i) with the volume rate σ²/(2h) as definition; (iii) for the function ∏Θ(y_i² r), whose equality with the idle fraction of the record is not proved. (ii) is not done |
 | T-lem:cts_corner, T-thm:cts_joint | – | NONE | paper proofs |
 
+## Section on a bound on pricing errors (S-bridge_sec) and its main-text proposition
+
+| Result | Lean names | Status | What Lean proves versus the paper |
+|---|---|---|---|
+| prop:kink_bound | V77_KinkBound: noFee_sup, exact_i, repair_i, repair_ii | PARTIAL | the no-fee supremum, the bound under the fee and the case of equality, for units that each follow one exponential average; the last claim (no finite bound from data before the fee) is S-bridge_thm_repair (iii), by hand |
+| S-bridge_eq_soft (σ_d) | V77_KinkBound: soft, soft_odd, soft_mono, soft_lipschitz, abs_soft_le, soft_of_nonneg | FULL | as a function; that σ_d is the optimal trade under the fee is not proved |
+| S-bridge_eq_D0 | V77_KinkBound: D0, noFee_sup | PARTIAL | the supremum from rest is D₀; the impulse-response identity is not proved |
+| S-bridge_lem_box | V77_KinkBound: bridge_lem_box, bridge_lem_box_pooled | FULL | pooled signals included |
+| S-bridge_thm_exact | V77_KinkBound: (i) exact_i, exact_i_upper; (ii) exact_ii, exact_ii_limit, exact_ii_upper; (iii) exact_iii_sup, exact_iii, survive_iff | PARTIAL | each feedback unit has one exponential average, pooled signals are not covered; the suprema are for rates fixed over time, the upper bounds also for varying rates; the algebra of (iii) is full. Closing sentences: no dependence on κ or the rates is proved (exact_i, exact_ii), "need not be attained" is not |
+| S-bridge_ex_one | V77_KinkBound: ex_one | FULL | includes D₀ = 2 and D̄ = 4 |
+| S-bridge_rem (a)–(d) | – | NONE | by hand |
+| S-bridge_thm_repair | V77_KinkBound: (i) repair_i, repair_i_noPay; (ii) repair_ii | PARTIAL | (i) and (ii) are full: conviction at least β is stated as d_j ≤ τ/β, and (ii) also gives D_τ = B. (iii), a probability statement, is not done |
+| S-bridge_cor_count | V77_KinkBound: (i) count_i, count_i_equal, count_i_no_bound; (ii) count_ii; (iii) count_iii | FULL | in (i) "no bound valid for every n" is shown with no feedback units; (ii) allows any arbitrage dead zones |
+| S-bridge_prop_test | – | NONE | paper proof |
+| S-bridge_thm_lock | – | NONE | paper proof |
+| S-bridge_thm_wake | V77_KinkBound: F_is_step, wake_dynamics; wake_band, wake_band_abs; wake_reach; (i) wake_noFee | PARTIAL | deterministic steps only. No stationary laws; H is defined by the two-point average, not as a conditional expectation; the band is reached by at most ten shocks ±1 from any abs(x) ≤ 8, the probability bound is not proved; (i) algebra only; (ii)–(v) are not done, only the bounds on G and H that (ii) and (iv) use |
+| S-bridge_prop_empty | – | NONE | paper proof |
+| S-bridge_prop_trade | V77_KinkBound: (ii) trade_forms, trade_D, trade_case_one, trade_case_two | PARTIAL | (ii) is full: it is about D_τ as an infimum, exact_ii links it to the supremum after a reset, and Φ > 0 is not needed. (i) and (iii) are not done |
+
 ## Build and audit
 
-70 modules + V77_Audit; 2,463 theorem/lemma declarations; 2,413 use exactly propext, Classical.choice, Quot.sound; 3 use a proper subset of the three and 47 use none.
-Whole bundle: 121 modules, 3,105 public theorems (`lean_counts.json`, written by `scripts/count_mathlib_bundle.py`).
+71 modules + V77_Audit; 2,548 theorem/lemma declarations; 2,498 use exactly propext, Classical.choice, Quot.sound; 3 use a proper subset of the three and 47 use none.
+Whole bundle: 122 modules, 3,190 public theorems (`lean_counts.json`, written by `scripts/count_mathlib_bundle.py`).
 
 ## Printed statements corrected after the Lean work
 
@@ -146,7 +165,7 @@ These were listed here as errors and are corrected in the tex: condition (N2) of
 
 ## Not formalised
 
-Nothing in Lean: T-thm:s12_pooling_DK; S-thm:base_deficiency; T-lem:cts_corner; T-thm:cts_joint; T-thm:kyle_350, T-thm:kyle_bounds, T-thm:kyle_asym, T-prop:kyle_zero, T-prop:kyle_shape; T-cor:kyle_unique_fee (small fees).
+Nothing in Lean: T-thm:s12_pooling_DK; S-thm:base_deficiency; T-lem:cts_corner; T-thm:cts_joint; T-thm:kyle_350, T-thm:kyle_bounds, T-thm:kyle_asym, T-prop:kyle_zero, T-prop:kyle_shape; T-cor:kyle_unique_fee (small fees); S-bridge_rem, S-bridge_prop_test, S-bridge_thm_lock, S-bridge_prop_empty.
 
 Parts missing from the PARTIAL rows:
 
@@ -155,5 +174,6 @@ Parts missing from the PARTIAL rows:
 - S-thm:rate_notice (i) and the upper bounds in (iii) and (iv); S-thm:rate_standing (ii) and the upper bound in (iii); S-prop:rate_notice_more (i)–(iii).
 - T-prop:cts_lock for strategies other than finitely many trades; T-thm:cts_ratio (i), and (ii) for Brownian motion; T-thm:cts_window (i); T-thm:cts_reveal (ii) and the link of (i) and (iii) to the path of the books.
 - T-thm:kyle_iso, T-thm:kyle_small, T-thm:kyle_bound and T-cor:kyle_compact in T-sec:kyle_local: only steps are in Lean.
+- S-bridge_thm_exact for pooled signals; S-bridge_thm_repair (iii), and with it the last claim of prop:kink_bound; S-bridge_thm_wake (ii)–(v) and every statement in it on stationary laws, probabilities or entry; S-bridge_prop_trade (i) and (iii).
 
 Statements replaced by another route: the display S-eq:gab_be (Berry–Esseen) is not formalised; V77_WindowBound.Pods.window takes its place.
