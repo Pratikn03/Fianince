@@ -126,9 +126,11 @@ import Proofs.Formal.V77_WidGaps
 import Proofs.Formal.V77_BridgeGaps
 import Proofs.Formal.V77_KyleFeeBounds
 import Proofs.Formal.V77_KinOne
-import Proofs.Formal.V77_BaseDeficiency
-import Proofs.Formal.V77_RateNoticeGaps
-import Proofs.Formal.V77_WidGaps
-import Proofs.Formal.V77_BridgeGaps
-import Proofs.Formal.V77_KyleFeeBounds
-import Proofs.Formal.V77_KinOne
+import Proofs.Formal.V77_BaseDeficiencyFull
+import Proofs.Formal.V77_WidSearchFull
+import Proofs.Formal.V77_ShapeIndexFull
+import Proofs.Formal.V77_KyleFeePure
+import Proofs.Formal.V77_CtsProbGaps
+import Proofs.Formal.V77_PoolingDKFull
+import Proofs.Formal.V77_BridgeProbFull
+import Proofs.Formal.V77_Kyle350
