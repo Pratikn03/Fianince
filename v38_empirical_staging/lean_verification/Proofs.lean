@@ -134,3 +134,13 @@ import Proofs.Formal.V77_CtsProbGaps
 import Proofs.Formal.V77_PoolingDKFull
 import Proofs.Formal.V77_BridgeProbFull
 import Proofs.Formal.V77_Kyle350
+import Proofs.Formal.V77_BridgeWakeFull
+import Proofs.Formal.V77_PoolingDKLower
+import Proofs.Formal.V77_BridgeEmptyFull
+import Proofs.Formal.V77_ShapeIndexTail
+import Proofs.Formal.V77_RateNoticeFull
+import Proofs.Formal.V77_BridgeWakeFull
+import Proofs.Formal.V77_PoolingDKLower
+import Proofs.Formal.V77_BridgeEmptyFull
+import Proofs.Formal.V77_ShapeIndexTail
+import Proofs.Formal.V77_RateNoticeFull

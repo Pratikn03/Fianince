@@ -91,6 +91,16 @@ import Proofs.Formal.V77_CtsProbGaps
 import Proofs.Formal.V77_PoolingDKFull
 import Proofs.Formal.V77_BridgeProbFull
 import Proofs.Formal.V77_Kyle350
+import Proofs.Formal.V77_BridgeWakeFull
+import Proofs.Formal.V77_PoolingDKLower
+import Proofs.Formal.V77_BridgeEmptyFull
+import Proofs.Formal.V77_ShapeIndexTail
+import Proofs.Formal.V77_RateNoticeFull
+import Proofs.Formal.V77_BridgeWakeFull
+import Proofs.Formal.V77_PoolingDKLower
+import Proofs.Formal.V77_BridgeEmptyFull
+import Proofs.Formal.V77_ShapeIndexTail
+import Proofs.Formal.V77_RateNoticeFull
 
 /-!
 # Axiom audit of the V77 modules
@@ -3421,3 +3431,267 @@ Expected: only `propext`, `Classical.choice`, `Quot.sound` (or fewer).
 #print axioms V77Kyle350.test350_sound
 #print axioms V77Kyle350.chk350_sound
 #print axioms V77Kyle350.certificate350_nat
+
+-- V77_BridgeWakeFull
+#print axioms V77BridgeWakeFull.liftToIcc_map
+#print axioms V77BridgeWakeFull.tendsto_of_unique_clusterPt
+#print axioms V77BridgeWakeFull.wake_iii_tendsto_bcf
+#print axioms V77BridgeWakeFull.bumpCutoff_continuous
+#print axioms V77BridgeWakeFull.bumpCutoff_bounds
+#print axioms V77BridgeWakeFull.bumpCutoff_zero_on
+#print axioms V77BridgeWakeFull.bumpCutoff_one_off
+#print axioms V77BridgeWakeFull.portmanteau_finite_discont
+#print axioms V77BridgeWakeFull.wakeSignal_continuousAt
+#print axioms V77BridgeWakeFull.wake_iii_portmanteau
+#print axioms V77BridgeWakeFull.wake_iii_full
+#print axioms V77BridgeWakeFull.hold_avg_err_le
+#print axioms V77BridgeWakeFull.prop_test_i
+#print axioms V77BridgeWakeFull.prop_test_ii
+
+-- V77_PoolingDKLower
+#print axioms V77PoolingDKLower.continuous_jacMatrixCV
+#print axioms V77PoolingDKLower.momentMapCV_hasStrictFDerivAt
+#print axioms V77PoolingDKLower.exists_submatrix_det_ne_zero_of_rank
+#print axioms V77PoolingDKLower.rank_ge_of_submatrix_det_ne_zero
+#print axioms V77PoolingDKLower.mulVec_eq_zero_of_submatrix_det_ne_zero_of_rank
+#print axioms V77PoolingDKLower.exists_distinct_same_moments_CV
+#print axioms V77PoolingDKLower.exists_distinct_same_moments_of_lt_lStar
+#print axioms V77PoolingDKLower.global_order_lower_of_nonempty_interior
+#print axioms V77PoolingDKLower.global_order_eq_lStar_of_pred
+#print axioms V77PoolingDKLower.global_order_bounds_of_kruskal
+
+-- V77_BridgeEmptyFull
+#print axioms V77BridgeEmptyFull.martingale_fund_orthog
+#print axioms V77BridgeEmptyFull.martingale_price_change_eq
+#print axioms V77BridgeEmptyFull.impulse_nonneg_and_summable
+#print axioms V77BridgeEmptyFull.kernel_nonneg_and_summable
+#print axioms V77BridgeEmptyFull.inner_wLp
+#print axioms V77BridgeEmptyFull.norm_wLp
+#print axioms V77BridgeEmptyFull.summable_norm_impulse_smul_wLp
+#print axioms V77BridgeEmptyFull.summable_impulse_smul_wLp
+#print axioms V77BridgeEmptyFull.norm_xLp_le
+#print axioms V77BridgeEmptyFull.summable_geom_smul_xLp
+#print axioms V77BridgeEmptyFull.yMomLp_recur
+#print axioms V77BridgeEmptyFull.yLp_recur
+#print axioms V77BridgeEmptyFull.yLp_sum_eq
+#print axioms V77BridgeEmptyFull.kernel_conv_xLp
+#print axioms V77BridgeEmptyFull.xLp_recur
+#print axioms V77BridgeEmptyFull.xLp_mean_zero
+#print axioms V77BridgeEmptyFull.xLp_autocov
+#print axioms V77BridgeEmptyFull.yMomLp_grossMarginalProfit
+#print axioms V77BridgeEmptyFull.prop_empty_i_L2
+#print axioms V77BridgeEmptyFull.prop_empty_ii_from_rest_martingale
+#print axioms V77BridgeEmptyFull.prop_empty_ii_stationary_martingale
+#print axioms V77BridgeEmptyFull.prop_trade_iii_cert_locked
+#print axioms V77BridgeEmptyFull.prop_trade_iii_optimal_sup_ge
+#print axioms V77BridgeEmptyFull.prop_trade_iii
+
+-- V77_ShapeIndexTail
+#print axioms V77ShapeIndexTail.summable_abs_mul_of_hasSum_sq
+#print axioms V77ShapeIndexTail.charFunIntDeriv1_continuous
+#print axioms V77ShapeIndexTail.charFunIntDeriv2_continuous
+#print axioms V77ShapeIndexTail.charFunIntDeriv1_periodic
+#print axioms V77ShapeIndexTail.charFunIntDeriv2_periodic
+#print axioms V77ShapeIndexTail.charFunInt_hasDerivAt
+#print axioms V77ShapeIndexTail.charFunIntDeriv1_hasDerivAt
+#print axioms V77ShapeIndexTail.charFunIntDeriv1_zero
+#print axioms V77ShapeIndexTail.charFunIntDeriv2_norm_le
+#print axioms V77ShapeIndexTail.charFunIntDeriv1_norm_le
+#print axioms V77ShapeIndexTail.psiN_periodic
+#print axioms V77ShapeIndexTail.psiNDeriv1_periodic
+#print axioms V77ShapeIndexTail.psiNDeriv2_periodic
+#print axioms V77ShapeIndexTail.psiNDeriv2_continuous
+#print axioms V77ShapeIndexTail.psiN_hasDerivAt
+#print axioms V77ShapeIndexTail.psiNDeriv1_hasDerivAt
+#print axioms V77ShapeIndexTail.psiNDeriv2_norm_le
+#print axioms V77ShapeIndexTail.psiNDeriv2_l2_le
+#print axioms V77ShapeIndexTail.fourier_inversion_d2_ibp2
+#print axioms V77ShapeIndexTail.d2_fourth_moment_le
+#print axioms V77ShapeIndexTail.d2_tail_bound
+#print axioms V77ShapeIndexTail.phi_pp_tail_bound
+#print axioms V77ShapeIndexTail.shape_L1
+#print axioms V77ShapeIndexTail.convPow_moments
+#print axioms V77ShapeIndexTail.abs_max_zero_sub_max_zero_le
+#print axioms V77ShapeIndexTail.riemann_sum_phi_pp_pos
+#print axioms V77ShapeIndexTail.prop_shape_index_iv_upper
+#print axioms V77ShapeIndexTail.prop_shape_index_iv_limsup
+#print axioms V77ShapeIndexTail.convPow_even
+#print axioms V77ShapeIndexTail.T0_nonneg
+#print axioms V77ShapeIndexTail.T0_le_abs
+#print axioms V77ShapeIndexTail.T0_even
+#print axioms V77ShapeIndexTail.Gn_even
+#print axioms V77ShapeIndexTail.summable_Gn_term
+#print axioms V77ShapeIndexTail.Gn_eq_integral
+#print axioms V77ShapeIndexTail.d2_Gn_eq
+#print axioms V77ShapeIndexTail.phi_pp_integrable
+#print axioms V77ShapeIndexTail.hSmallFunc_zero
+#print axioms V77ShapeIndexTail.hSmallFunc_continuousAt_zero
+#print axioms V77ShapeIndexTail.riemann_sum_small_lots
+#print axioms V77ShapeIndexTail.small_lots_lower
+#print axioms V77ShapeIndexTail.stdNormalPDF_integrable_abs_mul
+#print axioms V77ShapeIndexTail.gMidFunc_integrable
+#print axioms V77ShapeIndexTail.gMidFunc_continuous
+#print axioms V77ShapeIndexTail.stdNormalPDF_interval_strictAnti
+#print axioms V77ShapeIndexTail.gMidFunc_strict_gt_zero
+#print axioms V77ShapeIndexTail.middle_lots_unif_limit
+#print axioms V77ShapeIndexTail.middle_lots_lower
+#print axioms V77ShapeIndexTail.large_lots_lower
+#print axioms V77ShapeIndexTail.shape_star
+#print axioms V77ShapeIndexTail.prop_shape_index_iv
+
+-- V77_RateNoticeFull
+#print axioms V77RateNoticeFull.canLearn_implies_canLearnStar
+#print axioms V77RateNoticeFull.N_J_le_of_canLearn
+#print axioms V77RateNoticeFull.N_star_le_N_inf
+#print axioms V77RateNoticeFull.N_J_lower
+#print axioms V77RateNoticeFull.histSlice_meas
+#print axioms V77RateNoticeFull.histDrop_meas
+#print axioms V77RateNoticeFull.lag_histSlice
+#print axioms V77RateNoticeFull.lintegral_law_drop
+#print axioms V77RateNoticeFull.lintegral_law_drop_add
+#print axioms V77RateNoticeFull.lintegral_law_split_seed
+#print axioms V77RateNoticeFull.law_record_prefix
+#print axioms V77RateNoticeFull.mkNet_mem
+#print axioms V77RateNoticeFull.mkNet_card
+#print axioms V77RateNoticeFull.inPop_perm
+#print axioms V77RateNoticeFull.mkNet_cover
+#print axioms V77RateNoticeFull.contChoice_nonneg
+#print axioms V77RateNoticeFull.contChoice_meas
+#print axioms V77RateNoticeFull.contChoice_prob
+#print axioms V77RateNoticeFull.menuChoice_nonneg
+#print axioms V77RateNoticeFull.menuChoice_menu
+#print axioms V77RateNoticeFull.menuChoice_prob
+#print axioms V77RateNoticeFull.menuChoice_meas
+#print axioms V77RateNoticeFull.seqLaw_prob
+#print axioms V77RateNoticeFull.sortDesc_meas
+#print axioms V77RateNoticeFull.designRate_nonneg
+#print axioms V77RateNoticeFull.invJVal_nonneg
+#print axioms V77RateNoticeFull.designRate_meas
+#print axioms V77RateNoticeFull.stage_info_single
+#print axioms V77BridgeWakeFull.liftToIcc_map
+#print axioms V77BridgeWakeFull.tendsto_of_unique_clusterPt
+#print axioms V77BridgeWakeFull.wake_iii_tendsto_bcf
+#print axioms V77BridgeWakeFull.bumpCutoff_continuous
+#print axioms V77BridgeWakeFull.bumpCutoff_bounds
+#print axioms V77BridgeWakeFull.bumpCutoff_zero_on
+#print axioms V77BridgeWakeFull.bumpCutoff_one_off
+#print axioms V77BridgeWakeFull.portmanteau_finite_discont
+#print axioms V77BridgeWakeFull.wakeSignal_continuousAt
+#print axioms V77BridgeWakeFull.wake_iii_portmanteau
+#print axioms V77BridgeWakeFull.wake_iii_full
+#print axioms V77BridgeWakeFull.hold_avg_err_le
+#print axioms V77BridgeWakeFull.prop_test_i
+#print axioms V77BridgeWakeFull.prop_test_ii
+#print axioms V77PoolingDKLower.continuous_jacMatrixCV
+#print axioms V77PoolingDKLower.momentMapCV_hasStrictFDerivAt
+#print axioms V77PoolingDKLower.exists_submatrix_det_ne_zero_of_rank
+#print axioms V77PoolingDKLower.rank_ge_of_submatrix_det_ne_zero
+#print axioms V77PoolingDKLower.mulVec_eq_zero_of_submatrix_det_ne_zero_of_rank
+#print axioms V77PoolingDKLower.exists_distinct_same_moments_CV
+#print axioms V77PoolingDKLower.exists_distinct_same_moments_of_lt_lStar
+#print axioms V77PoolingDKLower.global_order_lower_of_nonempty_interior
+#print axioms V77PoolingDKLower.global_order_eq_lStar_of_pred
+#print axioms V77PoolingDKLower.global_order_bounds_of_kruskal
+#print axioms V77BridgeEmptyFull.martingale_fund_orthog
+#print axioms V77BridgeEmptyFull.martingale_price_change_eq
+#print axioms V77BridgeEmptyFull.impulse_nonneg_and_summable
+#print axioms V77BridgeEmptyFull.kernel_nonneg_and_summable
+#print axioms V77BridgeEmptyFull.inner_wLp
+#print axioms V77BridgeEmptyFull.norm_wLp
+#print axioms V77BridgeEmptyFull.summable_norm_impulse_smul_wLp
+#print axioms V77BridgeEmptyFull.summable_impulse_smul_wLp
+#print axioms V77BridgeEmptyFull.norm_xLp_le
+#print axioms V77BridgeEmptyFull.summable_geom_smul_xLp
+#print axioms V77BridgeEmptyFull.yMomLp_recur
+#print axioms V77BridgeEmptyFull.yLp_recur
+#print axioms V77BridgeEmptyFull.yLp_sum_eq
+#print axioms V77BridgeEmptyFull.kernel_conv_xLp
+#print axioms V77BridgeEmptyFull.xLp_recur
+#print axioms V77BridgeEmptyFull.xLp_mean_zero
+#print axioms V77BridgeEmptyFull.xLp_autocov
+#print axioms V77BridgeEmptyFull.yMomLp_grossMarginalProfit
+#print axioms V77BridgeEmptyFull.prop_empty_i_L2
+#print axioms V77BridgeEmptyFull.prop_empty_ii_from_rest_martingale
+#print axioms V77BridgeEmptyFull.prop_empty_ii_stationary_martingale
+#print axioms V77BridgeEmptyFull.prop_trade_iii_cert_locked
+#print axioms V77BridgeEmptyFull.prop_trade_iii_optimal_sup_ge
+#print axioms V77BridgeEmptyFull.prop_trade_iii
+#print axioms V77ShapeIndexTail.summable_abs_mul_of_hasSum_sq
+#print axioms V77ShapeIndexTail.charFunIntDeriv1_continuous
+#print axioms V77ShapeIndexTail.charFunIntDeriv2_continuous
+#print axioms V77ShapeIndexTail.charFunIntDeriv1_periodic
+#print axioms V77ShapeIndexTail.charFunIntDeriv2_periodic
+#print axioms V77ShapeIndexTail.charFunInt_hasDerivAt
+#print axioms V77ShapeIndexTail.charFunIntDeriv1_hasDerivAt
+#print axioms V77ShapeIndexTail.charFunIntDeriv1_zero
+#print axioms V77ShapeIndexTail.charFunIntDeriv2_norm_le
+#print axioms V77ShapeIndexTail.charFunIntDeriv1_norm_le
+#print axioms V77ShapeIndexTail.psiN_periodic
+#print axioms V77ShapeIndexTail.psiNDeriv1_periodic
+#print axioms V77ShapeIndexTail.psiNDeriv2_periodic
+#print axioms V77ShapeIndexTail.psiNDeriv2_continuous
+#print axioms V77ShapeIndexTail.psiN_hasDerivAt
+#print axioms V77ShapeIndexTail.psiNDeriv1_hasDerivAt
+#print axioms V77ShapeIndexTail.psiNDeriv2_norm_le
+#print axioms V77ShapeIndexTail.psiNDeriv2_l2_le
+#print axioms V77ShapeIndexTail.fourier_inversion_d2_ibp2
+#print axioms V77ShapeIndexTail.d2_fourth_moment_le
+#print axioms V77ShapeIndexTail.d2_tail_bound
+#print axioms V77ShapeIndexTail.phi_pp_tail_bound
+#print axioms V77ShapeIndexTail.shape_L1
+#print axioms V77ShapeIndexTail.convPow_moments
+#print axioms V77ShapeIndexTail.abs_max_zero_sub_max_zero_le
+#print axioms V77ShapeIndexTail.riemann_sum_phi_pp_pos
+#print axioms V77ShapeIndexTail.prop_shape_index_iv_upper
+#print axioms V77ShapeIndexTail.prop_shape_index_iv_limsup
+#print axioms V77ShapeIndexTail.convPow_even
+#print axioms V77ShapeIndexTail.T0_nonneg
+#print axioms V77ShapeIndexTail.T0_le_abs
+#print axioms V77ShapeIndexTail.T0_even
+#print axioms V77ShapeIndexTail.Gn_even
+#print axioms V77ShapeIndexTail.summable_Gn_term
+#print axioms V77ShapeIndexTail.Gn_eq_integral
+#print axioms V77ShapeIndexTail.d2_Gn_eq
+#print axioms V77ShapeIndexTail.phi_pp_integrable
+#print axioms V77ShapeIndexTail.hSmallFunc_zero
+#print axioms V77ShapeIndexTail.hSmallFunc_continuousAt_zero
+#print axioms V77ShapeIndexTail.riemann_sum_small_lots
+#print axioms V77ShapeIndexTail.small_lots_lower
+#print axioms V77ShapeIndexTail.stdNormalPDF_integrable_abs_mul
+#print axioms V77ShapeIndexTail.gMidFunc_integrable
+#print axioms V77ShapeIndexTail.gMidFunc_continuous
+#print axioms V77ShapeIndexTail.stdNormalPDF_interval_strictAnti
+#print axioms V77ShapeIndexTail.gMidFunc_strict_gt_zero
+#print axioms V77ShapeIndexTail.middle_lots_unif_limit
+#print axioms V77ShapeIndexTail.middle_lots_lower
+#print axioms V77ShapeIndexTail.large_lots_lower
+#print axioms V77ShapeIndexTail.shape_star
+#print axioms V77ShapeIndexTail.prop_shape_index_iv
+#print axioms V77RateNoticeFull.canLearn_implies_canLearnStar
+#print axioms V77RateNoticeFull.N_J_le_of_canLearn
+#print axioms V77RateNoticeFull.N_star_le_N_inf
+#print axioms V77RateNoticeFull.N_J_lower
+#print axioms V77RateNoticeFull.histSlice_meas
+#print axioms V77RateNoticeFull.histDrop_meas
+#print axioms V77RateNoticeFull.lag_histSlice
+#print axioms V77RateNoticeFull.lintegral_law_drop
+#print axioms V77RateNoticeFull.lintegral_law_drop_add
+#print axioms V77RateNoticeFull.lintegral_law_split_seed
+#print axioms V77RateNoticeFull.law_record_prefix
+#print axioms V77RateNoticeFull.mkNet_mem
+#print axioms V77RateNoticeFull.mkNet_card
+#print axioms V77RateNoticeFull.inPop_perm
+#print axioms V77RateNoticeFull.mkNet_cover
+#print axioms V77RateNoticeFull.contChoice_nonneg
+#print axioms V77RateNoticeFull.contChoice_meas
+#print axioms V77RateNoticeFull.contChoice_prob
+#print axioms V77RateNoticeFull.menuChoice_nonneg
+#print axioms V77RateNoticeFull.menuChoice_menu
+#print axioms V77RateNoticeFull.menuChoice_prob
+#print axioms V77RateNoticeFull.menuChoice_meas
+#print axioms V77RateNoticeFull.seqLaw_prob
+#print axioms V77RateNoticeFull.sortDesc_meas
+#print axioms V77RateNoticeFull.designRate_nonneg
+#print axioms V77RateNoticeFull.invJVal_nonneg
+#print axioms V77RateNoticeFull.designRate_meas
+#print axioms V77RateNoticeFull.stage_info_single
