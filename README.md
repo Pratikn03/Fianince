@@ -15,10 +15,10 @@ Mansi Bhavsar, Pratik Niroula, and Prashant Niroula (December 2026)
 
 | Document | Contents | Pages |
 | --- | --- | ---: |
-| [Main Manuscript (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Main.pdf) | Theorems A, B and C (what prices hide and which fee locks; what netting leaves of the lock; when one fee both locks and counts), the ten numbered results that carry them, audits and merging, a worked fee calculation, a 200-seed simulation with frozen specification, and real-data tests reported with their verdicts | 32 |
+| [Main Manuscript (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Main.pdf) | Theorems A, B and C (what prices hide and which fee locks; what netting leaves of the lock; when one fee both locks and counts), the ten numbered results that carry them, audits and merging, a worked fee calculation, a 200-seed simulation with frozen specification, and real-data tests reported with their verdicts | 36 |
 | [Online Supplement (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement.pdf) | Proofs of the main results, results moved from the main text, weaker conditions, the simulation tables, the public-data tests (account-level netting, electricity market, Tick Size Pilot, Uniswap, transaction taxes) and the Lean 4 audit table | 205 |
 | [Technical Appendix (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Technical_Appendix.pdf) | Parametric results: dealer equilibrium and repricing, the cost of composition beyond exponential memory, welfare and dynamics, exploring learners, and Kyle–Nash equilibria with a kinked fee | 390 |
-| [Double-Blind Main (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Main_Blind.pdf) · [Double-Blind Supplement (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement_Blind.pdf) · [Double-Blind Technical Appendix (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Technical_Appendix_Blind.pdf) | Anonymized SIFIN submission builds (zero blind leaks verified via `pdftotext`) | 32 / 205 / 390 |
+| [Double-Blind Main (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Main_Blind.pdf) · [Double-Blind Supplement (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Online_Supplement_Blind.pdf) · [Double-Blind Technical Appendix (`v77`)](pdf_delivered/What_Public_Prices_Certify_v77_Technical_Appendix_Blind.pdf) | Anonymized SIFIN submission builds (zero blind leaks verified via `pdftotext`) | 36 / 206 / 391 |
 
 ### Empirical Diagnostics & Theory Stress-Tests
 

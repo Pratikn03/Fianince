@@ -1,5 +1,5 @@
 \documentclass[12pt]{article}
-\newif\ifanonymous\anonymoustrue  % named copy; the double-blind copies are separate generated files
+\newif\ifanonymous\anonymoustrue  % double-blind companion copy
 \usepackage[margin=1in]{geometry}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
@@ -13,12 +13,12 @@
 \providecommand{\Prob}{\mathbb{P}}\providecommand{\sgn}{\operatorname{sgn}}\providecommand{\ind}{\mathbf{1}}\providecommand{\clarke}{\partial}
 \usepackage{xr-hyper}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black,filecolor=blue!50!black]{hyperref}
-\hypersetup{pdftitle={What Public Prices Certify: Dormant Strategies, the Netting Atom, and Fee Design: Technical Appendix}, pdfauthor={\ifanonymous\else Mansi Bhavsar, Pratik Niroula, Prashant Niroula\fi}}
+\hypersetup{pdftitle={What Public Prices Certify: Dormant Strategies, the Netting Atom, and Fee Design: Technical Appendix}, pdfauthor={}}
 \usepackage{fancyhdr}
 \onehalfspacing
 \emergencystretch=2em
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small \ifanonymous Anonymous Submission\else Bhavsar, Niroula and Niroula\fi}
+\fancyhead[L]{\small Anonymous Submission}
 \fancyhead[R]{\small What Public Prices Certify}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
@@ -53,14 +53,24 @@
 \providecommand{\Var}{\operatorname{Var}}
 \newcommand{\lab}[1]{}
 \title{What Public Prices Certify: Dormant Strategies, the Netting Atom, and Fee Design}
-\author{\ifanonymous[redacted for blind review]\else Mansi Bhavsar\thanks{Department of Computer Information Science, Minnesota State University, Mankato, MN 56001, USA. \texttt{mansi.bhavsar@mnsu.edu}.}
-\and Pratik Niroula\thanks{Corresponding author. Department of Computer Information Science, Minnesota State University, Mankato, MN 56001, USA. \texttt{pratik.niroula@mnsu.edu}.}
-\and Prashant Niroula\thanks{Faculty of Management, Tribhuvan University, Kirtipur, Nepal. \texttt{prashantniroula20@gmail.com}.}\fi}
+\author{[redacted for blind review]}
 \input{paperdate}
-\date{\ifanonymous\else\paperdate\fi}
+\date{}
 
 \makeatletter\g@addto@macro\UrlBreaks{\do\_}\makeatother
 \graphicspath{{./}{figures/}}
+% Key numerical bounds and formal verification counts
+\newcommand{\KyleN}{350}
+\newcommand{\KyleNmax}{1150}
+\newcommand{\KyleNLean}{18}
+\newcommand{\LeanModules}{144}
+\newcommand{\LeanTheorems}{3{,}923}
+\newcommand{\LeanVModules}{93}
+\newcommand{\LeanVTheorems}{3{,}279}
+\newcommand{\LeanCoreModules}{38}
+\newcommand{\LeanCoreTheorems}{302}
+\newcommand{\LeanCorePrivate}{27}
+\newcommand{\LeanCoreDefs}{160}
 \externaldocument[M-]{Paper1_Elevated_Adaptive_AI_Main_Blind}
 \externaldocument[S-]{Paper1_Elevated_Adaptive_AI_Online_Supplement_Blind}
 % External archived replication repository dependency removed; archival companion notes reside in the replication repository.
@@ -70,23 +80,11 @@
 \renewcommand{\theequation}{T\arabic{equation}}
 \hypersetup{bookmarksnumbered=true, pdflang={en-US}}
 \renewcommand{\thesection}{T\arabic{section}}
-% Numbers that may change: bounds of the Kyle result, and Lean counts (rewritten by set_counts.py)
-\newcommand{\KyleN}{350}
-\newcommand{\KyleNmax}{1150}
-\newcommand{\KyleNLean}{18}
-\newcommand{\LeanModules}{122}
-\newcommand{\LeanTheorems}{3{,}190}
-\newcommand{\LeanVModules}{71}
-\newcommand{\LeanVTheorems}{2{,}548}
-\newcommand{\LeanCoreModules}{38}
-\newcommand{\LeanCoreTheorems}{302}
-\newcommand{\LeanCorePrivate}{27}
-\newcommand{\LeanCoreDefs}{160}
 \begin{document}
 \singlespacing\small\sloppy
 \renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.75}
 \setcounter{page}{1}\renewcommand{\thepage}{T-\arabic{page}}\renewcommand{\thesubsection}{\thesection(\ifnum\value{subsection}>26 a\csname @alph\endcsname{\numexpr\value{subsection}-26\relax}\else\alph{subsection}\fi)}\setcounter{table}{0}\renewcommand{\thetable}{T\arabic{table}}\setcounter{figure}{0}\renewcommand{\thefigure}{T\arabic{figure}}
-\begin{center}{\Large Technical Appendix}\\[4pt]{\large What Public Prices Certify: Dormant Strategies, the Netting Atom, and Fee Design}\\[2pt]{\normalsize \ifanonymous[redacted for blind review]\else Bhavsar, Niroula and Niroula\fi, \paperdate}\end{center}
+\begin{center}{\Large Technical Appendix}\\[4pt]{\large What Public Prices Certify: Dormant Strategies, the Netting Atom, and Fee Design}\\[2pt]{\normalsize [redacted for blind review], \paperdate}\end{center}
 
 \noindent \section*{What this document contains}\label{sec:ta_opening}
 \addcontentsline{toc}{section}{What this document contains}
@@ -828,7 +826,7 @@ For exponential memory, part~(ii) is a minimum-distance version of Online Supple
 
 \paragraph{Smooth nonlinear traders.} Let group $i$ trade $\bar u_i\,\varsigma(b_i\tilde y_{i,t})$, $\tilde y_{i,t}=\sum_{j\ge0}r_i^{\,j}x_{t-1-j}$, with merged weight $w_i=\bar u_ib_i$, memory $r_i\in[0,\bar r]$, $\bar r<1$, total merged weight at most $\bar W$, and a shape $\varsigma$ that is odd, analytic near zero, with $\varsigma'(0)=1=\sup|\varsigma'|$ and bounded derivatives of every order on $\R$ (as for $\tanh$). Probes are reset pulses or sequences of size at most $\bar A$, records have $T$ dates, and the population is stable in the sense $a+\kappa\sum_i|w_i|/(1-r_i)\le\rho<1$, $a\ge0$. Write $\varsigma(u)=\sum_{j\ge0}\alpha_ju^{2j+1}$ near zero.
 
-\begin{proposition}[Composition when traders are nonlinear]\label{prop:p3_nlcost}
+\begin{proposition}[Composition when traders are nonlinear]\label{prop:p3_nlcost}\leavevmode
 \begin{enumerate}[label=(\roman*),itemsep=1pt]
 \item \emph{Equal gains: nonlinearity does not help.} Let every group of $P$ and $P'$ have the same gain $b$, and let their merged weights form a pair whose moments agree below order $2K-1$ on $r_c+\Delta\eta[-1,1]\subset[0,\bar r]$, as in Theorem~\ref{S-thm:kcohort}. Then $\|x^P-x^{P'}\|_2\le C(\bar A,T,b)(\Delta\eta)^{2K-1}$ for every probe of size at most $\bar A$, with a constant that also depends on the common gain $b$, so telling them apart from $N$ records with both errors at most $1/4$ needs $N\ge c\,\sigma^2(\Delta\eta)^{-(4K-2)}/C(\bar A,T,b)^2$, as in the linear case.
 \item \emph{Distinct gains: a cost that does not depend on the spacing.} If $\alpha_j\ne0$ for infinitely many $j$, the $|b_i|$ are distinct and every $w_i\ne0$, then for suitable small pulse sizes $A_1,\dots,A_{2K}$ the first price tap after each pulse has a nonsingular Jacobian, and hence nonsingular Fisher information, in $(w_i,|b_i|)_{i\le K}$, whatever the memories, equal memories included. Least squares on these $2K$ records, restricted to a neighbourhood of the truth on which the response map is injective (one exists by the inverse function theorem), estimates the weights with error $O_P(N^{-1/2})$, with a constant that depends on the gains and the pulse sizes but not on the memories. The first tap as a function of the pulse size determines the pairs $(w_i,b_i^2)$ globally.
@@ -852,7 +850,7 @@ For exponential memory, part~(ii) is a minimum-distance version of Online Supple
 q^*=\lceil K/D\rceil,\qquad l^*=K-1+q^* .
 \]
 
-\begin{theorem}[Pooling markets]\label{thm:pool}
+\begin{theorem}[Pooling markets]\label{thm:pool}\leavevmode
 \begin{enumerate}[label=(\roman*),itemsep=1pt]
 \item \emph{Lower bound.} Let $z$ have distinct nodes in $(-1,1)$ and positive weights, and let the map $(t_{jp})_{j\le D,\,p<l^*}$ have constant rank near $z$ (true on an open dense set of configurations). For every small enough $\epsilon_0>0$ there is a configuration $z'$ with $\|z'-z\|=\epsilon_0$, distinct nodes in $(-1,1)$ and positive weights, which is not a relabelling of $z$ and satisfies $t_{jp}(z')=t_{jp}(z)$ for all $j$ and $p<l^*$. For such a pair, with $W_{\max}$ a bound on every market's total weight in both configurations and $\kappa_{\max}=\max_j\kappa_j$, telling them apart with both error probabilities below $1/4$ needs
 \[
@@ -1516,7 +1514,7 @@ Same instance. No fee: twin $(c,r_2)=(0.05,0)$ raises $\mathcal W_x$ from $4.984
 $2.4099\to2.7384$ ($+13.6\%$) and $\to4.6345$ ($+92.3\%$). All tested rules (no fee, quadratic,
 kink, Elastic-Net) give $\mathcal W_B>\mathcal W_A$ and $w_1^B\ge w_1^A$.
 
-\begin{remark}[Scope and what is not proved]\label{rem:dyn_scope}
+\begin{remark}[Scope and what is not proved]\label{rem:dyn_scope}\leavevmode
 \begin{itemize}
 \item \emph{Proved}: Propositions~\ref{prop:dyn_activation}--\ref{prop:dyn_regimeA}, \ref{prop:dyn_reduction}, \ref{prop:dyn_floor}, \ref{prop:dyn_activation_D} and~\ref{prop:dyn_distfree},
 Corollary~\ref{cor:dyn_derived} and Lemma~\ref{lem:dyn_mono}, under the stated conditions (nonnegative feedback
@@ -1801,7 +1799,7 @@ prevents both. Netted fees with $p_{\mathrm{atom}}=0$ have $\theta=0$ for orthog
 therefore never prevent pre-positioning. Announcement-driven pre-positioning would contaminate the ``before'' record of an announced pilot; this does not contradict Theorem~\ref{S-thm:pilot_full}, which keeps retained rules fixed in Regime~A.
 \end{remark}
 
-\begin{remark}[Scope of the anticipation results]\label{rem:ant_scope}
+\begin{remark}[Scope of the anticipation results]\label{rem:ant_scope}\leavevmode
 \begin{itemize}
 \item \emph{Proved}: Lemma~\ref{lem:ant_nobreakeven}, Propositions~\ref{prop:ant_invariance}--\ref{prop:ant_preposition} under the stated
 conditions. Proposition~\ref{prop:ant_invariance}(iv) needs nonnegatively correlated signals; without it a
@@ -1924,7 +1922,7 @@ where $\gamma_{\mathrm{trig}}:=\bar{\lambda}_Z(L_\tau\E_{\Prob_\tau}[|u_{0,t}|]+
 \end{enumerate}
 \end{theorem}
 
-\begin{theorem}[Multi-asset portfolio netting and CFMM/AMM cross-pool netting]\label{thm:multiasset_cfmm}
+\begin{theorem}[Multi-asset portfolio netting and CFMM/AMM cross-pool netting]\label{thm:multiasset_cfmm}\leavevmode
 \begin{enumerate}
 \item[(i)] \emph{Multi-asset portfolio netting.} For $M\ge 2$ assets, let active flow $\mathbf{u}_0\in\R^M$ and dormant signal $\mathbf{s}\in\R^M$ satisfy $\E\|\mathbf{u}_0\|_2<\infty$, $\E\|\mathbf{s}\|_2<\infty$, and joint zero-atom $p_{\mathrm{atom}}^{(M)}:=\Prob(\mathbf{u}_0=\mathbf{0})$. The Euclidean portfolio fee $f_{\mathrm{port}}(w):=\E[\|\mathbf{u}_0+w\mathbf{s}\|_2]$ has exact subdifferential
 \[
@@ -2837,7 +2835,7 @@ If $X$ is independent of $(f,U^*)$ and $\E X_t=0$ for all $t$, then $W'(0)=0$: a
 \Theta(y)=\frac8{\pi^2}\sum_{n\ \mathrm{odd}}\frac{e^{-n^2\pi^2y/8}}{n^2}=1-\sqrt{\frac{2y}\pi}+e(y),\qquad 0\le e(y)\le2\sqrt{\frac{2y}\pi}\,e^{-2/y}.
 \]
 
-\begin{theorem}[The netting atom of independent banded books]\label{thm:cts_window}
+\begin{theorem}[The netting atom of independent banded books]\label{thm:cts_window}\leavevmode
 \begin{enumerate}
 \item[(i)] $\Prob(U_{t+\Delta}=U_t)=\Theta(\sigma^2\Delta/h^2)$, and the law of $U_{t+\Delta}-U_t$ has no other atom.
 \item[(ii)] For $M$ books with independent targets, the netting atom of the period is $\prod_{i\le M}\Theta(\sigma_i^2\Delta/h_i^2)$, and a dormant strategy independent of them keeps this share of the deadband that it has when billed alone on its own net flow of the period. For identical books and fixed $\Delta$ the share is $\Theta^M$, which falls exponentially in $M$.
@@ -2851,7 +2849,7 @@ If $X$ is independent of $(f,U^*)$ and $\E X_t=0$ for all $t$, then $W'(0)=0$: a
 
 \paragraph{What the fee and the flow reveal.} Each of $n$ units is billed alone and continuously, follows $f^i=\sigma_iW^i$ with curvature $b_i$, and uses the half-width $h_i(\tau)$ of \eqref{eq:cts_band}. Only $A=\sum_iU^i$ is recorded.
 
-\begin{theorem}[Average volume does not count units; the timing of flow does]\label{thm:cts_reveal}
+\begin{theorem}[Average volume does not count units; the timing of flow does]\label{thm:cts_reveal}\leavevmode
 \begin{enumerate}
 \item[(i)] The long-run volume of the units per unit of time is
 \[
@@ -3386,7 +3384,7 @@ Let $N\ge1$. For $\alpha\in(0,\alpha_N]$ set $R_z=\bigl(\frac1{2\alpha}\log\frac
 \begin{enumerate}
 \item[(i)] There is an odd nondecreasing potential-maximizing solution, hence a symmetric Nash equilibrium, $x_z=Q_z/N$ with $x_z=0$ exactly on $[-z,z]$ and
 \[
- |x_z(v)-x_0(v)|\le C_\alpha z\,e^{\alpha v^2}\ (|v|<R_z),\qquad |x_z(v)-x_0(v)-z\,x_1(v)|\le C_\alpha z^2e^{4\alpha v^2}\ (z<|v|<R_z).
+ |x_z(v)-x_0(v)|\le C_\alpha z\,e^{\alpha v^2}\ (|v|<R_z),\quad |x_z(v)-x_0(v)-z\,x_1(v)|\le C_\alpha z^2e^{4\alpha v^2}\ (z<|v|<R_z).
 \]
 \item[(ii)] Both bounds hold for every solution satisfying \eqref{eq:ky_core} with $R=R_z$, $\eta=\eta(\alpha)$. Any two such solutions satisfy $|Q-\tilde Q|\le C_\alpha z^{c/(2\alpha)}e^{\alpha v^2}$ on $|v|<R_z$. Since $c$ does not depend on $\alpha$, the exponent is arbitrarily large for small $\alpha$.
 \item[(iii)] For an odd nondecreasing solution that is continuous, or potential-maximizing with $Q\le Ae^{bv^2}$ as in Theorem~\ref{thm:kyle_iso}(iii), closeness to $Q_0$ on a fixed interval $[-K,K]$ (within a fixed $\epsilon$) already implies \eqref{eq:ky_core} with $R=R_z$; $K,\epsilon,z_0$ depend on $(N,\alpha,A,b)$.
@@ -4274,7 +4272,7 @@ The proofs of Theorems~\ref{thm:kyle_unique} and~\ref{thm:kyle_350} use only two
 Parts (C) and (P) of Theorem~\ref{thm:kyle_unique}, and Corollary~\ref{cor:kyle_unique_fee}, hold for $1\le N\le1150$. Proposition~\ref{prop:kj_cond} holds for the same $N$.
 \end{theorem}
 
-\begin{theorem}[Limit of the method]\label{thm:kyle_nogo}
+\begin{theorem}[Limit of the method]\label{thm:kyle_nogo}\leavevmode
 \begin{enumerate}
 \item[(a)] (Computer-assisted.) Let $N\ge1240$. There is no continuous function $G$ on $\{y\ge v\ge0\}$ that is $C^1$ up to the boundary $y=v$ for $v>0$ and satisfies (i) $\mathcal F_G\ge0$ for all $x>0$, $y\ge v>0$; (ii) $G(0,0)\ge0$; (iii) $G(v,y)\le10^4y$.
 \item[(b)] Let $N\ge1$ and $\alpha,\beta\ge0$, not both zero, and replace $L$ in $\mathcal F_G$ by the function $L_{\alpha\beta}$ that belongs to $\E[\alpha(a^2-mu)+\beta\mu(Qu-a)]$, i.e.\ $L_{\alpha\beta}=\alpha(L-M)+\beta M$ with $M=\frac1k(y^2x^{1-\varepsilon}-x^k)$. Suppose a continuous $G$ on $\{v,y\ge0\}$ is $C^2$ near $\{y=v>0\}$, satisfies (ii) and (iii), and $\mathcal F_G\ge0$ near $\{y=v>0,\,x=1\}$. Then $\alpha=\beta$.
@@ -4370,7 +4368,7 @@ so $\alpha=\beta$.
 \end{equation}
 A test function of $S$ alone is the limit of $\E[(V-p(Y))\,\gamma(Y/\sqrt N)]=0$; dependence on $v$ is the limit of a test function that also uses the price $p(Y)$. We do not control the terms that are dropped, so the next proposition proves nothing for finite $N$.
 
-\begin{proposition}\label{prop:ky_limit}
+\begin{proposition}\label{prop:ky_limit}\leavevmode
 \begin{enumerate}
 \item[(a)] Let $\varrho\in C^1(\R)$ with $\int\varrho\,\phi=0$, let $G(v,S)$ be $C^2$ near the diagonal, and suppose that
 $B^2-vSB+\varrho(S)B+G_v+\frac1BG_S-vG\ge0$ near $\{S=v,\,B=1\}$, with equality on this set. Then $\varrho(v)=v^2-1$.
@@ -6157,7 +6155,7 @@ The reflected order is also in (M$^+$). By \eqref{eq:kl_J}, which is valid in (M
 \begin{theorem}[Upward jumps, $N\ge1151$; computer-assisted]\label{thm:kmj}
 Let $N\ge1151$. Every equilibrium in class (M$^+$), in particular every order of class (P), is linear: $Q(v)=\sqrt N\,v$ for a.e.\ $v$.
 \end{theorem}
-\begin{corollary}[Computer-assisted]\label{cor:kmj}
+\begin{corollary}[Computer-assisted]\label{cor:kmj}\leavevmode
 \begin{enumerate}
 \item[(a)] For every $N\ge1$ the linear equilibrium is the only one in each of the classes (C), (P) and (M$^+$).
 \item[(b)] Let $N\ge2$. If an equilibrium in class (M) is not linear, then $Q$ or the reflected order $-Q(-v)$ has a down-jump: a jump at some $w>v_0$ ($v_0$ the zero of the order in question) with
@@ -6237,7 +6235,7 @@ $D(7^+)$ may be larger. $K$ in $\hat K$, the tables, $c(A)$, $s_0=\frac12$, $W_{
 
 \paragraph{Definition.} Let $v_7=\max(7,v_0)$. For a value $K$ of $\hat K$ the set $O_K=\{v>v_7:D(v^-)>K\}$ is open: $v\mapsto D(v^-)$ is left-continuous, and slightly to the right of a point of $O_K$ the values are close to $D(v^+)\ge D(v^-)$. Consider the connected components $(a,e)$ of $O_K$ with $\hat K(\lambda(a))=K$, for all six $K$. As $O_K$ decreases in $K$, two such intervals are nested or disjoint, and each lies in a maximal one. The maximal ones are the \emph{components}; $K_a=\hat K(\lambda(a))$.
 
-\begin{lemma}\label{lem:kmj_comp}
+\begin{lemma}\label{lem:kmj_comp}\leavevmode
 \begin{enumerate}
 \item[(i)] $a>v_0$, $D(a^-)\le K_a\le D(a^+)$, and $D(e^-)=K_a$ if $e<\infty$; $D(v^\pm)>K_a$ on $(a,e)$; $K_a\le\hat K(\lambda(v))$ for $v\ge a$.
 \item[(ii)] If $v>v_7$ is in no component, then $D(v^-)\le\hat K(\lambda(v))$.
@@ -7574,7 +7572,7 @@ For the last claim let $h$ be differential entropy. Then $h(V)-h(V|Y)=h(Y)-h(Y|V
 
 \subsubsection*{Common randomisation}
 Now all traders see the same $(V,Z)$, and only (O) is assumed. Put $\varepsilon=\frac1N$, $S=X/\sqrt N$, $T=Y/\sqrt N$, $B=\sqrt N\,\bar p'(X)$ and $\pi(t)=p(\sqrt N\,t)$.
-\begin{theorem}\label{thm:kmx_common}
+\begin{theorem}\label{thm:kmx_common}\leavevmode
 \begin{enumerate}
 \item[(i)] Almost surely $X_1=\dots=X_N=X/N$, $u=\varepsilon X\bar p'(X)$, $\bar p'(X)>0$ and $X\ne0$. There is a finite $v_0$ with $X<0$ a.s.\ on $\{V<v_0\}$ and $X>0$ a.s.\ on $\{V>v_0\}$. The bounds of Theorem~\ref{thm:kmx_upper} hold.
 \item[(ii)] There are universal constants $C,c_0>0$, not evaluated, such that for all $N\ge1$ and $s\ge1$: $\Prob(|X|>s\sqrt N)\le C\,s^{-2/63}$, $\E[|S|B;|S|>s]\le C\,s^{-9/4}$, total expected profit is at least $c_0/\sqrt N$, and $\E[(V-p(Y))^2]\ge c_0/N$.
@@ -7795,7 +7793,7 @@ and $\log w_N\le w_N-1$. As $T_N\to V$ in probability, the last term tends to $-
 \subsubsection*{Randomisation with a common signal}
 Let $(V,Z)$ be independent of $U$, with $Z$ in a standard Borel space and no restriction on the joint law of $V$ and $Z$. All traders observe $(V,Z)$, the market maker does not observe $Z$, and trader $i$ orders $x_i(V,Z)$ with $x_i$ Borel. \emph{Equilibrium}: for almost every $(v,z)$ and every $i$, $x_i(v,z)$ maximizes $x\,\bigl(v-\bar p(x+\sum_{j\ne i}x_j(v,z))\bigr)$ over $\R$. No moment is assumed. Let $X=\sum_ix_i(V,Z)$ and use the notation above; now $S$ and $B$ are functions of $(V,Z)$. If $Z$ is constant, these are the pure strategies of Theorem~\ref{thm:kbo_all}.
 
-\begin{theorem}\label{thm:kml_common}
+\begin{theorem}\label{thm:kml_common}\leavevmode
 \begin{enumerate}
 \item[(i)] Let $N\ge1$. Almost surely all traders order the same amount, $V-\Pi(S)=\varepsilon SB$ and $B>0$. There is a finite $v_0$ with $S<0$ a.s.\ on $\{V<v_0\}$ and $S>0$ a.s.\ on $\{V>v_0\}$. Moreover $\E[S^2B]=b$, $W=\E[VSB]\le\sqrt3$, $\|B\|_2\le3^{1/4}$, and total expected profit is $b/\sqrt N$.
 \item[(ii)] (Descents are small.) Let $N\ge2$ and $r=S^2B$, so that $\E[r]\le3^{1/4}$. There is a set of full measure such that, if $(v_1,z_1)$ and $(v_2,z_2)$ belong to it, $v_1>v_2$ and $s_1=S(v_1,z_1)<s_2=S(v_2,z_2)$, then
@@ -7852,7 +7850,7 @@ For each $N$ take an equilibrium with independent mixing and (Mom), such that (T
 \sum_{i=1}^N\{\Var(Y_i|V)+\Var(\zeta_i|V)\}\to0\qquad\text{and}\qquad \sum_{i=1}^N\Bigl(X_i-\frac V{\sqrt N}\Bigr)^2\to0 .
 \end{equation}
 \end{theorem}
-\begin{corollary}\label{cor:kml}
+\begin{corollary}\label{cor:kml}\leavevmode
 \begin{enumerate}
 \item[(a)] In Theorem~\ref{thm:kml_main}, (K) may be replaced by: $|X_i|\le\ell_N$ $\Prob_v$-a.s.\ for all $i$ and $v\in\mathcal V_N$, where $\ell_N^2\log N\to0$ and $\Prob(V\in\mathcal V_N)\to1$.
 \item[(b)] In Theorem~\ref{thm:kml_main}, (T) and (K) may be replaced by the two hypotheses
@@ -8326,7 +8324,7 @@ As $H'=(1+\varepsilon)\Pi'+\varepsilon t\Pi''$ and $\sqrt\varepsilon K\le1$, als
 At $v<-z$ the quantities $w,u_z$ and $x,y,\mathsf e$ below are defined by $w=|v|-z$, $u_z(v)=-u_z(-v)$, and $x,y,\mathsf e$ taken at $-v$. Let $\rho^2=\E[p(Y)^2\mid V]-m^2-a^2\ge0$, the conditional variance of the part of the price that is not affine in $U$, and put $a_0=\bar p'(0)$, $X=a_0/\mu$. Note $(N+1)\mu^2=\frac1k$ and $\frac1\mu=k\sqrt N$.
 
 \subsubsection*{Exact relations with a fee}
-\begin{lemma}\label{lem:kf_rel}
+\begin{lemma}\label{lem:kf_rel}\leavevmode
 \begin{enumerate}
 \item[(i)] $\bar p$ is odd and smooth, $|p(y)|\le|y|+C$, $\bar p'>0$. After a change on a null set, $Q=0$ on $|v|\le z$, $Q>0$ on $v>z$, $Q(z^+)=0$, and for a.e.\ $v>z$
 \[ u_z=\tfrac1N\,aQ>0,\qquad 0<m<w . \]
@@ -8762,7 +8760,7 @@ Let $z\le1$, $\zeta=Nz\ge1$ and $R=\zeta^{2/5}/\sqrt z$. By Theorem~\ref{thm:kfb
 \end{proof}
 
 \subsubsection*{Comparison with no fee}
-\begin{corollary}\label{cor:kfb_cmp}
+\begin{corollary}\label{cor:kfb_cmp}\leavevmode
 \begin{enumerate}
 \item[(i)] If $N\min(z,1)\ge5.6$, the pricing error $w$ of every equilibrium at the fee $z$ (Definition~\ref{def:kfb_eq}) is strictly larger than that of every equilibrium without a fee with the same $N$ (Definition~\ref{def:kmx_eq}), for any joint laws of $(V,Z)$ in the two games.
 \item[(ii)] For equilibria at the fee $z$ in pure strategies or under common randomisation, $N\min(z,1)\ge2.54$ is enough.
@@ -9207,7 +9205,7 @@ With $L$ alone, that is, without the computation behind \eqref{eq:kfd_sharp}, th
 \begin{corollary}[In words]\label{cor:kfd_words}
 Let the informed traders use pure strategies or condition on a common signal. The noise traders pay no fee. When the informed traders are many, a venue that sets a proportional fee to maximize the revenue from the fees that they pay, up to a shortfall that tends to zero as their number grows, chooses, in the limit, a fee between $0.33$ and $0.98$ standard deviations of the value, whichever of these equilibria it expects. At such a fee, in the limit and in whichever of these equilibria is played, the price leaves between $26$ and $68$ percent of the variance of the value unexplained. Without a fee the unexplained share is at most $\sqrt3/N$ (Theorem~\ref{thm:kmx_upper}) and vanishes.
 \end{corollary}
-\begin{theorem}[Explicit numbers of traders]\label{thm:kfd_expl}
+\begin{theorem}[Explicit numbers of traders]\label{thm:kfd_expl}\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item \emph{Pure strategies or a common signal.} Let $z>0$, $\bar m(z)=\frac{1+\sqrt{1+4\sqrt3z}}{2z}$. For all $N\ge1$ every equilibrium has $\E X^2\le\bar m(z)^2$ and net profit at most $\bar m(z)^{3/2}\sqrt{z/2}\,N^{-1/2}$. If $X=Q(V)$ with $Q$ nondecreasing, then
 \begin{equation}\label{eq:kfd_loN}
@@ -9360,7 +9358,7 @@ By Theorem~\ref{thm:kfd_unif} and \eqref{eq:kfd_sel}, $\liminf_NF_N(\frac12)\ge\
 \end{proof}
 
 \subsubsection*{Constants}
-\begin{lemma}\label{lem:kfd_num}
+\begin{lemma}\label{lem:kfd_num}\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item $U$ increases on $(0,z_U]$ and decreases on $[z_U,\infty)$, $0.612<z_U<0.613$, and $\max U<0.450$. $\log L$ is concave; the maximizer of $L$ is in $(0.39,0.40)$ and $0.3538<\max L<0.3540$.
 \item $\{U\ge\max L\}\subset(0.2055,1.2579)$; $\kappa(0.2055)>0.1628$, $\kappa(1.2579)<0.7916$.
@@ -10075,7 +10073,7 @@ $l\ge R\ge m_N(z)$ (Lemma~\ref{lem:kfb_prof}, Theorem~\ref{thm:kfd_expl}(ii)) an
 \end{proof}
 
 \subsubsection*{The other side: a large fee lowers the loss, and a reversal}
-\begin{corollary}\label{cor:kin_rev}
+\begin{corollary}\label{cor:kin_rev}\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item For every $N\ge1$ and every joint law of $(V,X)$ independent of $U$: if $l>l_0$, then $\frac1{N+1}<w<\frac N{N+1}$.
 \item Let $N\ge1$ and $\kappa(z)\ge\frac N{N+1}$. Then every equilibrium at the fee $z$ in pure strategies or with a common signal has $l<l_0$. It is enough that $z\ge0.968$, $1.151$, $1.383$, $1.691$ for $N=2$, $3$, $5$, $10$.
@@ -10125,7 +10123,7 @@ For $K>0$ let $h_K$ be the odd function with $h_K'(y)=2\min(|y|,K)$ and $\hat h_
 By the Gaussian Poincar\'e inequality $\Var_U(h_K(X+U))\le\E_U[h_K'(X+U)^2]\le4(X^2+1)$, and $\E\,\Var_U(p(X+U))=\E[(V-p(Y))^2]-\E[u^2]=D$. By the Cauchy--Schwarz inequality the right side is at most $2\sqrt D\sqrt{1+m^2}$. On the left, $u\hat h_K(X)=(z+\varepsilon|X|a)|\hat h_K(X)|$ if $X\ne0$, by \eqref{eq:kfd_foc}, and $\hat h_K(0)=0$. As $K\to\infty$, $\hat h_K(t)\to\hat h(t)=\E[(t+U)|t+U|]$, and $|\hat h(t)|\ge t^2$ because $\hat h$ is odd and $\hat h'(t)=2\E|t+U|\ge2|t|$. Fatou's lemma gives \eqref{eq:kvl_mom}.
 \end{proof}
 
-\begin{theorem}[Loss and revenue are close, uniformly in the fee]\label{thm:kvl_gap}
+\begin{theorem}[Loss and revenue are close, uniformly in the fee]\label{thm:kvl_gap}\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item For all $N\ge1$, $z>0$ and all equilibria
 \begin{equation}\label{eq:kvl_pt}
@@ -10217,7 +10215,7 @@ The proofs of Theorem~\ref{thm:kfd_design} and Corollary~\ref{cor:kfu_design}(ii
 \noindent In (i) the proof is by hand up to decimal constants computed in interval arithmetic, among them the value $0.412$ of the integral in \eqref{eq:kfd_sharp}.
 
 \subsubsection*{Small and large fees}
-\begin{proposition}[The ends]\label{prop:kvl_ends}
+\begin{proposition}[The ends]\label{prop:kvl_ends}\leavevmode
 \begin{enumerate}[label=(\roman*)]
 \item For all $N\ge1$, $z>0$ and all equilibria, $l\le U(z)+3^{1/4}N^{-1/2}$, where $U$ increases up to a point in $(0.612,0.613)$ and decreases after it, and
 \[ U(z)\le\min\bigl\{\sqrt{c_+z},\ \sqrt{\phi(z)}\bigr\}. \]
