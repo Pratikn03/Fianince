@@ -1,0 +1,73 @@
+{
+  "date_window": {
+    "disjoint_from_schema_probe": true,
+    "end_date": "2026-11-28",
+    "n_days": 14,
+    "start_date": "2026-11-15",
+    "test_days": [
+      "2026-11-22",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26",
+      "2026-11-27",
+      "2026-11-28"
+    ],
+    "train_days": [
+      "2026-11-15",
+      "2026-11-16",
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-21"
+    ]
+  },
+  "definitions": {
+    "margin_delta_usdc": "taker_allocated_margin_usdc_after - taker_allocated_margin_usdc_before",
+    "netting_indicator": "(taker_signed_qty * taker_position_size_before) < 0",
+    "taker_signed_qty": "size if is_maker_ask else -size",
+    "zero_fee_indicator": "(taker_fee == 0) or isna(taker_fee)"
+  },
+  "experiment_id": "H2_LIGHTER_FULL_DEX_AB",
+  "multiple_testing": {
+    "alpha": 0.05,
+    "family_size": 3,
+    "method": "Holm-Bonferroni"
+  },
+  "primary_hypotheses": {
+    "H2_P1_TheoremA_FeeLockability": {
+      "direction": "positive",
+      "metric": "Per-market difference in log median trade notional (USD) between positive-fee taker trades and zero-fee taker trades: log(median_usdc_posfee) - log(median_usdc_zerofee), plus micro-trade share (<$50) difference.",
+      "prediction": "Under Theorem A (fee-induced no-trade / lockability band), positive-fee accounts suppress small-notional trades relative to zero-fee accounts facing the same public order book: median_usdc_posfee > median_usdc_zerofee across qualifying markets.",
+      "test": "Exact two-sided paired Wilcoxon signed-rank test + sign test across qualifying markets"
+    },
+    "H2_P2_TheoremB_NettingAtom": {
+      "direction": "negative",
+      "metric": "Per-market difference in mean taker margin delta (USDC) between netting trades and gross-expanding trades: mean(delta_margin_net) - mean(delta_margin_expand).",
+      "prediction": "Under Theorem B (the Netting Atom), position-reducing trades release allocated margin relative to gross-expanding trades: delta_margin_net < delta_margin_expand across qualifying markets.",
+      "test": "Exact two-sided paired Wilcoxon signed-rank test + sign test across qualifying markets"
+    },
+    "H2_P3_PublicTapeNonCertification": {
+      "direction": "positive",
+      "metric": "Out-of-sample (Days 8-14 trained on Days 1-7) ROC-AUC gap between Account-State Classifier (using pre-trade position & margin features) and Public-Tape-Only Classifier (using only price return, log_size, log_usdc, is_maker_ask) for identifying Netting Atom trades.",
+      "prediction": "Under the paper's core theorem (What Public Prices Certify), public-tape ROC-AUC is strictly lower than account-state ROC-AUC across qualifying markets.",
+      "test": "Exact two-sided paired Wilcoxon signed-rank test on (AUC_account - AUC_public) across qualifying markets"
+    }
+  },
+  "single_open_policy": {
+    "lock_file": "H2_unlock.json",
+    "max_opens": 1
+  },
+  "title": "Pre-Registered Full-DEX Test of Theorems A (Fee-Induced Lockability) and B (Netting Atom & Public-Tape Non-Certification) on Lighter Core Mainnet",
+  "universe_inclusion_rules": {
+    "min_expanding_trades": 500,
+    "min_netting_trades": 500,
+    "min_pos_fee_taker_trades": 500,
+    "min_total_trades": 10000,
+    "min_zero_fee_taker_trades": 500,
+    "scope": "ALL active markets (market_id) on Lighter Core Mainnet"
+  },
+  "url_template": "https://aws-public-blockchain.s3.amazonaws.com/v1.1/lighter/core/mainnet/trades/date={date}/trades.parquet",
+  "venue": "Lighter Core Mainnet (AWS Open Data Parquet, zero-egress public bucket)"
+}
