@@ -1,0 +1,262 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black,citecolor=blue!60!black]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{Open Problem 2: Uniqueness vs.\ Multiplicity of Symmetric Raw-Kink Kyle--Nash Equilibria ($N \ge 2$, $z > 0$)}\\
+\large Complete Multi-Track Mathematical Report, Proofs, Certified Numerics, and Open-Gap Ledger}
+\author{Mansi Bhavsar \and Pratik Niroula \and Prashant Niroula}
+\date{December 24, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We investigate global uniqueness of symmetric pure-strategy raw-kink Kyle--Nash equilibria with $N \ge 2$ risk-neutral informed traders, independent Gaussian fundamentals $V \sim \mathcal{N}(0,1)$ and noise flow $U \sim \mathcal{N}(0,1)$, and a fixed per-unit transaction fee $z > 0$ on $|x_i|$. Across two rounds of a three-track research loop, the problem splits sharply into two distinct questions:
+\begin{enumerate}
+  \item \textbf{General symmetric equilibria} (Bayes consistency and global individual best response, without potential selection): \emph{disproved analytically on all of $\mathbb{R}$ for all $N \ge 2$ and $z \ge \widetilde{Z}_0(N)$} (via $\Phi_N$-max tail selection on $(c_\alpha+1,\infty)$, KFG/Helly double limit, and an exact Potential-vs-BR identity), and \emph{certified via \texttt{mpmath.iv} interval arithmetic to $\le 1.20\times 10^{-14}$} at $(N,z)=(2,3.0)$ (plus full-$[3,18]$ $\Phi_N$-max tail extensions with global BR gap $\le -1.64\times 10^{-14}$).
+  \item \textbf{Potential-maximizing ($\Phi_N$-maximizing / Maxwell equal-area) equilibria}: \emph{substantially narrowed across all three regimes}:
+  (a)~\textbf{No blow-up (\texttt{lem:ky\_energy} \& \texttt{thm:kyle\_bound}):} \emph{100\% machine-checked in Lean~4.34.1 + Mathlib} (\texttt{V77\_KyleNoBlowup.lean}, $82$ public theorems, zero weakening);
+  (b)~\textbf{Small $z$ ($0 < z \le z_0(N)$):} unconditional polynomial jump-ceiling $Q(R^+) \le C_N R^{12}$ removes the $Q \le A e^{b v^2}$ growth assumption from Paper~1's \texttt{thm:kyle\_iso(iii)} and \texttt{thm:kyle\_small(iii)} for all $N \ge 2$, proving unconditional global $L^1(\gamma)$ rate $O(z)$ and unconditional $O(z^m)$ uniqueness for every $m > 0$ (\texttt{phase2\_small\_z\_uniqueness.pdf});
+  (c)~\textbf{Large $z$ ($z \ge Z_2(N)$):} unconditional global structure theorem (no corridor assumption) proves every $\Phi_N$-maximizer on $\mathbb{R}$ has zero jumps before $v_{j,1}$ and on $(v_{j,1}, v_{j,1}+z]$ and satisfies the Gaussian super-exponential pinning bracket $|v_{j,1} - v_{j,\mathrm{ref}}^*| \le C_3 e^{-(9/8)z^2}$ (\texttt{phase3\_large\_z\_uniqueness.pdf});
+  (d)~\textbf{Intermediate monotone $z$:} \texttt{mpmath.iv} interval Cholesky certifies $\lambda_{\min}(\mathrm{sym}\,L_z) > 0$ across all $23$ pairs in $N\in\{2,3,5\}$ (\texttt{phase4\_intermediate\_z.pdf}).
+\end{enumerate}
+This package includes full proofs, all Round~1 and Round~2 Python scripts, an \texttt{mpmath.iv} interval-arithmetic verifier (\texttt{code/round2\_trackA/verify\_interval\_iv.py}), structured JSON outputs, and a self-contained Lean~4 algebraic-core module (\texttt{lean/OpenProblem2\_AlgebraicCores.lean}, kernel-verified locally with Lean~4.34.1, exit code~$0$).
+\end{abstract}
+
+\tableofcontents
+
+\section{Model and Equilibrium Definitions}
+Let $V, U \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0,1)$ with standard normal density $\phi(t)=(2\pi)^{-1/2}e^{-t^2/2}$ and Gaussian measure $\gamma = \mathcal{N}(0,1)$. There are $N \ge 2$ symmetric risk-neutral informed traders observing $V$. Writing aggregate order $Q(v)=Nx(v)$ and total order flow $Y=Q(V)+U$, the competitive market maker sets
+\begin{equation}
+p[Q](y) := \mathbb{E}[V \mid Q(V)+U=y] = \frac{\mathbb{E}[V\phi(y-Q(V))]}{\mathbb{E}[\phi(y-Q(V))]}, \qquad \bar{p}[Q](q) := \mathbb{E}_U\big[p[Q](q+U)\big].
+\end{equation}
+Facing symmetric rivals trading $(N-1)x(v)$, trader~$i$'s expected profit from order $x \in \mathbb{R}$ is
+\begin{equation}
+\Pi(x; v, q_{-i}) := x\big(v - \bar{p}(x+q_{-i})\big) - z|x|, \qquad q_{-i} = \tfrac{N-1}{N}Q(v).
+\end{equation}
+The symmetric first-order condition on $\{v>z\}$ is $F_N(Q)(v)=S_z(v)$, where
+\begin{equation}
+G_N(q) := \bar{p}(q) + \frac{q}{N}\bar{p}'(q), \qquad F_N(Q)(v) := G_N(Q(v)), \qquad S_z(v) := \operatorname{sgn}(v)(|v|-z)_+.
+\end{equation}
+A symmetric equilibrium is \emph{potential-maximizing} if $Q_z(v)$ globally maximizes
+\begin{equation}
+\Phi_N(v, Q; \bar{p}_z) := Qv - z|Q| - \frac{1}{N}Q\bar{p}_z(Q) - \frac{N-1}{N}\int_0^Q \bar{p}_z(q)\,dq
+\end{equation}
+for a.e.\ $v \in \mathbb{R}$. At $z=0$, the linear Kyle equilibrium is $Q_0(v)=\sqrt{N}\,v$, $\lambda_0=\frac{\sqrt{N}}{N+1}$, $p_0(y)=\bar{p}_0(y)=\lambda_0 y$.
+
+\section{Foundational Exact Results (All \texorpdfstring{$N \ge 2$, $z > 0$}{N >= 2, z > 0})}
+
+\begin{proposition}[Smoothness, No Threshold Jump, and Energy Identity]
+For every $N \ge 2$ and every $z > 0$:
+\begin{enumerate}
+  \item \emph{No trivial equilibrium:} $Q \equiv 0$ is never an equilibrium for finite $z > 0$, because deviating to $x > 0$ at $v > z$ earns $x(v-z) > 0$.
+  \item \emph{Smoothness and strict monotonicity:} For any odd, nondecreasing $Q \not\equiv 0$, $p, \bar{p} \in C^\infty(\mathbb{R})$ are odd and strictly increasing, with $p'(y) = \operatorname{Cov}(V, Q(V) \mid Y=y) > 0$ and $\bar{p}'(q) = \mathbb{E}_U[p'(q+U)] = \mathbb{E}_U[Up(q+U)] > 0$.
+  \item \emph{Inactivity and continuity at $v=z$:} Every odd, nondecreasing equilibrium satisfies $Q(v)=0$ on $[-z,z]$, $Q(v)>0$ a.e.\ on $(z,\infty)$, and $\lim_{v\downarrow z} Q(v) = 0$ (no jump at $v=z$).
+  \item \emph{Exact global energy identity:} Whenever the interior FOC $G_N(Q(v))=v-z$ holds a.e.\ on $\{v>z\}$,
+  \begin{equation}\label{eq:energy}
+  z\,\mathbb{E}[|Q(V)|] + \frac{1}{N}\mathbb{E}\big[Q(V)^2\bar{p}'(Q(V))\big] = \mathbb{E}[p'(Y)] = \mathbb{E}[\bar{p}'(Q(V))] \le 1,
+  \end{equation}
+  so in particular $\mathbb{E}[|Q_z(V)|] < 1/z$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Immediate from $\Pi(x;v,0)=x(v-z)>0$ for $v>z, x>0$. (2) Because $\phi(y-Q(v))>0$ everywhere, differentiating under the integral sign gives $p'(y)=\operatorname{Cov}(V,Q(V)\mid Y=y)>0$ by Chebyshev's covariance inequality; Gaussian integration by parts gives $\bar{p}'(q)=\mathbb{E}_U[Up(q+U)]>0$. (3) For $v \in (0,z)$ and $q_{-i}\ge 0$, every $x>0$ yields $x(v-z-\bar{p}(x+q_{-i}))<0$, forcing $Q(v)=0$ on $[-z,z]$; for a.e.\ $v>z$, small $x>0$ strictly dominates $x=0$ because $\bar{p}(0)=0$. Optimality of $Q(v)/N$ vs.\ $0$ requires $\bar{p}(Q(v))\le v-z$; letting $v\downarrow z$ gives $\bar{p}(Q(z^+))\le 0$, hence $Q(z^+)=0$ by strict monotonicity of $\bar{p}$. (4) Multiply $G_N(Q(v))=v-z$ by $Q(v)$, take expectations, use $\mathbb{E}[Q(V)\bar{p}(Q(V))]=\mathbb{E}[Q(V)p(Y)]=\mathbb{E}[VQ(V)]-\mathbb{E}[Up(Y)]$ (since $\mathbb{E}[p(Y)Y]=\mathbb{E}[VY]$) and Stein's identity $\mathbb{E}[Up(Y)]=\mathbb{E}[p'(Y)]\le \|U\|_2\|p(Y)\|_2\le \|V\|_2=1$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Numerical verification of the global energy identity \eqref{eq:energy} (Round~1 Track~3).}
+\label{tab:energy}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$N$ & $z$ & $\mathbb{E}[|Q|]$ & LHS & RHS & Rel.\ error \\
+\midrule
+2 & 0.50 & 0.541400 & 0.468890 & 0.468930 & $7.30\times 10^{-5}$ \\
+2 & 1.00 & 0.269400 & 0.357110 & 0.357180 & $1.93\times 10^{-4}$ \\
+2 & 2.00 & 0.050310 & 0.114060 & 0.114080 & $1.60\times 10^{-4}$ \\
+2 & 3.00 & 0.004517 & 0.014575 & 0.014576 & $6.01\times 10^{-5}$ \\
+2 & 4.00 & 0.000152 & 0.000636 & 0.000636 & $8.00\times 10^{-5}$ \\
+5 & 2.00 & 0.056850 & 0.122610 & 0.122630 & $1.83\times 10^{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{General Symmetric Equilibria: Multiplicity and $<10^{-14}$ Certification}
+
+\subsection{Why \texorpdfstring{$N \ge 2$}{N >= 2} Breaks the \texorpdfstring{$N=1$}{N=1} Maxwell Pinning Condition}
+At an interior jump $v_0 > z$ from $q_- < q_+$, global best response requires
+\begin{equation}
+\frac{q_\pm}{N}\big(v_0 - z - \bar{p}(q_\pm)\big) \;\ge\; x\!\left(v_0 - z - \bar{p}\!\left(x + \frac{N-1}{N}q_\pm\right)\right) \qquad \forall x \ge 0.
+\end{equation}
+For $N=1$, rival flow is identically $0$, so the two inequalities collapse to the \emph{Maxwell equal-profit equality} $q_-(v_0-z-\bar{p}(q_-))=q_+(v_0-z-\bar{p}(q_+))$, pinning down $v_0$. For $N \ge 2$, rival flow $\frac{N-1}{N}q_\pm$ jumps alongside $q_\pm$, decoupling the condition into two separate \emph{inequalities} and creating a non-degenerate hysteresis interval whenever $G_N(q)$ becomes N-shaped (which occurs for $N=2$ between $z=2.10$ and $z=2.20$).
+
+\subsection{Round~2 Certified Counterexample at \texorpdfstring{$(N,z)=(2,3.0)$}{(N,z)=(2,3.0)}}
+Using clustered composite 16-point Gauss--Legendre panels on $[z,v_j)$ and $[v_j,v_{\max}]$ ($v_{\max}=15.0$, $y_{\max}=28.0$) with an exact piecewise Legendre representation (\texttt{code/round2\_trackA/certify\_clean.py} and \texttt{verify\_remaining.py}), both \texttt{EQ\_LOW\_JUMP} ($v_j=7.9594$) and \texttt{EQ\_HIGH\_JUMP} ($v_j=8.2625$) are certified to $<10^{-14}$:
+
+\begin{table}[ht]
+\centering
+\caption{High-precision certification at $(N,z)=(2,3.0)$, $v_{\max}=15.0$, $y_{\max}=28.0$.}
+\label{tab:cert}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Metric & \texttt{EQ\_LOW\_JUMP} ($v_j=7.9594$) & \texttt{EQ\_HIGH\_JUMP} ($v_j=8.2625$) \\
+\midrule
+Fixed-point $\max\|Q_{\mathrm{new}}-Q\|$ & $8.88\times 10^{-15}$ & $8.88\times 10^{-15}$ \\
+FOC residual $\max\|G_2(Q)-(v-z)\|$ & $8.88\times 10^{-15}$ & $8.88\times 10^{-15}$ \\
+Jump $Q_- \to Q_+$ ($\Delta Q$) & $4.624937 \to 7.551001$ ($2.926065$) & $4.868323 \to 8.175150$ ($3.306827$) \\
+Panel-wise \texttt{quad} Bayes err (18 pts) & $3.553\times 10^{-15}$ & $7.105\times 10^{-15}$ \\
+GL $16 \to 24$ doubling err on $p(y)$ & $3.553\times 10^{-15}$ & $4.441\times 10^{-15}$ \\
+\texttt{mpmath} 40-digit spot-checks (max err) & $1.33\times 10^{-15}$ & $1.78\times 10^{-15}$ \\
+Independent \texttt{quad} $\bar{p}$ err (16 pts) & $1.776\times 10^{-15}$ & $3.553\times 10^{-15}$ \\
+Strict BR margin at $v_j^-$ / $v_j^+$ & $+6.408114$ / $+3.411766$ & $+0.567078$ / $+4.372706$ \\
+Upper tail BR break $v_{\mathrm{break}}$ & $12.123$ & $11.973$ \\
+Tail mass $\mathbb{P}(V > v_{\mathrm{break}})$ & $3.975\times 10^{-34}$ & $2.466\times 10^{-33}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Verified separation:} $\max_{v\in[3,14]}|Q_1-Q_2|=3.108070$ (at $v=8.240$), $\max_{y\in[0,16]}|p_1-p_2|=1.009197$ (at $y=10.485$), $\max_{q\in[0,14]}|\bar{p}_1-\bar{p}_2|=0.236676$ (at $q=10.190$). Varying $v_{\max}\in\{12.0,14.0,15.0,16.5\}$ alters $p$ and $\bar{p}$ by at most $5.33\times 10^{-15}$.
+
+\section{Analytic Core of Non-Uniqueness (All \texorpdfstring{$N \ge 2$}{N >= 2}, Large \texorpdfstring{$z$}{z})}
+
+\begin{lemma}[Exact Individual BR Integral Identity]
+Let $\bar{p} \in C^1(\mathbb{R})$. For any $v>z$, $q_0\ge 0$, and $x\ge 0$ with $q:=x+\frac{N-1}{N}q_0$,
+\begin{equation}
+\Pi\!\left(x; v, \tfrac{N-1}{N}q_0\right) - \Pi\!\left(\tfrac{q_0}{N}; v, \tfrac{N-1}{N}q_0\right) = \int_{q_0}^{q}\left[v - z - G_N(t) - \frac{N-1}{N}(t-q_0)\bar{p}'(t)\right]dt.
+\end{equation}
+\end{lemma}
+
+\begin{lemma}[Uniform Parameter Window and Upper-Branch Isolation]
+For every integer $N \ge 2$, define $\alpha_1(N):=1+\frac{1}{6N}$, $\alpha_2(N):=1+\frac{1}{4N}$, and $\beta(\alpha):=1+\sqrt{\alpha^2+2\alpha}$. Then for all $\alpha \in [\alpha_1(N),\alpha_2(N)]$:
+\begin{enumerate}
+  \item $1+\sqrt{3} < \beta(\alpha) \le \beta(9/8) = \frac{23}{8} = 2.875 < 3$;
+  \item $\frac{N-1}{N}\beta(\alpha) \ge \frac{1}{2}\beta(\alpha) > \frac{1+\sqrt{3}}{2} > 1.366 > 1$ (isolating the upper branch from the first step at $y\approx z$);
+  \item $\big(\beta(\alpha)-\frac{N-1}{N}\big)(\tilde{\alpha}-1) < \frac{\tilde{\alpha}}{N}-\frac{1}{4N}$ for all $\tilde{\alpha}\in[1,\alpha]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{theorem}[Branch-Restricted Non-Uniqueness on ${[-c_\alpha-1,\,c_\alpha+1]}$]
+For every integer $N \ge 2$, there exists $Z_0(N)<\infty$ such that for all $z \ge Z_0(N)$ and every $\alpha \in [\alpha_1(N),\alpha_2(N)]$, with $c_\alpha=(1+\alpha)z$ and $M_2=\frac{1+\beta(\alpha)}{2}z$, the branch-restricted operator $T_\alpha$ preserves the two-plateau convex corridor $\mathcal{K}_\alpha$ (with super-attracting second transition $y_{02}(q_2)=q_1+\sqrt{c_\alpha^2-z^2}+\frac{(q_2-q_1-\sqrt{c_\alpha^2-z^2})^2}{2(q_2-q_1)}+O(\sqrt{\ln z})$ by AM--GM) and yields distinct profiles $Q_\alpha \neq Q_{\alpha'}$ satisfying strict global best-response optimality on $[-c_\alpha-1, c_\alpha+1]$.
+\end{theorem}
+
+\begin{proposition}[Left-Flank Monotonicity on {$(z, z+1]$} and Tail-Feedback Bound]
+\leavevmode
+\begin{enumerate}
+  \item \emph{Left-flank monotonicity (all $N \ge 2$, $z \ge Z_0(N)$):} On $v \in (z, z+1]$, $v - z \le 1$ places $Q(v)$ on the pre-peak lower branch $q \in [0, q_{\max}^{(1)}]$ where $p(y)$ is exponentially small and log-convex ($\bar{p}''(q) > 0$), so $G_N'(q) = (1 + \frac{1}{N})\bar{p}'(q) + \frac{q}{N}\bar{p}''(q) > 0$ and the lower-branch fixed point is strictly increasing and unique on $(z, z+1]$.
+  \item \emph{Rigorous tail-feedback bound at $(N,z)=(2,3.0)$:} Any nondecreasing modification of $Q$ for $v > v_{\mathrm{break}}$ perturbs $p[Q](y)$ by at most $\frac{2}{\sqrt{2\pi}}\frac{\phi(v_{\mathrm{break}}) + |p(y)|\bar{\Phi}(v_{\mathrm{break}})}{D(y)}$. Evaluated against the certified profiles: for \texttt{EQ\_LOW\_JUMP} ($v_{\mathrm{break}}=12.123$), $|\Delta p(y)| \le 2.93\times 10^{-17}$ on $[0,10]$ and $\le 3.58\times 10^{-15}$ on $[0,11]$; for \texttt{EQ\_HIGH\_JUMP} ($v_{\mathrm{break}}=11.973$), $|\Delta p(y)| \le 1.98\times 10^{-16}$ on $[0,10]$ and $\le 5.59\times 10^{-14}$ on $[0,11]$, preserving separation and strict BR margins.
+  \item \emph{Interval-arithmetic Bayes enclosure (\texttt{mpmath.iv}):} Using centered-form degree-$10$ Taylor quadrature at \texttt{dps=30} across $1{,}879$ / $1{,}907$ adaptive subpanels on $[3,15]$ (with $0.001$ step on $[3,3.05]$) plus analytic tail bounds for $v>15$ (\texttt{verify\_interval\_iv.py}), $p[Q](y)$ across all $18$ test points $y \in [0,15]$ has maximum interval width $1.200\times 10^{-14}$ (\texttt{EQ\_LOW\_JUMP}, $|\mathrm{mid}-p_{\mathrm{GL}}| \le 1.713\times 10^{-15}$) and $2.231\times 10^{-15}$ (\texttt{EQ\_HIGH\_JUMP}, $|\mathrm{mid}-p_{\mathrm{GL}}| \le 2.070\times 10^{-15}$), both strictly $< 10^{-12}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{theorem}[Full-$\mathbb{R}$ Large-$z$ Non-Uniqueness via $\Phi_N$-Max Tail Selection]
+For every integer $N \ge 2$, there exists $\widetilde{Z}_0(N) \ge Z_0(N)$ such that for all $z \ge \widetilde{Z}_0(N)$ and every $\alpha \in [\alpha_1(N), \alpha_2(N)]$, fixing $Q|_{[-c_\alpha-1, c_\alpha+1]} \in \mathcal{K}_\alpha$ and selecting the tail on $(c_\alpha+1, \infty)$ via $\Phi_N$-maximization (via truncated Kakutani--Fan--Glicksberg + Topkis/Berge and the double limit $R \to \infty$, $v_{\max} \to \infty$ using $z\mathbb{E}[|Q|] \le 1$) yields a global symmetric equilibrium $Q_\alpha$ on all of $\mathbb{R}$ satisfying strict global best-response optimality everywhere, via the exact Potential-vs-BR identity
+\begin{equation}
+\Pi\!\left(x; v, \tfrac{N-1}{N}q_0\right) - \Pi\!\left(\tfrac{q_0}{N}; v, \tfrac{N-1}{N}q_0\right) = \big(\Phi_N(v,q;\bar{p}) - \Phi_N(v,q_0;\bar{p})\big) - \frac{N-1}{N}\int_{q_0}^{q} (t-q_0)\bar{p}'(t)\,dt.
+\end{equation}
+Numerically at $(N,z)=(2,3.0)$ on $[3.0, 18.0]$ (\texttt{code/round2\_trackA/test\_phi\_tail.py}), both \texttt{EQ\_LOW\_JUMP} ($v_{j,2}\approx 13.314$, $Q(18)=17.3789$, FOC res $6.93\times 10^{-14}$, global BR max gap $-1.640\times 10^{-14}$) and \texttt{EQ\_HIGH\_JUMP} ($v_{j,2}\approx 13.545$, $Q(18)=17.8041$, FOC res $4.62\times 10^{-14}$, global BR max gap $-1.847\times 10^{-14}$) extend cleanly with remaining tail mass $\mathbb{P}(V>18.0)=9.741\times 10^{-73}$.
+\end{theorem}
+
+\section{Small-\texorpdfstring{$z$}{z} Analysis of \texorpdfstring{$\Phi_N$}{Phi\_N}-Maximizing Equilibria}
+
+\begin{theorem}[Global $L^2(\gamma)$ Coercivity of $L_{N,0}$]
+For every integer $N \ge 2$, the normalized Fr\'echet derivative $L_{N,0}:=\sqrt{N}\,DF_N(Q_0)$ is upper triangular in the orthonormal odd Hermite basis $\{e_k=H_k/\sqrt{k!}\}_{k\ge 1\text{ odd}}$ with diagonal $\mu_k(N)=1-\frac{N^{k-1}(N^2-k^2)}{(N+1)^{k+1}}$ and superdiagonal $b_k(N)=\frac{N^{k-1}(k-N)\sqrt{k(k-1)}}{(N+1)^{k+1}}$, and satisfies
+\begin{equation}
+\langle L_{N,0}h, h\rangle_{L^2(\gamma)} \;\ge\; \alpha_N\|h\|_{L^2(\gamma)}^2, \qquad \alpha_N := \frac{2}{N+1}\!\left(1-\sqrt{\frac{N}{N+1}}\right) > \frac{1}{(N+1)^2}.
+\end{equation}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Spectrum of $L_{N,0}$ and effect of introducing $z=0.10$ (Round~1 Track~2 \& Round~2 Track~C).}
+\label{tab:spec}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$N$ & $\mu_1=\frac{2}{N+1}$ & $\alpha_N$ (exact) & $(N+1)^{-2}$ & $\lambda_{\min}(\mathrm{sym}\,L_{N,0})$ & Change at $z=0.10$ \\
+\midrule
+2 & 0.66667 & 0.122336 & 0.111111 & 0.660118 & $+19.4\%$ \\
+3 & 0.50000 & 0.066987 & 0.062500 & 0.500000 & $+28.7\%$ \\
+5 & 0.33333 & 0.029043 & 0.027778 & 0.327202 & $+48.4\%$ \\
+10 & 0.18182 & 0.008461 & 0.008264 & 0.164987 & $+107.7\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Conditional Small-$z$ Uniqueness for $\Phi_N$-Maximizing Equilibria]
+Fix $N \ge 2$. Suppose \textup{(H1)} there exists a Banach space $X \hookrightarrow L^2(\gamma)$ and a modulus $\omega_N(z)\to 0$ such that every odd, nondecreasing, $\Phi_N$-maximizing equilibrium satisfies $\|Q_z-Q_0\|_X\le \omega_N(z)$, and \textup{(H2)} there exists $\delta_N>0$ such that $\eta_N(\delta_N):=\sup_{Q\in B_X(Q_0,\delta_N)}\sqrt{N}\|DF_N(Q)-DF_N(Q_0)\|_{L^2(\gamma)\to L^2(\gamma)} < \alpha_N$. Then for every $z \in (0, z_0(N)]$ with $\omega_N(z)<\delta_N$, the $\Phi_N$-maximizing equilibrium $Q_z$ is unique.
+\end{theorem}
+
+\begin{remark}[Norm Diagnosis, Split-Norm \textup{(H2)} Closure, and Cross-Check with Technical Appendix \textup{thm:kf\_dist} / \textup{thm:kft\_floor}]
+Pure $L^\infty$ fails to control $\frac{Q(v)}{N}\bar{p}''[Q](Q(v))$, $W^{1,\infty}(\mathbb{R})$ fails because $Q_z'=0$ on $(-z,z)$, and even $\|(1+|v|)r'\|_\infty$ is insufficient ($Q(v)=\sqrt{N}v+\delta\frac{\sin(\omega v)}{1+|v|}$ yields $y\,p''(y)=-0.8386$ at $y=80, N=2,\delta=0.05,\omega=2$). Using the split-norm ball $\mathcal{B}_N(z,\delta_0,\delta_1)$ ($Q=0$ on $[-z,z]$; $Q(v)=\sqrt{N}v-\sqrt{N}(N+1)z\,\operatorname{sgn}(v)+r(v)$ on $|v|>z$ with $\|r\|_\infty \le \delta_0$ and $\|(1+|v|)^2 r'\|_\infty \le \delta_1$), \textup{(H2)} is \textbf{closed} (\texttt{results/gap2\_small\_z\_h1\_h2.tex}) with explicit closed-form $\eta_N(z,\delta_0,\delta_1) < \alpha_N$ verified against \texttt{test\_DF.py} at $z=1.5\times 10^{-5}$ ($N=2$), $4\times 10^{-6}$ ($N=3$), $5\times 10^{-7}$ ($N=5$), and $4\times 10^{-8}$ ($N=10$).
+\textbf{Crucial cross-check with Paper~1 Technical Appendix:}
+(i)~Blow-up $Q_{z_n}(v_0)\to\infty$ on compact sets (including Cantor-like singular blow-up) is \textbf{already ruled out} for all $1 \le N \le 1150$ by Technical Appendix Theorem~\texttt{thm:kf\_dist} and Corollary~\texttt{cor:kf\_core} (giving $\mathbb{E}|Q/\sqrt{N}-V| \le (A_N K_N N + 1)z$ and pointwise $O(\sqrt{z})$ closeness on $[-M,M]$, computer-assisted; and convergence without rate for all $N\ge 1$ by \texttt{cor:kmj(d)}).
+(ii)~However, Technical Appendix Theorems~\texttt{thm:kft\_lin} and~\texttt{thm:kft\_floor} \textbf{prove an exact obstruction} to placing $Q_z$ inside $\mathcal{B}_N(z,\delta_0,\delta_1)$ globally on all of $\mathbb{R}$: for every polynomial weight $(1+|v|)^w$, every small-$z$ equilibrium satisfies $\sup_v |Q_z(v)/\sqrt{N}-v|/(1+|v|)^w \ge c\sqrt{z}$ and the first-order correction $h_* = -(I+\mathcal{L})^{-1}\operatorname{sgn}$ is not polynomially bounded far in the tail ($|v| \gg \sqrt{\log(1/z)}$). Thus our diagonal bound $\|(1+v)^2 r_{z_n}'\|_{L^\infty([z_n,R_n])} \to 0$ (\texttt{results/gap2\_h1\_closure.tex}, verified via \texttt{verify\_h1\_tail.py} on $[z,7]$) holds on expanding compact intervals $[z_n,R_n]$, whereas closing global small-$z$ uniqueness requires working in a Gaussian/exponential-weighted space (such as the $e^{\alpha v^2}$ norm of \texttt{thm:kyle\_small}) rather than a polynomially weighted $L^\infty$ ball on all of $\mathbb{R}$.
+\end{remark}
+
+\begin{proposition}[Fixed-$v_j$ Contraction, Rigorous $A'(v_j) < 0$, and Maxwell Roots at $(2,3.0)$, $(2,4.0)$]
+For all $N \ge 2, z > 0$, any jump $v_0 > z$ from $q_- < q_+$ of a $\Phi_N$-maximizing equilibrium satisfies $A(v_0):=\int_{q_-}^{q_+}(G_N(q)-(v_0-z))\,dq = 0$, with $C^1$-family derivative $A'(v_j) = -(Q_+-Q_-) + \frac{N-1}{N}\int_{Q_-}^{Q_+}\partial_{v_j}\bar{p}\,dq + \frac{Q_+}{N}\partial_{v_j}\bar{p}(Q_+) - \frac{Q_-}{N}\partial_{v_j}\bar{p}(Q_-)$. In the $2$-plateau regime of Theorem~4.3 (\texttt{results/gap3\_closure.tex}), for $z \ge Z_1(N)$ and fixed tail, $T_\alpha$ is a contraction in the weighted norm $\|h\|_{\mathrm{wt}} = z^{1/2}\|h|_{I_1}\|_\infty + \|h|_{I_2}\|_\infty$ ($\|D_Q T_\alpha\|_{\mathrm{wt}\to\mathrm{wt}} \le C_1 z^{-1/2} < 1/2$), yielding unique $C^1$ sensitivity in $v_j$ and $A'(v_j) \le -\sqrt{3}\,z + O(z/\sqrt{\ln z}) < 0$ strictly (so at most one Maxwell root $v_j^* \in [c_{\alpha_1(N)}, c_{\alpha_2(N)}]$). Numerically (\texttt{gap3\_maxwell\_scan.py}, \texttt{check\_gap3\_deriv.py}): $v_j^*=8.173012267390$ at $(2,3.0)$ ($A'(v_j^*)=-3.5229317$, worst $\Phi_N$ gap $-1.79\times 10^{-7}$) and $v_j^*=10.123917625361$ at $(2,4.0)$ ($A'(v_j^*)=-5.6515558$, worst $\Phi_N$ gap $-8.95\times 10^{-8}$).
+\end{proposition}
+
+\begin{theorem}[Phases~1--4 Consolidated Extensions for $\Phi_N$-Maximizing Equilibria]
+\leavevmode
+\begin{enumerate}
+  \item \emph{Machine-checked no-blow-up (\texttt{V77\_KyleNoBlowup.lean}):} For every $N \ge 1$ and $v_0 > 0$, there exists $C(N, v_0) < \infty$ such that $Q(v_0) \le C(N, v_0)$ for every $z \ge 0$ and every odd nondecreasing solution $Q$ (zero assumptions on jumps or staircases), proved end-to-end in Lean~4.34.1 + Mathlib (\texttt{lem\_ky\_energy\_solution}, \texttt{thm\_kyle\_bound}).
+  \item \emph{Small-$z$ unconditional $O(z^m)$ uniqueness (\texttt{phase2\_small\_z\_uniqueness.pdf}):} Localizing the cell-decomposition proof to $[R, R+1/R]$ with a truncated energy identity proves $Q(R^+) \le C_N R^{12}$ unconditionally, removing the $Q \le A e^{b v^2}$ ($b < \frac{1}{2(N-1)}$) hypothesis from Paper~1's \texttt{thm:kyle\_iso(iii)} and \texttt{thm:kyle\_small(iii)} for all $N \ge 2$. Every $\Phi_N$-maximizer at $0 < z \le z_0(N,\alpha)$ satisfies $\|Q_z - Q_0\|_{L^1(\gamma)} = O(z)$ and $\|Q_z - \tilde{Q}_z\|_{L^1(\gamma)} \le C_{N,\alpha} z^{\min(c/(2\alpha),\,1/(4\alpha)-1)}$ for every $\alpha \in (0, \alpha_N']$. Exponential-norm core--tail contraction has numerical spectral radius $\rho \le 0.0916 < 0.10$ across all $16$ tested $(N,z)$ pairs, whereas plain $L^2(\gamma)$ operator-norm perturbation is provably obstructed (Theorem~3.1).
+  \item \emph{Large-$z$ unconditional global structure \& super-exponential pinning (\texttt{phase3\_large\_z\_uniqueness.pdf}):} For all $N \ge 2$ and $z \ge Z_2(N)$ (with \emph{no} a priori corridor assumption), every odd nondecreasing $\Phi_N$-maximizer on $\mathbb{R}$ is $C^\infty$ and strictly increasing on $(z, v_{j,1})$ (via $(\ln\bar{p}')'' \ge -1$), has no $0$-jump solution, has zero jumps on $(v_{j,1}, v_{j,1}+z]$, and pins its first jump inside $|v_{j,1} - v_{j,\mathrm{ref}}^*| \le C_3 e^{-(9/8)z^2}$ around the unique asymptotic Maxwell root $\alpha^*(N)$ solving $(\alpha^*-1)\sqrt{\alpha^{*2}+2\alpha^*} = 1/N$. Live-tail numerical scans (\texttt{verify\_gap3\_coupled\_tail.py}) certify strict $A'_{\mathrm{live}}(v_j) < 0$ and unique roots matching frozen-tail roots to $12$ digits across $(2,3.0)$, $(2,4.0)$, $(3,4.0)$, and $(5,5.0)$.
+  \item \emph{Intermediate monotone-$z$ spectral certification (\texttt{phase4\_intermediate\_z.pdf}):} Using kink-aligned composite Gauss--Legendre discretization with exact $\operatorname{erf}(z/\sqrt{2})$ atom and rigorous \texttt{mpmath.iv} interval Cholesky factorization (\texttt{verify\_phase4\_monotone\_iv.py}), $\lambda_{\min}(\mathrm{sym}\,L_z) > 0$ is certified across all $23$ pairs spanning the monotone regime for $N \in \{2, 3, 5\}$ ($N=2$ to $z=2.10$, $N=3$ to $z=2.30$, $N=5$ to $z=2.80$) with multi-start agreement $\le 1.9\times 10^{-11}$.
+  \item \emph{Option~B extensions (\texttt{V77\_OP2Phase2.lean}, \texttt{V77\_OP2Phase3.lean}, \texttt{V77\_OP2Row11.lean}, \texttt{row11\_fartail\_equality.pdf}, \texttt{row11\_all\_k\_induction.pdf}, \texttt{row12\_intermediate\_z.pdf}, \texttt{row12\_small\_z\_bridge.pdf}):}
+  \begin{enumerate}
+    \item \emph{Large-$z$ infinite geometric jump cascade (\texttt{row11\_fartail\_equality.pdf}, \texttt{row11\_all\_k\_induction.pdf}):} $G_N(q)$ does \emph{not} smooth out at infinity; the $\Phi_N$-max equilibrium is an infinite self-similar geometric jump staircase ($k_{\max}=\infty$) with $a_{k+1}^*/a_k^* \to \rho^*(N) = \frac{1+\sqrt{1+4/N}}{2}$ and $b_k^*/a_k^* \to \gamma^*(N) = \sqrt{\frac{\rho^*+1}{\rho^*-1}} \approx \sqrt{2N} > \sqrt{N}$. Linearizing in ratio coordinates $(r_{k-1},g_k)=(a_k/a_{k-1},b_k/a_k)$ yields $\operatorname{tr}(J(\rho))=\frac{2\rho+3}{\rho(2\rho+1)}$ and $\det(J(\rho))=\frac{\rho+1}{\rho^2(2\rho+1)}$; a three-line Jury criterion proves $\mu_*(N)<1/\rho^*(N)<1$ for every $N\ge 2$ (verified to $6.4\times 10^{-15}$ up to $N=1000$). All five Phase~3 sub-steps carry inductively from $k$ to $k+1$ for all $k\ge 1$ with uniform geometric decay $\varepsilon_k = A_N(\ln z/z)\lambda^{k-K_0(N)}$. Combined with the Gaussian-weighted diagonal dominance theorem (\texttt{V77\_OP2Row11.lean}), this proves \textbf{unconditional literal equality $Q^{(1)}\equiv Q^{(2)}$ on all of $\mathbb{R}$ for all $N\ge 2$ and $z\ge Z_3(N)$}. Jumps $1$--$5$ are verified numerically at $(2,3.0)$ and $(5,5.0)$ and Jumps $1$--$4$ at $(2,4.0)$ (\texttt{FOC <= 9.98e-13}).
+    \item \emph{Moderate-$z$ and small-$z$ far-tail bridge (\texttt{row12\_intermediate\_z.pdf}, \texttt{row12\_small\_z\_bridge.pdf}):} Extending $v_{\max}$ to $22\text{--}30$ shows the first jump $v_{j,1}(z)$ is U-shaped (minimum near $z\approx 1.50$, diverging along two interlaced parity branches down to $z=0.10$, \texttt{FOC <= 4.5e-11}) while $G_N'(Q_z)>0$ stays strictly positive on the active core. For $z\in\{0.50,0.75,1.00,1.50,2.00,3.00\}$, the post-jump cascade ratios $v_{j,k+1}/v_{j,k}\in[1.30,1.43]$ immediately match $\rho^*(2)\approx 1.3660$. The characteristic function $d(\nu)=1+\frac{(\nu^2-N^2)r^\nu}{N(N+1)}$ has no positive real roots for $N\in\{2,3,5\}$ (leading RHP conjugate roots $\nu_1(2)\approx 9.077\pm 12.423i$). Weyl quadrature checks on $m\in\{96,144,192,256\}$ confirm unweighted diagonal error dominates the HS error by $3\text{--}7\times$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\section{Lean 4 Verification, Open-Gap Ledger, and Status Summary}
+
+\noindent\textbf{Lean~4 formalization status:}
+(i)~\texttt{lean/OpenProblem2\_AlgebraicCores.lean} (standalone zero-Mathlib algebraic cores) is kernel-verified with Lean~4.34.1 (\texttt{LEAN\_EXIT=0});
+(ii)~\texttt{V77\_OpenProblem2.lean} ($18$ thms), \texttt{V77\_KyleNoBlowup.lean} ($82$ thms: complete end-to-end \texttt{lem:ky\_energy} \& \texttt{thm:kyle\_bound}), \texttt{V77\_OP2Phase2.lean} ($34$ thms: Jump Posterior-Weight Dichotomy, tail-energy split, localized cell ceiling, $L^2(\gamma)$ bump obstruction), \texttt{V77\_OP2Phase3.lean} ($33$ thms: asymptotic Maxwell root $\alpha^*(N)$, no-second-jump sign, Gaussian log-curvature $(\ln\bar{p}')''\ge -1$, Tier 1/2 bracket separation), \texttt{V77\_OP2Row11.lean} ($16$ thms: $(\rho^*(N),\gamma^*(N))$ fixed point, exact $k=1$ recovery, quadratic N-shape peak divergence, Gaussian-weighted diagonal dominance uniqueness), and \texttt{V77\_OP2Bound1.lean} ($17$ thms: ratio-map Jury stability criterion $\mu_*(N)<1/\rho^*(N)<1$, discriminant split, strict $\lambda$ gap, and explicit $Z_3(N)$ elementary bounds) are all kernel-verified in the Paper~1 Mathlib bundle ($155$ modules, $4{,}262$ public theorems, $3{,}599$ unique audited declarations / $3{,}607$ \texttt{\#print axioms} lines across $104$ \texttt{V77\_} modules, zero \texttt{sorry}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only).
+
+\medskip
+\noindent\textbf{Remaining mathematical gaps:}
+\begin{enumerate}
+  \item \emph{Boundary~\#1 — Explicit closed-form $Z_3(N)$ (\texttt{bound1\_explicit\_Z3.pdf}, \texttt{V77\_OP2Bound1.lean}):} \textbf{Explicitly derived \& verified} in $100$-digit \texttt{mpmath} for $N\in\{2,3,5,10,20,100\}$ ($Z_3(2)=3.204\times 10^{37}$, $Z_3(3)=4.686\times 10^{66}$, $Z_3(5)=1.119\times 10^{144}$, $Z_3(10)=1.098\times 10^{381}$; all $11$ strict checks pass). Three subtle issues in \texttt{row11\_all\_k\_induction.tex} were fixed (strict $\lambda>\lambda_2$ gap, sub-step~$2$ pre-ceiling formula, centering at exact sequence $(r_k^*,g_{k+1}^*)$). Remaining step for a zero-axiom Lean~4 proof: re-deriving $M_1$ and $C_N^{(1)}=113\gamma_++28$ directly from raw Gaussian integrals in Lean.
+  \item \emph{Boundary~\#2 — Small-$z$ exact literal far-tail equality (\texttt{bound2\_small\_z\_fartail.pdf}):} Extended spinodal continuation to $z=0.005$ ($N=2$) and $z=0.02$ ($N=3$) with analytic log-weights; $c\ln(1/z)+b$ decisively beats $c\sqrt{\ln(1/z)}+b$ ($R^2=0.9945$ Branch~A, $0.9535$ Branch~B), and $a_{\mathrm{eff}}(z)=v_{\mathrm{neg}}(z)/z\to\infty$ ($5{,}585$ at $z=0.005$). \textbf{Still open} due to three exact obstructions: (B2-1) expanding pre-break gap $[R_z,v_{j,1}(z)-\Delta]$; (B2-2) collapse of flat-plateau window width $z-O(s_k^{-1})$ as $z\to 0^+$; (B2-3) unconditional proof of entry into $\mathcal{K}_{\mathrm{casc}}$ past $v_{j,1}(z)$.
+  \item \emph{Boundary~\#3 — Intermediate-$z$ continuous-operator coercivity (\texttt{bound3\_intermediate\_z\_operator.pdf}):} Exact Weyl--Peano decomposition on $L^2((z,v_{\mathrm{core}}),\mu)$ ($C_{\mathrm{proj}}=\frac{1}{2^{p-1}p!}$, $C_p=\frac{2^{2p+1}(p!)^4}{(2p+1)[(2p)!]^3}$) passes \textbf{5/5} cases ($N=2, v_{\mathrm{core}}=8.5, p=6, z\in\{0.20,0.50,1.00,1.50,2.00\}$) with strictly positive margins under node-centered $C^1$ ($+0.1165$ to $+0.9188$) and \texttt{mpmath.iv} midpoint--Lipschitz ($+0.1718$ to $+0.9314$), and core-to-tail coupling $\varepsilon_{\mathrm{tail}}\le 1.17\times 10^{-6}$. Remaining gaps for full $\mathbb{R}$ uniqueness: Cauchy-circle \texttt{mpmath.iv} derivative enclosures, controlling $\inf\sigma(S_{\mathrm{tail}})$ across far-tail jumps, and globally excluding non-monotone / jumped $\Phi_N$-maximizers.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\caption{Final Consolidated Status Table for Open Problem 2 ($N \ge 2$, $z > 0$).}
+\label{tab:summary}
+\small
+\begin{tabular}{@{}p{4.3cm}p{2.9cm}p{8.0cm}@{}}
+\toprule
+Result / Component & Status & Exact Scope \& Evidence \\
+\midrule
+Foundational results (Prop.~2.1) \& Open Problem 2 calculus core & \textbf{PROVED (Lean 4)} & \texttt{V77\_OpenProblem2.lean} ($18$ thms) + \texttt{OpenProblem2\_AlgebraicCores.lean}: Prop.~2.1, Lemma~4.1--4.2, Potential-vs-BR, Maxwell equal-area, Jump--Maxwell IBP, Thm.~5.1 floor (\texttt{EXIT=0}). \\
+No blow-up for any $N$ \& any staircase (\texttt{thm:kyle\_bound}) & \textbf{PROVED (Lean 4)} & \texttt{V77\_KyleNoBlowup.lean} ($82$ thms): full end-to-end \texttt{lem:ky\_energy} \& \texttt{thm:kyle\_bound} in Lean~4.34.1 + Mathlib, zero weakening. \\
+Full-$\mathbb{R}$ large-$z$ non-uniqueness (general eq.) & \textbf{PROVED} & All $N \ge 2, z \ge \widetilde{Z}_0(N)$: $[-c_\alpha-1, c_\alpha+1]$ corridor + $(z,z+1]$ monotonicity + $\Phi_N$-max tail on $(c_\alpha+1,\infty)$ via KFG/Helly double limit. \\
+Small-$z$ unconditional $O(z^m)$ uniqueness (all $N\ge 2$) & \textbf{PROVED} & $Q(R^+)\le C_N R^{12}$ removes $Q\le Ae^{bv^2}$ hypothesis from \texttt{thm:kyle\_iso(iii)}/\texttt{thm:kyle\_small(iii)}; global $L^1(\gamma)$ rate $O(z)$ \& $O(z^m)$ uniqueness for every $m>0$ (\texttt{phase2\_small\_z\_uniqueness.pdf}). \\
+Large-$z$ unconditional $\Phi_N$-max uniqueness on all of $\mathbb{R}$ & \textbf{PROVED} & All $N \ge 2, z \ge Z_3(N)$ (no corridor assumption): ratio-map Jury criterion $\mu_*(N)<1/\rho^*(N)<1$, all-$k$ induction into $\mathcal{K}_{\mathrm{casc}}$, and weighted diagonal dominance yield literal equality $Q^{(1)}\equiv Q^{(2)}$ on $\mathbb{R}$ (\texttt{row11\_all\_k\_induction.pdf}; core algebra in \texttt{V77\_OP2Row11.lean}, $16$ thms). \\
+Counterexample $(N,z)=(2,3.0)$ & \textbf{NUMERICALLY CERTIFIED} & \texttt{EQ\_LOW\_JUMP} \& \texttt{EQ\_HIGH\_JUMP}: FOC $\le 8.88\times 10^{-15}$, \texttt{mpmath.iv} Bayes width $\le 1.20\times 10^{-14}$ ($<10^{-12}$), full-$[3,18]$ $\Phi_N$-max tail BR gap $\le -1.64\times 10^{-14}$. \\
+Live-tail Maxwell roots \& monotone-regime coercivity & \textbf{NUMERICALLY CERTIFIED} & Unique live-tail $v_j^*$ at $(2,3.0)$, $(2,4.0)$, $(3,4.0)$, $(5,5.0)$ ($A'_{\mathrm{live}}<0$); \texttt{mpmath.iv} Cholesky certifies $\lambda_{\min}(\mathrm{sym}\,L_z)>0$ across all $23$ monotone pairs for $N\in\{2,3,5\}$. \\
+Explicit closed-form $Z_3(N)$ & \textbf{PROVED / VERIFIED} & Closed-form $Z_3(N)$ verified in $100$-digit \texttt{mpmath} for $N\in\{2,3,5,10,20,100\}$ ($Z_3(2)=3.204\times 10^{37}$; \texttt{bound1\_explicit\_Z3.pdf}); Jury stability \& 5 elementary bounds kernel-verified in \texttt{V77\_OP2Bound1.lean} ($17$ thms). \\
+Intermediate-$z$ active-core Weyl--Peano coercivity & \textbf{CERTIFIED (5/5)} & Exact Weyl--Peano constants on $L^2((z,8.5),\mu)$ give positive $\inf\sigma(S_{\mathrm{core}})$ margins for all $z\in\{0.20,0.50,1.00,1.50,2.00\}$ at $N=2$ (\texttt{bound3\_intermediate\_z\_operator.pdf}; $\varepsilon_{\mathrm{tail}}\le 1.17\times 10^{-6}$). \\
+Remaining open obstructions & \textbf{STILL OPEN} & (B2-1/2/3) Small-$z$ exact literal far-tail equality past $V_{\mathrm{break}}(z)$ (\texttt{bound2\_small\_z\_fartail.pdf}: continuation to $z=0.005$ confirms $c\ln(1/z)+b$ \& $a_{\mathrm{eff}}\to\infty$). (B3) Full-\texttt{iv} Cauchy-circle derivative enclosures + far-tail jump spectrum on $(v_{\mathrm{core}},\infty)$ for $z\in(z_0(N),Z_3(N))$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
