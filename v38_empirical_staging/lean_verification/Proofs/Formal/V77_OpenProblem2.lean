@@ -10,22 +10,28 @@ Machine-checked in Lean 4.34.1 + Mathlib with zero gaps and standard axioms only
 
 Formalizes the real-valued analytic and calculus core of Open Problem 2
 (Symmetric Raw-Kink Kyle-Nash Equilibria for `N >= 2`, `z > 0`):
-1. Proposition 2.1(1),(3): No trivial `Q = 0` equilibrium, inactivity `Q = 0` on `(0, z)`,
-   and right-continuity `Q(z+) = 0` from strict monotonicity of `p_bar`.
+1. Proposition 2.1(1),(3),(4) cores (`prop21_no_trivial_eq`, `prop21_inactivity_pos`,
+   `prop21_no_threshold_jump`, `prop21_pointwise_energy`, `prop21_energy_identity_abstract`):
+   No trivial `Q = 0` equilibrium, inactivity on `(0, z)` for `x > 0`, algebraic
+   threshold-continuity step from strict monotonicity of `p_bar`, and abstract
+   measure-theoretic energy split. (Smoothness and strict monotonicity in Prop. 2.1(2)
+   are proved analytically in the manuscript; `C^1`, oddness, and weak monotonicity
+   are proved in `V77_KyleNoBlowup`.)
 2. Lemma 4.1 (`br_integral_identity`): Exact Individual Best-Response Integral Identity
-   via Fundamental Theorem of Calculus for `p_bar in C^1`.
-3. Lemma 4.2 (`beta_bounds`, `rival_flow_isolation`, `lemma2_uniform_slack`):
+   via Fundamental Theorem of Calculus.
+3. Lemma 4.2 (`lemma42_beta_bounds`, `lemma42_rival_isolation`, `lemma42_uniform_slack`):
    Uniform parameter window `alpha in [1 + 1/(6N), 1 + 1/(4N)]`, `beta(alpha) = 1 + sqrt(alpha^2 + 2 alpha)`
    in `(1 + sqrt 3, 23/8]`, upper-branch isolation `((N-1)/N) * beta(alpha) > 1.366 > 1`,
    and exact uniform slack `(beta(alpha) - (N-1)/N) * (alpha_tilde - 1) < alpha_tilde/N - 1/(4N)`.
-4. Gap 1 Lemma 1.1 (`potential_vs_br_identity`, `potential_max_strict_br`):
-   Exact Potential-vs-BR identity showing that any `Phi_N`-maximizer strictly beats
-   all unilateral deviations `q != q0` whenever `p_bar' > 0`.
-5. Gap 3 (`maxwell_equal_area_identity`, `jump_maxwell_ibp_identity`):
-   Exact Maxwell equal-area condition `Phi_N(v0, q_-) - Phi_N(v0, q_+) = int_{q_-}^{q_+} (G_N(q) - (v0 - z)) dq`
-   and exact Jump-Maxwell IBP identity forcing `q_-^2 p_bar'(q_-) > q_+^2 p_bar'(q_+)`.
-6. Theorem 5.1 (`coercivity_floor_strict`):
-   Exact real coercivity floor `alpha_N = (2/(N+1)) * (1 - sqrt(N/(N+1))) > 1/(N+1)^2` for all `N >= 1`.
+4. Potential-vs-BR identity (`potential_vs_br_identity`, `rival_flow_integral_nonneg`):
+   Exact Potential-vs-BR decomposition and nonnegativity of the rival-flow integral
+   when `0 <= p_bar'`.
+5. Maxwell equal-area and jump-slope identities (`maxwell_equal_area_identity`,
+   `jump_maxwell_ibp_identity`, `jump_maxwell_ibp_identity_scaled`, `jump_maxwell_slope_drop`):
+   Exact Maxwell equal-area identity and Jump-Maxwell IBP identity forcing
+   `q_hi^2 p_bar'(q_hi) < q_lo^2 p_bar'(q_lo)`.
+6. Theorem 5.1 scalar floor (`thm51_coercivity_floor_strict`):
+   Exact real coercivity floor `alpha_N = (2/(N+1)) * (1 - sqrt(N/(N+1))) > 1/(N+1)^2` for all `N : Nat`.
 -/
 
 namespace V77OpenProblem2

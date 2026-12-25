@@ -1,19 +1,18 @@
 /-
   OpenProblem2_AlgebraicCores.lean
   --------------------------------
-  Self-contained, zero-`sorry`, zero-Mathlib Lean 4 formalization of the exact
-  algebraic identities and inequalities proved in Rounds 1 & 2 for Open Problem 2:
-  Global uniqueness vs. multiplicity of symmetric raw-kink Kyle-Nash equilibria
-  for N >= 2 informed traders at fixed positive fee z > 0.
+  Self-contained, zero-`sorry`, zero-Mathlib Lean 4 formalization of discrete
+  cleared-denominator algebraic identities and rational inequalities for the
+  symmetric raw-kink Kyle-Nash model (N >= 2 informed traders, fixed fee z > 0).
 
-  IMPORTANT HONESTY / VERIFICATION NOTE:
-  `lean` / `lake` was NOT installed in the sandbox VM where this package was
-  assembled, so this file has NOT been kernel-checked in Lean inside the sandbox.
-  Run `lean OpenProblem2_AlgebraicCores.lean` locally (Lean 4.x) to verify.
+  VERIFICATION NOTE:
+  Kernel-verified locally with Lean 4.34.1 (`lean OpenProblem2_AlgebraicCores.lean`,
+  exit code 0; receipt recorded in `lean4_build_receipt.txt`). Real-valued Mathlib
+  counterparts are formalized in `V77_OpenProblem2.lean`.
 
   Analytic / measure-theoretic components (Gaussian convolution smoothness,
-  Lebesgue integration, Schauder fixed point, and interval-arithmetic
-  enclosures) are NOT formalized here and are clearly documented in
+  Lebesgue integration, fixed-point compactness, and interval-arithmetic
+  enclosures) are NOT formalized in this standalone file and are documented in
   `OpenProblem2_Complete_Report.pdf`.
 -/
 
