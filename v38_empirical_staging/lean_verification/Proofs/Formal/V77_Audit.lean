@@ -101,6 +101,7 @@ import Proofs.Formal.V77_KyleNoBlowup
 import Proofs.Formal.V77_OP2Phase3
 import Proofs.Formal.V77_OP2Phase2
 import Proofs.Formal.V77_OP2Row11
+import Proofs.Formal.V77_OP2Bound1
 
 /-!
 # Axiom audit of the V77 modules
@@ -3766,3 +3767,22 @@ Expected: only `propext`, `Classical.choice`, `Quot.sound` (or fewer).
 #print axioms V77OP2Row11.nShapePeak_pos
 #print axioms V77OP2Row11.tendsto_nShapePeak_atTop
 #print axioms V77OP2Row11.weighted_diag_dom_uniqueness
+
+-- V77_OP2Bound1
+#print axioms V77OP2Bound1.ratioJacDisc_eq
+#print axioms V77OP2Bound1.jury_q_def
+#print axioms V77OP2Bound1.jury_q_one_eq
+#print axioms V77OP2Bound1.jury_q_one_pos
+#print axioms V77OP2Bound1.jury_q_neg_one_pos
+#print axioms V77OP2Bound1.jury_q_zero_pos
+#print axioms V77OP2Bound1.jury_q_zero_lt_two_thirds
+#print axioms V77OP2Bound1.jury_q_zero_lt_one
+#print axioms V77OP2Bound1.jury_real_roots_lt_one
+#print axioms V77OP2Bound1.jury_complex_mod_sq_lt_one
+#print axioms V77OP2Bound1.strict_lambda_gap
+#print axioms V77OP2Bound1.inv_log_bound
+#print axioms V77OP2Bound1.sup_1pk_r_pow_exp
+#print axioms V77OP2Bound1.sup_1pk_r_pow
+#print axioms V77OP2Bound1.poly_gauss_bound
+#print axioms V77OP2Bound1.bernoulli_geom_dd
+#print axioms V77OP2Bound1.geom_tail_sum

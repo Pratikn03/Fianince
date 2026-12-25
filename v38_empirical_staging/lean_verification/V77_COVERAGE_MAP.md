@@ -191,8 +191,8 @@ Labels are those of the drafts of 22 Dec 2026 (S: Online Supplement, T: Technica
 
 ## Build and audit
 
-103 `V77_` modules + `V77_Audit` (including `V77_OpenProblem2`, `V77_KyleNoBlowup`, `V77_OP2Phase2`, `V77_OP2Phase3`, and `V77_OP2Row11`; 104 files matching `V77_*.lean`); 3,582 unique audited theorem/lemma declarations (3,590 `#print axioms` lines); only standard axioms `[propext, Classical.choice, Quot.sound]`; 0 `sorryAx`; 0 bad.
-Whole bundle: 154 modules (158 `.lean` files), 4,245 public theorems, 110 private, 466 defs (`lean_counts.json`, written by `scripts/count_mathlib_bundle.py`).
+104 `V77_` modules + `V77_Audit` (including `V77_OpenProblem2`, `V77_KyleNoBlowup`, `V77_OP2Phase2`, `V77_OP2Phase3`, `V77_OP2Row11`, and `V77_OP2Bound1`; 105 files matching `V77_*.lean`); 3,599 unique audited theorem/lemma declarations (3,607 `#print axioms` lines); only standard axioms `[propext, Classical.choice, Quot.sound]`; 0 `sorryAx`; 0 bad.
+Whole bundle: 155 modules (159 `.lean` files), 4,262 public theorems, 110 private, 466 defs (`lean_counts.json`, written by `scripts/count_mathlib_bundle.py`).
 
 ## Printed statements corrected after the Lean work
 
