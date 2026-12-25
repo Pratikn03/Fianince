@@ -139,8 +139,8 @@ import Proofs.Formal.V77_PoolingDKLower
 import Proofs.Formal.V77_BridgeEmptyFull
 import Proofs.Formal.V77_ShapeIndexTail
 import Proofs.Formal.V77_RateNoticeFull
-import Proofs.Formal.V77_BridgeWakeFull
-import Proofs.Formal.V77_PoolingDKLower
-import Proofs.Formal.V77_BridgeEmptyFull
-import Proofs.Formal.V77_ShapeIndexTail
-import Proofs.Formal.V77_RateNoticeFull
+import Proofs.Formal.V77_OpenProblem2
+import Proofs.Formal.V77_KyleNoBlowup
+import Proofs.Formal.V77_OP2Phase3
+import Proofs.Formal.V77_OP2Phase2
+import Proofs.Formal.V77_OP2Row11
