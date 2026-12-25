@@ -102,6 +102,7 @@ import Proofs.Formal.V77_OP2Phase3
 import Proofs.Formal.V77_OP2Phase2
 import Proofs.Formal.V77_OP2Row11
 import Proofs.Formal.V77_OP2Bound1
+import Proofs.Formal.V77_NearCrit
 
 /-!
 # Axiom audit of the V77 modules
@@ -3786,3 +3787,10 @@ Expected: only `propext`, `Classical.choice`, `Quot.sound` (or fewer).
 #print axioms V77OP2Bound1.poly_gauss_bound
 #print axioms V77OP2Bound1.bernoulli_geom_dd
 #print axioms V77OP2Bound1.geom_tail_sum
+
+-- V77_NearCrit
+#print axioms V77NearCrit.whittle_integrand_le_two_sq
+#print axioms V77NearCrit.inv_sq_bounds_of_abs_sub_le
+#print axioms V77NearCrit.prop_nearcrit_rel_pert
+#print axioms V77NearCrit.prop_nearcrit
+#print axioms V77NearCrit.le_cam_binary_loss_bound

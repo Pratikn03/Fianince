@@ -170,6 +170,7 @@ Labels are those of the drafts of 22 Dec 2026 (S: Online Supplement, T: Technica
 | T-thm:cts_reveal | V77_IdleCount: volumeCurve_eq, volume_does_not_count, product_determines, idle_expansion, idle_determines, classes_determine | PARTIAL | (i) with the volume rate σ²/(2h) as definition; (iii) for the function ∏Θ(y_i² r), whose equality with the idle fraction of the record is not proved. (ii) is not done |
 | T-lem:cts_corner, T-thm:cts_joint | V77_CtsCorner + V77_CtsProbGaps: survivalKernel_avg_eq_Theta, ReflectedBrownianBand, PlanarBrownianCone | CORE | adds `b`-strong convexity minimizer existence wired into `valFun_hasDerivAt_zero`, exact heat-equation Fourier integral `survivalKernel_avg_eq_Theta`, and zero-axiom `structure` interfaces for reflected/planar Brownian motion (Mathlib still lacks planar BM / local time / Tanaka) |
 | T-sec:kyle_op2_closures (Open Problem 2: positive-fee multiplicity, small-$z$ $O(z^m)$ uniqueness, large-$z$ $\Phi$-max uniqueness $z \ge Z_3(N)$) | V77_OpenProblem2, V77_OP2Phase2, V77_OP2Phase3, V77_OP2Row11, V77_OP2Bound1 | CORE | formalizes exact calculus/algebraic cores (BR integral identity, window bounds, potential-vs-BR identity, $\alpha_N > (N+1)^{-2}$, jump posterior dichotomy, polynomial ceiling, $\alpha^*(N)$ bracket, $(\ln \bar{p}')'' \ge -1$, cascade $(\rho^*, \gamma^*)$ identities, Jury polynomial root bounds, abstract weighted diagonal-dominance uniqueness); analytic/interval steps in `OpenProblem2_Complete_Report.pdf` |
+| T-prop:nearcrit, T-n:target (Le Cam binary loss) | V77_NearCrit: whittle_integrand_le_two_sq, inv_sq_bounds_of_abs_sub_le, prop_nearcrit_rel_pert, prop_nearcrit, le_cam_binary_loss_bound | FULL | formalizes the Whittle KL spectral-cancellation bound uniform in $\epsilon \in (0,\epsilon_0]$ (`prop_nearcrit`) and the Pinsker/Le Cam two-point binary intervention-loss bound (`le_cam_binary_loss_bound`) |
 
 ## Section on a bound on pricing errors (S-bridge_sec) and its main-text proposition
 
@@ -192,8 +193,8 @@ Labels are those of the drafts of 22 Dec 2026 (S: Online Supplement, T: Technica
 
 ## Build and audit
 
-104 `V77_` modules + `V77_Audit` (including `V77_OpenProblem2`, `V77_KyleNoBlowup`, `V77_OP2Phase2`, `V77_OP2Phase3`, `V77_OP2Row11`, and `V77_OP2Bound1`; 105 files matching `V77_*.lean`); 3,607 unique audited theorem/lemma declarations (3,607 `#print axioms` lines, 0 duplicates); only standard axioms `[propext, Classical.choice, Quot.sound]`; 0 `sorryAx`; 0 bad.
-Whole bundle: 155 modules (159 `.lean` files), 4,262 public theorems, 110 private, 466 defs (`lean_counts.json`, written by `scripts/count_mathlib_bundle.py`).
+105 `V77_` modules + `V77_Audit` (including `V77_OpenProblem2`, `V77_KyleNoBlowup`, `V77_OP2Phase2`, `V77_OP2Phase3`, `V77_OP2Row11`, `V77_OP2Bound1`, and `V77_NearCrit`; 106 files matching `V77_*.lean`); 3,612 unique audited theorem/lemma declarations (3,612 `#print axioms` lines, 0 duplicates); only standard axioms `[propext, Classical.choice, Quot.sound]`; 0 `sorryAx`; 0 bad.
+Whole bundle: 156 modules (160 `.lean` files), 4,267 public theorems, 110 private, 466 defs (`lean_counts.json`, written by `scripts/count_mathlib_bundle.py`).
 
 ## Printed statements corrected after the Lean work
 
